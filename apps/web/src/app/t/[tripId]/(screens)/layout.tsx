@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { findTrip } from "@/lib/trip";
 import { OfflineIndicator, ServiceWorker } from "@/components/pwa";
 import { NavRail, NavRailShell, TabBar, TabBarShell } from "./nav";
+
+/** Tab title "<trip name> · הטיולים שלנו" on every trip screen; findTrip is per-request cached. */
+export async function generateMetadata({ params }: LayoutProps<"/t/[tripId]">): Promise<Metadata> {
+  const trip = await findTrip((await params).tripId);
+  return trip ? { title: trip.name } : {};
+}
 
 // The nav and the service worker read the trip id from the URL, so they stream in after the static shell.
 export default function AppLayout({ children }: LayoutProps<"/t/[tripId]">) {

@@ -15,6 +15,10 @@ export default async function Icon({ id }: { id: Promise<string | number> }) {
   return new ImageResponse(<Mark size={px} inset={which === "maskable" ? 0.2 : 0.1} />, { width: px, height: px });
 }
 
+/** A plane seen from above, nose up (Material "flight" glyph, 24×24). */
+const PLANE =
+  "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
+
 /** The rail logo: a sun-yellow tile on navy. `inset` keeps a maskable icon inside its safe zone. */
 export function Mark({ size, inset }: { size: number; inset: number }) {
   const tile = size * (1 - inset * 2);
@@ -22,10 +26,11 @@ export function Mark({ size, inset }: { size: number; inset: number }) {
     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#14213D" }}>
       <div style={{
         width: tile, height: tile, borderRadius: tile * 0.22, background: "#F5B800", color: "#14213D",
-        display: "flex", alignItems: "center", justifyContent: "center", fontSize: tile * 0.34, fontWeight: 700,
-        letterSpacing: -tile * 0.01,
+        display: "flex", alignItems: "center", justifyContent: "center",
       }}>
-        BUD
+        <svg width={tile * 0.62} height={tile * 0.62} viewBox="0 0 24 24" style={{ transform: "rotate(-45deg)" }}>
+          <path fill="#14213D" d={PLANE} />
+        </svg>
       </div>
     </div>
   );

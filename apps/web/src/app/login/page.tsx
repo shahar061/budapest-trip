@@ -11,7 +11,7 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-bold">בודפשט בחג המולד</h1>
+        <h1 className="font-display text-3xl font-bold">הטיולים שלנו</h1>
         <p className="text-muted">נשלח לכם קישור כניסה למייל. אין צורך בסיסמה.</p>
       </div>
 
