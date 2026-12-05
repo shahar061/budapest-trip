@@ -34,6 +34,49 @@ export const documentKindSchema = z.enum([
 ]);
 export type DocumentKind = z.infer<typeof documentKindSchema>;
 
+/** Hebrew labels for document kinds, in the order the wallet groups them. */
+export const DOCUMENT_KINDS: Record<DocumentKind, string> = {
+  flight: "טיסות",
+  lodging: "לינה",
+  ticket: "כרטיסים",
+  insurance: "ביטוח",
+  passport: "דרכונים",
+  other: "אחר",
+};
+
+/** Largest file the `documents` bucket accepts (its file_size_limit). */
+export const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
+/** File types the upload form accepts. */
+export const DOCUMENT_ACCEPT = "application/pdf,image/*";
+
+/** Metadata for a new document; the file itself goes straight to Storage. */
+export const newDocumentSchema = z.object({
+  kind: documentKindSchema,
+  title: z.string().trim().min(1).max(200),
+  relevantOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  itineraryItemId: z.string().uuid().optional(),
+  isSensitive: z.boolean(),
+  availableOffline: z.boolean(),
+});
+export type NewDocument = z.infer<typeof newDocumentSchema>;
+
+/** A row of `documents`. The file lives in the private `documents` bucket at `storage_path` (`<trip_id>/<file>`). */
+export type TripDocument = {
+  id: string;
+  trip_id: string;
+  kind: DocumentKind;
+  title: string;
+  storage_path: string;
+  mime_type: string | null;
+  size_bytes: number | null;
+  relevant_on: string | null;
+  itinerary_item_id: string | null;
+  is_sensitive: boolean;
+  available_offline: boolean;
+  uploaded_by: string | null;
+  created_at: string;
+};
+
 export const expenseCategorySchema = z.enum([
   "food",
   "attractions",
