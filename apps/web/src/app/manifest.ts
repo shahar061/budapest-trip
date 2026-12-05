@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "בודפשט בחג המולד",
-    short_name: "בודפשט",
+    name: "הטיולים שלנו",
+    short_name: "טיולים",
     lang: "he",
     dir: "rtl",
     start_url: "/",

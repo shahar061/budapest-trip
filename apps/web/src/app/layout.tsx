@@ -6,9 +6,9 @@ const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
 const rubik = Rubik({ variable: "--font-rubik", subsets: ["hebrew", "latin"], weight: ["500", "700"] });
 
 export const metadata: Metadata = {
-  title: "בודפשט בחג המולד",
+  title: { default: "הטיולים שלנו", template: "%s · הטיולים שלנו" },
   description: "לו״ז, מאגר מקומות, מפה, מסמכים והוצאות לטיול",
-  appleWebApp: { capable: true, title: "בודפשט", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "טיולים", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

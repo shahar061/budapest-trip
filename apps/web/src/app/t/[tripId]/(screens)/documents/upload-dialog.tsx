@@ -139,7 +139,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="up-title-in" className={label}>כותרת</label>
             <input id="up-title-in" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200}
-              placeholder="טיסה הלוך · TLV ← BUD" className={field} />
+              placeholder="טיסה הלוך" className={field} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">

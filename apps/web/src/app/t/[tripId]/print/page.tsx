@@ -6,11 +6,15 @@ import { dayLabel } from "@/lib/days";
 import {
   buildTimeline, fmtClock, fmtLeg, formatDuration, itemTitle, legBetween, type TimelineEntry,
 } from "@/lib/timeline";
-import { getTrip, getTripData, tripDays } from "@/lib/trip";
+import { findTrip, getTrip, getTripData, tripDays } from "@/lib/trip";
 import { PrintToolbar } from "./print-toolbar";
 
-// Chrome and Safari offer the document title as the PDF's file name.
-export const metadata: Metadata = { title: "בודפשט - לו״ז הטיול" };
+// Chrome and Safari offer the document title as the PDF's file name, so it names the trip and
+// skips the app-name suffix.
+export async function generateMetadata({ params }: PageProps<"/t/[tripId]/print">): Promise<Metadata> {
+  const trip = await findTrip((await params).tripId);
+  return { title: { absolute: trip ? `${trip.name} - לו״ז הטיול` : "לו״ז הטיול" } };
+}
 
 /** A4 print layout of the whole trip, one section per day. Saved as PDF through the browser's print dialog. */
 export default function PrintPage({ params }: PageProps<"/t/[tripId]/print">) {

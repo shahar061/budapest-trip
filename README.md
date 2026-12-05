@@ -1,6 +1,6 @@
-# Budapest trip
+# הטיולים שלנו (Our trips)
 
-Trip planner for two: schedule, attraction pool, map, timeline + PDF, expenses, documents, and TikTok/Reels import.
+Trip planner for any destination, with several trips side by side: schedule, attraction pool, map, timeline + PDF, expenses, documents, and TikTok/Reels import.
 
 ## Layout
 
@@ -25,6 +25,6 @@ Sign-in emails from the local stack land in Mailpit at http://127.0.0.1:54324.
 
 ## How access works
 
-- Only emails in `ALLOWED_EMAILS` get a sign-in link.
-- The first person to sign in creates the trip on `/setup` and enters the partner's email; the partner joins the trip automatically on first sign-in.
+- Emails in `ALLOWED_EMAILS` get a sign-in link, and so does any email with a pending trip invite or already on a trip (checked with the service-role key, so inviting a companion needs no redeploy).
+- Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
 - Every table is scoped by `trip_id` and protected by RLS through `trip_members`.
