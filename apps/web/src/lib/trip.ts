@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { ItineraryItem, Place, TripDocument } from "@trip/core";
+import type { Expense, ItineraryItem, Place, TripDocument } from "@trip/core";
 
 export { tripDays, dayLabel } from "@/lib/days";
 
@@ -49,4 +49,28 @@ export async function getDocuments(tripId: string): Promise<TripDocument[]> {
   const { data, error } = await supabase.from("documents").select(DOCUMENT_COLUMNS).eq("trip_id", tripId).order("created_at");
   if (error) console.error("load documents failed", { tripId, error: error.message });
   return (data ?? []) as TripDocument[];
+}
+
+const EXPENSE_COLUMNS =
+  "id, trip_id, amount, currency, rate_to_home, category, description, paid_by, spent_on, place_id, itinerary_item_id, is_shared, created_at";
+
+export type Member = { user_id: string; display_name: string | null };
+
+/** The trip's expenses, its two members and the signed-in user's id. */
+export async function getExpensesData(
+  tripId: string,
+): Promise<{ expenses: Expense[]; members: Member[]; me: string | null }> {
+  const supabase = await createClient();
+  const [expenses, members, claims] = await Promise.all([
+    supabase.from("expenses").select(EXPENSE_COLUMNS).eq("trip_id", tripId).order("created_at"),
+    supabase.from("trip_members").select("user_id, display_name").eq("trip_id", tripId).order("created_at"),
+    supabase.auth.getClaims(),
+  ]);
+  if (expenses.error) console.error("load expenses failed", { tripId, error: expenses.error.message });
+  if (members.error) console.error("load members failed", { tripId, error: members.error.message });
+  return {
+    expenses: (expenses.data ?? []) as Expense[],
+    members: (members.data ?? []) as Member[],
+    me: claims.data?.claims.sub ?? null,
+  };
 }

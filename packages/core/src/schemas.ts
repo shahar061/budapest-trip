@@ -278,3 +278,53 @@ export type VideoCandidate = {
   place_id: string | null;
   created_at: string;
 };
+
+/** Hebrew labels for expense categories, in the order the add form shows them. */
+export const EXPENSE_CATEGORIES: Record<ExpenseCategory, string> = {
+  food: "אוכל",
+  attractions: "אטרקציות",
+  transport: "תחבורה",
+  shopping: "שופינג",
+  lodging: "לינה",
+  other: "אחר",
+};
+
+/** The currency totals and balances are shown in (the trip's home currency). */
+export const HOME_CURRENCY: Currency = "ILS";
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** What the add/edit form sends. The rate is looked up separately and stored with the row. */
+export const newExpenseSchema = z.object({
+  amount: z.number().positive().max(99_999_999),
+  currency: currencySchema,
+  category: expenseCategorySchema,
+  paidBy: z.string().uuid(),
+  spentOn: isoDate,
+  description: z.string().trim().max(300).optional(),
+  isShared: z.boolean(),
+  placeId: z.string().uuid().nullable(),
+  itineraryItemId: z.string().uuid().nullable(),
+});
+export type NewExpense = z.infer<typeof newExpenseSchema>;
+
+/** A row of `expenses`. `rate_to_home` is fixed when the amount, currency or date is entered. */
+export type Expense = {
+  id: string;
+  trip_id: string;
+  amount: number;
+  currency: Currency;
+  rate_to_home: number;
+  category: ExpenseCategory;
+  description: string | null;
+  paid_by: string;
+  spent_on: string;
+  place_id: string | null;
+  itinerary_item_id: string | null;
+  is_shared: boolean;
+  created_at: string;
+};
+
+/** Units of home currency per one unit of each currency on a given day. */
+export type RatesToHome = { date: string; rates: Record<Currency, number> };
+export const ratesDateSchema = isoDate;
