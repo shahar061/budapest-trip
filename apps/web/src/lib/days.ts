@@ -1,0 +1,34 @@
+import type { Trip } from "@/lib/trip";
+
+/** Every date from start to end inclusive, as YYYY-MM-DD. */
+export function tripDays(trip: Pick<Trip, "start_date" | "end_date">): string[] {
+  const days: string[] = [];
+  const d = new Date(`${trip.start_date}T00:00:00Z`);
+  const end = new Date(`${trip.end_date}T00:00:00Z`);
+  while (d <= end) {
+    days.push(d.toISOString().slice(0, 10));
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return days;
+}
+
+const WEEKDAY = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+
+export function dayLabel(iso: string): { weekday: string; day: string; full: string } {
+  const d = new Date(`${iso}T00:00:00Z`);
+  const day = String(d.getUTCDate());
+  const month = String(d.getUTCMonth() + 1);
+  return { weekday: WEEKDAY[d.getUTCDay()], day, full: `${day}.${month}` };
+}
+
+/** Today's date in Budapest, as YYYY-MM-DD. */
+export function budapestToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest" }).format(now);
+}
+
+/** Minutes since midnight in Budapest. */
+export function budapestMinutesNow(now = new Date()): number {
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(now).split(":").map(Number);
+  return h * 60 + m;
+}

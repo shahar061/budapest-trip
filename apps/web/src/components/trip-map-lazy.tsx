@@ -1,0 +1,47 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useMemo } from "react";
+import { dayColor, type ItineraryItem, type Place } from "@trip/core";
+import type { MapDay, MapPoolPlace, TripMapProps } from "./trip-map";
+
+/** The map, loaded in the browser only (MapLibre needs `window`). */
+export const TripMapLazy = dynamic<TripMapProps>(() => import("./trip-map"), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse bg-[#E8EDF2]" aria-label="טוען מפה" />,
+});
+
+/** Turns itinerary + pool into what the map draws: numbered stops per day and hollow rings for unscheduled places. */
+export function useMapLayers(
+  days: string[],
+  visibleDays: string[],
+  items: ItineraryItem[],
+  places: Place[],
+  showPool: boolean,
+): { mapDays: MapDay[]; pool: MapPoolPlace[] } {
+  return useMemo(() => {
+    const byId = new Map(places.map((p) => [p.id, p]));
+    const scheduled = new Set(items.map((i) => i.place_id).filter(Boolean));
+    const mapDays = days
+      .map((day, idx) => ({ day, idx }))
+      .filter(({ day }) => visibleDays.includes(day))
+      .map(({ day, idx }) => {
+        let n = 0;
+        const stops = items
+          .filter((i) => i.day === day)
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .flatMap((i) => {
+            n += 1;
+            const p = i.place_id ? byId.get(i.place_id) : undefined;
+            return p && p.lat != null && p.lng != null ? [{ id: i.id, n, name: p.name, lat: p.lat, lng: p.lng }] : [];
+          });
+        return { day, color: dayColor(idx), stops };
+      });
+    const pool = showPool
+      ? places
+          .filter((p) => !scheduled.has(p.id) && p.lat != null && p.lng != null)
+          .map((p) => ({ id: p.id, name: p.name, lat: p.lat!, lng: p.lng! }))
+      : [];
+    return { mapDays, pool };
+  }, [days, visibleDays, items, places, showPool]);
+}

@@ -1,4 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
+import type { ItineraryItem, Place } from "@trip/core";
+
+export { tripDays, dayLabel } from "@/lib/days";
 
 export type Trip = {
   id: string;
@@ -19,23 +22,19 @@ export async function getCurrentTrip(): Promise<Trip | null> {
   return data;
 }
 
-/** Every date from start to end inclusive, as YYYY-MM-DD. */
-export function tripDays(trip: Pick<Trip, "start_date" | "end_date">): string[] {
-  const days: string[] = [];
-  const d = new Date(`${trip.start_date}T00:00:00Z`);
-  const end = new Date(`${trip.end_date}T00:00:00Z`);
-  while (d <= end) {
-    days.push(d.toISOString().slice(0, 10));
-    d.setUTCDate(d.getUTCDate() + 1);
-  }
-  return days;
-}
+const PLACE_COLUMNS =
+  "id, trip_id, name, category, address, lat, lng, url, opening_hours, price, notes, source, created_at";
+const ITEM_COLUMNS =
+  "id, trip_id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, created_at";
 
-const WEEKDAY = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
-
-export function dayLabel(iso: string): { weekday: string; day: string; full: string } {
-  const d = new Date(`${iso}T00:00:00Z`);
-  const day = String(d.getUTCDate());
-  const month = String(d.getUTCMonth() + 1);
-  return { weekday: WEEKDAY[d.getUTCDay()], day, full: `${day}.${month}` };
+/** Everything the schedule, pool and map screens start from. Realtime keeps it fresh after that. */
+export async function getTripData(tripId: string): Promise<{ places: Place[]; items: ItineraryItem[] }> {
+  const supabase = await createClient();
+  const [places, items] = await Promise.all([
+    supabase.from("places").select(PLACE_COLUMNS).eq("trip_id", tripId).order("created_at"),
+    supabase.from("itinerary_items").select(ITEM_COLUMNS).eq("trip_id", tripId).order("sort_order"),
+  ]);
+  if (places.error) console.error("load places failed", { tripId, error: places.error.message });
+  if (items.error) console.error("load itinerary failed", { tripId, error: items.error.message });
+  return { places: (places.data ?? []) as Place[], items: (items.data ?? []) as ItineraryItem[] };
 }
