@@ -1,9 +1,13 @@
-import { ComingSoon } from "../coming-soon";
+import { Suspense } from "react";
+import { WithVideos } from "./with-videos";
+import { VideosScreen } from "./videos-screen";
 
 export default function Page() {
   return (
-    <ComingSoon title="סרטונים" phase="שלב 2">
-      מדביקים קישור לטיקטוק או לרילס, ומקבלים תמלול, טיפים ומקומות לאישור.
-    </ComingSoon>
+    <Suspense fallback={<div className="h-16 border-b border-line bg-surface" aria-hidden="true" />}>
+      <WithVideos>
+        <VideosScreen />
+      </WithVideos>
+    </Suspense>
   );
 }

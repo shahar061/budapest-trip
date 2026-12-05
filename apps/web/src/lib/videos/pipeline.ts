@@ -1,0 +1,143 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { VideoStatus } from "@trip/core";
+import { defaultMatcher, type PlaceMatcher } from "@/lib/places/matcher";
+import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, type DownloadedVideo } from "./download";
+import { extractFromVideo } from "./extract";
+
+export const VIDEO_BUCKET = "videos";
+
+const MSG_DOWNLOAD =
+  "לא הצלחנו להוריד את הסרטון מהקישור. שמרו את הסרטון בטלפון והעלו אותו כקובץ.";
+const MSG_TOO_LARGE = "הסרטון גדול מדי (עד 45MB). נסו סרטון קצר יותר.";
+const MSG_EXTRACT = "לא הצלחנו לנתח את הסרטון. נסו שוב בעוד רגע.";
+
+type ImportRow = {
+  id: string;
+  trip_id: string;
+  url: string | null;
+  platform: string | null;
+  storage_path: string | null;
+};
+
+/**
+ * Runs one import end to end: download (or read the upload), send to the model, match places on
+ * the map, store the result. Status changes reach the browser through Realtime. Uses the service
+ * role client: the caller must already have checked that the user belongs to the import's trip.
+ * Never throws; failures end in status "failed" with a Hebrew message.
+ */
+export async function runVideoImport(
+  admin: SupabaseClient,
+  videoId: string,
+  matcher: PlaceMatcher = defaultMatcher(),
+): Promise<void> {
+  const log = { videoId } as Record<string, unknown>;
+  const setStatus = async (status: VideoStatus, extra: Record<string, unknown> = {}) => {
+    const { error } = await admin
+      .from("video_imports")
+      .update({ status, updated_at: new Date().toISOString(), ...extra })
+      .eq("id", videoId);
+    if (error) console.error("video status update failed", { ...log, status, error: error.message });
+  };
+
+  const { data: row, error: loadError } = await admin
+    .from("video_imports")
+    .select("id, trip_id, url, platform, storage_path")
+    .eq("id", videoId)
+    .single<ImportRow>();
+  if (loadError || !row) {
+    console.error("video import not found", { ...log, error: loadError?.message });
+    return;
+  }
+  log.tripId = row.trip_id;
+  log.platform = row.platform;
+
+  try {
+    await setStatus("downloading", { error: null });
+    let video: DownloadedVideo;
+    try {
+      video = await loadVideo(admin, row);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e);
+      console.warn("video download failed", { ...log, error: message });
+      await setStatus("failed", { error: /too large/.test(message) ? MSG_TOO_LARGE : MSG_DOWNLOAD });
+      return;
+    }
+    log.bytes = video.bytes.byteLength;
+
+    await setStatus("transcribing");
+    let extraction;
+    try {
+      extraction = await extractFromVideo({ ...video, logContext: log });
+    } catch (e) {
+      console.error("video extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
+      await setStatus("failed", { error: MSG_EXTRACT });
+      return;
+    }
+
+    await setStatus("extracting", {
+      title: extraction.title,
+      language: extraction.language,
+      transcript: extraction.transcript,
+      summary: extraction.summary,
+      tips: extraction.tips,
+    });
+
+    // Retries start clean.
+    await admin.from("video_place_candidates").delete().eq("video_id", videoId);
+    const seen = new Set<string>();
+    for (const p of extraction.places.slice(0, 15)) {
+      const key = p.name.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      let match = null;
+      try {
+        match = await matcher.match({ name: p.name, areaHint: p.area_hint, category: p.category });
+      } catch (e) {
+        console.warn("place match failed", { ...log, name: p.name, error: e instanceof Error ? e.message : String(e) });
+      }
+      // One insert per place, so the list fills in live while the rest are still being matched.
+      const { error } = await admin.from("video_place_candidates").insert({
+        video_id: videoId,
+        trip_id: row.trip_id,
+        name: p.name,
+        category: p.category,
+        quote: p.quote,
+        area_hint: p.area_hint ?? null,
+        matched_name: match?.name ?? null,
+        address: match?.address ?? null,
+        lat: match?.lat ?? null,
+        lng: match?.lng ?? null,
+        match_ref: match?.ref ?? null,
+      });
+      if (error) console.error("candidate insert failed", { ...log, error: error.message });
+    }
+
+    await setStatus("ready");
+    console.info("video import ready", { ...log, places: seen.size });
+  } catch (e) {
+    console.error("video import crashed", { ...log, error: e instanceof Error ? e.message : String(e) });
+    await setStatus("failed", { error: MSG_EXTRACT });
+  } finally {
+    // Uploaded files are only needed for this one run.
+    if (row.storage_path) {
+      const { error } = await admin.storage.from(VIDEO_BUCKET).remove([row.storage_path]);
+      if (error) console.error("video file delete failed", { ...log, error: error.message });
+      else await admin.from("video_imports").update({ storage_path: null }).eq("id", videoId);
+    }
+  }
+}
+
+async function loadVideo(admin: SupabaseClient, row: ImportRow): Promise<DownloadedVideo> {
+  if (row.storage_path) {
+    const { data, error } = await admin.storage.from(VIDEO_BUCKET).download(row.storage_path);
+    if (error || !data) throw new DownloadError(`storage download: ${error?.message ?? "no data"}`);
+    if (data.size > MAX_VIDEO_BYTES) throw new DownloadError(`video too large: ${data.size} bytes`);
+    // iPhones record QuickTime; Gemini names that type "video/mov".
+    const mimeType = !data.type || data.type === "application/octet-stream" ? "video/mp4" : data.type.replace("video/quicktime", "video/mov");
+    return { bytes: new Uint8Array(await data.arrayBuffer()), mimeType, caption: null };
+  }
+  if (row.url && (row.platform === "tiktok" || row.platform === "instagram")) {
+    return downloadFromLink(row.url, row.platform);
+  }
+  throw new DownloadError("nothing to download");
+}

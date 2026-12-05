@@ -125,19 +125,113 @@ export function sortOrderBetween(before: number | undefined, after: number | und
   return (before + after) / 2;
 }
 
-/** What the LLM must return for an imported TikTok/Reels video. */
+/** What the LLM must return for an imported TikTok/Reels video. Coordinates never come from the model. */
 export const videoExtractionSchema = z.object({
+  /** Short Hebrew title for the import list. */
+  title: z.string(),
+  /** ISO 639-1 code of the spoken language. */
   language: z.string(),
+  /** Transcript in the spoken language. */
   transcript: z.string(),
+  /** Hebrew summary, 1-3 sentences. */
   summary: z.string(),
   places: z.array(
     z.object({
+      /** The place's own name as locals write it (Latin script), so the map search can find it. */
       name: z.string(),
       category: placeCategorySchema,
+      /** What the video says about it, in Hebrew. */
       quote: z.string(),
+      /** Street, district or landmark mentioned near it, if any. */
       area_hint: z.string().optional(),
     }),
   ),
+  /** Practical tips from the video, in Hebrew. */
   tips: z.array(z.string()),
 });
 export type VideoExtraction = z.infer<typeof videoExtractionSchema>;
+
+/** JSON Schema of `videoExtractionSchema`, for the model's structured-output mode. */
+export function videoExtractionJsonSchema(): Record<string, unknown> {
+  return z.toJSONSchema(videoExtractionSchema, { target: "draft-7" }) as Record<string, unknown>;
+}
+
+export const videoStatusSchema = z.enum(["queued", "downloading", "transcribing", "extracting", "ready", "failed"]);
+export type VideoStatus = z.infer<typeof videoStatusSchema>;
+
+export const VIDEO_STATUSES: Record<VideoStatus, string> = {
+  queued: "בתור",
+  downloading: "מוריד…",
+  transcribing: "מתמלל…",
+  extracting: "מזהה מקומות…",
+  ready: "מוכן",
+  failed: "נכשל",
+};
+
+export type VideoPlatform = "tiktok" | "instagram" | "upload" | "other";
+
+export const VIDEO_PLATFORMS: Record<VideoPlatform, string> = {
+  tiktok: "TikTok",
+  instagram: "Reels",
+  upload: "קובץ",
+  other: "קישור",
+};
+
+/** Which platform a pasted link belongs to, or null when it is not a TikTok or Instagram link. */
+export function detectVideoPlatform(raw: string): "tiktok" | "instagram" | null {
+  let host: string;
+  try {
+    const u = new URL(raw.trim());
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    host = u.hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  if (host === "tiktok.com" || host.endsWith(".tiktok.com")) return "tiktok";
+  if (host === "instagram.com" || host.endsWith(".instagram.com")) return "instagram";
+  return null;
+}
+
+/** Body of POST /api/videos: a pasted link, an uploaded file's storage path, or a retry. */
+export const videoImportRequestSchema = z.union([
+  z.object({ url: z.url().max(2000) }),
+  z.object({ storagePath: z.string().min(1).max(300) }),
+  z.object({ retryId: z.uuid() }),
+]);
+export type VideoImportRequest = z.infer<typeof videoImportRequestSchema>;
+
+/** A row of `video_imports` as the app reads it. */
+export type VideoImport = {
+  id: string;
+  trip_id: string;
+  url: string | null;
+  platform: VideoPlatform | null;
+  status: VideoStatus;
+  title: string | null;
+  transcript: string | null;
+  language: string | null;
+  summary: string | null;
+  tips: string[];
+  error: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A row of `video_place_candidates`. A candidate with lat/lng was found on the map. */
+export type VideoCandidate = {
+  id: string;
+  video_id: string;
+  trip_id: string;
+  name: string;
+  category: PlaceCategory;
+  quote: string | null;
+  area_hint: string | null;
+  matched_name: string | null;
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+  match_ref: string | null;
+  status: "pending" | "accepted" | "rejected";
+  place_id: string | null;
+  created_at: string;
+};
