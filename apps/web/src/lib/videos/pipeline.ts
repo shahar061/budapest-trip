@@ -28,7 +28,7 @@ type ImportRow = {
 export async function runVideoImport(
   admin: SupabaseClient,
   videoId: string,
-  matcher: PlaceMatcher = defaultMatcher(),
+  matcherOverride?: PlaceMatcher,
 ): Promise<void> {
   const log = { videoId } as Record<string, unknown>;
   const setStatus = async (status: VideoStatus, extra: Record<string, unknown> = {}) => {
@@ -51,6 +51,18 @@ export async function runVideoImport(
   log.tripId = row.trip_id;
   log.platform = row.platform;
 
+  const { data: trip, error: tripError } = await admin
+    .from("trips")
+    .select("destination, country_code, bbox")
+    .eq("id", row.trip_id)
+    .single<{ destination: string; country_code: string | null; bbox: number[] | null }>();
+  if (tripError || !trip) {
+    console.error("video import trip not found", { ...log, error: tripError?.message });
+    await setStatus("failed", { error: MSG_EXTRACT });
+    return;
+  }
+  const matcher = matcherOverride ?? defaultMatcher({ countryCode: trip.country_code, bbox: trip.bbox });
+
   try {
     await setStatus("downloading", { error: null });
     let video: DownloadedVideo;
@@ -67,7 +79,7 @@ export async function runVideoImport(
     await setStatus("transcribing");
     let extraction;
     try {
-      extraction = await extractFromVideo({ ...video, logContext: log });
+      extraction = await extractFromVideo({ ...video, destination: trip.destination, logContext: log });
     } catch (e) {
       console.error("video extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
       await setStatus("failed", { error: MSG_EXTRACT });

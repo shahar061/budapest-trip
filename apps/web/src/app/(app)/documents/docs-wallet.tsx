@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DOCUMENT_KINDS, type DocumentKind, type TripDocument } from "@trip/core";
 import { useDocuments } from "@/lib/documents/store";
 import { useTripData } from "@/lib/trip-data";
-import { budapestToday, dayLabel } from "@/lib/days";
+import { dayLabel, tripToday } from "@/lib/days";
 import { useOnline } from "@/lib/offline/use-online";
 import { KindTile, OfflineCheck, formatBytes } from "./doc-kind";
 import { UploadDialog } from "./upload-dialog";
@@ -26,15 +26,16 @@ const byDate = (a: TripDocument, b: TripDocument) =>
 /** The documents tab: the next relevant document up top, then everything grouped by kind. */
 export function DocsWallet() {
   const { docs } = useDocuments();
+  const { destination } = useTripData();
   const [uploading, setUploading] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const online = useOnline();
   const open = docs.find((d) => d.id === openId) ?? null;
 
   const next = useMemo(() => {
-    const today = budapestToday();
+    const today = tripToday(destination.timezone);
     return docs.filter((d) => !d.is_sensitive && d.relevant_on && d.relevant_on >= today).sort(byDate)[0] ?? null;
-  }, [docs]);
+  }, [docs, destination.timezone]);
 
   const groups = useMemo(
     () =>

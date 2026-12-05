@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
-import type { ItineraryItem, NewCustomItem, NewPlace, Place } from "@trip/core";
+import type { ItineraryItem, NewCustomItem, NewPlace, Place, TripDestination } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
 
 type Row = { id: string };
@@ -9,6 +9,8 @@ type Row = { id: string };
 type TripData = {
   tripId: string;
   tripName: string;
+  /** Where the trip goes: map center, timezone, currencies. */
+  destination: TripDestination;
   days: string[];
   places: Place[];
   items: ItineraryItem[];
@@ -50,6 +52,7 @@ const remove = <T extends Row>(list: T[], id: string) => list.filter((r) => r.id
 export function TripDataProvider({
   tripId,
   tripName,
+  destination,
   days,
   initialPlaces,
   initialItems,
@@ -57,6 +60,7 @@ export function TripDataProvider({
 }: {
   tripId: string;
   tripName: string;
+  destination: TripDestination;
   days: string[];
   initialPlaces: Place[];
   initialItems: ItineraryItem[];
@@ -136,6 +140,7 @@ export function TripDataProvider({
   const value: TripData = {
     tripId,
     tripName,
+    destination,
     days,
     places,
     items,

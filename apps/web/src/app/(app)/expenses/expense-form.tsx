@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   EXPENSE_CATEGORIES,
+  currencySymbol,
   newExpenseSchema,
   type Currency,
   type Expense,
@@ -11,18 +12,17 @@ import {
 } from "@trip/core";
 import { useExpenses } from "@/lib/expenses/store";
 import { useTripData } from "@/lib/trip-data";
-import { budapestToday, dayLabel } from "@/lib/days";
+import { dayLabel, tripToday } from "@/lib/days";
 import { CATEGORY_ORDER, EXPENSE_COLOR } from "./look";
 
-const CURRENCIES: { code: Currency; sign: string }[] = [
-  { code: "HUF", sign: "Ft" },
-  { code: "EUR", sign: "€" },
-  { code: "ILS", sign: "₪" },
-];
+/** The trip's local currency, euro and home currency (plus the edited row's, if it is another one). */
+function currencyChoices(local: Currency, home: Currency, current?: Currency): Currency[] {
+  return [...new Set([local, "EUR", home, ...(current ? [current] : [])])];
+}
 
-/** Today in Budapest, moved into the trip's days. */
-export function defaultDay(days: string[]): string {
-  const today = budapestToday();
+/** Today at the destination, moved into the trip's days. */
+export function defaultDay(days: string[], timeZone: string): string {
+  const today = tripToday(timeZone);
   if (days.length === 0) return today;
   if (today < days[0]) return days[0];
   if (today > days[days.length - 1]) return days[days.length - 1];
@@ -41,9 +41,9 @@ type FormState = {
   link: string;
 };
 
-function initialState(expense: Expense | null, paidBy: string, day: string): FormState {
+function initialState(expense: Expense | null, paidBy: string, day: string, currency: Currency): FormState {
   if (!expense) {
-    return { amount: "", currency: "HUF", category: "food", paidBy, spentOn: day, description: "", isShared: true, link: "" };
+    return { amount: "", currency, category: "food", paidBy, spentOn: day, description: "", isShared: true, link: "" };
   }
   return {
     amount: String(expense.amount),
@@ -78,9 +78,11 @@ export function ExpenseForm({
   footer?: React.ReactNode;
 }) {
   const { members, me, nameOf, add, update } = useExpenses();
-  const { days, items, places, placeById, itemsOfDay } = useTripData();
+  const { days, items, places, placeById, itemsOfDay, destination } = useTripData();
   const firstPayer = me ?? members[0]?.user_id ?? "";
-  const [s, setS] = useState<FormState>(() => initialState(expense, firstPayer, defaultDay(days)));
+  const [s, setS] = useState<FormState>(() =>
+    initialState(expense, firstPayer, defaultDay(days, destination.timezone), destination.localCurrency));
+  const currencies = currencyChoices(destination.localCurrency, destination.homeCurrency, expense?.currency);
   const [more, setMore] = useState(!compact);
   const [busy, setBusy] = useState(false);
   const [invalid, setInvalid] = useState(false);
@@ -140,10 +142,10 @@ export function ExpenseForm({
               invalid ? "border-[#B4441C]" : "border-teal"}`} />
         </label>
         <div role="group" aria-label="מטבע" className="flex flex-none overflow-hidden rounded-xl border border-line">
-          {CURRENCIES.map((c) => (
-            <button key={c.code} type="button" aria-pressed={s.currency === c.code} aria-label={c.code}
-              onClick={() => set("currency", c.code)} className={`w-11 ${seg(s.currency === c.code)}`}>
-              {c.sign}
+          {currencies.map((c) => (
+            <button key={c} type="button" aria-pressed={s.currency === c} aria-label={c}
+              onClick={() => set("currency", c)} className={`min-w-11 px-1.5 ${seg(s.currency === c)}`}>
+              {currencySymbol(c)}
             </button>
           ))}
         </div>

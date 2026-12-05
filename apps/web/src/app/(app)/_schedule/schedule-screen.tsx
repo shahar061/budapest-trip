@@ -11,7 +11,7 @@ import { PLACE_CATEGORIES, dayColor, sortOrderBetween, type ItineraryItem, type 
 import { AddPlaceDialog } from "@/components/add-place-dialog";
 import { PlaceSummary } from "@/components/place-card";
 import { TripMapLazy, useMapLayers } from "@/components/trip-map-lazy";
-import { budapestMinutesNow, budapestToday, dayLabel } from "@/lib/days";
+import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 import { CustomItemForm } from "./custom-item-form";
 import { SortableItemRow, formatDuration, itemTitle } from "./item-row";
@@ -23,7 +23,7 @@ const DAY_LIST = "day-list";
 export function ScheduleScreen() {
   const data = useTripData();
   const { days, tripName, places, items, itemsOfDay, placeById, updateItem, addPlaceToDay } = data;
-  const today = budapestToday();
+  const today = tripToday(data.destination.timezone);
   const [day, setDay] = useState(days.includes(today) ? today : days[0]);
   const [dragging, setDragging] = useState<{ place?: Place; item?: ItineraryItem } | null>(null);
   const desktop = useIsDesktop();
@@ -223,15 +223,15 @@ function PoolCard({ place }: { place: Place }) {
 }
 
 function MobileAgenda({ day, index, list, isToday }: { day: string; index: number; list: ItineraryItem[]; isToday: boolean }) {
-  const { placeById, updateItem, deleteItem } = useTripData();
+  const { placeById, updateItem, deleteItem, destination } = useTripData();
   const [sheet, setSheet] = useState<null | "menu" | "pool" | "custom" | "new-place">(null);
   const color = dayColor(index);
 
   const next = useMemo(() => {
     if (!isToday) return null;
-    const now = budapestMinutesNow();
+    const now = tripMinutesNow(destination.timezone);
     return list.find((i) => i.start_time && toMinutes(i.start_time) >= now) ?? null;
-  }, [isToday, list]);
+  }, [isToday, list, destination.timezone]);
 
   const nums = stopNumbers(list);
   return (
