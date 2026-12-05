@@ -11,7 +11,7 @@ export const CATEGORY_COLOR: Record<PlaceCategory, string> = {
   other: "#55627A",
 };
 
-type IconKey = PlaceCategory | Exclude<ItineraryItem["kind"], "place">;
+export type IconKey = PlaceCategory | Exclude<ItineraryItem["kind"], "place">;
 
 const PATHS: Record<IconKey, string> = {
   food: "M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8h2.5v10",
