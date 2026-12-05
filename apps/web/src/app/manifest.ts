@@ -10,7 +10,10 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     background_color: "#F3F5F8",
     theme_color: "#14213D",
-    // TODO(phase 3): add 192/512 PNG icons and a service worker for offline documents.
-    icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon" }],
+    icons: [
+      { src: "/icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icon/512", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icon/maskable", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }
