@@ -3,7 +3,8 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Currency, Expense, NewExpense, RatesToHome } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
-import { budapestToday } from "@/lib/days";
+import { tripToday } from "@/lib/days";
+import { useTripData } from "@/lib/trip-data";
 import { warmPages } from "@/lib/offline/docs-cache";
 import { useOnline } from "@/lib/offline/use-online";
 import type { Member } from "@/lib/trip";
@@ -45,7 +46,8 @@ function upsert(list: Expense[], row: Expense): Expense[] {
   return next;
 }
 
-const RATES_KEY = "trip-rates-v1";
+/** Rates per home currency and day: `${home}|${day}`. */
+const RATES_KEY = "trip-rates-v2";
 const queueKey = (tripId: string) => `trip-expense-queue-v1:${tripId}`;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -127,6 +129,8 @@ export function ExpensesProvider({
 }) {
   const supabase = useMemo(() => createClient(), []);
   const online = useOnline();
+  const { destination } = useTripData();
+  const { timezone, homeCurrency, localCurrency } = destination;
   const [expenses, setExpenses] = useState(() => initialExpenses.map(normalize));
   const queue = useSyncExternalStore(subscribeQueue, () => getQueue(tripId), () => EMPTY);
   const [members, setMembers] = useState(initialMembers);
@@ -198,21 +202,30 @@ export function ExpensesProvider({
     })();
   }, [online, queue, supabase, saveQueue, fail, warmSoon]);
 
-  /** ILS per unit of `currency` on `date`. Falls back to the newest rate this device saw when offline. */
+  /**
+   * Home-currency units per unit of `currency` on `date`. Falls back to the newest rate this device
+   * saw for the same home currency when offline.
+   */
   const rateOf = useCallback(async (currency: Currency, date: string): Promise<number | null> => {
-    if (currency === "ILS") return 1;
-    const today = budapestToday();
+    if (currency === homeCurrency) return 1;
+    const today = tripToday(timezone);
     const day = date > today ? today : date;
+    const key = `${homeCurrency}|${day}`;
     const book = readJson<RateBook>(RATES_KEY, {});
-    if (book[day]) return book[day].rates[currency];
-    const fresh = navigator.onLine ? await ratesFor(day).catch(() => null) : null;
+    const known = book[key]?.rates[currency];
+    if (known) return known;
+    const wanted = [...new Set([localCurrency, "EUR", currency])];
+    const fresh = navigator.onLine ? await ratesFor(day, homeCurrency, wanted).catch(() => null) : null;
     if (fresh) {
-      writeJson(RATES_KEY, { ...book, [day]: fresh });
-      return fresh.rates[currency];
+      writeJson(RATES_KEY, { ...book, [key]: { ...fresh, rates: { ...book[key]?.rates, ...fresh.rates } } });
+      if (fresh.rates[currency]) return fresh.rates[currency];
     }
-    const newest = Object.keys(book).sort().pop();
+    const newest = Object.keys(book)
+      .filter((k) => k.startsWith(`${homeCurrency}|`) && book[k].rates[currency])
+      .sort()
+      .pop();
     return newest ? book[newest].rates[currency] : null;
-  }, []);
+  }, [homeCurrency, localCurrency, timezone]);
 
   const nameOf = useCallback((userId: string) => {
     const m = members.find((x) => x.user_id === userId);

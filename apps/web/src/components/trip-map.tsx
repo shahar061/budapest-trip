@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import maplibregl, { type GeoJSONSource, type LngLatLike } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection } from "geojson";
+import type { TripDestination } from "@trip/core";
+import { useTripData } from "@/lib/trip-data";
 
 export type MapStop = { id: string; n: number; name: string; lat: number; lng: number };
 export type MapDay = { day: string; color: string; stops: MapStop[] };
@@ -23,7 +25,18 @@ export type TripMapProps = {
 };
 
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";
-const BUDAPEST: LngLatLike = [19.0402, 47.4979];
+
+/**
+ * Where the map opens: the destination's center at street level, or its whole box when the
+ * destination is a region or country rather than a city (box wider than about 50 km).
+ */
+function initialView(d: TripDestination): { center: LngLatLike; zoom: number } | { bounds: [number, number, number, number] } {
+  if (d.bbox) {
+    const [w, s, e, n] = d.bbox;
+    if (e - w > 0.6 || n - s > 0.45) return { bounds: d.bbox };
+  }
+  return { center: [d.lng, d.lat], zoom: 12.5 };
+}
 
 type FC = FeatureCollection;
 
@@ -65,6 +78,7 @@ export default function TripMap({ days = [], pool = [], pick, fitKey, className 
   const map = useRef<maplibregl.Map | null>(null);
   const ready = useRef(false);
   const marker = useRef<maplibregl.Marker | null>(null);
+  const { destination } = useTripData();
   const latest = useRef({ days, pool, pick });
   // Keep the latest props for map event handlers, which are registered once.
   useEffect(() => {
@@ -77,8 +91,7 @@ export default function TripMap({ days = [], pool = [], pick, fitKey, className 
     const m = new maplibregl.Map({
       container: el.current,
       style: STYLE,
-      center: pick?.value ? [pick.value.lng, pick.value.lat] : BUDAPEST,
-      zoom: 12.5,
+      ...(pick?.value ? { center: [pick.value.lng, pick.value.lat] as LngLatLike, zoom: 12.5 } : initialView(destination)),
       attributionControl: { compact: true },
     });
     map.current = m;

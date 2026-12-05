@@ -1,19 +1,34 @@
 import type { Currency } from "./schemas";
 
-const SYMBOL: Record<Currency, string> = { HUF: "Ft", EUR: "€", ILS: "₪" };
-
 /** Converts using a rate stored with the expense: 1 unit of `from` = `rate` units of home currency. */
 export function toHome(amount: number, rateToHome: number): number {
   return Math.round(amount * rateToHome * 100) / 100;
 }
 
+const formatters = new Map<string, Intl.NumberFormat>();
+
+function formatter(currency: Currency): Intl.NumberFormat {
+  let f = formatters.get(currency);
+  if (!f) {
+    // The currency's own minor units (0 for HUF/JPY, 2 for most), without trailing zeros.
+    f = new Intl.NumberFormat("he-IL", {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: 0,
+    });
+    formatters.set(currency, f);
+  }
+  return f;
+}
+
 export function formatMoney(amount: number, currency: Currency): string {
-  const digits = currency === "HUF" ? 0 : 2;
-  const n = new Intl.NumberFormat("he-IL", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: digits,
-  }).format(amount);
-  return currency === "HUF" ? `${n} ${SYMBOL.HUF}` : `${SYMBOL[currency]}${n}`;
+  return formatter(currency).format(amount);
+}
+
+/** The short sign of a currency: "Ft", "€", "₪", "¥". */
+export function currencySymbol(currency: Currency): string {
+  return formatter(currency).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
 }
 
 type SplitRow = { amount: number; rate_to_home: number; paid_by: string; is_shared: boolean };

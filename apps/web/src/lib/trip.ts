@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { Expense, ItineraryItem, Place, TripDocument } from "@trip/core";
+import type { Expense, ItineraryItem, Place, TripDestination, TripDocument } from "@trip/core";
 
 export { tripDays, dayLabel } from "@/lib/days";
 
@@ -9,14 +9,40 @@ export type Trip = {
   name: string;
   start_date: string;
   end_date: string;
+  destination: string;
+  country_code: string | null;
+  lat: number | null;
+  lng: number | null;
+  bbox: number[] | null;
+  timezone: string;
+  local_currency: string;
+  home_currency: string;
 };
+
+const TRIP_COLUMNS =
+  "id, name, start_date, end_date, destination, country_code, lat, lng, bbox, timezone, local_currency, home_currency";
+
+/** The trip row in the shape client components get. */
+export function tripDestination(trip: Trip): TripDestination {
+  const bbox = trip.bbox?.length === 4 ? (trip.bbox as [number, number, number, number]) : null;
+  return {
+    destination: trip.destination,
+    countryCode: trip.country_code ?? "",
+    lat: trip.lat ?? 0,
+    lng: trip.lng ?? 0,
+    bbox,
+    timezone: trip.timezone,
+    localCurrency: trip.local_currency,
+    homeCurrency: trip.home_currency,
+  };
+}
 
 /** The signed-in user's trip (the most recent one they belong to), or null. */
 export const getCurrentTrip = cache(async (): Promise<Trip | null> => {
   const supabase = await createClient();
   const { data } = await supabase
     .from("trips")
-    .select("id, name, start_date, end_date")
+    .select(TRIP_COLUMNS)
     .order("start_date", { ascending: false })
     .limit(1)
     .maybeSingle();

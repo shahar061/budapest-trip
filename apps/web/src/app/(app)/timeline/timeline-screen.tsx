@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { dayColor } from "@trip/core";
 import { CategoryIcon, ItemBadge, TRANSIT_ICON, WALK_ICON, itemLook } from "@/components/category-icon";
-import { budapestMinutesNow, budapestToday, dayLabel } from "@/lib/days";
+import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
 import {
   assignLanes, buildTimeline, fmtClock, fmtLeg, formatDuration, hourRange, itemTitle, legBetween,
   type Leg, type TimelineDay, type TimelineEntry,
@@ -13,9 +13,9 @@ import { useTripData } from "@/lib/trip-data";
 
 /** Read-only view of the whole trip. Desktop: hours across, days stacked. Phone: a vertical agenda. */
 export function TimelineScreen() {
-  const { days, tripName, items, placeById } = useTripData();
+  const { days, tripName, items, placeById, destination } = useTripData();
   const timeline = useMemo(() => buildTimeline(days, items, placeById), [days, items, placeById]);
-  const now = useBudapestNow();
+  const now = useTripNow(destination.timezone);
 
   return (
     <>
@@ -46,15 +46,15 @@ export function TimelineScreen() {
   );
 }
 
-/** Today's date and the minute in Budapest, updated every minute; null until mounted (no hydration mismatch). */
-function useBudapestNow(): { day: string; minutes: number } | null {
+/** Today's date and the minute at the destination, updated every minute; null until mounted (no hydration mismatch). */
+function useTripNow(timeZone: string): { day: string; minutes: number } | null {
   const [now, setNow] = useState<{ day: string; minutes: number } | null>(null);
   useEffect(() => {
-    const tick = () => setNow({ day: budapestToday(), minutes: budapestMinutesNow() });
+    const tick = () => setNow({ day: tripToday(timeZone), minutes: tripMinutesNow(timeZone) });
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
-  }, []);
+  }, [timeZone]);
   return now;
 }
 

@@ -9,20 +9,23 @@ const DEFAULT_MODEL = "google/gemini-3.1-flash-lite";
 
 export class ExtractionError extends Error {}
 
-const SYSTEM_PROMPT = `You watch short travel videos (TikTok / Instagram Reels) about Budapest for an Israeli couple planning a trip, and return JSON only.
+/** The instructions for one trip. `destination` is the trip's own name for where it goes ("Budapest", "Tokyo"). */
+function systemPrompt(destination: string): string {
+  return `You watch short travel videos (TikTok / Instagram Reels) about ${destination} for Israeli travellers planning a trip there, and return JSON only.
 
 Rules:
 - "title": a short Hebrew title for the video (max ~60 characters).
 - "language": ISO 639-1 code of the main spoken language ("und" if nobody speaks).
 - "transcript": what is said, in the spoken language. If nobody speaks, transcribe the on-screen text instead. Empty string if neither exists.
 - "summary": 1-3 Hebrew sentences on what the video recommends.
-- "places": every specific, named place the video recommends or shows by name (restaurant, bath, bar, market, sight, shop). Skip generic things ("a bakery", "the river") and places outside Budapest.
-  - "name": the place's own name as written locally (usually Hungarian or English, Latin script), exactly enough to search a map. Use on-screen text, captions and signage to get the spelling right.
+- "places": every specific, named place the video recommends or shows by name (restaurant, bath, bar, market, sight, shop). Skip generic things ("a bakery", "the river") and places outside ${destination}.
+  - "name": the place's own name as written locally (the local language or English, in the script used on local signs and maps), exactly enough to search a map. Use on-screen text, captions and signage to get the spelling right.
   - "category": one of ${Object.keys(PLACE_CATEGORIES).join(", ")}.
   - "quote": what the video says about it, translated to Hebrew, short.
   - "area_hint": the street, district or nearby landmark if the video mentions or shows one; omit otherwise.
 - "tips": practical tips from the video in Hebrew (booking, timing, prices, what to order). Empty array if none.
 - Never invent places, addresses or coordinates. Only what is in the video, its caption or its on-screen text.`;
+}
 
 const jsonSchema = videoExtractionJsonSchema();
 
@@ -36,6 +39,7 @@ export async function extractFromVideo(input: {
   bytes: Uint8Array;
   mimeType: string;
   caption: string | null;
+  destination: string;
   logContext: Record<string, unknown>;
 }): Promise<VideoExtraction> {
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -52,12 +56,12 @@ export async function extractFromVideo(input: {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
-      "X-Title": "Budapest trip planner",
+      "X-Title": "Trip planner",
     },
     body: JSON.stringify({
       model,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt(input.destination) },
         {
           role: "user",
           content: [

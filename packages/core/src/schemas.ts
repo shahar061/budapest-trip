@@ -18,8 +18,23 @@ export const placeCategorySchema = z.enum(
 export const placeSourceSchema = z.enum(["manual", "video", "suggestion"]);
 export type PlaceSource = z.infer<typeof placeSourceSchema>;
 
-export const currencySchema = z.enum(["HUF", "EUR", "ILS"]);
-export type Currency = z.infer<typeof currencySchema>;
+/** An ISO 4217 code ("HUF", "EUR", "JPY"). Which ones a trip uses comes from the trip row. */
+export const currencySchema = z.string().regex(/^[A-Z]{3}$/);
+export type Currency = string;
+
+/** Where a trip goes: everything the app used to assume about Budapest. */
+export const tripDestinationSchema = z.object({
+  destination: z.string().trim().min(1).max(120),
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  /** west, south, east, north */
+  bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).nullable(),
+  timezone: z.string().min(1).max(64),
+  localCurrency: currencySchema,
+  homeCurrency: currencySchema,
+});
+export type TripDestination = z.infer<typeof tripDestinationSchema>;
 
 export const itemKindSchema = z.enum(["place", "flight", "lodging", "transport", "note"]);
 export type ItemKind = z.infer<typeof itemKindSchema>;
@@ -288,9 +303,6 @@ export const EXPENSE_CATEGORIES: Record<ExpenseCategory, string> = {
   lodging: "לינה",
   other: "אחר",
 };
-
-/** The currency totals and balances are shown in (the trip's home currency). */
-export const HOME_CURRENCY: Currency = "ILS";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 

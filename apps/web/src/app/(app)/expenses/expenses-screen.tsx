@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { EXPENSE_CATEGORIES, HOME_CURRENCY, formatMoney, settle, toHome } from "@trip/core";
+import { EXPENSE_CATEGORIES, currencySymbol, formatMoney, settle, toHome } from "@trip/core";
 import { useExpenses, type LedgerExpense } from "@/lib/expenses/store";
 import { useTripData } from "@/lib/trip-data";
-import { budapestToday, dayLabel } from "@/lib/days";
+import { dayLabel, tripToday } from "@/lib/days";
 import { useOnline } from "@/lib/offline/use-online";
 import { ExpenseForm } from "./expense-form";
 import { CATEGORY_ORDER, EXPENSE_COLOR, ExpenseBadge, PAYER_TINT } from "./look";
 
 const home = (e: LedgerExpense) => toHome(e.amount, e.rate_to_home);
-const homeMoney = (n: number) => formatMoney(Math.round(n), HOME_CURRENCY);
+/** Formats an amount in the trip's home currency, rounded to whole units. */
+function useHomeMoney(): { homeCurrency: string; homeMoney: (n: number) => string } {
+  const { homeCurrency } = useTripData().destination;
+  return { homeCurrency, homeMoney: (n: number) => formatMoney(Math.round(n), homeCurrency) };
+}
 const sumHome = (list: LedgerExpense[]) => list.reduce((s, e) => s + home(e), 0);
 
 function dayTitle(iso: string, today: string): string {
@@ -25,11 +29,12 @@ function dayTitle(iso: string, today: string): string {
 /** The expenses tab: running total, quick add, and a ledger grouped by day (newest first). */
 export function ExpensesScreen() {
   const { expenses } = useExpenses();
-  const { days } = useTripData();
+  const { days, destination } = useTripData();
+  const { homeMoney } = useHomeMoney();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
   const editing = expenses.find((e) => e.id === editId) ?? null;
-  const today = budapestToday();
+  const today = tripToday(destination.timezone);
 
   const groups = useMemo(() => {
     const byDay = new Map<string, LedgerExpense[]>();
@@ -96,6 +101,7 @@ export function ExpensesScreen() {
 function ExpenseRow({ expense: e, onOpen }: { expense: LedgerExpense; onOpen: () => void }) {
   const { members, nameOf } = useExpenses();
   const { items, placeById } = useTripData();
+  const { homeCurrency, homeMoney } = useHomeMoney();
   const linked = e.itinerary_item_id
     ? (() => {
         const it = items.find((i) => i.id === e.itinerary_item_id);
@@ -120,7 +126,7 @@ function ExpenseRow({ expense: e, onOpen }: { expense: LedgerExpense; onOpen: ()
       </span>
       <span className="flex-none text-end tabular-nums">
         <span className="block font-bold">{formatMoney(e.amount, e.currency)}</span>
-        {e.currency !== HOME_CURRENCY && <span className="block text-xs text-muted">≈ {homeMoney(home(e))}</span>}
+        {e.currency !== homeCurrency && <span className="block text-xs text-muted">≈ {homeMoney(home(e))}</span>}
       </span>
     </button>
   );
@@ -143,6 +149,7 @@ const sheet =
 function EditSheet({ expense, onClose }: { expense: LedgerExpense | null; onClose: () => void }) {
   const ref = useDialog(!!expense);
   const { remove } = useExpenses();
+  const { homeCurrency } = useHomeMoney();
   const online = useOnline();
   const [confirm, setConfirm] = useState(false);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -162,9 +169,9 @@ function EditSheet({ expense, onClose }: { expense: LedgerExpense | null; onClos
             <button type="button" onClick={onClose} aria-label="סגירה" className="flex size-11 items-center justify-center rounded-xl text-muted">✕</button>
           </div>
           {!canChange && <p className="rounded-xl bg-sun-tint px-3 py-2 text-sm text-sun-ink">עריכה ומחיקה זמינות רק עם חיבור.</p>}
-          {expense.currency !== HOME_CURRENCY && (
+          {expense.currency !== homeCurrency && (
             <p className="text-xs text-muted">
-              שער שנשמר: 1 {expense.currency} = {expense.rate_to_home.toLocaleString("he-IL", { maximumFractionDigits: 4 })} ₪
+              שער שנשמר: 1 {expense.currency} = {expense.rate_to_home.toLocaleString("he-IL", { maximumFractionDigits: 4 })} {currencySymbol(homeCurrency)}
             </p>
           )}
           <fieldset disabled={!canChange} className="contents">
@@ -193,6 +200,7 @@ function EditSheet({ expense, onClose }: { expense: LedgerExpense | null; onClos
 function SummarySheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useDialog(open);
   const { expenses, members, me, nameOf, setMyName } = useExpenses();
+  const { homeMoney } = useHomeMoney();
   const online = useOnline();
   const myName = members.find((m) => m.user_id === me)?.display_name ?? "";
   const [name, setName] = useState(myName);

@@ -20,10 +20,11 @@ export interface PlaceMatcher {
 
 // Nominatim (OpenStreetMap) ---------------------------------------------------
 
-/** Budapest's bounding box: west, north, east, south. */
-const BUDAPEST_VIEWBOX = "18.92,47.62,19.34,47.35";
+/** Where to look: the trip's country and box (west, south, east, north). Both optional. */
+export type SearchArea = { countryCode?: string | null; bbox?: number[] | null };
+
 /** Nominatim's usage policy: an identifying User-Agent and at most one request a second. */
-const USER_AGENT = "budapest-trip-planner/1.0 (personal trip app; +https://budapest-trip-three.vercel.app)";
+const USER_AGENT = "trip-planner/1.0 (personal trip app; +https://budapest-trip-three.vercel.app)";
 const MIN_INTERVAL_MS = 1100;
 
 type NominatimResult = {
@@ -56,6 +57,8 @@ function shortAddress(r: NominatimResult): string | null {
 }
 
 export class NominatimMatcher implements PlaceMatcher {
+  constructor(private readonly area: SearchArea = {}) {}
+
   private async search(q: string): Promise<NominatimResult | null> {
     await waitForSlot();
     const url = new URL("https://nominatim.openstreetmap.org/search");
@@ -63,9 +66,14 @@ export class NominatimMatcher implements PlaceMatcher {
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("addressdetails", "1");
     url.searchParams.set("limit", "1");
-    url.searchParams.set("countrycodes", "hu");
-    url.searchParams.set("viewbox", BUDAPEST_VIEWBOX);
-    url.searchParams.set("bounded", "1");
+    const { countryCode, bbox } = this.area;
+    if (countryCode) url.searchParams.set("countrycodes", countryCode.toLowerCase());
+    if (bbox?.length === 4) {
+      // Only results inside the trip's box: a place with the same name elsewhere is a wrong match.
+      const [w, s, e, n] = bbox;
+      url.searchParams.set("viewbox", `${w},${n},${e},${s}`);
+      url.searchParams.set("bounded", "1");
+    }
     url.searchParams.set("accept-language", "en");
     const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(15_000) });
     if (!res.ok) throw new Error(`nominatim HTTP ${res.status}`);
@@ -92,6 +100,6 @@ export class NominatimMatcher implements PlaceMatcher {
   }
 }
 
-export function defaultMatcher(): PlaceMatcher {
-  return new NominatimMatcher();
+export function defaultMatcher(area: SearchArea = {}): PlaceMatcher {
+  return new NominatimMatcher(area);
 }
