@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PLACE_CATEGORIES, PLACE_SOURCES, dayColor, type PlaceCategory, type PlaceSource } from "@trip/core";
 import { AddPlaceDialog } from "@/components/add-place-dialog";
@@ -36,9 +37,18 @@ export function PoolScreen() {
       <header className="flex flex-col gap-3 border-b border-line bg-surface px-4 py-3 md:px-5">
         <div className="flex items-center justify-between gap-3">
           <h1 className="font-display text-xl font-bold">מאגר מקומות <span className="text-sm font-normal text-muted">({places.length})</span></h1>
-          <button type="button" onClick={() => setAdding(true)} className="h-10 rounded-xl bg-teal px-4 text-sm font-bold text-white">
-            + הוספת מקום
-          </button>
+          <div className="flex gap-2">
+            {/* Phones get the simplified import screen; desktop has the full video inbox in the rail. */}
+            <Link href="/pool/import" className="flex h-10 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:hidden">
+              ייבוא מסרטון
+            </Link>
+            <Link href="/videos" className="hidden h-10 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:flex">
+              ייבוא מסרטון
+            </Link>
+            <button type="button" onClick={() => setAdding(true)} className="h-10 rounded-xl bg-teal px-4 text-sm font-bold text-white">
+              + הוספת מקום
+            </button>
+          </div>
         </div>
         <div role="group" aria-label="סינון לפי קטגוריה" className="flex gap-1.5 overflow-x-auto">
           <button type="button" aria-pressed={!category} onClick={() => setCategory(null)} className={chip(!category)}>הכול</button>

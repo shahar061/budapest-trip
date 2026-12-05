@@ -1,0 +1,98 @@
+import { PLACE_CATEGORIES, videoExtractionJsonSchema, videoExtractionSchema, type VideoExtraction } from "@trip/core";
+
+/**
+ * Gemini Flash-Lite takes video with its sound track in one request, so there is no separate
+ * transcription step. Checked against OpenRouter's model list: input modalities include "video";
+ * about $0.25 per million input tokens, so a one-minute clip costs well under a cent.
+ */
+const DEFAULT_MODEL = "google/gemini-3.1-flash-lite";
+
+export class ExtractionError extends Error {}
+
+const SYSTEM_PROMPT = `You watch short travel videos (TikTok / Instagram Reels) about Budapest for an Israeli couple planning a trip, and return JSON only.
+
+Rules:
+- "title": a short Hebrew title for the video (max ~60 characters).
+- "language": ISO 639-1 code of the main spoken language ("und" if nobody speaks).
+- "transcript": what is said, in the spoken language. If nobody speaks, transcribe the on-screen text instead. Empty string if neither exists.
+- "summary": 1-3 Hebrew sentences on what the video recommends.
+- "places": every specific, named place the video recommends or shows by name (restaurant, bath, bar, market, sight, shop). Skip generic things ("a bakery", "the river") and places outside Budapest.
+  - "name": the place's own name as written locally (usually Hungarian or English, Latin script), exactly enough to search a map. Use on-screen text, captions and signage to get the spelling right.
+  - "category": one of ${Object.keys(PLACE_CATEGORIES).join(", ")}.
+  - "quote": what the video says about it, translated to Hebrew, short.
+  - "area_hint": the street, district or nearby landmark if the video mentions or shows one; omit otherwise.
+- "tips": practical tips from the video in Hebrew (booking, timing, prices, what to order). Empty array if none.
+- Never invent places, addresses or coordinates. Only what is in the video, its caption or its on-screen text.`;
+
+const jsonSchema = videoExtractionJsonSchema();
+
+type ChatResponse = {
+  choices?: { message?: { content?: string | null } }[];
+  usage?: { prompt_tokens?: number; completion_tokens?: number; cost?: number };
+  error?: { message?: string; code?: number | string };
+};
+
+export async function extractFromVideo(input: {
+  bytes: Uint8Array;
+  mimeType: string;
+  caption: string | null;
+  logContext: Record<string, unknown>;
+}): Promise<VideoExtraction> {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) throw new ExtractionError("OPENROUTER_API_KEY is not set");
+  const model = process.env.OPENROUTER_VIDEO_MODEL || DEFAULT_MODEL;
+
+  const dataUrl = `data:${input.mimeType};base64,${Buffer.from(input.bytes).toString("base64")}`;
+  const userText = input.caption
+    ? `The post's caption, for spelling and context:\n"""${input.caption.slice(0, 2000)}"""`
+    : "The post has no caption.";
+
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "X-Title": "Budapest trip planner",
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: userText },
+            { type: "video_url", video_url: { url: dataUrl } },
+          ],
+        },
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "video_extraction", strict: true, schema: jsonSchema },
+      },
+      temperature: 0.2,
+      max_tokens: 8000,
+      usage: { include: true },
+    }),
+    signal: AbortSignal.timeout(180_000),
+  });
+
+  const body = (await res.json().catch(() => ({}))) as ChatResponse;
+  if (!res.ok || body.error) {
+    throw new ExtractionError(`openrouter ${res.status}: ${body.error?.message ?? "no body"}`);
+  }
+  console.info("video extraction usage", { ...input.logContext, model, usage: body.usage });
+
+  const text = body.choices?.[0]?.message?.content ?? "";
+  // Some providers wrap JSON in a code fence even in JSON mode.
+  const json = text.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new ExtractionError(`model returned non-JSON (${text.slice(0, 120)})`);
+  }
+  const parsed = videoExtractionSchema.safeParse(raw);
+  if (!parsed.success) throw new ExtractionError(`model JSON failed validation: ${parsed.error.message.slice(0, 300)}`);
+  return parsed.data;
+}
