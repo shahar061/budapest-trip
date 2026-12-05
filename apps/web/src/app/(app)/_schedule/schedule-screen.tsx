@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter,
   useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent,
@@ -91,6 +92,10 @@ export function ScheduleScreen() {
         <div role="tablist" aria-label="ימי הטיול" className="flex gap-1.5 overflow-x-auto">
           {days.map((d, i) => <DayTab key={d} day={d} index={i} selected={d === day} onSelect={() => setDay(d)} />)}
         </div>
+        {/* The phone tab bar has no room for the timeline, so it is reached from here. */}
+        <Link href="/timeline" className="ms-auto flex h-9 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:hidden">
+          ציר זמן
+        </Link>
       </header>
 
       {/* Desktop: day list | map | pool panel. Only one layout is mounted so sortable ids stay unique. */}

@@ -3,19 +3,11 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ITEM_KINDS, PLACE_CATEGORIES, type ItineraryItem, type Place } from "@trip/core";
+import { formatDuration, itemTitle } from "@/lib/timeline";
+
+export { formatDuration, itemTitle };
 
 const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240];
-
-export function formatDuration(min: number): string {
-  if (min < 60) return `${min} דק׳`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m ? `${h}:${String(m).padStart(2, "0")} ש׳` : `${h} ש׳`;
-}
-
-export function itemTitle(item: ItineraryItem, place: Place | undefined): string {
-  return place?.name ?? item.title ?? "מקום שנמחק";
-}
 
 export function itemSubtitle(item: ItineraryItem, place: Place | undefined): string {
   if (item.kind === "place") return place ? PLACE_CATEGORIES[place.category] : "";

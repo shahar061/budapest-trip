@@ -2,7 +2,7 @@
  * Offline support for the trip planner. Hand-written, no build step.
  *
  * - Pages (HTML navigations): network first; each good response is stored, and served when the
- *   network is down. The app's client warms "/", "/pool" and "/documents" (see components/pwa.tsx),
+ *   network is down. The app's client warms the read-only views (OFFLINE_PAGES in lib/offline/docs-cache.ts),
  *   together with the scripts and styles those pages load.
  * - /_next/static/*: cache first (file names are content hashed).
  * - /offline-docs/<id>: documents marked "available offline", stored by the page itself

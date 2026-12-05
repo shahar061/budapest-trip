@@ -28,3 +28,40 @@ body {
   outline: 2px solid var(--color-teal);
   outline-offset: 2px;
 }
+
+/* Print / PDF export (the /print route). */
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+.print-exact {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    max-width: none;
+    padding: 0;
+  }
+  .paper {
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .print-item {
+    break-inside: avoid;
+  }
+  .print-keep {
+    break-after: avoid;
+  }
+}
