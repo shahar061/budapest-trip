@@ -51,4 +51,4 @@ export function warmPages(paths: string[]): void {
 }
 
 /** The read-only views kept available offline. */
-export const OFFLINE_PAGES = ["/", "/pool", "/documents"];
+export const OFFLINE_PAGES = ["/", "/pool", "/documents", "/timeline", "/print"];
