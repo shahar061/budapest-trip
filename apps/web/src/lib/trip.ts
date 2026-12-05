@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Expense, ItineraryItem, Place, TripDestination, TripDocument } from "@trip/core";
 
@@ -37,22 +38,43 @@ export function tripDestination(trip: Trip): TripDestination {
   };
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function loadFailed(what: string, error: { message: string }, tripId?: string): never {
+  console.error(`${what} failed`, { tripId, error: error.message });
+  throw new Error(`${what} failed: ${error.message}`);
+}
+
 /**
- * The signed-in user's trip (the most recent one they belong to), or null when they have none.
- * Throws on a query error, so an outage shows the error page instead of sending people to /setup.
+ * One trip, read with the user's own client, so RLS hides trips they are not a member of.
+ * Null when it does not exist or is not theirs. Throws on a query error, so an outage shows the
+ * error page instead of a false "not found".
  */
-export const getCurrentTrip = cache(async (): Promise<Trip | null> => {
+export const findTrip = cache(async (tripId: string): Promise<Trip | null> => {
+  if (!UUID_RE.test(tripId)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("trips").select(TRIP_COLUMNS).eq("id", tripId).maybeSingle();
+  if (error) loadFailed("load trip", error, tripId);
+  return data;
+});
+
+/** The trip a /t/[tripId] page shows. Not found, or not a member: the 404 page. */
+export async function getTrip(tripId: string): Promise<Trip> {
+  const trip = await findTrip(tripId);
+  if (!trip) notFound();
+  return trip;
+}
+
+export type TripSummary = Pick<Trip, "id" | "name" | "destination" | "start_date" | "end_date">;
+
+/** Every trip the signed-in user belongs to, latest start first. Throws on a query error. */
+export const listTrips = cache(async (): Promise<TripSummary[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("trips")
-    .select(TRIP_COLUMNS)
-    .order("start_date", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) {
-    console.error("load trip failed", { error: error.message });
-    throw new Error(`load trip failed: ${error.message}`);
-  }
+    .select("id, name, destination, start_date, end_date")
+    .order("start_date", { ascending: false });
+  if (error) loadFailed("list trips", error);
   return data;
 });
 

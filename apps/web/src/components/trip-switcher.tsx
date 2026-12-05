@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { tripDateRange } from "@/lib/days";
+import { createClient } from "@/lib/supabase/client";
+import { tripPath } from "@/lib/trip-path";
+import { useTripId } from "@/lib/use-trip-path";
+
+type TripRow = { id: string; name: string; destination: string; start_date: string; end_date: string };
+
+/**
+ * Opens a short list of the user's trips, to jump between them, plus "new trip".
+ * The list is read on first open with the browser client (RLS shows only the user's trips).
+ * `variant="rail"` is the suitcase badge atop the desktop rail; `"title"` wraps the trip name in a header.
+ */
+export function TripSwitcher({ name = "", variant }: { name?: string; variant: "rail" | "title" }) {
+  const current = useTripId();
+  const [open, setOpen] = useState(false);
+  const [trips, setTrips] = useState<TripRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open || trips) return;
+    let live = true;
+    createClient()
+      .from("trips")
+      .select("id, name, destination, start_date, end_date")
+      .order("start_date", { ascending: false })
+      .then(({ data, error }) => {
+        if (!live) return;
+        if (error) {
+          console.error("list trips failed", { error: error.message });
+          setFailed(true);
+        } else {
+          setFailed(false);
+          setTrips(data ?? []);
+        }
+      });
+    return () => {
+      live = false;
+    };
+  }, [open, trips]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const rail = variant === "rail";
+  return (
+    <div ref={box} className="relative">
+      <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
+        aria-label={rail ? "החלפת טיול" : undefined}
+        className={rail
+          ? "flex size-10 items-center justify-center rounded-xl bg-sun font-display text-lg font-bold text-ink hover:brightness-95"
+          : "flex items-center gap-1 rounded-lg text-start hover:text-teal"}>
+        {rail ? (
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16" />
+          </svg>
+        ) : name}
+        {!rail && (
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-muted">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        )}
+      </button>
+      {open && (
+        <div className={`absolute z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 font-sans text-base font-normal text-ink shadow-lg ${
+          rail ? "start-full top-0 ms-2 mt-0" : "start-0 top-full"}`}>
+          <p className="px-3 pb-1 pt-1.5 text-xs font-medium text-muted">הטיולים שלי</p>
+          {failed && <p className="px-3 py-2 text-sm text-muted">אין חיבור. נסו שוב מאוחר יותר.</p>}
+          {!trips && !failed && <p className="px-3 py-2 text-sm text-muted">טוען…</p>}
+          <ul>
+            {trips?.map((t) => (
+              <li key={t.id}>
+                <Link href={tripPath(t.id)} onClick={() => setOpen(false)}
+                  aria-current={t.id === current ? "page" : undefined}
+                  className={`flex flex-col rounded-xl px-3 py-2 hover:bg-ground ${t.id === current ? "bg-teal-tint" : ""}`}>
+                  <span className="font-bold">{t.name}</span>
+                  <span className="text-xs text-muted tabular-nums">{t.destination} · {tripDateRange(t.start_date, t.end_date)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/setup" onClick={() => setOpen(false)}
+            className="mt-1 flex h-10 items-center justify-center rounded-xl border border-teal text-sm font-bold text-teal">
+            + טיול חדש
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

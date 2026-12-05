@@ -85,5 +85,5 @@ export async function createTrip(_prev: SetupState, formData: FormData): Promise
     const { error: inviteError } = await supabase.rpc("invite_to_trip", { p_trip: tripId, p_email: partner });
     if (inviteError) console.error("invite failed", { tripId, error: inviteError.message });
   }
-  redirect("/");
+  redirect(`/t/${tripId}`);
 }

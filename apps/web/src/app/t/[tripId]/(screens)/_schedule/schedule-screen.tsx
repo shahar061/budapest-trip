@@ -1,0 +1,338 @@
+"use client";
+
+import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { useTripHref } from "@/lib/use-trip-path";
+import {
+  DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter,
+  useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent,
+} from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { PLACE_CATEGORIES, dayColor, sortOrderBetween, type ItineraryItem, type Place, type PlaceCategory } from "@trip/core";
+import { TripSwitcher } from "@/components/trip-switcher";
+import { AddPlaceDialog } from "@/components/add-place-dialog";
+import { PlaceSummary } from "@/components/place-card";
+import { TripMapLazy, useMapLayers } from "@/components/trip-map-lazy";
+import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
+import { useTripData } from "@/lib/trip-data";
+import { CustomItemForm } from "./custom-item-form";
+import { SortableItemRow, formatDuration, itemTitle } from "./item-row";
+
+const POOL_PREFIX = "pool:";
+const TAB_PREFIX = "tab:";
+const DAY_LIST = "day-list";
+
+export function ScheduleScreen() {
+  const href = useTripHref();
+  const data = useTripData();
+  const { days, tripName, places, items, itemsOfDay, placeById, updateItem, addPlaceToDay } = data;
+  const today = tripToday(data.destination.timezone);
+  const [day, setDay] = useState(days.includes(today) ? today : days[0]);
+  const [dragging, setDragging] = useState<{ place?: Place; item?: ItineraryItem } | null>(null);
+  const desktop = useIsDesktop();
+  const dayIdx = days.indexOf(day);
+  const list = itemsOfDay(day);
+
+  const visible = useMemo(() => [day], [day]);
+  const { mapDays, pool } = useMapLayers(days, visible, items, places, true);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  function onDragStart(e: DragStartEvent) {
+    const id = String(e.active.id);
+    if (id.startsWith(POOL_PREFIX)) setDragging({ place: placeById.get(id.slice(POOL_PREFIX.length)) });
+    else setDragging({ item: items.find((i) => i.id === id) });
+  }
+
+  function onDragEnd(e: DragEndEvent) {
+    setDragging(null);
+    const { active, over } = e;
+    if (!over) return;
+    const activeId = String(active.id);
+    const overId = String(over.id);
+
+    // Dropped on a day tab: append to that day.
+    if (overId.startsWith(TAB_PREFIX)) {
+      const target = overId.slice(TAB_PREFIX.length);
+      const end = itemsOfDay(target).at(-1)?.sort_order;
+      const order = sortOrderBetween(end, undefined);
+      if (activeId.startsWith(POOL_PREFIX)) addPlaceToDay(activeId.slice(POOL_PREFIX.length), target, order);
+      else updateItem(activeId, { day: target, sort_order: order });
+      return;
+    }
+
+    if (activeId.startsWith(POOL_PREFIX)) {
+      // From the pool into the day: before the row it was dropped on, or at the end.
+      const at = overId === DAY_LIST ? list.length : list.findIndex((i) => i.id === overId);
+      if (at < 0) return;
+      const order = sortOrderBetween(list[at - 1]?.sort_order, list[at]?.sort_order);
+      addPlaceToDay(activeId.slice(POOL_PREFIX.length), day, order);
+      return;
+    }
+
+    // Reorder inside the day: only the moved row gets a new sort_order.
+    const from = list.findIndex((i) => i.id === activeId);
+    const to = overId === DAY_LIST ? list.length - 1 : list.findIndex((i) => i.id === overId);
+    if (from < 0 || to < 0 || from === to) return;
+    const moved = arrayMove(list, from, to);
+    updateItem(activeId, { sort_order: sortOrderBetween(moved[to - 1]?.sort_order, moved[to + 1]?.sort_order) });
+  }
+
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd}
+      onDragCancel={() => setDragging(null)}>
+      <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line bg-surface px-4 py-3 md:px-5">
+        <div className="flex flex-col">
+          <h1 className="font-display text-xl font-bold"><TripSwitcher name={tripName} variant="title" /></h1>
+          <span className="text-xs text-muted tabular-nums">
+            {dayLabel(days[0]).full}–{dayLabel(days[days.length - 1]).full}.{days[0].slice(0, 4)} · {days.length} ימים
+          </span>
+        </div>
+        <div role="tablist" aria-label="ימי הטיול" className="flex gap-1.5 overflow-x-auto">
+          {days.map((d, i) => <DayTab key={d} day={d} index={i} selected={d === day} onSelect={() => setDay(d)} />)}
+        </div>
+        {/* The phone tab bar has no room for the timeline, so it is reached from here. */}
+        <Link href={href("/timeline")} className="ms-auto flex h-9 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:hidden">
+          ציר זמן
+        </Link>
+      </header>
+
+      {/* Desktop: day list | map | pool panel. Only one layout is mounted so sortable ids stay unique. */}
+      {desktop ? (
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_1fr] lg:grid-cols-[minmax(300px,360px)_1fr_280px]">
+        <section aria-label="תכנית היום" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-e border-line bg-surface p-4">
+          <DayHeading day={day} index={dayIdx} count={list.length} />
+          <DayList list={list} color={dayColor(dayIdx)} />
+          <CustomItemForm day={day} />
+        </section>
+        <div className="relative min-h-[480px]">
+          <div className="absolute inset-0">
+            <TripMapLazy days={mapDays} pool={pool} fitKey={day} />
+          </div>
+        </div>
+        <PoolPanel />
+      </div>
+      ) : (
+        <MobileAgenda day={day} index={dayIdx} list={list} isToday={day === today} />
+      )}
+
+      <DragOverlay dropAnimation={null}>
+        {dragging?.place && (
+          <div className="w-64 rounded-xl border border-teal bg-surface p-3 shadow-lg"><PlaceSummary place={dragging.place} compact /></div>
+        )}
+        {dragging?.item && (
+          <div className="w-72 rounded-xl border border-teal bg-surface p-3 font-medium shadow-lg">
+            {itemTitle(dragging.item, dragging.item.place_id ? placeById.get(dragging.item.place_id) : undefined)}
+          </div>
+        )}
+      </DragOverlay>
+    </DndContext>
+  );
+}
+
+function DayTab({ day, index, selected, onSelect }: { day: string; index: number; selected: boolean; onSelect: () => void }) {
+  const { setNodeRef, isOver } = useDroppable({ id: `${TAB_PREFIX}${day}` });
+  const l = dayLabel(day);
+  const color = dayColor(index);
+  return (
+    <button ref={setNodeRef} type="button" role="tab" aria-selected={selected} onClick={onSelect}
+      className={`h-10 shrink-0 rounded-[10px] border px-3 text-[13px] ${isOver ? "ring-2 ring-sun" : ""} ${
+        selected ? "font-bold text-white" : "border-line bg-surface text-muted"}`}
+      style={selected ? { background: color, borderColor: color } : undefined}>
+      {l.weekday} {l.day}
+    </button>
+  );
+}
+
+function DayHeading({ day, index, count }: { day: string; index: number; count: number }) {
+  const l = dayLabel(day);
+  return (
+    <div className="flex items-center gap-2">
+      <span aria-hidden="true" className="size-3 rounded-full" style={{ background: dayColor(index) }} />
+      <h2 className="font-display text-lg font-bold">יום {index + 1} · {l.weekday} {l.full}</h2>
+      <span className="text-xs text-muted">{count} פריטים</span>
+    </div>
+  );
+}
+
+function DayList({ list, color }: { list: ItineraryItem[]; color: string }) {
+  const { placeById, updateItem, deleteItem } = useTripData();
+  const { setNodeRef, isOver } = useDroppable({ id: DAY_LIST });
+  const nums = stopNumbers(list);
+  return (
+    <SortableContext items={list.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+      <ol ref={setNodeRef} className={`flex min-h-24 flex-col gap-2 rounded-xl p-0.5 ${isOver ? "bg-teal-tint" : ""}`}>
+        {list.length === 0 && (
+          <li className="list-none rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+            גררו לכאן מקומות מהמאגר
+          </li>
+        )}
+        {list.map((item) => {
+          return (
+            <SortableItemRow key={item.id} item={item} n={nums.get(item.id) ?? 0} color={color}
+              place={item.place_id ? placeById.get(item.place_id) : undefined}
+              onUpdate={(patch) => updateItem(item.id, patch)} onDelete={() => deleteItem(item.id)} />
+          );
+        })}
+      </ol>
+    </SortableContext>
+  );
+}
+
+const PANEL_CATEGORIES = ["food", "baths", "sight", "market", "shopping", "nightlife"] as const;
+
+function PoolPanel() {
+  const { places, items } = useTripData();
+  const [cat, setCat] = useState<PlaceCategory | null>(null);
+  const [adding, setAdding] = useState(false);
+  const scheduled = useMemo(() => new Set(items.map((i) => i.place_id)), [items]);
+  const shown = places.filter((p) => !scheduled.has(p.id) && (!cat || p.category === cat));
+  return (
+    <aside aria-label="מהמאגר" className="hidden min-h-0 flex-col gap-3 overflow-y-auto border-s border-line bg-surface p-4 lg:flex">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-lg font-bold">מהמאגר</h2>
+        <button type="button" onClick={() => setAdding(true)} className="text-sm font-bold text-teal">+ מקום</button>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {PANEL_CATEGORIES.map((c) => (
+          <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}
+            className={`h-7 rounded-full border px-2.5 text-xs ${cat === c ? "border-teal bg-teal text-white" : "border-line text-muted"}`}>
+            {PLACE_CATEGORIES[c]}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-muted">גררו מקום אל היום, או אל לשונית של יום אחר.</p>
+      <ul className="flex flex-col gap-2">
+        {shown.map((p) => <PoolCard key={p.id} place={p} />)}
+        {shown.length === 0 && <li className="text-center text-sm text-muted">אין עוד מקומות פנויים.</li>}
+      </ul>
+      <AddPlaceDialog open={adding} onClose={() => setAdding(false)} />
+    </aside>
+  );
+}
+
+function PoolCard({ place }: { place: Place }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `${POOL_PREFIX}${place.id}`, data: { type: "pool" } });
+  return (
+    <li ref={setNodeRef} {...attributes} {...listeners}
+      className={`cursor-grab touch-none rounded-xl border border-line bg-surface p-3 hover:border-teal ${isDragging ? "opacity-40" : ""}`}>
+      <PlaceSummary place={place} compact />
+    </li>
+  );
+}
+
+function MobileAgenda({ day, index, list, isToday }: { day: string; index: number; list: ItineraryItem[]; isToday: boolean }) {
+  const { placeById, updateItem, deleteItem, destination } = useTripData();
+  const [sheet, setSheet] = useState<null | "menu" | "pool" | "custom" | "new-place">(null);
+  const color = dayColor(index);
+
+  const next = useMemo(() => {
+    if (!isToday) return null;
+    const now = tripMinutesNow(destination.timezone);
+    return list.find((i) => i.start_time && toMinutes(i.start_time) >= now) ?? null;
+  }, [isToday, list, destination.timezone]);
+
+  const nums = stopNumbers(list);
+  return (
+    <div className="flex flex-col gap-3 p-4">
+      <DayHeading day={day} index={index} count={list.length} />
+      {next && (
+        <div className="rounded-2xl p-4 text-white" style={{ background: color }}>
+          <span className="text-xs opacity-80">הבא בתור · {next.start_time?.slice(0, 5)}</span>
+          <p className="font-display text-lg font-bold">{itemTitle(next, next.place_id ? placeById.get(next.place_id) : undefined)}</p>
+          {next.duration_minutes && <span className="text-xs opacity-80">{formatDuration(next.duration_minutes)}</span>}
+        </div>
+      )}
+      <SortableContext items={list.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+        <ol className="flex flex-col gap-2">
+          {list.length === 0 && (
+            <li className="list-none rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+              היום ריק. הוסיפו מקום עם הכפתור למטה.
+            </li>
+          )}
+          {list.map((item) => {
+            return (
+              <SortableItemRow key={item.id} item={item} n={nums.get(item.id) ?? 0} color={color}
+                place={item.place_id ? placeById.get(item.place_id) : undefined}
+                onUpdate={(patch) => updateItem(item.id, patch)} onDelete={() => deleteItem(item.id)} />
+            );
+          })}
+        </ol>
+      </SortableContext>
+
+      <button type="button" onClick={() => setSheet("menu")} aria-label="הוספה ליום"
+        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] start-4 z-30 flex size-14 items-center justify-center rounded-full bg-teal text-3xl text-white shadow-lg">
+        +
+      </button>
+
+      {sheet && sheet !== "new-place" && (
+        <div className="fixed inset-0 z-40 flex items-end bg-ink/40" onClick={() => setSheet(null)}>
+          <div role="dialog" aria-label="הוספה ליום" onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[80dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl bg-surface p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
+            {sheet === "menu" && (
+              <>
+                <button type="button" onClick={() => setSheet("pool")} className="h-12 rounded-xl border border-line text-start ps-4 font-medium">מקום מהמאגר</button>
+                <button type="button" onClick={() => setSheet("new-place")} className="h-12 rounded-xl border border-line text-start ps-4 font-medium">מקום חדש למאגר</button>
+                <button type="button" onClick={() => setSheet("custom")} className="h-12 rounded-xl border border-line text-start ps-4 font-medium">הערה, טיסה או לינה</button>
+              </>
+            )}
+            {sheet === "pool" && <PoolPicker day={day} onDone={() => setSheet(null)} />}
+            {sheet === "custom" && <CustomItemForm day={day} onDone={() => setSheet(null)} />}
+          </div>
+        </div>
+      )}
+      <AddPlaceDialog open={sheet === "new-place"} onClose={() => setSheet(null)} />
+    </div>
+  );
+}
+
+function PoolPicker({ day, onDone }: { day: string; onDone: () => void }) {
+  const { places, items, addPlaceToDay } = useTripData();
+  const scheduled = new Set(items.map((i) => i.place_id));
+  const free = places.filter((p) => !scheduled.has(p.id));
+  return (
+    <ul className="flex flex-col gap-2">
+      {free.map((p) => (
+        <li key={p.id}>
+          <button type="button" onClick={() => { addPlaceToDay(p.id, day); onDone(); }}
+            className="w-full rounded-xl border border-line p-3 text-start">
+            <PlaceSummary place={p} compact />
+          </button>
+        </li>
+      ))}
+      {free.length === 0 && <li className="text-center text-sm text-muted">כל המקומות כבר בלו״ז.</li>}
+    </ul>
+  );
+}
+
+function toMinutes(t: string): number {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+/** True at the md breakpoint and up. Renders the phone layout on the server and switches after hydration. */
+function useIsDesktop(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(DESKTOP_QUERY);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+}
+
+/** Running number of each place stop (notes and flights are not numbered). */
+function stopNumbers(list: ItineraryItem[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const i of list) if (i.kind === "place") m.set(i.id, m.size + 1);
+  return m;
+}

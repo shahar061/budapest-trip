@@ -32,3 +32,8 @@ export function tripMinutesNow(timeZone: string, now = new Date()): number {
     .format(now).split(":").map(Number);
   return h * 60 + m;
 }
+
+/** "24.12–30.12.2026", the way trip lists show a trip's dates. */
+export function tripDateRange(start: string, end: string): string {
+  return `${dayLabel(start).full}–${dayLabel(end).full}.${end.slice(0, 4)}`;
+}

@@ -6,9 +6,10 @@ import { createClient } from "@/lib/supabase/client";
 import { tripToday } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 import { warmPages } from "@/lib/offline/docs-cache";
+import { tripPath } from "@/lib/trip-path";
 import { useOnline } from "@/lib/offline/use-online";
 import type { Member } from "@/lib/trip";
-import { ratesFor } from "@/app/(app)/expenses/actions";
+import { ratesFor } from "@/lib/expenses/actions";
 
 /** An expense as the screen shows it; `pending` ones were added offline and wait in this device's queue. */
 export type LedgerExpense = Expense & { pending?: boolean };
@@ -158,8 +159,8 @@ export function ExpensesProvider({
   const warmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warmSoon = useCallback(() => {
     if (warmTimer.current) clearTimeout(warmTimer.current);
-    warmTimer.current = setTimeout(() => warmPages(["/expenses"]), 1500);
-  }, []);
+    warmTimer.current = setTimeout(() => warmPages([tripPath(tripId, "/expenses")]), 1500);
+  }, [tripId]);
 
   useEffect(() => {
     const filter = `trip_id=eq.${tripId}`;

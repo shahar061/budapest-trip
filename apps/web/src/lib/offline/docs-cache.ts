@@ -50,5 +50,5 @@ export function warmPages(paths: string[]): void {
   navigator.serviceWorker.controller.postMessage({ type: "warm", paths });
 }
 
-/** The read-only views kept available offline. */
-export const OFFLINE_PAGES = ["/", "/pool", "/documents", "/expenses", "/timeline", "/print"];
+/** The read-only views of a trip kept available offline, as sections of /t/<tripId>. */
+export const OFFLINE_SECTIONS = ["", "/pool", "/documents", "/expenses", "/timeline", "/print"];
