@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect } from "react";
-import { OFFLINE_PAGES, warmPages } from "@/lib/offline/docs-cache";
+import { OFFLINE_SECTIONS, warmPages } from "@/lib/offline/docs-cache";
 import { useOnline } from "@/lib/offline/use-online";
+import { tripPath } from "@/lib/trip-path";
+import { useTripId } from "@/lib/use-trip-path";
 
 /**
  * Registers the service worker (public/sw.js) and, while online, asks it to refresh its stored copy
- * of the read-only views so they open with no network. Production only: in dev the cached pages
+ * of the open trip's read-only views so they open with no network. Production only: in dev the cached pages
  * would mask code changes.
  */
 export function ServiceWorker() {
   const online = useOnline();
+  const tripId = useTripId();
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
@@ -19,12 +22,12 @@ export function ServiceWorker() {
   }, []);
 
   useEffect(() => {
-    if (!online || !("serviceWorker" in navigator)) return;
-    const warm = () => warmPages(OFFLINE_PAGES);
+    if (!online || !tripId || !("serviceWorker" in navigator)) return;
+    const warm = () => warmPages(OFFLINE_SECTIONS.map((s) => tripPath(tripId, s)));
     if (navigator.serviceWorker.controller) warm();
     navigator.serviceWorker.addEventListener("controllerchange", warm);
     return () => navigator.serviceWorker.removeEventListener("controllerchange", warm);
-  }, [online]);
+  }, [online, tripId]);
 
   return null;
 }

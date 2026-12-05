@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Service-role client that bypasses RLS. Server only, and only for background work on rows the
- * caller has already proved access to with the user's own client (see /api/videos).
+ * caller has already proved access to with the user's own client (see /api/trips/[tripId]/videos).
  */
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

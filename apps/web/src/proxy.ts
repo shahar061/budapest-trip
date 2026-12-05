@@ -2,8 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
+/** Trip screens from before /t/[tripId]. Installed apps and bookmarks still open them. */
+const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|videos|print)\/?$/;
 
-/** Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login. */
+/**
+ * Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login.
+ * For signed-in users, "/" and the old trip paths go straight to a trip: an old path to the same
+ * screen of the latest trip (query kept, for the share sheet), "/" to the only trip, and either
+ * one to /setup when there is no trip yet. "/" with several trips renders the trip list.
+ */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -31,6 +38,29 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/login";
     url.search = "";
     return NextResponse.redirect(url);
+  }
+
+  const legacy = LEGACY_PATHS.test(path);
+  if (data?.claims && (path === "/" || legacy)) {
+    // RLS limits this to the user's own trips.
+    const { data: trips, error } = await supabase
+      .from("trips")
+      .select("id")
+      .order("start_date", { ascending: false })
+      .limit(2);
+    if (error) console.error("list trips failed", { error: error.message });
+    let target: string | null = null;
+    if (trips?.length === 0) target = "/setup";
+    else if (trips && legacy) target = `/t/${trips[0].id}${path.replace(/\/$/, "")}`;
+    else if (trips?.length === 1) target = `/t/${trips[0].id}`;
+    if (target) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      if (!legacy) url.search = "";
+      const redirect = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+      return redirect;
+    }
   }
   return response;
 }

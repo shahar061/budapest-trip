@@ -4,6 +4,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 import { DOCUMENT_MAX_BYTES, type NewDocument, type TripDocument } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
 import { cacheDoc, cachedDocIds, offlineDocUrl, uncacheDoc, warmPages } from "@/lib/offline/docs-cache";
+import { tripPath } from "@/lib/trip-path";
 import { useOnline } from "@/lib/offline/use-online";
 
 const BUCKET = "documents";
@@ -196,7 +197,7 @@ export function DocumentsProvider({
         return false;
       }
       setDocs((l) => upsert(l, data as TripDocument));
-      warmPages(["/documents"]);
+      warmPages([tripPath(tripId, "/documents")]);
       return true;
     },
 
@@ -211,7 +212,7 @@ export function DocumentsProvider({
       if (rm.error) console.error("delete document file failed", { tripId, path: doc.storage_path, error: rm.error.message });
       await uncacheDoc(doc.id).catch(() => {});
       setCached((s) => { const n = new Set(s); n.delete(doc.id); return n; });
-      warmPages(["/documents"]);
+      warmPages([tripPath(tripId, "/documents")]);
     },
 
     setOffline: async (doc, on) => {
@@ -221,7 +222,7 @@ export function DocumentsProvider({
         setDocs((l) => upsert(l, doc));
         return fail("update document offline flag", err);
       }
-      warmPages(["/documents"]);
+      warmPages([tripPath(tripId, "/documents")]);
     },
   };
 

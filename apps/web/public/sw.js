@@ -1,21 +1,27 @@
 /*
  * Offline support for the trip planner. Hand-written, no build step.
  *
- * - Pages (HTML navigations): network first; each good response is stored, and served when the
- *   network is down. The app's client warms the read-only views (OFFLINE_PAGES in lib/offline/docs-cache.ts),
- *   together with the scripts and styles those pages load.
+ * - Pages (HTML navigations): network first; each good response is stored under its own path, and
+ *   served when the network is down. Trip screens live under /t/<tripId>/…, so each trip's pages are
+ *   stored apart, and an offline miss falls back only to the same trip's schedule, never another
+ *   trip's. "/" (the trip list, which redirects when there is one trip) goes offline to the trip
+ *   opened last. The app's client warms the open trip's read-only views (OFFLINE_SECTIONS in
+ *   lib/offline/docs-cache.ts), together with the scripts and styles those pages load.
  * - /_next/static/*: cache first (file names are content hashed).
  * - /offline-docs/<id>: documents marked "available offline", stored by the page itself
  *   (lib/offline/docs-cache.ts). Cache only.
  * - RSC fetches are left to the network. When one fails, Next falls back to a full navigation,
  *   which the page cache answers.
  */
-const PAGES = "trip-pages-v1";
+const PAGES = "trip-pages-v2"; // v2: pages keyed by /t/<tripId>/…
 const STATIC = "trip-static-v1";
 const DOCS_CACHE = "trip-docs-v1"; // Must match lib/offline/docs-cache.ts.
 const KEEP = [PAGES, STATIC, DOCS_CACHE];
 const NO_STORE = ["/login", "/auth", "/api", "/setup"];
 const STATIC_RE = /\/_next\/static\/[^"'\s)\\]+/g;
+const TRIP_RE = /^\/t\/([^/]+)/;
+/** Key in PAGES holding the path of the trip opened last (where "/" goes offline). */
+const LAST_TRIP = "/__last-trip";
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -30,6 +36,16 @@ self.addEventListener("activate", (event) => {
 
 const storable = (path) => !NO_STORE.some((p) => path === p || path.startsWith(`${p}/`));
 const isHtml = (res) => (res.headers.get("content-type") || "").includes("text/html");
+/** "/t/<id>" for any page of a trip, else null. */
+const tripRoot = (path) => {
+  const m = path.match(TRIP_RE);
+  return m ? `/t/${m[1]}` : null;
+};
+
+async function rememberTrip(cache, path) {
+  const root = tripRoot(path);
+  if (root) await cache.put(LAST_TRIP, new Response(root));
+}
 
 async function cacheStatic(urls) {
   const cache = await caches.open(STATIC);
@@ -52,7 +68,9 @@ async function warm(path) {
     const res = await fetch(path, { credentials: "same-origin", cache: "no-store" });
     if (!res.ok || res.redirected || !isHtml(res)) return;
     const html = await res.clone().text();
-    await (await caches.open(PAGES)).put(path, res);
+    const cache = await caches.open(PAGES);
+    await cache.put(path, res);
+    await rememberTrip(cache, path);
     await cacheStatic(new Set(html.match(STATIC_RE) || []));
   } catch {
     /* offline: keep what we have */
@@ -71,12 +89,20 @@ async function page(request, path) {
     const res = await fetch(request);
     if (res.ok && !res.redirected && isHtml(res) && storable(path)) {
       const copy = res.clone();
-      caches.open(PAGES).then((c) => c.put(path, copy));
+      caches.open(PAGES).then(async (c) => {
+        await c.put(path, copy);
+        await rememberTrip(c, path);
+      });
     }
     return res;
   } catch {
     const cache = await caches.open(PAGES);
-    const hit = (await cache.match(path)) || (await cache.match("/"));
+    if (path === "/") {
+      const last = await cache.match(LAST_TRIP);
+      if (last) return Response.redirect(await last.text(), 302);
+    }
+    const root = tripRoot(path);
+    const hit = (await cache.match(path)) || (root && (await cache.match(root)));
     if (hit) return hit;
     return new Response(
       '<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +

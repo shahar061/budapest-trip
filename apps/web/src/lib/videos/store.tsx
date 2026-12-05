@@ -41,8 +41,8 @@ function upsert<T extends Row>(list: T[], row: T): T[] {
   return next;
 }
 
-async function postImport(body: unknown): Promise<{ id?: string; error?: string }> {
-  const res = await fetch("/api/videos", {
+async function postImport(tripId: string, body: unknown): Promise<{ id?: string; error?: string }> {
+  const res = await fetch(`/api/trips/${tripId}/videos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -118,7 +118,7 @@ export function VideosProvider({
 
   const start = useCallback(
     async (body: unknown) => {
-      const r = await postImport(body);
+      const r = await postImport(tripId, body);
       if (r.error || !r.id) {
         setError(r.error ?? "משהו השתבש. נסו שוב.");
         return null;
@@ -128,7 +128,7 @@ export function VideosProvider({
       if (data) setImports((l) => upsert(l, data as VideoImport));
       return r.id;
     },
-    [supabase],
+    [supabase, tripId],
   );
 
   const value: Videos = {
