@@ -1,9 +1,13 @@
-import { ComingSoon } from "../coming-soon";
+import { Suspense } from "react";
+import { WithTripData } from "../with-trip-data";
+import { MapScreen } from "./map-screen";
 
 export default function Page() {
   return (
-    <ComingSoon title="מפה" phase="שלב 1">
-      מסלול לכל יום בצבע משלו, ומקומות מהמאגר שקרובים אליו.
-    </ComingSoon>
+    <Suspense fallback={<div className="flex-1 animate-pulse bg-[#E8EDF2]" />}>
+      <WithTripData>
+        <MapScreen />
+      </WithTripData>
+    </Suspense>
   );
 }

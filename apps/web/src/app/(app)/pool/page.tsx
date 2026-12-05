@@ -1,9 +1,13 @@
-import { ComingSoon } from "../coming-soon";
+import { Suspense } from "react";
+import { WithTripData } from "../with-trip-data";
+import { PoolScreen } from "./pool-screen";
 
 export default function Page() {
   return (
-    <ComingSoon title="מאגר אטרקציות" phase="שלב 1">
-      כל המקומות שאספתם, עם סינון לפי קטגוריה וסימון של מה ששניכם רוצים.
-    </ComingSoon>
+    <Suspense fallback={<div className="h-16 border-b border-line bg-surface" aria-hidden="true" />}>
+      <WithTripData>
+        <PoolScreen />
+      </WithTripData>
+    </Suspense>
   );
 }
