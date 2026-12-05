@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { Currency, Expense, NewExpense, RatesToHome } from "@trip/core";
+import { RATE_CURRENCIES, type Currency, type Expense, type NewExpense, type RatesToHome } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
 import { tripToday } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
@@ -48,6 +48,18 @@ function upsert(list: Expense[], row: Expense): Expense[] {
 
 /** Rates per home currency and day: `${home}|${day}`. */
 const RATES_KEY = "trip-rates-v2";
+/** Before trips had their own home currency: rates per day, always to ILS. */
+const RATES_KEY_V1 = "trip-rates-v1";
+
+/** The saved rates, carrying over rates saved before the v2 key so they still work offline. */
+function readRateBook(): Record<string, RatesToHome> {
+  const book = readJson<Record<string, RatesToHome> | null>(RATES_KEY, null);
+  if (book) return book;
+  const old = readJson<Record<string, RatesToHome>>(RATES_KEY_V1, {});
+  const moved = Object.fromEntries(Object.entries(old).map(([day, r]) => [`ILS|${day}`, r]));
+  writeJson(RATES_KEY, moved);
+  return moved;
+}
 const queueKey = (tripId: string) => `trip-expense-queue-v1:${tripId}`;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -211,10 +223,11 @@ export function ExpensesProvider({
     const today = tripToday(timezone);
     const day = date > today ? today : date;
     const key = `${homeCurrency}|${day}`;
-    const book = readJson<RateBook>(RATES_KEY, {});
+    if (!RATE_CURRENCIES.includes(currency) || !RATE_CURRENCIES.includes(homeCurrency)) return null;
+    const book: RateBook = readRateBook();
     const known = book[key]?.rates[currency];
     if (known) return known;
-    const wanted = [...new Set([localCurrency, "EUR", currency])];
+    const wanted = [...new Set([localCurrency, "EUR", currency])].filter((c) => RATE_CURRENCIES.includes(c));
     const fresh = navigator.onLine ? await ratesFor(day, homeCurrency, wanted).catch(() => null) : null;
     if (fresh) {
       writeJson(RATES_KEY, { ...book, [key]: { ...fresh, rates: { ...book[key]?.rates, ...fresh.rates } } });

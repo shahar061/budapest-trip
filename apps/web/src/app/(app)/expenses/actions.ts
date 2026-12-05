@@ -13,7 +13,7 @@ export async function ratesFor(date: string, home: string, currencies: string[])
   const ok =
     ratesDateSchema.safeParse(date).success &&
     currencySchema.safeParse(home).success &&
-    currencies.length > 0 && currencies.length <= 5 &&
+    Array.isArray(currencies) && currencies.length > 0 && currencies.length <= 5 &&
     currencies.every((c) => currencySchema.safeParse(c).success);
   if (!ok) return null;
   const supabase = await createClient();
@@ -23,7 +23,8 @@ export async function ratesFor(date: string, home: string, currencies: string[])
   const today = tripToday("UTC");
   const day = date > today ? today : date;
   try {
-    return await getRatesToHome(day, home, currencies);
+    // Sorted so the same set always hits the same cache entry.
+    return await getRatesToHome(day, home, [...new Set(currencies)].sort());
   } catch (err) {
     console.error("load exchange rates failed", { date: day, home, error: (err as Error).message });
     return null;

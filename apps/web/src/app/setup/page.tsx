@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { RATE_CURRENCIES } from "@trip/core";
 import type { DestinationOption } from "@/lib/places/destinations";
 import { createTrip, findDestinations, type SetupState } from "./actions";
 
@@ -35,6 +36,7 @@ export default function SetupPage() {
     return () => {
       live = false;
       clearTimeout(id);
+      setSearching(false);
     };
   }, [query, picked]);
 
@@ -121,6 +123,9 @@ export default function SetupPage() {
             </div>
             {!picked.localCurrency && (
               <span className="text-xs text-muted">לא זיהינו את המטבע המקומי. הקלידו קוד בן 3 אותיות (למשל USD).</span>
+            )}
+            {/^[A-Z]{3}$/.test(localCurrency) && !RATE_CURRENCIES.includes(localCurrency) && (
+              <span className="text-xs text-muted">אין שערי המרה ל-{localCurrency}: הוצאות במטבע הזה לא יומרו למטבע הבית.</span>
             )}
           </fieldset>
         )}

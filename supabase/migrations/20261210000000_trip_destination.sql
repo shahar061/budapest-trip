@@ -13,6 +13,8 @@ alter table trips add constraint trips_home_currency_iso check (home_currency ~ 
 
 alter table expenses alter column currency type text using currency::text;
 alter table expenses add constraint expenses_currency_iso check (currency ~ '^[A-Z]{3}$');
+-- Rates like IDR→EUR (~0.00006) need more than 6 decimals to stay accurate.
+alter table expenses alter column rate_to_home type numeric(20, 10);
 
 drop type currency_code;
 
@@ -38,6 +40,25 @@ update trips set
 where destination is null;
 
 alter table trips alter column destination set not null;
+alter table trips alter column lat set not null;
+alter table trips alter column lng set not null;
+
+-- Members may update their trip directly (RLS). Keep what the app relies on valid: an unknown
+-- timezone would break every screen, and a new home currency would make every stored
+-- rate_to_home wrong, so it is fixed once the trip has expenses.
+create function check_trip_settings() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  perform now() at time zone new.timezone;
+  if tg_op = 'UPDATE' and new.home_currency is distinct from old.home_currency
+     and exists (select 1 from public.expenses e where e.trip_id = new.id) then
+    raise exception 'home currency cannot change once the trip has expenses';
+  end if;
+  return new;
+end $$;
+
+create trigger trips_check_settings before insert or update on trips
+  for each row execute function check_trip_settings();
 
 -- Trip creation ---------------------------------------------------------------
 
@@ -62,8 +83,6 @@ returns uuid language plpgsql security definer set search_path = '' as $$
 declare t uuid;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
-  -- Rejects unknown zones up front instead of failing later in the app.
-  perform now() at time zone p_timezone;
   insert into public.trips (
     name, start_date, end_date, destination, country_code, lat, lng, bbox, timezone,
     local_currency, home_currency, created_by

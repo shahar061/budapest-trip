@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { tripDestinationSchema } from "@trip/core";
+import { RATE_CURRENCIES, tripDestinationSchema } from "@trip/core";
 import { searchDestinations, type DestinationOption } from "@/lib/places/destinations";
 import { createClient } from "@/lib/supabase/server";
 
@@ -58,6 +58,9 @@ export async function createTrip(_prev: SetupState, formData: FormData): Promise
   }
   const d = parsed.data;
   if (!isTimeZone(d.timezone)) return { message: "אזור הזמן לא מוכר." };
+  if (!RATE_CURRENCIES.includes(d.homeCurrency)) {
+    return { message: `אין שערי המרה ל-${d.homeCurrency}. בחרו מטבע בית אחר (למשל ILS, EUR, USD).` };
+  }
 
   const supabase = await createClient();
   const { data: tripId, error } = await supabase.rpc("create_trip", {

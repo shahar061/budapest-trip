@@ -22,6 +22,15 @@ export type PlaceSource = z.infer<typeof placeSourceSchema>;
 export const currencySchema = z.string().regex(/^[A-Z]{3}$/);
 export type Currency = string;
 
+/**
+ * Currencies with daily rates from the ECB (Frankfurter). A trip's home currency must be one of
+ * them; a local currency outside the list is allowed, but its expenses can't be converted.
+ */
+export const RATE_CURRENCIES: readonly string[] = [
+  "AUD", "BRL", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF", "IDR", "ILS", "INR", "ISK",
+  "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "USD", "ZAR",
+];
+
 /** Where a trip goes: everything the app used to assume about Budapest. */
 export const tripDestinationSchema = z.object({
   destination: z.string().trim().min(1).max(120),

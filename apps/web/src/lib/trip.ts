@@ -11,8 +11,8 @@ export type Trip = {
   end_date: string;
   destination: string;
   country_code: string | null;
-  lat: number | null;
-  lng: number | null;
+  lat: number;
+  lng: number;
   bbox: number[] | null;
   timezone: string;
   local_currency: string;
@@ -28,8 +28,8 @@ export function tripDestination(trip: Trip): TripDestination {
   return {
     destination: trip.destination,
     countryCode: trip.country_code ?? "",
-    lat: trip.lat ?? 0,
-    lng: trip.lng ?? 0,
+    lat: trip.lat,
+    lng: trip.lng,
     bbox,
     timezone: trip.timezone,
     localCurrency: trip.local_currency,
@@ -37,15 +37,22 @@ export function tripDestination(trip: Trip): TripDestination {
   };
 }
 
-/** The signed-in user's trip (the most recent one they belong to), or null. */
+/**
+ * The signed-in user's trip (the most recent one they belong to), or null when they have none.
+ * Throws on a query error, so an outage shows the error page instead of sending people to /setup.
+ */
 export const getCurrentTrip = cache(async (): Promise<Trip | null> => {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("trips")
     .select(TRIP_COLUMNS)
     .order("start_date", { ascending: false })
     .limit(1)
     .maybeSingle();
+  if (error) {
+    console.error("load trip failed", { error: error.message });
+    throw new Error(`load trip failed: ${error.message}`);
+  }
   return data;
 });
 

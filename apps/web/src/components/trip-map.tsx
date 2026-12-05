@@ -28,12 +28,15 @@ const STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
 /**
  * Where the map opens: the destination's center at street level, or its whole box when the
- * destination is a region or country rather than a city (box wider than about 50 km).
+ * destination is a region or country rather than a city (box over about 60 km across).
  */
 function initialView(d: TripDestination): { center: LngLatLike; zoom: number } | { bounds: [number, number, number, number] } {
   if (d.bbox) {
     const [w, s, e, n] = d.bbox;
-    if (e - w > 0.6 || n - s > 0.45) return { bounds: d.bbox };
+    const kmPerDegree = 111;
+    const widthKm = (e - w) * kmPerDegree * Math.cos((d.lat * Math.PI) / 180);
+    const heightKm = (n - s) * kmPerDegree;
+    if (widthKm > 60 || heightKm > 60) return { bounds: d.bbox };
   }
   return { center: [d.lng, d.lat], zoom: 12.5 };
 }
