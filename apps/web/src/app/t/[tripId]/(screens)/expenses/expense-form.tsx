@@ -60,7 +60,7 @@ function initialState(expense: Expense | null, paidBy: string, day: string, curr
 const parseAmount = (s: string) => Number(s.replace(/[,\s]/g, "").replace("٫", "."));
 
 const seg = (on: boolean) =>
-  `h-11 border-line px-3 not-first:border-s ${on ? "bg-ink font-bold text-white" : "bg-surface font-medium"}`;
+  `h-11 rounded-[9px] px-3 transition-colors ${on ? "bg-ink font-bold text-white shadow-[0_2px_6px_-1px_rgb(16_23_58/0.4)]" : "font-medium text-muted hover:bg-surface hover:text-ink"}`;
 
 /**
  * Add or edit form. Inline on the page it starts compact (amount, currency, category, note, payer)
@@ -141,7 +141,7 @@ export function ExpenseForm({
             className={`h-10 w-full border-0 border-b-2 bg-transparent p-0 font-display text-[28px] font-bold tabular-nums outline-none ${
               invalid ? "border-[#B4441C]" : "border-teal"}`} />
         </label>
-        <div role="group" aria-label="מטבע" className="flex flex-none overflow-hidden rounded-xl border border-line">
+        <div role="group" aria-label="מטבע" className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
           {currencies.map((c) => (
             <button key={c} type="button" aria-pressed={s.currency === c} aria-label={c}
               onClick={() => set("currency", c)} className={`min-w-11 px-1.5 ${seg(s.currency === c)}`}>
@@ -157,7 +157,7 @@ export function ExpenseForm({
           const on = s.category === c;
           return (
             <button key={c} type="button" aria-pressed={on} onClick={() => set("category", c)}
-              className={`h-11 flex-none rounded-full px-3 text-[13px] ${on ? "border-2 font-bold" : "border border-line bg-surface"}`}
+              className={`chip h-11 flex-none px-3 text-[13px] ${on ? "border-2 font-bold" : ""}`}
               style={on ? { borderColor: EXPENSE_COLOR[c], color: EXPENSE_COLOR[c], background: `${EXPENSE_COLOR[c]}14` } : undefined}>
               {EXPENSE_CATEGORIES[c]}
             </button>
@@ -184,7 +184,7 @@ export function ExpenseForm({
             </label>
             <div className="flex flex-1 flex-col gap-1">
               <span className="text-xs text-muted">חלוקה</span>
-              <div role="group" aria-label="חלוקה" className="flex overflow-hidden rounded-xl border border-line">
+              <div role="group" aria-label="חלוקה" className="flex gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
                 <button type="button" aria-pressed={s.isShared} onClick={() => set("isShared", true)}
                   className={`flex-1 text-sm ${seg(s.isShared)}`}>לשנינו</button>
                 <button type="button" aria-pressed={!s.isShared} onClick={() => set("isShared", false)}
@@ -218,7 +218,7 @@ export function ExpenseForm({
 
       <div className="flex gap-2.5">
         {members.length > 0 && (
-          <div role="group" aria-label="מי שילם" className="flex flex-none overflow-hidden rounded-xl border border-line">
+          <div role="group" aria-label="מי שילם" className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
             {members.map((m) => (
               <button key={m.user_id} type="button" aria-pressed={s.paidBy === m.user_id}
                 onClick={() => set("paidBy", m.user_id)} className={`h-12 min-w-12 max-w-28 truncate ${seg(s.paidBy === m.user_id)}`}
@@ -229,14 +229,14 @@ export function ExpenseForm({
           </div>
         )}
         <button type="submit" disabled={busy || !s.paidBy}
-          className="h-12 flex-1 rounded-xl bg-teal font-bold text-white disabled:opacity-50">
+          className="btn btn-primary h-12 flex-1">
           {busy ? "שומר…" : expense ? "שמירה" : "הוספה"}
         </button>
       </div>
 
       {compact && (
         <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more}
-          className="self-start text-[13px] font-medium text-teal-ink">
+          className="link-action self-start px-2 py-1 text-[13px]">
           {more ? "פחות פרטים" : "תאריך, חלוקה וקישור"}
         </button>
       )}

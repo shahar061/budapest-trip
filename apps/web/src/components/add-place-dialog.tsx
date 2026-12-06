@@ -66,7 +66,7 @@ export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () =
       <form onSubmit={submit} className="flex max-h-[90dvh] flex-col">
         <header className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 id="add-place-title" className="font-display text-lg font-bold">הוספת מקום</h2>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="size-9 rounded-lg text-xl text-muted">×</button>
+          <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-9 rounded-lg text-xl">×</button>
         </header>
         <div className="grid gap-4 overflow-y-auto p-5 md:grid-cols-2">
           <div className="flex flex-col gap-3">
@@ -119,8 +119,8 @@ export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () =
           </ul>
         )}
         <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">
-          <button type="button" onClick={onClose} className="h-11 rounded-xl px-4 text-muted">ביטול</button>
-          <button type="submit" disabled={pending} className="h-11 rounded-xl bg-teal px-5 font-bold text-white disabled:opacity-60">
+          <button type="button" onClick={onClose} className="btn btn-ghost h-11 px-4">ביטול</button>
+          <button type="submit" disabled={pending} className="btn btn-primary h-11 px-5">
             {pending ? "שומר…" : "הוספה למאגר"}
           </button>
         </footer>

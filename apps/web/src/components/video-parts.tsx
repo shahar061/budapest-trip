@@ -76,7 +76,7 @@ export function ImportForm({ onStarted, initialUrl = "", compact = false }: {
             onChange={(e) => setUrl(e.target.value)} required
             className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm" />
           <button type="submit" disabled={pending !== null}
-            className="h-11 shrink-0 rounded-xl bg-teal px-4 text-sm font-bold text-white disabled:opacity-60">
+            className="btn btn-primary h-11 shrink-0 px-4 text-sm">
             {pending === "link" ? "שולח…" : "ייבוא"}
           </button>
         </div>
@@ -84,7 +84,7 @@ export function ImportForm({ onStarted, initialUrl = "", compact = false }: {
       <input ref={fileRef} type="file" accept="video/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pick} />
       {!compact && <p className="text-xs text-muted">הקישור לא עובד? שמרו את הסרטון והעלו אותו כקובץ (עד 50MB).</p>}
       <button type="button" disabled={pending !== null} onClick={() => fileRef.current?.click()}
-        className="h-11 rounded-xl border border-line bg-surface px-3 text-sm font-medium text-teal disabled:opacity-60">
+        className="btn btn-soft h-11 px-3 text-sm text-teal-ink">
         {pending === "file" ? "מעלה…" : "העלאת קובץ וידאו במקום קישור"}
       </button>
     </div>

@@ -52,7 +52,7 @@ export function DocsWallet() {
         <h1 className="font-display text-lg font-bold">מסמכים</h1>
         <button type="button" aria-label="העלאת מסמך" onClick={() => setUploading(true)} disabled={!online}
           title={online ? undefined : "העלאה זמינה רק עם חיבור"}
-          className="flex size-11 items-center justify-center rounded-xl border border-line bg-surface disabled:opacity-40">
+          className="btn btn-soft size-11">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14" /></svg>
         </button>
@@ -64,7 +64,7 @@ export function DocsWallet() {
             <KindTile kind="other" size={56} />
             <p className="max-w-xs text-muted">כרטיסי טיסה, אישורי הזמנה, ביטוח ודרכונים במקום אחד. אפשר לסמן כל מסמך לשימוש בלי קליטה.</p>
             <button type="button" onClick={() => setUploading(true)} disabled={!online}
-              className="h-12 rounded-xl bg-teal px-5 font-bold text-white disabled:opacity-40">העלאת מסמך ראשון</button>
+              className="btn btn-primary h-12 px-5">העלאת מסמך ראשון</button>
           </section>
         ) : (
           <>
@@ -115,7 +115,7 @@ function NextUp({ doc, onDetails }: { doc: TripDocument; onDetails: () => void }
         <span className="block font-display text-2xl font-bold leading-tight">{doc.title}</span>
         {sub && <span className="mt-1 block text-xs text-[#C9D2E0]">{sub}</span>}
       </button>
-      <OpenLink doc={doc} href={href} className="h-12 bg-teal text-white">
+      <OpenLink doc={doc} href={href} className="btn btn-primary h-12">
         {doc.kind === "flight" ? "פתיחת כרטיס העלייה" : "פתיחת המסמך"}
       </OpenLink>
     </section>
@@ -203,7 +203,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
               <h2 className="truncate font-display text-lg font-bold">{doc.title}</h2>
               <p className="text-xs text-muted">{KIND_ONE[doc.kind]}{doc.relevant_on && ` · ${dateText(doc.relevant_on)}`}</p>
             </div>
-            <button type="button" onClick={onClose} aria-label="סגירה" className="flex size-11 items-center justify-center rounded-xl text-muted">
+            <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-11">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
@@ -219,7 +219,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
                 // eslint-disable-next-line @next/next/no-img-element -- signed or offline URL, not optimizable
                 <img src={href} alt={doc.title} className="max-h-[50dvh] w-full rounded-xl border border-line object-contain" />
               )}
-              <OpenLink doc={doc} href={href} className="h-12 bg-teal text-white">פתיחה</OpenLink>
+              <OpenLink doc={doc} href={href} className="btn btn-primary h-12">פתיחה</OpenLink>
             </>
           )}
 
@@ -237,13 +237,13 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
           {confirmDelete ? (
             <div className="flex gap-2">
               <button type="button" onClick={async () => { onClose(); await remove(doc); }}
-                className="h-12 flex-1 rounded-xl bg-[#B4441C] font-bold text-white">מחיקה לצמיתות</button>
+                className="btn btn-danger h-12 flex-1">מחיקה לצמיתות</button>
               <button type="button" onClick={() => setConfirmDelete(false)}
-                className="h-12 flex-1 rounded-xl border border-line font-medium">ביטול</button>
+                className="btn btn-soft h-12 flex-1">ביטול</button>
             </div>
           ) : (
             <button type="button" onClick={() => setConfirmDelete(true)} disabled={!online}
-              className="h-11 rounded-xl text-sm font-medium text-[#B4441C] disabled:opacity-40">מחיקת המסמך</button>
+              className="btn btn-ghost h-11 text-sm text-[#B4441C]">מחיקת המסמך</button>
           )}
         </div>
       )}

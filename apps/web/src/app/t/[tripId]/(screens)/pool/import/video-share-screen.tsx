@@ -16,7 +16,7 @@ const ACTIVE: Record<string, number> = { queued: 0, downloading: 0, transcribing
 
 function Progress({ video }: { video: VideoImport }) {
   return (
-    <section aria-label="התקדמות העיבוד" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
+    <section aria-label="התקדמות העיבוד" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface shadow-card p-4">
       <ol className="flex items-center gap-2">
         {STEPS.map((s, i) => {
           const done = (s.doneAfter as readonly string[]).includes(video.status);
@@ -68,13 +68,13 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
   return (
     <>
       <header className="flex items-center gap-2 border-b border-line bg-surface px-2 py-2">
-        <Link href={href("/pool")} aria-label="חזרה למאגר" className="flex size-11 items-center justify-center rounded-xl text-ink hover:bg-ground">
+        <Link href={href("/pool")} aria-label="חזרה למאגר" className="btn btn-ghost size-11 text-ink">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 6l6 6-6 6" />
           </svg>
         </Link>
         <h1 className="font-display text-lg font-bold">ייבוא מסרטון</h1>
-        <Link href={href("/videos")} className="ms-auto px-3 text-sm font-medium text-teal">כל הסרטונים</Link>
+        <Link href={href("/videos")} className="link-action ms-auto px-3 py-1.5 text-sm">כל הסרטונים</Link>
       </header>
 
       <main className="flex flex-col gap-4 p-4">
@@ -88,9 +88,9 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
                 <span>{failure}</span>
                 <div className="flex gap-2">
                   {video.platform !== "upload" && (
-                    <button type="button" onClick={() => retry(video.id)} className="h-11 rounded-xl bg-ink px-4 font-bold text-white">ניסיון נוסף</button>
+                    <button type="button" onClick={() => retry(video.id)} className="btn btn-dark h-11 px-4">ניסיון נוסף</button>
                   )}
-                  <button type="button" onClick={() => setCurrentId(null)} className="h-11 rounded-xl border border-line bg-surface px-4 font-medium text-ink">ייבוא אחר</button>
+                  <button type="button" onClick={() => setCurrentId(null)} className="btn btn-soft h-11 px-4">ייבוא אחר</button>
                 </div>
               </div>
             ) : (
@@ -107,11 +107,11 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
                 </div>
                 {candidates.length === 0 && <p className="text-sm text-muted">לא זוהו מקומות עם שם בסרטון.</p>}
                 {candidates.map((c) => (
-                  <div key={c.id} className="flex items-start gap-3 rounded-xl border border-line bg-surface p-3">
+                  <div key={c.id} className="flex items-start gap-3 rounded-xl border border-line bg-surface shadow-card p-3">
                     <CandidateInfo c={c} />
                     {c.status !== "accepted" && (
                       <button type="button" onClick={() => add(c.id)} disabled={adding !== null}
-                        className="h-10 shrink-0 rounded-xl bg-teal px-4 text-sm font-bold text-white disabled:opacity-50">
+                        className="btn btn-primary h-10 shrink-0 px-4 text-sm">
                         {adding === c.id ? "…" : "הוספה"}
                       </button>
                     )}
@@ -121,7 +121,7 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
             )}
 
             {video.status === "ready" && (
-              <button type="button" onClick={() => setCurrentId(null)} className="h-11 rounded-xl border border-line bg-surface text-sm font-medium text-teal">
+              <button type="button" onClick={() => setCurrentId(null)} className="btn btn-soft h-11 text-sm text-teal-ink">
                 ייבוא סרטון נוסף
               </button>
             )}

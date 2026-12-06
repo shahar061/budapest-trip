@@ -105,24 +105,24 @@ function ImportDetail({ video }: { video: VideoImport }) {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F2C4B3] bg-[#FDECE4] p-4 text-sm text-[#8F3414]">
           <span>{failure}</span>
           {video.platform !== "upload" && (
-            <button type="button" onClick={() => retry(video.id)} className="h-10 rounded-xl bg-ink px-4 font-bold text-white">ניסיון נוסף</button>
+            <button type="button" onClick={() => retry(video.id)} className="btn btn-dark h-10 px-4">ניסיון נוסף</button>
           )}
         </div>
       )}
 
-      {working && <p role="status" className="rounded-2xl border border-line bg-surface p-4 text-sm text-muted">מעבדים את הסרטון. התוצאות יופיעו כאן לבד, אפשר להמשיך לעבוד.</p>}
+      {working && <p role="status" className="rounded-2xl border border-line bg-surface shadow-card p-4 text-sm text-muted">מעבדים את הסרטון. התוצאות יופיעו כאן לבד, אפשר להמשיך לעבוד.</p>}
 
       {(video.summary || video.tips.length > 0 || transcript) && (
         <div className="grid gap-3 lg:grid-cols-2">
           <div className="flex flex-col gap-3">
             {video.summary && (
-              <section className="rounded-2xl border border-line bg-surface p-4">
+              <section className="rounded-2xl border border-line bg-surface shadow-card p-4">
                 <h3 className="mb-1 font-display font-bold">סיכום</h3>
                 <p className="text-sm">{video.summary}</p>
               </section>
             )}
             {video.tips.length > 0 && (
-              <section className="rounded-2xl border border-line bg-surface p-4">
+              <section className="rounded-2xl border border-line bg-surface shadow-card p-4">
                 <h3 className="mb-1 font-display font-bold">טיפים מהסרטון</h3>
                 <ul className="list-disc space-y-1 ps-5 text-sm">
                   {video.tips.map((t, i) => <li key={i}>{t}</li>)}
@@ -131,14 +131,14 @@ function ImportDetail({ video }: { video: VideoImport }) {
             )}
           </div>
           {transcript && (
-            <section className="rounded-2xl border border-line bg-surface p-4">
+            <section className="rounded-2xl border border-line bg-surface shadow-card p-4">
               <div className="mb-1 flex items-center justify-between gap-2">
                 <h3 className="font-display font-bold">תמלול</h3>
                 {video.language && <span className="text-xs text-muted">שפת מקור: {LANGUAGES[video.language] ?? video.language}</span>}
               </div>
               <p className="whitespace-pre-line text-sm text-ink/80" dir="auto">{excerpt}</p>
               {transcript.length > 320 && (
-                <button type="button" onClick={() => setShowFull(!showFull)} className="mt-2 text-sm font-medium text-teal">
+                <button type="button" onClick={() => setShowFull(!showFull)} className="link-action mt-2 px-2 py-1 text-sm">
                   {showFull ? "הצגת פחות" : "הצגת התמלול המלא"}
                 </button>
               )}
@@ -148,7 +148,7 @@ function ImportDetail({ video }: { video: VideoImport }) {
       )}
 
       {(candidates.length > 0 || video.status === "ready") && (
-        <section className="rounded-2xl border border-line bg-surface p-4">
+        <section className="rounded-2xl border border-line bg-surface shadow-card p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="font-display font-bold">מקומות שזוהו</h3>
             <span className="text-xs text-muted">סמנו מה להוסיף למאגר</span>
@@ -170,7 +170,7 @@ function ImportDetail({ video }: { video: VideoImport }) {
           {open.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" onClick={add} disabled={pending || checkedIds.length === 0}
-                className="h-11 rounded-xl bg-teal px-5 text-sm font-bold text-white disabled:opacity-50">
+                className="btn btn-primary h-11 px-5 text-sm">
                 {pending ? "מוסיף…" : checkedIds.length === 1 ? "הוספת מקום אחד למאגר" : `הוספת ${checkedIds.length} מקומות למאגר`}
               </button>
               <span className="text-xs text-muted">מקומות שלא סומנו לא יתווספו. מקום שלא נמצא במפה יתווסף בלי מיקום.</span>

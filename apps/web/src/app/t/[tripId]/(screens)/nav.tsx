@@ -49,15 +49,16 @@ export function NavRail() {
   const isActive = useActive();
   const href = useTripHref();
   return (
-    <nav aria-label="ניווט ראשי" className="hidden w-[84px] shrink-0 flex-col items-center gap-1.5 bg-ink py-4 md:flex">
+    <nav aria-label="ניווט ראשי" className="sticky top-0 hidden h-dvh w-[88px] shrink-0 flex-col items-center gap-1 bg-[linear-gradient(180deg,#141d48_0%,#10173a_100%)] py-4 shadow-[inset_1px_0_0_rgb(255_255_255/0.06)] md:flex">
       <div className="mb-3"><TripSwitcher variant="rail" /></div>
       {NAV.map((item) => {
         const active = isActive(item.href);
         return (
           <Link key={item.icon} href={href(item.href)} aria-current={active ? "page" : undefined}
-            className={`flex h-14 w-[68px] flex-col items-center justify-center gap-1 rounded-xl text-xs ${
-              active ? "bg-rail font-medium text-white" : "text-[#C9D2E0] hover:bg-rail/60"}`}>
-            <Icon name={item.icon} className={active ? "text-sun" : undefined} />
+            className={`group relative flex h-[60px] w-[72px] flex-col items-center justify-center gap-1 rounded-2xl text-xs transition-colors ${
+              active ? "bg-white/10 font-bold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]" : "text-[#AEB8D6] hover:bg-white/[0.06] hover:text-white"}`}>
+            {active && <span aria-hidden="true" className="absolute -start-2 top-1/2 h-7 w-1 -translate-y-1/2 rounded-e-full bg-sun shadow-[0_0_12px_2px_rgb(255_176_32/0.6)]" />}
+            <Icon name={item.icon} className={active ? "text-sun drop-shadow-[0_0_6px_rgb(255_176_32/0.55)]" : "transition-transform group-hover:-translate-y-px"} />
             {item.label}
           </Link>
         );
@@ -72,14 +73,16 @@ export function TabBar() {
   const href = useTripHref();
   return (
     <nav aria-label="ניווט ראשי"
-      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line/70 bg-surface/90 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-10px_rgb(16_23_58/0.25)] backdrop-blur-lg md:hidden">
       {NAV.filter((i) => i.mobile).map((item) => {
         const active = isActive(item.href);
         return (
           <Link key={item.icon} href={href(item.href)} aria-current={active ? "page" : undefined}
             className={`flex h-[68px] flex-1 flex-col items-center justify-center gap-1 text-xs ${
-              active ? "font-bold text-teal" : "text-muted"}`}>
-            <Icon name={item.icon} />
+              active ? "font-bold text-teal-ink" : "text-muted"}`}>
+            <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-teal-tint" : ""}`}>
+              <Icon name={item.icon} className={active ? "text-teal" : undefined} />
+            </span>
             {item.label}
           </Link>
         );
@@ -90,7 +93,7 @@ export function TabBar() {
 
 /** Placeholders the same size as the rail and the tab bar, shown until the trip id is known. */
 export function NavRailShell() {
-  return <div aria-hidden="true" className="hidden w-[84px] shrink-0 bg-ink md:block" />;
+  return <div aria-hidden="true" className="hidden w-[88px] shrink-0 bg-ink md:block" />;
 }
 
 export function TabBarShell() {

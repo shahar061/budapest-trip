@@ -46,7 +46,7 @@ export function SortableItemRow(props: RowProps) {
 export function ItemRow({ item, n, color, place, onUpdate, onDelete, handle }: RowProps & { handle?: React.ReactNode }) {
   const title = itemTitle(item, place);
   return (
-    <div className="flex items-stretch gap-2 rounded-xl border border-line bg-surface p-2.5">
+    <div className="flex items-stretch gap-2 rounded-xl border border-line bg-surface shadow-card p-2.5">
       {handle}
       <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center self-center rounded-full text-[13px] font-bold text-white"
         style={{ background: item.kind === "place" ? color : "#55627A" }}>
@@ -68,7 +68,7 @@ export function ItemRow({ item, n, color, place, onUpdate, onDelete, handle }: R
             {DURATIONS.map((d) => <option key={d} value={d}>{formatDuration(d)}</option>)}
           </select>
           <button type="button" onClick={onDelete} aria-label={`הסרה של ${title} מהיום`}
-            className="ms-auto h-8 rounded-lg px-2 text-muted hover:text-[#8F3414]">הסרה</button>
+            className="btn btn-ghost ms-auto h-8 rounded-lg px-2 text-xs hover:!text-[#8F3414]">הסרה</button>
         </div>
         {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
       </div>

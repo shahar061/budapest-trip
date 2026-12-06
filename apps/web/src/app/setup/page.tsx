@@ -54,7 +54,8 @@ export default function SetupPage() {
     : "";
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4 py-10">
+    <div className="entry-ground flex min-h-dvh items-center justify-center px-4 py-10">
+    <main className="entry-panel flex w-full max-w-sm flex-col gap-6 p-7">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-bold">יוצרים טיול</h1>
         <p className="text-muted">לאן נוסעים ומתי. אפשר לשנות אחר כך.</p>
@@ -73,10 +74,10 @@ export default function SetupPage() {
           {searching && <span className="text-xs text-muted">מחפש…</span>}
           {options.length > 0 && (
             <ul id="destination-options" role="listbox"
-              className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+              className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-line bg-surface shadow-float">
               {options.map((o) => (
                 <li key={`${o.lat},${o.lng}`} role="option" aria-selected={false}>
-                  <button type="button" onClick={() => pick(o)} className="w-full px-4 py-3 text-start hover:bg-line/40">
+                  <button type="button" onClick={() => pick(o)} className="w-full px-4 py-3 text-start transition-colors hover:bg-teal-tint">
                     {o.label}
                   </button>
                 </li>
@@ -135,10 +136,11 @@ export default function SetupPage() {
           <span className="text-xs text-muted">יצטרפו לטיול ברגע שייכנסו עם המייל הזה.</span>
         </div>
         {state.message && <p role="alert" className="text-sm text-[#8F3414]">{state.message}</p>}
-        <button type="submit" disabled={pending || !picked} className="h-12 rounded-xl bg-teal font-bold text-white disabled:opacity-60">
+        <button type="submit" disabled={pending || !picked} className="btn btn-primary h-12">
           {pending ? "יוצר…" : "יצירת הטיול"}
         </button>
       </form>
     </main>
+    </div>
   );
 }

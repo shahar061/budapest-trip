@@ -52,11 +52,11 @@ export function ExpensesScreen() {
       <header className="flex h-14 flex-none items-center justify-between border-b border-line bg-surface px-4 md:px-5">
         <h1 className="font-display text-lg font-bold">הוצאות</h1>
         <button type="button" onClick={() => setSummaryOpen(true)}
-          className="h-11 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium">סיכום וחשבון</button>
+          className="btn btn-soft h-11 px-3 text-[13px]">סיכום וחשבון</button>
       </header>
 
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 py-3">
-        <section aria-label="סך ההוצאות" className="flex items-end justify-between rounded-xl border border-line bg-surface px-3.5 py-3">
+        <section aria-label="סך ההוצאות" className="flex items-end justify-between rounded-xl border border-line bg-surface shadow-card px-3.5 py-3">
           <div>
             <div className="text-[13px] text-muted">סה״כ עד עכשיו</div>
             <div className="font-display text-[28px] font-bold leading-tight tabular-nums">{homeMoney(total)}</div>
@@ -67,7 +67,7 @@ export function ExpensesScreen() {
           </div>
         </section>
 
-        <section aria-label="הוספה מהירה" className="rounded-xl border border-line bg-surface p-3.5">
+        <section aria-label="הוספה מהירה" className="rounded-xl border border-line bg-surface shadow-card p-3.5">
           <ExpenseForm expense={null} compact />
         </section>
 
@@ -80,7 +80,7 @@ export function ExpensesScreen() {
                 <span>{dayTitle(g.day, today)}</span>
                 <span className="tabular-nums">{homeMoney(sumHome(g.list))}</span>
               </h2>
-              <ul className="overflow-hidden rounded-xl border border-line bg-surface">
+              <ul className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
                 {g.list.map((e) => (
                   <li key={e.id} className="border-line not-last:border-b">
                     <ExpenseRow expense={e} onOpen={() => setEditId(e.id)} />
@@ -166,7 +166,7 @@ function EditSheet({ expense, onClose }: { expense: LedgerExpense | null; onClos
         <div className="flex flex-col gap-3 p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-lg font-bold">עריכת הוצאה</h2>
-            <button type="button" onClick={onClose} aria-label="סגירה" className="flex size-11 items-center justify-center rounded-xl text-muted">✕</button>
+            <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-11">✕</button>
           </div>
           {!canChange && <p className="rounded-xl bg-sun-tint px-3 py-2 text-sm text-sun-ink">עריכה ומחיקה זמינות רק עם חיבור.</p>}
           {expense.currency !== homeCurrency && (
@@ -180,13 +180,13 @@ function EditSheet({ expense, onClose }: { expense: LedgerExpense | null; onClos
                 confirm ? (
                   <div className="flex gap-2.5">
                     <button type="button" onClick={async () => { await remove(expense); onClose(); }}
-                      className="h-12 flex-1 rounded-xl bg-[#8F3414] font-bold text-white">כן, למחוק</button>
+                      className="btn btn-danger h-12 flex-1">כן, למחוק</button>
                     <button type="button" onClick={() => setConfirm(false)}
-                      className="h-12 flex-1 rounded-xl border border-line font-medium">ביטול</button>
+                      className="btn btn-soft h-12 flex-1">ביטול</button>
                   </div>
                 ) : (
                   <button type="button" onClick={() => setConfirm(true)}
-                    className="h-12 rounded-xl border border-line font-medium text-[#8F3414]">מחיקת ההוצאה</button>
+                    className="btn btn-soft h-12 text-[#8F3414]">מחיקת ההוצאה</button>
                 )
               } />
           </fieldset>
@@ -218,7 +218,7 @@ function SummarySheet({ open, onClose }: { open: boolean; onClose: () => void })
       <div className="flex flex-col gap-4 p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-bold">סיכום</h2>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="flex size-11 items-center justify-center rounded-xl text-muted">✕</button>
+          <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-11">✕</button>
         </div>
 
         <section aria-label="מי חייב למי" className="rounded-xl bg-ink p-4 text-white">
@@ -283,7 +283,7 @@ function SummarySheet({ open, onClose }: { open: boolean; onClose: () => void })
                 className="h-11 rounded-xl border border-line bg-surface px-3" />
             </label>
             <button type="submit" disabled={!online || name.trim() === myName}
-              className="h-11 rounded-xl border border-line px-4 font-medium disabled:opacity-40">שמירה</button>
+              className="btn btn-soft h-11 px-4">שמירה</button>
           </form>
         )}
       </div>

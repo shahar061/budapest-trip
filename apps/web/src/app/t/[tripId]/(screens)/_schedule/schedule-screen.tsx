@@ -96,7 +96,7 @@ export function ScheduleScreen() {
           {days.map((d, i) => <DayTab key={d} day={d} index={i} selected={d === day} onSelect={() => setDay(d)} />)}
         </div>
         {/* The phone tab bar has no room for the timeline, so it is reached from here. */}
-        <Link href={href("/timeline")} className="ms-auto flex h-9 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:hidden">
+        <Link href={href("/timeline")} className="btn btn-outline ms-auto h-9 px-3 text-sm md:hidden">
           ציר זמן
         </Link>
       </header>
@@ -140,9 +140,9 @@ function DayTab({ day, index, selected, onSelect }: { day: string; index: number
   const color = dayColor(index);
   return (
     <button ref={setNodeRef} type="button" role="tab" aria-selected={selected} onClick={onSelect}
-      className={`h-10 shrink-0 rounded-[10px] border px-3 text-[13px] ${isOver ? "ring-2 ring-sun" : ""} ${
-        selected ? "font-bold text-white" : "border-line bg-surface text-muted"}`}
-      style={selected ? { background: color, borderColor: color } : undefined}>
+      className={`chip h-10 shrink-0 rounded-xl px-3.5 text-[13px] ${isOver ? "ring-2 ring-sun" : ""} ${
+        selected ? "chip-on" : ""}`}
+      style={selected ? { background: color, borderColor: color, boxShadow: `0 6px 14px -4px ${color}99` } : undefined}>
       {l.weekday} {l.day}
     </button>
   );
@@ -195,12 +195,12 @@ function PoolPanel() {
     <aside aria-label="מהמאגר" className="hidden min-h-0 flex-col gap-3 overflow-y-auto border-s border-line bg-surface p-4 lg:flex">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-lg font-bold">מהמאגר</h2>
-        <button type="button" onClick={() => setAdding(true)} className="text-sm font-bold text-teal">+ מקום</button>
+        <button type="button" onClick={() => setAdding(true)} className="link-action px-2 py-1 text-sm">+ מקום</button>
       </div>
       <div className="flex flex-wrap gap-1">
         {PANEL_CATEGORIES.map((c) => (
           <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}
-            className={`h-7 rounded-full border px-2.5 text-xs ${cat === c ? "border-teal bg-teal text-white" : "border-line text-muted"}`}>
+            className={`chip h-7 px-2.5 text-xs ${cat === c ? "chip-on" : ""}`}>
             {PLACE_CATEGORIES[c]}
           </button>
         ))}
@@ -219,7 +219,7 @@ function PoolCard({ place }: { place: Place }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `${POOL_PREFIX}${place.id}`, data: { type: "pool" } });
   return (
     <li ref={setNodeRef} {...attributes} {...listeners}
-      className={`cursor-grab touch-none rounded-xl border border-line bg-surface p-3 hover:border-teal ${isDragging ? "opacity-40" : ""}`}>
+      className={`cursor-grab touch-none rounded-xl border border-line bg-surface p-3 shadow-card transition hover:-translate-y-px hover:border-teal hover:shadow-float ${isDragging ? "opacity-40" : ""}`}>
       <PlaceSummary place={place} compact />
     </li>
   );
@@ -265,7 +265,7 @@ function MobileAgenda({ day, index, list, isToday }: { day: string; index: numbe
       </SortableContext>
 
       <button type="button" onClick={() => setSheet("menu")} aria-label="הוספה ליום"
-        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] start-4 z-30 flex size-14 items-center justify-center rounded-full bg-teal text-3xl text-white shadow-lg">
+        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] start-4 z-30 btn btn-primary size-14 rounded-full text-3xl font-normal">
         +
       </button>
 
@@ -275,9 +275,9 @@ function MobileAgenda({ day, index, list, isToday }: { day: string; index: numbe
             className="flex max-h-[80dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl bg-surface p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
             {sheet === "menu" && (
               <>
-                <button type="button" onClick={() => setSheet("pool")} className="h-12 rounded-xl border border-line text-start ps-4 font-medium">מקום מהמאגר</button>
-                <button type="button" onClick={() => setSheet("new-place")} className="h-12 rounded-xl border border-line text-start ps-4 font-medium">מקום חדש למאגר</button>
-                <button type="button" onClick={() => setSheet("custom")} className="h-12 rounded-xl border border-line text-start ps-4 font-medium">הערה, טיסה או לינה</button>
+                <button type="button" onClick={() => setSheet("pool")} className="btn btn-soft h-12 justify-start ps-4">מקום מהמאגר</button>
+                <button type="button" onClick={() => setSheet("new-place")} className="btn btn-soft h-12 justify-start ps-4">מקום חדש למאגר</button>
+                <button type="button" onClick={() => setSheet("custom")} className="btn btn-soft h-12 justify-start ps-4">הערה, טיסה או לינה</button>
               </>
             )}
             {sheet === "pool" && <PoolPicker day={day} onDone={() => setSheet(null)} />}
@@ -299,7 +299,7 @@ function PoolPicker({ day, onDone }: { day: string; onDone: () => void }) {
       {free.map((p) => (
         <li key={p.id}>
           <button type="button" onClick={() => { addPlaceToDay(p.id, day); onDone(); }}
-            className="w-full rounded-xl border border-line p-3 text-start">
+            className="btn btn-soft w-full justify-start p-3 text-start font-normal">
             <PlaceSummary place={p} compact />
           </button>
         </li>

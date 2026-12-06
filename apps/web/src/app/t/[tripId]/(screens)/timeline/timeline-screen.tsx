@@ -29,7 +29,7 @@ export function TimelineScreen() {
           </span>
         </div>
         <Link href={href("/print")} prefetch={false}
-          className="ms-auto flex h-10 items-center gap-1.5 rounded-xl border border-teal px-3 text-sm font-bold text-teal">
+          className="btn btn-outline ms-auto h-10 gap-1.5 px-3 text-sm">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d="M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5" />
@@ -98,7 +98,7 @@ function TimelineStrip({ timeline, now }: { timeline: TimelineDay[]; now: { day:
                 <span className="text-sm font-medium tabular-nums">{l.full}</span>
                 {isToday && <span className="text-[11px] font-bold text-teal">היום</span>}
               </div>
-              <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface p-1.5">
+              <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface shadow-card p-1.5">
                 <div className="relative" style={{ height: lanes * LANE_PX }}>
                   {hours.map((h) => (
                     <span key={h} aria-hidden="true" className="absolute inset-y-0 w-px bg-line/70" style={{ insetInlineStart: pos(h * 60) }} />
@@ -253,7 +253,7 @@ function AgendaRow({ entry, past = false }: { entry: TimelineEntry; past?: boole
   const { item, place } = entry;
   const look = itemLook(item, place);
   return (
-    <div className={`flex gap-3 rounded-xl border border-line bg-surface p-3 ${past ? "opacity-60" : ""}`}
+    <div className={`flex gap-3 rounded-xl border border-line bg-surface shadow-card p-3 ${past ? "opacity-60" : ""}`}
       style={{ borderInlineStartWidth: 4, borderInlineStartColor: look.color }}>
       {entry.start !== null && (
         <div className="flex w-11 shrink-0 flex-col text-sm tabular-nums">

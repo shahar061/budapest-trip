@@ -205,7 +205,7 @@ export function VideosProvider({
     <Ctx value={value}>
       {children}
       {error && (
-        <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-lg md:bottom-6">
+        <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-float md:bottom-6">
           {error}
           <button type="button" onClick={() => setError(null)} className="font-bold text-sun">סגירה</button>
         </div>

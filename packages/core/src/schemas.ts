@@ -179,7 +179,7 @@ export const newCustomItemSchema = z.object({
 export type NewCustomItem = z.infer<typeof newCustomItemSchema>;
 
 /** One colour per trip day, in order. Day 7+ wraps around. */
-export const DAY_COLORS = ["#33479E", "#0E7C74", "#B4441C", "#8E2A73", "#7A5A00", "#5B3FA0"] as const;
+export const DAY_COLORS = ["#3355E0", "#0B8A82", "#D1401F", "#B02E8A", "#9A5B00", "#6A45D9"] as const;
 export function dayColor(index: number): string {
   return DAY_COLORS[((index % DAY_COLORS.length) + DAY_COLORS.length) % DAY_COLORS.length];
 }

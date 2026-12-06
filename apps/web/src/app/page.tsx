@@ -13,7 +13,7 @@ export default function HomePage() {
       <Suspense fallback={<p className="text-muted">טוען…</p>}>
         <TripList />
       </Suspense>
-      <Link href="/setup" className="flex h-12 items-center justify-center rounded-xl bg-teal font-bold text-white">
+      <Link href="/setup" className="btn btn-primary h-12">
         + טיול חדש
       </Link>
     </main>
@@ -29,7 +29,7 @@ async function TripList() {
       {trips.map((t) => (
         <li key={t.id}>
           <Link href={tripPath(t.id)}
-            className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface px-4 py-3 hover:border-teal">
+            className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card transition hover:-translate-y-0.5 hover:border-teal hover:shadow-float">
             <span className="font-display text-lg font-bold">{t.name}</span>
             <span className="text-sm text-muted tabular-nums">{t.destination} · {tripDateRange(t.start_date, t.end_date)}</span>
           </Link>

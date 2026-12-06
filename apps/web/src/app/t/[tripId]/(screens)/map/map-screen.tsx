@@ -23,15 +23,15 @@ export function MapScreen() {
           const l = dayLabel(d);
           return (
             <button key={d} type="button" aria-pressed={on} onClick={() => toggle(d)}
-              className="flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px]"
-              style={on ? { background: dayColor(i), borderColor: dayColor(i), color: "#fff" } : { borderColor: "#DDE3EA", color: "#55627A" }}>
+              className={`chip h-9 px-3 text-[13px] ${on ? "chip-on" : ""}`}
+              style={on ? { background: dayColor(i), boxShadow: `0 4px 10px -3px ${dayColor(i)}99` } : undefined}>
               <span aria-hidden="true" className="size-2.5 rounded-full border-2" style={{ borderColor: on ? "#fff" : dayColor(i) }} />
               יום {i + 1} · {l.weekday} {l.day}
             </button>
           );
         })}
         <button type="button" aria-pressed={showPool} onClick={() => setShowPool((s) => !s)}
-          className={`flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] ${showPool ? "border-ink bg-ink text-white" : "border-line text-muted"}`}>
+          className={`chip h-9 px-3 text-[13px] ${showPool ? "chip-on" : ""}`}>
           <span aria-hidden="true" className="size-2.5 rounded-full border-2 border-current" />
           מהמאגר
         </button>
