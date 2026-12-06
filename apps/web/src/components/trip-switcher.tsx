@@ -63,8 +63,8 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
       <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
         aria-label={rail ? "החלפת טיול" : undefined}
         className={rail
-          ? "flex size-10 items-center justify-center rounded-xl bg-sun font-display text-lg font-bold text-ink hover:brightness-95"
-          : "flex items-center gap-1 rounded-lg text-start hover:text-teal"}>
+          ? "btn size-11 rounded-2xl bg-[linear-gradient(160deg,#ffc94d_0%,#ffa30f_100%)] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_6px_18px_-4px_rgb(255_176_32/0.6)] hover:brightness-105"
+          : "flex items-center gap-1 rounded-lg text-start transition-colors hover:text-teal"}>
         {rail ? (
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -79,7 +79,7 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
         )}
       </button>
       {open && (
-        <div className={`absolute z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 font-sans text-base font-normal text-ink shadow-lg ${
+        <div className={`absolute z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 font-sans text-base font-normal text-ink shadow-float ${
           rail ? "start-full top-0 ms-2 mt-0" : "start-0 top-full"}`}>
           <p className="px-3 pb-1 pt-1.5 text-xs font-medium text-muted">הטיולים שלי</p>
           {failed && <p className="px-3 py-2 text-sm text-muted">אין חיבור. נסו שוב מאוחר יותר.</p>}
@@ -97,7 +97,7 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
             ))}
           </ul>
           <Link href="/setup" onClick={() => setOpen(false)}
-            className="mt-1 flex h-10 items-center justify-center rounded-xl border border-teal text-sm font-bold text-teal">
+            className="btn btn-outline mt-1 h-10 text-sm">
             + טיול חדש
           </Link>
         </div>

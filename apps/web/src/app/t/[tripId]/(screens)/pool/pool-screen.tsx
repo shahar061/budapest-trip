@@ -12,7 +12,7 @@ import { useTripData } from "@/lib/trip-data";
 const FILTER_CATEGORIES = ["food", "baths", "sight", "market", "shopping", "nightlife"] as const;
 
 const chip = (on: boolean) =>
-  `h-9 shrink-0 rounded-full border px-3 text-[13px] ${on ? "border-teal bg-teal font-bold text-white" : "border-line bg-surface text-muted"}`;
+  `chip h-9 shrink-0 px-3 text-[13px] ${on ? "chip-on" : ""}`;
 
 export function PoolScreen() {
   const href = useTripHref();
@@ -41,13 +41,13 @@ export function PoolScreen() {
           <h1 className="font-display text-xl font-bold">מאגר מקומות <span className="text-sm font-normal text-muted">({places.length})</span></h1>
           <div className="flex gap-2">
             {/* Phones get the simplified import screen; desktop has the full video inbox in the rail. */}
-            <Link href={href("/pool/import")} className="flex h-10 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:hidden">
+            <Link href={href("/pool/import")} className="btn btn-outline h-10 px-3 text-sm md:hidden">
               ייבוא מסרטון
             </Link>
-            <Link href={href("/videos")} className="hidden h-10 items-center rounded-xl border border-teal px-3 text-sm font-bold text-teal md:flex">
+            <Link href={href("/videos")} className="btn btn-outline hidden h-10 px-3 text-sm md:inline-flex">
               ייבוא מסרטון
             </Link>
-            <button type="button" onClick={() => setAdding(true)} className="h-10 rounded-xl bg-teal px-4 text-sm font-bold text-white">
+            <button type="button" onClick={() => setAdding(true)} className="btn btn-primary h-10 px-4 text-sm">
               + הוספת מקום
             </button>
           </div>
@@ -76,7 +76,7 @@ export function PoolScreen() {
         {shown.map((p) => {
           const on = scheduledOn.get(p.id) ?? [];
           return (
-            <article key={p.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+            <article key={p.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface shadow-card p-4">
               <PlaceSummary place={p} />
               <div className="flex flex-wrap items-center gap-2">
                 {on.map((idx) => (

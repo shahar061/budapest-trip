@@ -9,7 +9,8 @@ export default function LoginPage() {
   const [state, action, pending] = useActionState(sendMagicLink, initial);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4">
+    <div className="entry-ground flex min-h-dvh items-center justify-center px-4 py-10">
+    <main className="entry-panel flex w-full max-w-sm flex-col gap-6 p-7">
       <div className="flex flex-col gap-1">
         <h1 className="font-display text-3xl font-bold">הטיולים שלנו</h1>
         <p className="text-muted">נשלח לכם קישור כניסה למייל. אין צורך בסיסמה.</p>
@@ -41,12 +42,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={pending}
-            className="h-12 rounded-xl bg-teal font-bold text-white disabled:opacity-60"
+            className="btn btn-primary h-12"
           >
             {pending ? "שולח…" : "שליחת קישור כניסה"}
           </button>
         </form>
       )}
     </main>
+    </div>
   );
 }

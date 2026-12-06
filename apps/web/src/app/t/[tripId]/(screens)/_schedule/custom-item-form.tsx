@@ -45,7 +45,7 @@ export function CustomItemForm({ day, onDone }: { day: string; onDone?: () => vo
       </div>
       <div className="flex gap-2">
         <input name="notes" aria-label="פרטים" placeholder="פרטים (לא חובה)" maxLength={2000} className={`${field} min-w-0 flex-1`} />
-        <button type="submit" className="h-10 shrink-0 rounded-lg bg-ink px-3 text-sm font-bold text-white">הוספה</button>
+        <button type="submit" className="btn btn-dark h-10 shrink-0 rounded-lg px-3 text-sm">הוספה</button>
       </div>
       {error && <p role="alert" className="text-xs text-[#8F3414]">{error}</p>}
     </form>
