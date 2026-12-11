@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { VIDEO_PLATFORMS, type VideoImport } from "@trip/core";
-import { CandidateInfo, ImportForm, StatusChip, failureText } from "@/components/video-parts";
+import { CandidateInfo, ImportForm, StatusChip, failureText, ReadyNote, readyNote } from "@/components/video-parts";
 import { useVideos } from "@/lib/videos/store";
 
 const LANGUAGES: Record<string, string> = { en: "אנגלית", he: "עברית", hu: "הונגרית", de: "גרמנית", fr: "צרפתית", es: "ספרדית", it: "איטלקית", ru: "רוסית" };
@@ -101,6 +101,7 @@ function ImportDetail({ video }: { video: VideoImport }) {
         )}
       </div>
 
+      {readyNote(video) && <ReadyNote text={readyNote(video)!} />}
       {failure && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F2C4B3] bg-[#FDECE4] p-4 text-sm text-[#8F3414]">
           <span>{failure}</span>

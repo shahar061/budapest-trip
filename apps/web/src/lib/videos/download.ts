@@ -1,9 +1,11 @@
 /**
- * Fetches a public TikTok or Instagram video the way a browser would: load the post page, read the
- * video address from the data the page embeds, then download it with the cookies that page set.
- * No binaries, so it runs inside a plain Vercel Function. Best effort: platforms change their pages
- * and sometimes answer with a bot check. Either way the import fails with a message asking for a
- * file upload, which always works.
+ * Fetches a public TikTok or Instagram video. No binaries, so it runs inside a plain Vercel Function.
+ *
+ * Since late 2026 both platforms refuse logged-out server fetches: TikTok's post page answers with a
+ * bot-check page and Instagram's media query requires a login. So TikTok goes through tikwm.com, a
+ * free public download service, first, and the old page read stays as a second try. Instagram keeps
+ * the embed page and GraphQL tries, which only sometimes work. When no video comes back, the
+ * pipeline falls back to the post's caption (`fetchCaption`) and asks for a file upload.
  */
 
 export type DownloadedVideo = { bytes: Uint8Array; mimeType: string; caption: string | null };
@@ -70,7 +72,47 @@ type TikTokItem = {
   video?: { playAddr?: string; downloadAddr?: string; bitrateInfo?: TikTokBitrate[] };
 };
 
+type TikwmResponse = {
+  code?: number;
+  msg?: string;
+  data?: { title?: string; play?: string; wmplay?: string; size?: number; images?: string[] };
+};
+
+/** Asks tikwm.com for the post. Its links are absolute, or relative to tikwm.com. */
+async function tikwm(url: string): Promise<{ videoUrl: string | null; caption: string | null }> {
+  const api = new URL("https://www.tikwm.com/api/");
+  api.searchParams.set("url", url);
+  api.searchParams.set("hd", "0");
+  const res = await fetch(api, { headers: { "User-Agent": BROWSER_HEADERS["User-Agent"] }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!res.ok) throw new DownloadError(`tikwm: HTTP ${res.status}`);
+  const body = (await res.json().catch(() => null)) as TikwmResponse | null;
+  if (!body || body.code !== 0 || !body.data) throw new DownloadError(`tikwm: ${body?.msg ?? "bad response"}`);
+  const play = body.data.play || body.data.wmplay || null;
+  return {
+    videoUrl: play ? new URL(play, "https://www.tikwm.com").toString() : null,
+    caption: body.data.title?.trim() || null,
+  };
+}
+
 async function downloadTikTok(url: string): Promise<DownloadedVideo> {
+  let tikwmError: unknown;
+  try {
+    const { videoUrl, caption } = await tikwm(url);
+    if (!videoUrl) throw new DownloadError("tikwm: no video (photo post?)");
+    return { bytes: await fetchVideo(videoUrl, {}), mimeType: "video/mp4", caption };
+  } catch (e) {
+    if (e instanceof DownloadError && /too large/.test(e.message)) throw e;
+    tikwmError = e;
+  }
+  try {
+    return await downloadTikTokPage(url);
+  } catch (e) {
+    const first = tikwmError instanceof Error ? tikwmError.message : String(tikwmError);
+    throw new DownloadError(`${first}; ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+async function downloadTikTokPage(url: string): Promise<DownloadedVideo> {
   // Short links (vm.tiktok.com) redirect to the full post page.
   const page = await fetch(url, { headers: BROWSER_HEADERS, redirect: "follow", signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!page.ok) throw new DownloadError(`tiktok page: HTTP ${page.status}`);
@@ -123,23 +165,39 @@ function unescapeJsonString(s: string): string {
   }
 }
 
-async function downloadInstagram(url: string): Promise<DownloadedVideo> {
-  const code = instagramShortcode(url);
-
-  // 1) The public embed page sometimes carries the video address.
+/** The public embed page: sometimes the video address, usually the caption. */
+async function instagramEmbed(code: string): Promise<{ videoUrl: string | null; caption: string | null }> {
   const embed = await fetch(`https://www.instagram.com/p/${code}/embed/captioned/`, {
     headers: BROWSER_HEADERS,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (!embed.ok) return { videoUrl: null, caption: null };
+  const html = await embed.text();
   let videoUrl: string | null = null;
   let caption: string | null = null;
-  if (embed.ok) {
-    const html = await embed.text();
-    const v = html.match(/\\?"video_url\\?"\s*:\s*\\?"((?:[^"\\]|\\.)+?)\\?"/);
-    if (v) videoUrl = unescapeJsonString(v[1].replace(/\\\\/g, "\\")).replace(/\\\//g, "/");
-    const c = html.match(/<div class="Caption"[^>]*>([\s\S]*?)<\/div>/);
-    if (c) caption = c[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() || null;
-  }
+  const v = html.match(/\\?"video_url\\?"\s*:\s*\\?"((?:[^"\\]|\\.)+?)\\?"/);
+  if (v) videoUrl = unescapeJsonString(v[1].replace(/\\\\/g, "\\")).replace(/\\\//g, "/");
+  const c = html.match(/<div class="Caption"[^>]*>([\s\S]*?)<\/div>/);
+  if (c) caption = decodeEntities(c[1].replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ")).replace(/[ \t]+/g, " ").trim() || null;
+  return { videoUrl, caption };
+}
+
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
+async function downloadInstagram(url: string): Promise<DownloadedVideo> {
+  const code = instagramShortcode(url);
+
+  // 1) The public embed page sometimes carries the video address.
+  let { videoUrl, caption } = await instagramEmbed(code);
 
   // 2) The web app's public GraphQL query, as a logged-out browser makes it.
   if (!videoUrl) {
@@ -161,6 +219,27 @@ async function downloadInstagram(url: string): Promise<DownloadedVideo> {
   if (!videoUrl) throw new DownloadError("instagram: video address not available without login");
   const bytes = await fetchVideo(videoUrl, { Referer: "https://www.instagram.com/" });
   return { bytes, mimeType: "video/mp4", caption };
+}
+
+/**
+ * The post's caption only, for when the video itself can't be fetched. Never throws: null when
+ * nothing came back.
+ */
+export async function fetchCaption(url: string, platform: "tiktok" | "instagram"): Promise<string | null> {
+  try {
+    if (platform === "instagram") return (await instagramEmbed(instagramShortcode(url))).caption;
+    const fromTikwm = await tikwm(url).then((r) => r.caption, () => null);
+    if (fromTikwm) return fromTikwm;
+    // TikTok's official oEmbed endpoint; its "title" is the caption.
+    const o = new URL("https://www.tiktok.com/oembed");
+    o.searchParams.set("url", url);
+    const res = await fetch(o, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => null)) as { title?: string } | null;
+    return body?.title?.trim() || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function downloadFromLink(url: string, platform: "tiktok" | "instagram"): Promise<DownloadedVideo> {

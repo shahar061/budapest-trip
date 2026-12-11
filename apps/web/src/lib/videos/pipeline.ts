@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { VideoStatus } from "@trip/core";
 import { defaultMatcher, type PlaceMatcher } from "@/lib/places/matcher";
-import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, type DownloadedVideo } from "./download";
+import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, fetchCaption, type DownloadedVideo } from "./download";
 import { extractFromVideo } from "./extract";
 
 export const VIDEO_BUCKET = "videos";
@@ -9,6 +9,9 @@ export const VIDEO_BUCKET = "videos";
 const MSG_DOWNLOAD =
   "לא הצלחנו להוריד את הסרטון מהקישור. שמרו את הסרטון בטלפון והעלו אותו כקובץ.";
 const MSG_TOO_LARGE = "הסרטון גדול מדי (עד 45MB). נסו סרטון קצר יותר.";
+/** Kept in `error` on a "ready" import: places came from the caption only. */
+const MSG_CAPTION_ONLY =
+  "לא הצלחנו להוריד את הסרטון, אז המקומות נמצאו רק מהכיתוב של הפוסט. לניתוח מלא, שמרו את הסרטון בטלפון והעלו אותו כקובץ.";
 const MSG_EXTRACT = "לא הצלחנו לנתח את הסרטון. נסו שוב בעוד רגע.";
 
 type ImportRow = {
@@ -65,16 +68,28 @@ export async function runVideoImport(
 
   try {
     await setStatus("downloading", { error: null });
-    let video: DownloadedVideo;
+    let video: DownloadedVideo | { bytes: null; mimeType: string; caption: string };
+    let note: string | null = null;
     try {
       video = await loadVideo(admin, row);
+      log.bytes = video.bytes.byteLength;
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       console.warn("video download failed", { ...log, error: message });
-      await setStatus("failed", { error: /too large/.test(message) ? MSG_TOO_LARGE : MSG_DOWNLOAD });
-      return;
+      const tooLarge = /too large/.test(message);
+      // A link whose video we can't get may still name its places in the caption.
+      const caption =
+        !tooLarge && row.url && (row.platform === "tiktok" || row.platform === "instagram")
+          ? await fetchCaption(row.url, row.platform)
+          : null;
+      if (!caption) {
+        await setStatus("failed", { error: tooLarge ? MSG_TOO_LARGE : MSG_DOWNLOAD });
+        return;
+      }
+      console.info("video import falling back to caption", { ...log, captionChars: caption.length });
+      video = { bytes: null, mimeType: "video/mp4", caption };
+      note = MSG_CAPTION_ONLY;
     }
-    log.bytes = video.bytes.byteLength;
 
     await setStatus("transcribing");
     let extraction;
@@ -124,7 +139,7 @@ export async function runVideoImport(
       if (error) console.error("candidate insert failed", { ...log, error: error.message });
     }
 
-    await setStatus("ready");
+    await setStatus("ready", { error: note });
     console.info("video import ready", { ...log, places: seen.size });
   } catch (e) {
     console.error("video import crashed", { ...log, error: e instanceof Error ? e.message : String(e) });
