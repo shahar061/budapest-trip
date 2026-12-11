@@ -3,9 +3,11 @@
  *
  * Since late 2026 both platforms refuse logged-out server fetches: TikTok's post page answers with a
  * bot-check page and Instagram's media query requires a login. So TikTok goes through tikwm.com, a
- * free public download service, first, and the old page read stays as a second try. Instagram keeps
- * the embed page and GraphQL tries, which only sometimes work. When no video comes back, the
- * pipeline falls back to the post's caption (`fetchCaption`) and asks for a file upload.
+ * free public download service, first, and the old page read stays as a second try. Instagram goes
+ * through Apify's Instagram scraper when APIFY_TOKEN is set (about $2.70 per 1,000 posts; Apify's
+ * free plan includes $5 a month), then the embed page and GraphQL tries, which rarely work now.
+ * When no video comes back, the pipeline falls back to the post's caption (`fetchCaption`) and asks
+ * for a file upload.
  */
 
 export type DownloadedVideo = { bytes: Uint8Array; mimeType: string; caption: string | null };
@@ -193,13 +195,60 @@ function decodeEntities(s: string): string {
     .replace(/&amp;/g, "&");
 }
 
+type ApifyPost = { type?: string; videoUrl?: string; caption?: string };
+
+/**
+ * Apify's own Instagram scraper (apify/instagram-scraper), run synchronously for one post. Null
+ * when APIFY_TOKEN isn't set.
+ */
+async function apifyInstagram(code: string): Promise<{ videoUrl: string | null; caption: string | null } | null> {
+  const token = process.env.APIFY_TOKEN;
+  if (!token) return null;
+  const res = await fetch("https://api.apify.com/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items?timeout=120", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      directUrls: [`https://www.instagram.com/p/${code}/`],
+      resultsType: "details",
+      resultsLimit: 1,
+      addParentData: false,
+    }),
+    signal: AbortSignal.timeout(150_000),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new DownloadError(`apify: HTTP ${res.status} ${text.slice(0, 200)}`);
+  }
+  const items = (await res.json().catch(() => null)) as ApifyPost[] | null;
+  const post = Array.isArray(items) ? items[0] : undefined;
+  return { videoUrl: post?.videoUrl || null, caption: post?.caption?.trim() || null };
+}
+
 async function downloadInstagram(url: string): Promise<DownloadedVideo> {
   const code = instagramShortcode(url);
+  let videoUrl: string | null = null;
+  let caption: string | null = null;
+  let apifyError: string | null = null;
 
-  // 1) The public embed page sometimes carries the video address.
-  let { videoUrl, caption } = await instagramEmbed(code);
+  // 1) Apify, when configured. The only route that reliably works without a login.
+  try {
+    const r = await apifyInstagram(code);
+    if (r) ({ videoUrl, caption } = r);
+  } catch (e) {
+    apifyError = e instanceof Error ? e.message : String(e);
+    console.warn("apify instagram failed", { code, error: apifyError });
+  }
+  if (videoUrl) {
+    const bytes = await fetchVideo(videoUrl, { Referer: "https://www.instagram.com/" });
+    return { bytes, mimeType: "video/mp4", caption };
+  }
 
-  // 2) The web app's public GraphQL query, as a logged-out browser makes it.
+  // 2) The public embed page sometimes carries the video address.
+  const embed = await instagramEmbed(code);
+  videoUrl = embed.videoUrl;
+  caption ??= embed.caption;
+
+  // 3) The web app's public GraphQL query, as a logged-out browser makes it.
   if (!videoUrl) {
     const q = new URL("https://www.instagram.com/graphql/query/");
     q.searchParams.set("doc_id", "8845758582119845");
@@ -216,7 +265,10 @@ async function downloadInstagram(url: string): Promise<DownloadedVideo> {
     }
   }
 
-  if (!videoUrl) throw new DownloadError("instagram: video address not available without login");
+  if (!videoUrl) {
+    const why = process.env.APIFY_TOKEN ? (apifyError ?? "apify: no video in result (photo post?)") : "APIFY_TOKEN not set";
+    throw new DownloadError(`instagram: video address not available without login (${why})`);
+  }
   const bytes = await fetchVideo(videoUrl, { Referer: "https://www.instagram.com/" });
   return { bytes, mimeType: "video/mp4", caption };
 }
