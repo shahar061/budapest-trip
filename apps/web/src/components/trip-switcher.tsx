@@ -10,7 +10,7 @@ import { useTripId } from "@/lib/use-trip-path";
 type TripRow = { id: string; name: string; destination: string; start_date: string; end_date: string };
 
 /**
- * Opens a short list of the user's trips, to jump between them, plus "new trip".
+ * Opens a short list of the user's trips, to jump between them, plus "edit this trip" and "new trip".
  * The list is read on first open with the browser client (RLS shows only the user's trips).
  * `variant="rail"` is the suitcase badge atop the desktop rail; `"title"` wraps the trip name in a header.
  */
@@ -96,6 +96,12 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
               </li>
             ))}
           </ul>
+          {current && (
+            <Link href={tripPath(current, "/edit")} onClick={() => setOpen(false)}
+              className="btn btn-outline mt-1 h-10 text-sm">
+              עריכת הטיול הזה
+            </Link>
+          )}
           <Link href="/setup" onClick={() => setOpen(false)}
             className="btn btn-outline mt-1 h-10 text-sm">
             + טיול חדש
