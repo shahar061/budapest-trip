@@ -28,6 +28,20 @@ export function StatusChip({ video, count }: { video: VideoImport; count?: numbe
   );
 }
 
+/** A finished import's caveat, e.g. places found from the caption only because the video wouldn't download. */
+export function readyNote(video: VideoImport): string | null {
+  return video.status === "ready" ? video.error : null;
+}
+
+/** Soft notice for `readyNote`. */
+export function ReadyNote({ text }: { text: string }) {
+  return (
+    <p role="note" className="rounded-2xl border border-line bg-sun-tint p-3 text-sm text-sun-ink">
+      {text}
+    </p>
+  );
+}
+
 /** The error text for a failed or stuck import. */
 export function failureText(video: VideoImport, stuck: boolean): string | null {
   if (stuck) return "העיבוד נתקע באמצע. נסו שוב.";

@@ -35,8 +35,9 @@ type ChatResponse = {
   error?: { message?: string; code?: number | string };
 };
 
+/** `bytes` null means the video couldn't be fetched: the model works from the caption alone. */
 export async function extractFromVideo(input: {
-  bytes: Uint8Array;
+  bytes: Uint8Array | null;
   mimeType: string;
   caption: string | null;
   destination: string;
@@ -46,10 +47,16 @@ export async function extractFromVideo(input: {
   if (!apiKey) throw new ExtractionError("OPENROUTER_API_KEY is not set");
   const model = process.env.OPENROUTER_VIDEO_MODEL || DEFAULT_MODEL;
 
-  const dataUrl = `data:${input.mimeType};base64,${Buffer.from(input.bytes).toString("base64")}`;
-  const userText = input.caption
-    ? `The post's caption, for spelling and context:\n"""${input.caption.slice(0, 2000)}"""`
-    : "The post has no caption.";
+  const userText = !input.bytes
+    ? `The video itself is not available; work from the post's caption only. Leave "transcript" empty.\n"""${(input.caption ?? "").slice(0, 4000)}"""`
+    : input.caption
+      ? `The post's caption, for spelling and context:\n"""${input.caption.slice(0, 2000)}"""`
+      : "The post has no caption.";
+  const content: unknown[] = [{ type: "text", text: userText }];
+  if (input.bytes) {
+    const dataUrl = `data:${input.mimeType};base64,${Buffer.from(input.bytes).toString("base64")}`;
+    content.push({ type: "video_url", video_url: { url: dataUrl } });
+  }
 
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
@@ -64,10 +71,7 @@ export async function extractFromVideo(input: {
         { role: "system", content: systemPrompt(input.destination) },
         {
           role: "user",
-          content: [
-            { type: "text", text: userText },
-            { type: "video_url", video_url: { url: dataUrl } },
-          ],
+          content,
         },
       ],
       response_format: {

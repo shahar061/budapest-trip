@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useTripHref } from "@/lib/use-trip-path";
 import { useEffect, useRef, useState } from "react";
 import type { VideoImport } from "@trip/core";
-import { CandidateInfo, ImportForm, failureText } from "@/components/video-parts";
+import { CandidateInfo, ImportForm, failureText, ReadyNote, readyNote } from "@/components/video-parts";
 import { useVideos } from "@/lib/videos/store";
 
 const STEPS = [
@@ -83,6 +83,7 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
         {video && (
           <>
             <p className="truncate text-sm text-muted" dir="ltr">{video.url ?? "קובץ שהועלה"}</p>
+            {readyNote(video) && <ReadyNote text={readyNote(video)!} />}
             {failure ? (
               <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#F2C4B3] bg-[#FDECE4] p-4 text-sm text-[#8F3414]">
                 <span>{failure}</span>
