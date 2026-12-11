@@ -1,13 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { RATE_CURRENCIES, tripDestinationSchema } from "@trip/core";
 import { searchDestinations, type DestinationOption } from "@/lib/places/destinations";
 import { createClient } from "@/lib/supabase/server";
+import { daysBetween, parseTripForm, type TripFormState } from "@/lib/trip-form";
+import { findTrip } from "@/lib/trip";
 
-export type SetupState = { message?: string };
-
-/** Destination suggestions for the setup form. Signed-in users only. */
+/** Destination suggestions for the trip form. Signed-in users only. */
 export async function findDestinations(query: string): Promise<DestinationOption[]> {
   const q = query.trim();
   if (q.length < 2 || q.length > 80) return [];
@@ -22,45 +22,11 @@ export async function findDestinations(query: string): Promise<DestinationOption
   }
 }
 
-function isTimeZone(tz: string): boolean {
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: tz });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** Creates the trip (the caller becomes its first member) and invites the companion by email. */
-export async function createTrip(_prev: SetupState, formData: FormData): Promise<SetupState> {
-  const name = String(formData.get("name") ?? "").trim();
-  const start = String(formData.get("start") ?? "");
-  const end = String(formData.get("end") ?? "");
-  const partner = String(formData.get("partner") ?? "").trim().toLowerCase();
-
-  if (!name || !start || !end) return { message: "צריך שם ותאריכים." };
-  if (end < start) return { message: "תאריך החזרה לפני תאריך היציאה." };
-
-  let picked: unknown = null;
-  try {
-    picked = JSON.parse(String(formData.get("place") ?? "null"));
-  } catch {
-    picked = null;
-  }
-  const parsed = tripDestinationSchema.safeParse({
-    ...(picked && typeof picked === "object" ? picked : {}),
-    timezone: String(formData.get("timezone") ?? ""),
-    localCurrency: String(formData.get("localCurrency") ?? "").trim().toUpperCase(),
-    homeCurrency: String(formData.get("homeCurrency") ?? "").trim().toUpperCase(),
-  });
-  if (!picked || !parsed.success) {
-    return { message: picked ? "בדקו את אזור הזמן והמטבעות (קוד בן 3 אותיות, למשל EUR)." : "בחרו יעד מהרשימה." };
-  }
-  const d = parsed.data;
-  if (!isTimeZone(d.timezone)) return { message: "אזור הזמן לא מוכר." };
-  if (!RATE_CURRENCIES.includes(d.homeCurrency)) {
-    return { message: `אין שערי המרה ל-${d.homeCurrency}. בחרו מטבע בית אחר (למשל ILS, EUR, USD).` };
-  }
+export async function createTrip(_prev: TripFormState, formData: FormData): Promise<TripFormState> {
+  const fields = parseTripForm(formData);
+  if (typeof fields === "string") return { message: fields };
+  const { name, start, end, partner, destination: d } = fields;
 
   const supabase = await createClient();
   const { data: tripId, error } = await supabase.rpc("create_trip", {
@@ -86,4 +52,49 @@ export async function createTrip(_prev: SetupState, formData: FormData): Promise
     if (inviteError) console.error("invite failed", { tripId, error: inviteError.message });
   }
   redirect(`/t/${tripId}`);
+}
+
+/**
+ * Saves a trip's setup fields. With "shiftPlan" ticked, the day plan moves by as many days as the
+ * start date did (counted here from the stored trip, not from the browser). Items still outside the
+ * new dates are moved to the first or last day by update_trip, so none go missing.
+ */
+export async function updateTrip(tripId: string, _prev: TripFormState, formData: FormData): Promise<TripFormState> {
+  const trip = await findTrip(tripId);
+  if (!trip) return { message: "הטיול לא נמצא." };
+  const fields = parseTripForm(formData);
+  if (typeof fields === "string") return { message: fields };
+  const { name, start, end, partner, destination: d } = fields;
+  const shift = formData.get("shiftPlan") === "on" ? daysBetween(trip.start_date, start) : 0;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_trip", {
+    p_trip: trip.id,
+    p_name: name,
+    p_start: start,
+    p_end: end,
+    p_destination: d.destination,
+    p_country_code: d.countryCode,
+    p_lat: d.lat,
+    p_lng: d.lng,
+    p_bbox: d.bbox,
+    p_timezone: d.timezone,
+    p_local_currency: d.localCurrency,
+    p_home_currency: d.homeCurrency,
+    p_shift_days: shift,
+  });
+  if (error) {
+    console.error("update_trip failed", { tripId, error: error.message });
+    if (error.message.includes("home currency")) {
+      return { message: "אי אפשר לשנות את מטבע הבית כי כבר יש הוצאות בטיול." };
+    }
+    return { message: "השמירה נכשלה. נסו שוב." };
+  }
+
+  if (partner) {
+    const { error: inviteError } = await supabase.rpc("invite_to_trip", { p_trip: trip.id, p_email: partner });
+    if (inviteError) console.error("invite failed", { tripId, error: inviteError.message });
+  }
+  revalidatePath("/t/[tripId]", "layout");
+  redirect(`/t/${trip.id}`);
 }
