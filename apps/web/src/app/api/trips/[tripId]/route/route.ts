@@ -45,6 +45,18 @@ export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripI
   const apiKey = process.env.HERE_API_KEY;
   if (!apiKey) return err(503, "ניווט עוד לא הוגדר (חסר HERE_API_KEY).");
 
+  // Counted before the call and refused past 90% of HERE's free monthly amount (see the
+  // route_usage migration), so the account never goes over the free tier. Fails closed.
+  const service = q.mode === "transit" ? "transit" : "routing";
+  const { data: allowed, error: quotaError } = await supabase.rpc("claim_route_call", { p_service: service });
+  if (quotaError) {
+    console.error("route quota check failed", { tripId: trip.id, error: quotaError.message });
+    return err(503, "לא הצלחנו לחשב מסלול.");
+  }
+  if (!allowed) {
+    return err(429, "הגענו למכסת המסלולים החינמית של החודש. אפשר עדיין לנווט בגוגל מפות.");
+  }
+
   let leg: RouteLeg | null;
   try {
     leg = await fetchHereLeg(q, apiKey);
