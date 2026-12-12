@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useActionState, useState } from "react";
 import { sendMagicLink, signInWithPassword, type LoginState } from "./actions";
 
 const initial: LoginState = { status: "idle" };
@@ -17,6 +18,9 @@ export default function LoginPage() {
         <h1 className="font-display text-3xl font-bold">הטיולים שלנו</h1>
         <p className="text-muted">נשלח לכם קישור כניסה למייל. אין צורך בסיסמה.</p>
       </div>
+      <Suspense fallback={null}>
+        <LinkError />
+      </Suspense>
 
       {withPassword ? (
         <form action={pwAction} className="flex flex-col gap-3">
@@ -77,5 +81,18 @@ export default function LoginPage() {
       </button>
     </main>
     </div>
+  );
+}
+
+/** Shown when a sign-in link failed (expired, already used), with Supabase's reason for debugging. */
+function LinkError() {
+  const params = useSearchParams();
+  if (params.get("error") !== "link") return null;
+  const reason = params.get("reason");
+  return (
+    <p role="alert" className="rounded-xl bg-[#FBE9E2] p-4 text-sm text-[#8F3414]">
+      קישור הכניסה לא עבד (אולי פג תוקפו או שכבר נוצל). בקשו קישור חדש.
+      {reason && <span dir="ltr" className="mt-1 block text-xs opacity-80">{reason}</span>}
+    </p>
   );
 }
