@@ -1,7 +1,8 @@
-import type { TripDestination } from "@trip/core";
+import type { TripStop } from "@trip/core";
 
 /** A destination the user can pick on /setup, with everything the trip row needs filled in. */
-export type DestinationOption = Omit<TripDestination, "homeCurrency"> & {
+export type DestinationOption = TripStop & {
+  timezone: string;
   /** "בודפשט, הונגריה" */
   label: string;
   /** Empty when the country isn't in COUNTRY_CURRENCY: the form then asks for it. */

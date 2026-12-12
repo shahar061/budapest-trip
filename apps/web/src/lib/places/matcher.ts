@@ -20,7 +20,7 @@ export interface PlaceMatcher {
 
 // Nominatim (OpenStreetMap) ---------------------------------------------------
 
-/** Where to look: the trip's country and box (west, south, east, north). Both optional. */
+/** Where to look: the trip's country codes ("GB" or "GB,FR") and box (west, south, east, north). Both optional. */
 export type SearchArea = { countryCode?: string | null; bbox?: number[] | null };
 
 /** Nominatim's usage policy: an identifying User-Agent and at most one request a second. */
