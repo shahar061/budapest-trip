@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTripHref } from "@/lib/use-trip-path";
 import {
@@ -17,6 +17,10 @@ import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 import { CustomItemForm } from "./custom-item-form";
 import { SortableItemRow, formatDuration, itemTitle } from "./item-row";
+import { LegRow } from "./leg-row";
+import { planDayLegs, useDayLegs } from "@/lib/routes/legs";
+
+type DayLegs = ReturnType<typeof useDayLegs>;
 
 const POOL_PREFIX = "pool:";
 const TAB_PREFIX = "tab:";
@@ -34,7 +38,12 @@ export function ScheduleScreen() {
   const list = itemsOfDay(day);
 
   const visible = useMemo(() => [day], [day]);
-  const { mapDays, pool } = useMapLayers(days, visible, items, places, true);
+  const planKey = JSON.stringify(planDayLegs(list, placeById, day, data.destination.timezone, today));
+  const plans = useMemo(() => JSON.parse(planKey) as ReturnType<typeof planDayLegs>, [planKey]);
+  const legs = useDayLegs(data.tripId, plans);
+  // Legs are hidden while a row is dragged: they belong between the rows as they are now.
+  const shownLegs: DayLegs = dragging ? EMPTY_LEGS : legs;
+  const { mapDays, pool } = useMapLayers(days, visible, items, places, true, legs);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -106,7 +115,7 @@ export function ScheduleScreen() {
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_1fr] lg:grid-cols-[minmax(300px,360px)_1fr_280px]">
         <section aria-label="תכנית היום" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-e border-line bg-surface p-4">
           <DayHeading day={day} index={dayIdx} count={list.length} />
-          <DayList list={list} color={dayColor(dayIdx)} />
+          <DayList list={list} color={dayColor(dayIdx)} legs={shownLegs} />
           <CustomItemForm day={day} />
         </section>
         <div className="relative min-h-[480px]">
@@ -117,7 +126,7 @@ export function ScheduleScreen() {
         <PoolPanel />
       </div>
       ) : (
-        <MobileAgenda day={day} index={dayIdx} list={list} isToday={day === today} />
+        <MobileAgenda day={day} index={dayIdx} list={list} isToday={day === today} legs={shownLegs} />
       )}
 
       <DragOverlay dropAnimation={null}>
@@ -159,7 +168,17 @@ function DayHeading({ day, index, count }: { day: string; index: number; count: 
   );
 }
 
-function DayList({ list, color }: { list: ItineraryItem[]; color: string }) {
+const EMPTY_LEGS: DayLegs = new Map();
+
+/** The leg row that arrives at this item, if it has one. */
+function LegBefore({ legs, itemId, color }: { legs: DayLegs; itemId: string; color: string }) {
+  const { updateItem } = useTripData();
+  const l = legs.get(itemId);
+  if (!l) return null;
+  return <LegRow plan={l.plan} url={l.url} state={l.state} color={color} onMode={(m) => updateItem(itemId, { travel_mode: m })} />;
+}
+
+function DayList({ list, color, legs }: { list: ItineraryItem[]; color: string; legs: DayLegs }) {
   const { placeById, updateItem, deleteItem } = useTripData();
   const { setNodeRef, isOver } = useDroppable({ id: DAY_LIST });
   const nums = stopNumbers(list);
@@ -173,9 +192,12 @@ function DayList({ list, color }: { list: ItineraryItem[]; color: string }) {
         )}
         {list.map((item) => {
           return (
-            <SortableItemRow key={item.id} item={item} n={nums.get(item.id) ?? 0} color={color}
-              place={item.place_id ? placeById.get(item.place_id) : undefined}
-              onUpdate={(patch) => updateItem(item.id, patch)} onDelete={() => deleteItem(item.id)} />
+            <Fragment key={item.id}>
+              <LegBefore legs={legs} itemId={item.id} color={color} />
+              <SortableItemRow item={item} n={nums.get(item.id) ?? 0} color={color}
+                place={item.place_id ? placeById.get(item.place_id) : undefined}
+                onUpdate={(patch) => updateItem(item.id, patch)} onDelete={() => deleteItem(item.id)} />
+            </Fragment>
           );
         })}
       </ol>
@@ -225,7 +247,7 @@ function PoolCard({ place }: { place: Place }) {
   );
 }
 
-function MobileAgenda({ day, index, list, isToday }: { day: string; index: number; list: ItineraryItem[]; isToday: boolean }) {
+function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index: number; list: ItineraryItem[]; isToday: boolean; legs: DayLegs }) {
   const { placeById, updateItem, deleteItem, destination } = useTripData();
   const [sheet, setSheet] = useState<null | "menu" | "pool" | "custom" | "new-place">(null);
   const color = dayColor(index);
@@ -256,9 +278,12 @@ function MobileAgenda({ day, index, list, isToday }: { day: string; index: numbe
           )}
           {list.map((item) => {
             return (
-              <SortableItemRow key={item.id} item={item} n={nums.get(item.id) ?? 0} color={color}
-                place={item.place_id ? placeById.get(item.place_id) : undefined}
-                onUpdate={(patch) => updateItem(item.id, patch)} onDelete={() => deleteItem(item.id)} />
+              <Fragment key={item.id}>
+                <LegBefore legs={legs} itemId={item.id} color={color} />
+                <SortableItemRow item={item} n={nums.get(item.id) ?? 0} color={color}
+                  place={item.place_id ? placeById.get(item.place_id) : undefined}
+                  onUpdate={(patch) => updateItem(item.id, patch)} onDelete={() => deleteItem(item.id)} />
+              </Fragment>
             );
           })}
         </ol>

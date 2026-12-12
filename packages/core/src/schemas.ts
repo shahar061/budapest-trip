@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { TravelMode } from "./routes";
 
 /** Place categories. Keys match the `place_category` enum in the database. */
 export const PLACE_CATEGORIES = {
@@ -171,6 +172,8 @@ export type ItineraryItem = {
   place_id: string | null;
   title: string | null;
   notes: string | null;
+  /** How to get here from the previous stop. Null: picked from the distance (walk when close, else transit). */
+  travel_mode: TravelMode | null;
   created_at: string;
 };
 

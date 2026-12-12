@@ -92,7 +92,7 @@ export const listTrips = cache(async (): Promise<TripSummary[]> => {
 const PLACE_COLUMNS =
   "id, trip_id, name, category, address, lat, lng, url, opening_hours, price, notes, source, created_at";
 const ITEM_COLUMNS =
-  "id, trip_id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, created_at";
+  "id, trip_id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, travel_mode, created_at";
 
 /** Everything the schedule, pool and map screens start from. Realtime keeps it fresh after that. */
 export async function getTripData(tripId: string): Promise<{ places: Place[]; items: ItineraryItem[] }> {

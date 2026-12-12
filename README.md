@@ -25,6 +25,8 @@ Sign-in emails from the local stack land in Mailpit at http://127.0.0.1:54324.
 
 Video imports need `OPENROUTER_API_KEY`. Instagram Reel links also need `APIFY_TOKEN` (an [Apify](https://apify.com) API token; Instagram refuses logged-out server fetches). Without it, Reels fall back to the post caption and ask for a file upload. TikTok links go through tikwm.com and need no key.
 
+Directions between a day's stops need `HERE_API_KEY` (a free [HERE](https://platform.here.com) key with Routing and Public Transit enabled; the base plan includes 5,000 transit and 30,000 walk/car routes a month). Answers are cached per trip in `route_legs`. Without the key, each leg still has Google Maps and Apple Maps buttons.
+
 ## How access works
 
 - Emails in `ALLOWED_EMAILS` get a sign-in link, and so does any email with a pending trip invite or already on a trip (checked with the service-role key, so inviting a companion needs no redeploy).

@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { dayColor } from "@trip/core";
 import { TripMapLazy, useMapLayers } from "@/components/trip-map-lazy";
-import { dayLabel } from "@/lib/days";
+import { dayLabel, tripToday } from "@/lib/days";
+import { planDayLegs, useDayLegs } from "@/lib/routes/legs";
 import { useTripData } from "@/lib/trip-data";
 
 export function MapScreen() {
-  const { days, items, places } = useTripData();
+  const { tripId, days, items, places, itemsOfDay, placeById, destination } = useTripData();
   const [visible, setVisible] = useState<string[]>(days);
   const [showPool, setShowPool] = useState(true);
-  const { mapDays, pool } = useMapLayers(days, visible, items, places, showPool);
+  // With one day shown, its legs are drawn as real routes (fetched once, shared with the schedule).
+  const single = visible.length === 1 ? visible[0] : null;
+  const planKey = single ? JSON.stringify(planDayLegs(itemsOfDay(single), placeById, single, destination.timezone, tripToday(destination.timezone))) : "[]";
+  const plans = useMemo(() => JSON.parse(planKey) as ReturnType<typeof planDayLegs>, [planKey]);
+  const legs = useDayLegs(tripId, plans);
+  const { mapDays, pool } = useMapLayers(days, visible, items, places, showPool, legs);
 
   const toggle = (d: string) => setVisible((v) => (v.includes(d) ? v.filter((x) => x !== d) : [...v, d]));
 

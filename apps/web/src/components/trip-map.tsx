@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import maplibregl, { type GeoJSONSource, type LngLatLike } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection } from "geojson";
-import type { TripDestination } from "@trip/core";
+import type { LegSection, TripDestination } from "@trip/core";
 import { useTripData } from "@/lib/trip-data";
 
 export type MapStop = { id: string; n: number; name: string; lat: number; lng: number };
-export type MapDay = { day: string; color: string; stops: MapStop[] };
+/** `paths`: the real route of a leg, keyed by the stop it arrives at. Other legs are a straight dashed line. */
+export type MapDay = { day: string; color: string; stops: MapStop[]; paths?: Record<string, LegSection[]> };
 export type MapPoolPlace = { id: string; name: string; lat: number; lng: number };
 export type LatLng = { lat: number; lng: number };
 
@@ -56,13 +57,27 @@ function toGeo(days: MapDay[], pool: MapPoolPlace[]) {
   };
   const routes: FC = {
     type: "FeatureCollection",
-    features: days
-      .filter((d) => d.stops.length > 1)
-      .map((d) => ({
+    features: days.flatMap((d) =>
+      d.stops.slice(1).filter((s) => !d.paths?.[s.id]).map((s) => {
+        const prev = d.stops[d.stops.indexOf(s) - 1];
+        return {
+          type: "Feature" as const,
+          geometry: { type: "LineString" as const, coordinates: [[prev.lng, prev.lat], [s.lng, s.lat]] },
+          properties: { color: d.color },
+        };
+      }),
+    ),
+  };
+  // Real paths: rides in the line's colour, walks and drives in the day's colour (walks dotted).
+  const paths: FC = {
+    type: "FeatureCollection",
+    features: days.flatMap((d) =>
+      Object.values(d.paths ?? {}).flat().filter((x) => x.path.length > 1).map((x) => ({
         type: "Feature" as const,
-        geometry: { type: "LineString" as const, coordinates: d.stops.map((s) => [s.lng, s.lat]) },
-        properties: { color: d.color },
+        geometry: { type: "LineString" as const, coordinates: x.path },
+        properties: { color: x.line?.color ?? d.color, walk: x.kind === "walk" },
       })),
+    ),
   };
   const rings: FC = {
     type: "FeatureCollection",
@@ -72,7 +87,7 @@ function toGeo(days: MapDay[], pool: MapPoolPlace[]) {
       properties: { id: p.id, name: p.name },
     })),
   };
-  return { stops, routes, rings };
+  return { stops, routes, paths, rings };
 }
 
 /** MapLibre GL on OpenFreeMap tiles (no API key). Browser-only: load it through `TripMapLazy`. */
@@ -103,11 +118,27 @@ export default function TripMap({ days = [], pool = [], pick, fitKey, className 
     m.on("load", () => {
       const g = toGeo(latest.current.days, latest.current.pool);
       m.addSource("routes", { type: "geojson", data: g.routes });
+      m.addSource("paths", { type: "geojson", data: g.paths });
       m.addSource("stops", { type: "geojson", data: g.stops });
       m.addSource("rings", { type: "geojson", data: g.rings });
       m.addLayer({
         id: "routes", type: "line", source: "routes",
         paint: { "line-color": ["get", "color"], "line-width": 3, "line-dasharray": [2, 1.5], "line-opacity": 0.85 },
+        layout: { "line-cap": "round", "line-join": "round" },
+      });
+      m.addLayer({
+        id: "paths-casing", type: "line", source: "paths", filter: ["!", ["get", "walk"]],
+        paint: { "line-color": "#FFFFFF", "line-width": 7, "line-opacity": 0.9 },
+        layout: { "line-cap": "round", "line-join": "round" },
+      });
+      m.addLayer({
+        id: "paths", type: "line", source: "paths", filter: ["!", ["get", "walk"]],
+        paint: { "line-color": ["get", "color"], "line-width": 4.5 },
+        layout: { "line-cap": "round", "line-join": "round" },
+      });
+      m.addLayer({
+        id: "paths-walk", type: "line", source: "paths", filter: ["get", "walk"],
+        paint: { "line-color": ["get", "color"], "line-width": 3.5, "line-dasharray": [0.1, 1.8] },
         layout: { "line-cap": "round", "line-join": "round" },
       });
       m.addLayer({
@@ -156,6 +187,7 @@ export default function TripMap({ days = [], pool = [], pick, fitKey, className 
     if (!m || !ready.current) return;
     const g = toGeo(days, pool);
     (m.getSource("routes") as GeoJSONSource | undefined)?.setData(g.routes);
+    (m.getSource("paths") as GeoJSONSource | undefined)?.setData(g.paths);
     (m.getSource("stops") as GeoJSONSource | undefined)?.setData(g.stops);
     (m.getSource("rings") as GeoJSONSource | undefined)?.setData(g.rings);
   }, [days, pool]);
