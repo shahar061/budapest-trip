@@ -132,3 +132,46 @@ export function nightCoverage(days: string[], stays: Stay[]): NightCover[] {
 export function sortStays(stays: Stay[]): Stay[] {
   return stays.slice().sort((a, b) => a.check_in.localeCompare(b.check_in) || a.created_at.localeCompare(b.created_at));
 }
+
+/** A point (and maybe a name) read from a Google Maps or Apple Maps link. */
+export type MapsLinkPoint = { lat: number; lng: number; name: string | null };
+
+const num = (s: string | undefined) => (s === undefined ? NaN : Number(s));
+const valid = (lat: number, lng: number) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+/**
+ * The point in a full Google Maps (or Apple Maps) link: the pin (`!3d…!4d…`) when there is one,
+ * else `q=`/`query=`/`ll=` coordinates, else the map's centre (`@lat,lng`). Short links
+ * (maps.app.goo.gl) have no point until they are expanded, which needs the server.
+ */
+export function parseMapsLink(raw: string): MapsLinkPoint | null {
+  let u: URL;
+  try {
+    u = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+  const s = decodeURIComponent(u.href);
+  const nameMatch = /\/place\/([^/@]+)/.exec(u.pathname);
+  const name = nameMatch ? decodeURIComponent(nameMatch[1]).replace(/\+/g, " ").trim() || null : null;
+  const pin = /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/.exec(s);
+  if (pin && valid(num(pin[1]), num(pin[2]))) return { lat: num(pin[1]), lng: num(pin[2]), name };
+  for (const key of ["q", "query", "ll", "sll", "destination", "daddr", "center"]) {
+    const v = u.searchParams.get(key);
+    const m = v && /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/.exec(v);
+    if (m && valid(num(m[1]), num(m[2]))) return { lat: num(m[1]), lng: num(m[2]), name };
+  }
+  const at = /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/.exec(s);
+  if (at && valid(num(at[1]), num(at[2]))) return { lat: num(at[1]), lng: num(at[2]), name };
+  return null;
+}
+
+/** Short share links that must be expanded on the server before they show a point. */
+export function isShortMapsLink(raw: string): boolean {
+  try {
+    const h = new URL(raw.trim()).hostname.toLowerCase();
+    return h === "maps.app.goo.gl" || h === "goo.gl" || h === "g.co";
+  } catch {
+    return false;
+  }
+}
