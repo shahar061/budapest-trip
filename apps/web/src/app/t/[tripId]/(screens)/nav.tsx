@@ -12,7 +12,7 @@ const ICONS: Record<string, string> = {
   timeline: "M4 6h10M4 12h16M4 18h7",
   expenses: "M3 6h18v13H3zM3 10h18M16 15h2",
   documents: "M7 3h7l5 5v13H7zM14 3v5h5",
-  videos: "M3 5h13v14H3zM16 10l5-3v10l-5-3z",
+  videos: "M12 3v12M7 10l5 5 5-5M4 15v5h16v-5",
 };
 
 export const NAV = [
@@ -22,7 +22,7 @@ export const NAV = [
   { href: "/timeline", label: "ציר זמן", icon: "timeline", mobile: false },
   { href: "/expenses", label: "הוצאות", icon: "expenses", mobile: true },
   { href: "/documents", label: "מסמכים", icon: "documents", mobile: true },
-  { href: "/videos", label: "סרטונים", icon: "videos", mobile: false },
+  { href: "/videos", label: "ייבוא", icon: "videos", mobile: false },
 ] as const;
 
 function Icon({ name, className }: { name: string; className?: string }) {

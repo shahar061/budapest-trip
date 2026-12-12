@@ -1,8 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { VideoStatus } from "@trip/core";
+import { isTextImport, type VideoExtraction, type VideoPlatform, type VideoStatus } from "@trip/core";
 import { defaultMatcher, type PlaceMatcher } from "@/lib/places/matcher";
 import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, fetchCaption, type DownloadedVideo } from "./download";
-import { extractFromVideo } from "./extract";
+import { ArticleError, readArticle } from "./article";
+import { extractFromText, extractFromVideo } from "./extract";
 
 export const VIDEO_BUCKET = "videos";
 
@@ -13,13 +14,24 @@ const MSG_TOO_LARGE = "הסרטון גדול מדי (עד 45MB). נסו סרטו
 const MSG_CAPTION_ONLY =
   "לא הצלחנו להוריד את הסרטון, אז המקומות נמצאו רק מהכיתוב של הפוסט. לניתוח מלא, שמרו את הסרטון בטלפון והעלו אותו כקובץ.";
 const MSG_EXTRACT = "לא הצלחנו לנתח את הסרטון. נסו שוב בעוד רגע.";
+const MSG_EXTRACT_TEXT = "לא הצלחנו לנתח את הטקסט. נסו שוב בעוד רגע.";
+/** A failed article shows a paste box under its message. */
+const MSG_ARTICLE_UNREADABLE =
+  "לא הצלחנו לקרוא את הכתבה. כנראה שהיא מאחורי חומת תשלום, דורשת התחברות או נטענת רק בדפדפן. פתחו אותה, העתיקו את הטקסט והדביקו כאן.";
+const MSG_ARTICLE_UNREACHABLE = "לא הצלחנו לפתוח את הקישור. בדקו שהוא נכון, או העתיקו את הטקסט מהדף והדביקו כאן.";
+const MSG_ARTICLE_NOT_HTML = "הקישור הוא לא דף אינטרנט (אולי קובץ או תמונה). העתיקו את הטקסט והדביקו כאן.";
+
+/** Videos name a handful of places; listicles ("30 best ruin bars") name many more. */
+const MAX_PLACES_VIDEO = 15;
+const MAX_PLACES_TEXT = 30;
 
 type ImportRow = {
   id: string;
   trip_id: string;
   url: string | null;
-  platform: string | null;
+  platform: VideoPlatform | null;
   storage_path: string | null;
+  transcript: string | null;
 };
 
 /**
@@ -34,7 +46,7 @@ export async function runVideoImport(
   matcherOverride?: PlaceMatcher,
 ): Promise<void> {
   const log = { videoId } as Record<string, unknown>;
-  const setStatus = async (status: VideoStatus, extra: Record<string, unknown> = {}) => {
+  const setStatus: SetStatus = async (status, extra = {}) => {
     const { error } = await admin
       .from("video_imports")
       .update({ status, updated_at: new Date().toISOString(), ...extra })
@@ -44,7 +56,7 @@ export async function runVideoImport(
 
   const { data: row, error: loadError } = await admin
     .from("video_imports")
-    .select("id, trip_id, url, platform, storage_path")
+    .select("id, trip_id, url, platform, storage_path, transcript")
     .eq("id", videoId)
     .single<ImportRow>();
   if (loadError || !row) {
@@ -67,6 +79,11 @@ export async function runVideoImport(
   // A trip across countries searches all of them (Nominatim takes a comma-separated list).
   const countries = [...new Set([trip.country_code, ...(trip.stops ?? []).map((s) => s.countryCode)].filter(Boolean))];
   const matcher = matcherOverride ?? defaultMatcher({ countryCode: countries.join(",") || null, bbox: trip.bbox });
+
+  if (isTextImport(row.platform)) {
+    await runTextImport(admin, row, trip.destination, matcher, setStatus, log);
+    return;
+  }
 
   try {
     await setStatus("downloading", { error: null });
@@ -103,46 +120,8 @@ export async function runVideoImport(
       return;
     }
 
-    await setStatus("extracting", {
-      title: extraction.title,
-      language: extraction.language,
-      transcript: extraction.transcript,
-      summary: extraction.summary,
-      tips: extraction.tips,
-    });
-
-    // Retries start clean.
-    await admin.from("video_place_candidates").delete().eq("video_id", videoId);
-    const seen = new Set<string>();
-    for (const p of extraction.places.slice(0, 15)) {
-      const key = p.name.trim().toLowerCase();
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      let match = null;
-      try {
-        match = await matcher.match({ name: p.name, areaHint: p.area_hint, category: p.category });
-      } catch (e) {
-        console.warn("place match failed", { ...log, name: p.name, error: e instanceof Error ? e.message : String(e) });
-      }
-      // One insert per place, so the list fills in live while the rest are still being matched.
-      const { error } = await admin.from("video_place_candidates").insert({
-        video_id: videoId,
-        trip_id: row.trip_id,
-        name: p.name,
-        category: p.category,
-        quote: p.quote,
-        area_hint: p.area_hint ?? null,
-        matched_name: match?.name ?? null,
-        address: match?.address ?? null,
-        lat: match?.lat ?? null,
-        lng: match?.lng ?? null,
-        match_ref: match?.ref ?? null,
-      });
-      if (error) console.error("candidate insert failed", { ...log, error: error.message });
-    }
-
+    await saveExtraction(admin, row, extraction, extraction.transcript, MAX_PLACES_VIDEO, matcher, setStatus, log);
     await setStatus("ready", { error: note });
-    console.info("video import ready", { ...log, places: seen.size });
   } catch (e) {
     console.error("video import crashed", { ...log, error: e instanceof Error ? e.message : String(e) });
     await setStatus("failed", { error: MSG_EXTRACT });
@@ -154,6 +133,110 @@ export async function runVideoImport(
       else await admin.from("video_imports").update({ storage_path: null }).eq("id", videoId);
     }
   }
+}
+
+type SetStatus = (status: VideoStatus, extra?: Record<string, unknown>) => Promise<void>;
+
+/** An article link (fetched and read here) or pasted text (already in `transcript`). */
+async function runTextImport(
+  admin: SupabaseClient,
+  row: ImportRow,
+  destination: string,
+  matcher: PlaceMatcher,
+  setStatus: SetStatus,
+  log: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await setStatus("downloading", { error: null });
+    let text: string;
+    let title: string | null = null;
+    if (row.platform === "article") {
+      if (!row.url) throw new Error("article without url");
+      try {
+        const article = await readArticle(row.url);
+        text = article.text;
+        title = article.title;
+        log.siteName = article.siteName;
+      } catch (e) {
+        const kind = e instanceof ArticleError ? e.kind : "unreachable";
+        console.warn("article read failed", { ...log, kind, error: e instanceof Error ? e.message : String(e) });
+        const error = kind === "unreadable" ? MSG_ARTICLE_UNREADABLE : kind === "not_html" ? MSG_ARTICLE_NOT_HTML : MSG_ARTICLE_UNREACHABLE;
+        await setStatus("failed", { error });
+        return;
+      }
+    } else {
+      text = row.transcript ?? "";
+      if (!text.trim()) throw new Error("pasted text is empty");
+    }
+    log.chars = text.length;
+
+    await setStatus("transcribing", { transcript: text });
+    let extraction;
+    try {
+      extraction = await extractFromText({ text, title, url: row.url, destination, logContext: log });
+    } catch (e) {
+      console.error("text extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
+      await setStatus("failed", { error: MSG_EXTRACT_TEXT });
+      return;
+    }
+
+    await saveExtraction(admin, row, extraction, text, MAX_PLACES_TEXT, matcher, setStatus, log);
+    await setStatus("ready", { error: null });
+  } catch (e) {
+    console.error("text import crashed", { ...log, error: e instanceof Error ? e.message : String(e) });
+    await setStatus("failed", { error: MSG_EXTRACT_TEXT });
+  }
+}
+
+/** Stores the model's answer and matches each place on the map, one insert at a time. */
+async function saveExtraction(
+  admin: SupabaseClient,
+  row: ImportRow,
+  extraction: VideoExtraction,
+  transcript: string,
+  maxPlaces: number,
+  matcher: PlaceMatcher,
+  setStatus: SetStatus,
+  log: Record<string, unknown>,
+): Promise<void> {
+  await setStatus("extracting", {
+    title: extraction.title,
+    language: extraction.language,
+    transcript,
+    summary: extraction.summary,
+    tips: extraction.tips,
+  });
+
+  // Retries start clean.
+  await admin.from("video_place_candidates").delete().eq("video_id", row.id);
+  const seen = new Set<string>();
+  for (const p of extraction.places.slice(0, maxPlaces)) {
+    const key = p.name.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    let match = null;
+    try {
+      match = await matcher.match({ name: p.name, areaHint: p.area_hint, category: p.category });
+    } catch (e) {
+      console.warn("place match failed", { ...log, name: p.name, error: e instanceof Error ? e.message : String(e) });
+    }
+    // One insert per place, so the list fills in live while the rest are still being matched.
+    const { error } = await admin.from("video_place_candidates").insert({
+      video_id: row.id,
+      trip_id: row.trip_id,
+      name: p.name,
+      category: p.category,
+      quote: p.quote,
+      area_hint: p.area_hint ?? null,
+      matched_name: match?.name ?? null,
+      address: match?.address ?? null,
+      lat: match?.lat ?? null,
+      lng: match?.lng ?? null,
+      match_ref: match?.ref ?? null,
+    });
+    if (error) console.error("candidate insert failed", { ...log, error: error.message });
+  }
+  console.info("import ready", { ...log, places: seen.size });
 }
 
 async function loadVideo(admin: SupabaseClient, row: ImportRow): Promise<DownloadedVideo> {
