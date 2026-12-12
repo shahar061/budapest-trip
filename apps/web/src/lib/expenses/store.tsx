@@ -104,7 +104,7 @@ type RateBook = Record<string, RatesToHome>;
 /** A network failure (as opposed to the server refusing the row), so the expense can wait in the queue. */
 const isNetworkError = (msg: string) => /fetch|network|load failed/i.test(msg);
 
-function rowOf(tripId: string, id: string, input: NewExpense, rate: number, createdAt: string): Expense {
+function rowOf(tripId: string, id: string, input: NewExpense, rate: number, createdAt: string, stayId: string | null = null): Expense {
   return {
     id,
     trip_id: tripId,
@@ -117,6 +117,7 @@ function rowOf(tripId: string, id: string, input: NewExpense, rate: number, crea
     spent_on: input.spentOn,
     place_id: input.placeId,
     itinerary_item_id: input.itineraryItemId,
+    stay_id: input.stayId !== undefined ? input.stayId : stayId,
     is_shared: input.isShared,
     created_at: createdAt,
   };
@@ -295,7 +296,7 @@ export function ExpensesProvider({
         setError("אין שער המרה. התחברו לרשת ונסו שוב.");
         return false;
       }
-      const row = rowOf(tripId, expense.id, input, rate, expense.created_at);
+      const row = rowOf(tripId, expense.id, input, rate, expense.created_at, expense.stay_id);
       if (expense.pending) {
         saveQueue(getQueue(tripId).map((q) => (q.id === row.id ? row : q)));
         return true;
@@ -311,6 +312,7 @@ export function ExpensesProvider({
         spent_on: row.spent_on,
         place_id: row.place_id,
         itinerary_item_id: row.itinerary_item_id,
+        stay_id: row.stay_id,
         is_shared: row.is_shared,
       }).eq("id", expense.id);
       if (err) {

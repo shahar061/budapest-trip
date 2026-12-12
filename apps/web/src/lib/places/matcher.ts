@@ -103,3 +103,33 @@ export class NominatimMatcher implements PlaceMatcher {
 export function defaultMatcher(area: SearchArea = {}): PlaceMatcher {
   return new NominatimMatcher(area);
 }
+
+/**
+ * Up to `limit` map entries for a typed name (a hotel, say), for a pick list. Nominatim, inside the
+ * given area when there is one. Same rate limit as the matcher.
+ */
+export async function searchPlaces(q: string, area: SearchArea = {}, limit = 5): Promise<PlaceMatch[]> {
+  await waitForSlot();
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.searchParams.set("q", q);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("limit", String(limit));
+  if (area.countryCode) url.searchParams.set("countrycodes", area.countryCode.toLowerCase());
+  if (area.bbox?.length === 4) {
+    // Prefer the city's box, but don't require it: a hotel at the airport may sit just outside.
+    const [w, s, e, n] = area.bbox;
+    url.searchParams.set("viewbox", `${w},${n},${e},${s}`);
+  }
+  url.searchParams.set("accept-language", "en");
+  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`nominatim HTTP ${res.status}`);
+  const list = (await res.json()) as NominatimResult[];
+  return list.map((r) => ({
+    name: r.name || r.display_name.split(",")[0],
+    address: shortAddress(r),
+    lat: Number(r.lat),
+    lng: Number(r.lon),
+    ref: `osm:${r.osm_type}/${r.osm_id}`,
+  }));
+}

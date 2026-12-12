@@ -93,6 +93,8 @@ export const newDocumentSchema = z.object({
   title: z.string().trim().min(1).max(200),
   relevantOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   itineraryItemId: z.string().uuid().optional(),
+  /** The hotel this document belongs to (its voucher or confirmation). */
+  stayId: z.string().uuid().optional(),
   isSensitive: z.boolean(),
   availableOffline: z.boolean(),
 });
@@ -109,6 +111,7 @@ export type TripDocument = {
   size_bytes: number | null;
   relevant_on: string | null;
   itinerary_item_id: string | null;
+  stay_id: string | null;
   is_sensitive: boolean;
   available_offline: boolean;
   uploaded_by: string | null;
@@ -182,9 +185,9 @@ export const ITEM_KINDS: Record<ItemKind, string> = {
   note: "הערה",
 };
 
-/** A hand-entered schedule item that is not a place (note, flight, lodging, transport). */
+/** A hand-entered schedule item that is not a place (note, flight, transport). Hotels live on the לינה tab. */
 export const newCustomItemSchema = z.object({
-  kind: z.enum(["note", "flight", "lodging", "transport"]),
+  kind: z.enum(["note", "flight", "transport"]),
   title: z.string().trim().min(1).max(200),
   startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   durationMinutes: z.number().int().positive().max(24 * 60).optional(),
@@ -375,6 +378,8 @@ export const newExpenseSchema = z.object({
   isShared: z.boolean(),
   placeId: z.string().uuid().nullable(),
   itineraryItemId: z.string().uuid().nullable(),
+  /** The hotel this expense pays for. Left out when editing keeps the current link. */
+  stayId: z.string().uuid().nullable().optional(),
 });
 export type NewExpense = z.infer<typeof newExpenseSchema>;
 
@@ -391,6 +396,7 @@ export type Expense = {
   spent_on: string;
   place_id: string | null;
   itinerary_item_id: string | null;
+  stay_id: string | null;
   is_shared: boolean;
   created_at: string;
 };

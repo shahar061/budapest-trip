@@ -11,12 +11,16 @@ export type MapStop = { id: string; n: number; name: string; lat: number; lng: n
 export type MapDay = { day: string; color: string; stops: MapStop[] };
 export type MapPoolPlace = { id: string; name: string; lat: number; lng: number };
 export type LatLng = { lat: number; lng: number };
+/** A hotel, drawn as a house pin above the day's stops. */
+export type MapHome = { id: string; name: string; lat: number; lng: number; color: string };
 
 export type TripMapProps = {
   /** Days to draw: numbered pins joined by a dashed line in the day's colour. */
   days?: MapDay[];
   /** Pool places not on the schedule, drawn as hollow rings. */
   pool?: MapPoolPlace[];
+  /** Hotels to show as house pins. */
+  homes?: MapHome[];
   /** Location-picking mode (add-place form): a click moves the marker. */
   pick?: { value: LatLng | null; onPick: (v: LatLng) => void };
   /** Re-fit the view whenever this changes. */
@@ -76,11 +80,14 @@ function toGeo(days: MapDay[], pool: MapPoolPlace[]) {
 }
 
 /** MapLibre GL on OpenFreeMap tiles (no API key). Browser-only: load it through `TripMapLazy`. */
-export default function TripMap({ days = [], pool = [], pick, fitKey, className }: TripMapProps) {
+const NO_HOMES: MapHome[] = [];
+
+export default function TripMap({ days = [], pool = [], homes = NO_HOMES, pick, fitKey, className }: TripMapProps) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const ready = useRef(false);
   const marker = useRef<maplibregl.Marker | null>(null);
+  const homeMarkers = useRef<maplibregl.Marker[]>([]);
   const { destination } = useTripData();
   const latest = useRef({ days, pool, pick });
   // Keep the latest props for map event handlers, which are registered once.
@@ -164,6 +171,29 @@ export default function TripMap({ days = [], pool = [], pick, fitKey, className 
     const m = map.current;
     if (m && ready.current) fit(m, latest.current.days, latest.current.pool);
   }, [fitKey]);
+
+  // Hotels: DOM markers, so the house icon needs no font glyphs and sits above the circle layers.
+  const homesKey = homes.map((h) => `${h.id}:${h.lat},${h.lng}:${h.color}:${h.name}`).join("|");
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    homeMarkers.current.forEach((mk) => mk.remove());
+    homeMarkers.current = homes.map((h) => {
+      const node = document.createElement("div");
+      node.setAttribute("role", "img");
+      node.setAttribute("aria-label", h.name);
+      node.title = h.name;
+      node.style.cssText = `width:34px;height:34px;border-radius:10px;background:#10173a;border:2.5px solid ${h.color};display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -3px rgb(16 23 58 / .5)`;
+      node.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM10 20v-5h4v5"/></svg>';
+      return new maplibregl.Marker({ element: node })
+        .setLngLat([h.lng, h.lat])
+        .setPopup(new maplibregl.Popup({ closeButton: false, offset: 18 }).setText(h.name))
+        .addTo(m);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by content, not identity.
+  }, [homesKey]);
+
+  useEffect(() => () => homeMarkers.current.forEach((mk) => mk.remove()), []);
 
   // The picked location's marker.
   const pickLat = pick?.value?.lat;
