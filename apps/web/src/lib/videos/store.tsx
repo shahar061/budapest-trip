@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
-import type { VideoCandidate, VideoImport } from "@trip/core";
+import { isTextImport, type VideoCandidate, type VideoImport } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
 
 /** An import still "working" after this long lost its function (timeout or deploy). */
@@ -18,6 +18,8 @@ type Videos = {
   isStuck: (v: VideoImport) => boolean;
   importLink: (url: string) => Promise<string | null>;
   importFile: (file: File) => Promise<string | null>;
+  /** Pasted text. With `replaceId`, it replaces an article that couldn't be read. */
+  importText: (text: string, replaceId?: string) => Promise<string | null>;
   retry: (videoId: string) => Promise<void>;
   /** Adds the given candidates to the pool; returns how many were added. */
   addToPool: (candidateIds: string[]) => Promise<number>;
@@ -141,6 +143,8 @@ export function VideosProvider({
 
     importLink: (url) => start({ url }),
 
+    importText: (text, replaceId) => start(replaceId ? { text, retryId: replaceId } : { text }),
+
     importFile: async (file) => {
       if (!file.type.startsWith("video/")) {
         setError("זה לא קובץ וידאו.");
@@ -182,7 +186,7 @@ export function VideosProvider({
             lng: c.lng,
             notes: c.quote,
             url: video?.url ?? null,
-            source: "video",
+            source: video && isTextImport(video.platform) ? "article" : "video",
             source_video_id: c.video_id,
           })
           .select("id")

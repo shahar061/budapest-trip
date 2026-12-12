@@ -3,39 +3,37 @@
 import Link from "next/link";
 import { useTripHref } from "@/lib/use-trip-path";
 import { useEffect, useRef, useState } from "react";
-import type { VideoImport } from "@trip/core";
-import { CandidateInfo, ImportForm, failureText, ReadyNote, readyNote } from "@/components/video-parts";
+import { isTextImport, type VideoImport } from "@trip/core";
+import { CandidateInfo, ImportForm, PasteTextBox, failureText, needsPastedText, ReadyNote, readyNote } from "@/components/video-parts";
 import { useVideos } from "@/lib/videos/store";
 
-const STEPS = [
-  { label: "הורדה", doneAfter: ["transcribing", "extracting", "ready"] },
-  { label: "תמלול", doneAfter: ["extracting", "ready"] },
-  { label: "זיהוי מקומות", doneAfter: ["ready"] },
-] as const;
+const DONE_AFTER = [["transcribing", "extracting", "ready"], ["extracting", "ready"], ["ready"]] as const;
+const VIDEO_STEPS = ["הורדה", "תמלול", "זיהוי מקומות"];
+const TEXT_STEPS = ["קריאה", "ניתוח", "זיהוי מקומות"];
 const ACTIVE: Record<string, number> = { queued: 0, downloading: 0, transcribing: 1, extracting: 2 };
 
 function Progress({ video }: { video: VideoImport }) {
   return (
     <section aria-label="התקדמות העיבוד" className="flex flex-col gap-3 rounded-2xl border border-line bg-surface shadow-card p-4">
       <ol className="flex items-center gap-2">
-        {STEPS.map((s, i) => {
-          const done = (s.doneAfter as readonly string[]).includes(video.status);
+        {(isTextImport(video.platform) ? TEXT_STEPS : VIDEO_STEPS).map((label, i) => {
+          const done = (DONE_AFTER[i] as readonly string[]).includes(video.status);
           const active = ACTIVE[video.status] === i;
           return (
-            <li key={s.label} className="flex flex-1 items-center gap-2">
+            <li key={label} className="flex flex-1 items-center gap-2">
               <span aria-hidden="true" className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                 done ? "bg-teal text-white" : active ? "animate-pulse bg-sun text-ink" : "bg-ground text-muted"}`}>
                 {done ? "✓" : i + 1}
               </span>
               <span className={`text-xs ${active ? "font-bold" : "text-muted"}`}>
-                {s.label}
+                {label}
                 <span className="sr-only">{done ? " (הושלם)" : active ? " (בתהליך)" : ""}</span>
               </span>
             </li>
           );
         })}
       </ol>
-      {video.status !== "ready" && <p className="text-xs text-muted">אפשר לסגור את המסך, התוצאות יחכו בעמוד הסרטונים.</p>}
+      {video.status !== "ready" && <p className="text-xs text-muted">אפשר לסגור את המסך, התוצאות יחכו בעמוד הייבוא.</p>}
     </section>
   );
 }
@@ -73,8 +71,8 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
             <path d="M9 6l6 6-6 6" />
           </svg>
         </Link>
-        <h1 className="font-display text-lg font-bold">ייבוא מסרטון</h1>
-        <Link href={href("/videos")} className="link-action ms-auto px-3 py-1.5 text-sm">כל הסרטונים</Link>
+        <h1 className="font-display text-lg font-bold">ייבוא מסרטון או כתבה</h1>
+        <Link href={href("/videos")} className="link-action ms-auto px-3 py-1.5 text-sm">כל הייבואים</Link>
       </header>
 
       <main className="flex flex-col gap-4 p-4">
@@ -82,7 +80,7 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
 
         {video && (
           <>
-            <p className="truncate text-sm text-muted" dir="ltr">{video.url ?? "קובץ שהועלה"}</p>
+            <p className="truncate text-sm text-muted" dir="ltr">{video.url ?? (video.platform === "text" ? "טקסט שהודבק" : "קובץ שהועלה")}</p>
             {readyNote(video) && <ReadyNote text={readyNote(video)!} />}
             {failure ? (
               <div role="alert" className="flex flex-col gap-3 rounded-2xl border border-[#F2C4B3] bg-[#FDECE4] p-4 text-sm text-[#8F3414]">
@@ -97,6 +95,11 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
             ) : (
               <Progress video={video} />
             )}
+            {needsPastedText(video, isStuck(video)) && (
+              <section className="rounded-2xl border border-line bg-surface shadow-card p-4">
+                <PasteTextBox replaceId={video.id} />
+              </section>
+            )}
 
             {video.summary && <p className="text-sm">{video.summary}</p>}
 
@@ -106,7 +109,7 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
                   <h2 className="font-display font-bold">{video.status === "ready" ? "נמצאו" : "נמצאו עד עכשיו"}</h2>
                   <span className="text-xs text-muted">{candidates.length === 1 ? "מקום אחד" : `${candidates.length} מקומות`}</span>
                 </div>
-                {candidates.length === 0 && <p className="text-sm text-muted">לא זוהו מקומות עם שם בסרטון.</p>}
+                {candidates.length === 0 && <p className="text-sm text-muted">לא זוהו מקומות עם שם {isTextImport(video.platform) ? "בטקסט" : "בסרטון"}.</p>}
                 {candidates.map((c) => (
                   <div key={c.id} className="flex items-start gap-3 rounded-xl border border-line bg-surface shadow-card p-3">
                     <CandidateInfo c={c} />
@@ -123,7 +126,7 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
 
             {video.status === "ready" && (
               <button type="button" onClick={() => setCurrentId(null)} className="btn btn-soft h-11 text-sm text-teal-ink">
-                ייבוא סרטון נוסף
+                ייבוא נוסף
               </button>
             )}
           </>
