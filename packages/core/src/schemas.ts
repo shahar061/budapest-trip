@@ -31,14 +31,28 @@ export const RATE_CURRENCIES: readonly string[] = [
   "JPY", "KRW", "MXN", "MYR", "NOK", "NZD", "PHP", "PLN", "RON", "SEK", "SGD", "THB", "TRY", "USD", "ZAR",
 ];
 
-/** Where a trip goes: everything the app used to assume about Budapest. */
-export const tripDestinationSchema = z.object({
+/** One city or region on a trip's route. */
+export const tripStopSchema = z.object({
   destination: z.string().trim().min(1).max(120),
   countryCode: z.string().regex(/^[A-Z]{2}$/),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   /** west, south, east, north */
   bbox: z.tuple([z.number(), z.number(), z.number(), z.number()]).nullable(),
+});
+export type TripStop = z.infer<typeof tripStopSchema>;
+
+/** The most cities one trip can have. */
+export const MAX_TRIP_STOPS = 12;
+
+/**
+ * Where a trip goes: everything the app used to assume about Budapest. With several stops, the
+ * top-level fields describe the whole trip: `destination` names them all, the point is the first
+ * stop and `bbox` covers every stop. Timezone and currencies are the trip's, set from the first stop.
+ */
+export const tripDestinationSchema = tripStopSchema.extend({
+  destination: z.string().trim().min(1).max(300),
+  stops: z.array(tripStopSchema).min(1).max(MAX_TRIP_STOPS),
   timezone: z.string().min(1).max(64),
   localCurrency: currencySchema,
   homeCurrency: currencySchema,

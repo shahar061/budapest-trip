@@ -22,11 +22,19 @@ export async function findDestinations(query: string): Promise<DestinationOption
   }
 }
 
-/** Creates the trip (the caller becomes its first member) and invites the companion by email. */
+/** Invites each email to the trip. A failed invite is logged and skipped: the trip is already saved. */
+async function invite(supabase: Awaited<ReturnType<typeof createClient>>, tripId: string, emails: string[]) {
+  for (const email of emails) {
+    const { error } = await supabase.rpc("invite_to_trip", { p_trip: tripId, p_email: email });
+    if (error) console.error("invite failed", { tripId, error: error.message });
+  }
+}
+
+/** Creates the trip (the caller becomes its first member) and invites the companions by email. */
 export async function createTrip(_prev: TripFormState, formData: FormData): Promise<TripFormState> {
   const fields = parseTripForm(formData);
   if (typeof fields === "string") return { message: fields };
-  const { name, start, end, partner, destination: d } = fields;
+  const { name, start, end, partners, destination: d } = fields;
 
   const supabase = await createClient();
   const { data: tripId, error } = await supabase.rpc("create_trip", {
@@ -41,16 +49,14 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
     p_timezone: d.timezone,
     p_local_currency: d.localCurrency,
     p_home_currency: d.homeCurrency,
+    p_stops: d.stops,
   });
   if (error || !tripId) {
     console.error("create_trip failed", { error: error?.message });
     return { message: "לא הצלחנו ליצור את הטיול. נסו שוב." };
   }
 
-  if (partner) {
-    const { error: inviteError } = await supabase.rpc("invite_to_trip", { p_trip: tripId, p_email: partner });
-    if (inviteError) console.error("invite failed", { tripId, error: inviteError.message });
-  }
+  await invite(supabase, tripId, partners);
   redirect(`/t/${tripId}`);
 }
 
@@ -64,7 +70,7 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
   if (!trip) return { message: "הטיול לא נמצא." };
   const fields = parseTripForm(formData);
   if (typeof fields === "string") return { message: fields };
-  const { name, start, end, partner, destination: d } = fields;
+  const { name, start, end, partners, destination: d } = fields;
   const shift = formData.get("shiftPlan") === "on" ? daysBetween(trip.start_date, start) : 0;
 
   const supabase = await createClient();
@@ -82,6 +88,7 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
     p_local_currency: d.localCurrency,
     p_home_currency: d.homeCurrency,
     p_shift_days: shift,
+    p_stops: d.stops,
   });
   if (error) {
     console.error("update_trip failed", { tripId, error: error.message });
@@ -91,10 +98,7 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
     return { message: "השמירה נכשלה. נסו שוב." };
   }
 
-  if (partner) {
-    const { error: inviteError } = await supabase.rpc("invite_to_trip", { p_trip: trip.id, p_email: partner });
-    if (inviteError) console.error("invite failed", { tripId, error: inviteError.message });
-  }
+  await invite(supabase, trip.id, partners);
   revalidatePath("/t/[tripId]", "layout");
   redirect(`/t/${trip.id}`);
 }

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { updateTrip } from "@/app/setup/actions";
 import { TripForm } from "@/components/trip-form";
 import { createClient } from "@/lib/supabase/server";
-import { findTrip, getTrip } from "@/lib/trip";
+import { findTrip, getTrip, tripStops } from "@/lib/trip";
 import { tripPath } from "@/lib/trip-path";
 
 export async function generateMetadata({ params }: PageProps<"/t/[tripId]/edit">): Promise<Metadata> {
@@ -51,16 +51,9 @@ async function EditTrip({ params }: { params: Promise<{ tripId: string }> }) {
           start: trip.start_date,
           end: trip.end_date,
           homeCurrency: trip.home_currency,
-          destination: {
-            label: trip.destination,
-            destination: trip.destination,
-            countryCode: trip.country_code ?? "",
-            lat: trip.lat,
-            lng: trip.lng,
-            bbox: trip.bbox?.length === 4 ? (trip.bbox as [number, number, number, number]) : null,
-            timezone: trip.timezone,
-            localCurrency: trip.local_currency,
-          },
+          stops: tripStops(trip),
+          timezone: trip.timezone,
+          localCurrency: trip.local_currency,
         }}
         planDays={(items.data ?? []).map((i) => i.day as string)}
         // On a failed count, lock anyway: the database refuses the change when there are expenses.

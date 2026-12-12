@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { Expense, ItineraryItem, Place, TripDestination, TripDocument } from "@trip/core";
+import { tripStopSchema, type Expense, type ItineraryItem, type Place, type TripDestination, type TripDocument, type TripStop } from "@trip/core";
 
 export { tripDays, dayLabel } from "@/lib/days";
 
@@ -18,15 +18,26 @@ export type Trip = {
   timezone: string;
   local_currency: string;
   home_currency: string;
+  /** The route in order. Null on trips from before multi-city trips: the row itself is the one stop. */
+  stops: unknown;
 };
 
 const TRIP_COLUMNS =
-  "id, name, start_date, end_date, destination, country_code, lat, lng, bbox, timezone, local_currency, home_currency";
+  "id, name, start_date, end_date, destination, country_code, lat, lng, bbox, timezone, local_currency, home_currency, stops";
+
+/** The trip's cities in route order. */
+export function tripStops(trip: Trip): TripStop[] {
+  const stored = tripStopSchema.array().min(1).safeParse(trip.stops);
+  if (stored.success) return stored.data;
+  const bbox = trip.bbox?.length === 4 ? (trip.bbox as [number, number, number, number]) : null;
+  return [{ destination: trip.destination, countryCode: trip.country_code ?? "", lat: trip.lat, lng: trip.lng, bbox }];
+}
 
 /** The trip row in the shape client components get. */
 export function tripDestination(trip: Trip): TripDestination {
   const bbox = trip.bbox?.length === 4 ? (trip.bbox as [number, number, number, number]) : null;
   return {
+    stops: tripStops(trip),
     destination: trip.destination,
     countryCode: trip.country_code ?? "",
     lat: trip.lat,

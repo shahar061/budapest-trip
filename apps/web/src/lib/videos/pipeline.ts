@@ -56,15 +56,17 @@ export async function runVideoImport(
 
   const { data: trip, error: tripError } = await admin
     .from("trips")
-    .select("destination, country_code, bbox")
+    .select("destination, country_code, bbox, stops")
     .eq("id", row.trip_id)
-    .single<{ destination: string; country_code: string | null; bbox: number[] | null }>();
+    .single<{ destination: string; country_code: string | null; bbox: number[] | null; stops: { countryCode?: string }[] | null }>();
   if (tripError || !trip) {
     console.error("video import trip not found", { ...log, error: tripError?.message });
     await setStatus("failed", { error: MSG_EXTRACT });
     return;
   }
-  const matcher = matcherOverride ?? defaultMatcher({ countryCode: trip.country_code, bbox: trip.bbox });
+  // A trip across countries searches all of them (Nominatim takes a comma-separated list).
+  const countries = [...new Set([trip.country_code, ...(trip.stops ?? []).map((s) => s.countryCode)].filter(Boolean))];
+  const matcher = matcherOverride ?? defaultMatcher({ countryCode: countries.join(",") || null, bbox: trip.bbox });
 
   try {
     await setStatus("downloading", { error: null });
