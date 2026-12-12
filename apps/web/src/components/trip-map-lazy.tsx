@@ -2,8 +2,9 @@
 
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
-import { dayColor, type ItineraryItem, type Place } from "@trip/core";
+import { dayColor, type ItineraryItem, type LegSection, type Place } from "@trip/core";
 import { coversNight, type Stay } from "@trip/core";
+import type { LegState } from "@/lib/routes/legs";
 import { cityColor } from "@/lib/stays/look";
 import type { MapDay, MapHome, MapPoolPlace, TripMapProps } from "./trip-map";
 
@@ -20,6 +21,8 @@ export function useMapLayers(
   items: ItineraryItem[],
   places: Place[],
   showPool: boolean,
+  /** Fetched legs keyed by the stop they arrive at: drawn as the real path instead of a straight line. */
+  legs?: Map<string, { state: LegState }>,
 ): { mapDays: MapDay[]; pool: MapPoolPlace[] } {
   return useMemo(() => {
     const byId = new Map(places.map((p) => [p.id, p]));
@@ -37,7 +40,12 @@ export function useMapLayers(
             const p = i.place_id ? byId.get(i.place_id) : undefined;
             return p && p.lat != null && p.lng != null ? [{ id: i.id, n, name: p.name, lat: p.lat, lng: p.lng }] : [];
           });
-        return { day, color: dayColor(idx), stops };
+        const paths: Record<string, LegSection[]> = {};
+        for (const st of stops) {
+          const l = legs?.get(st.id)?.state;
+          if (l?.status === "ok" && l.leg.sections.some((x) => x.path.length > 1)) paths[st.id] = l.leg.sections;
+        }
+        return { day, color: dayColor(idx), stops, paths };
       });
     const pool = showPool
       ? places
@@ -45,7 +53,7 @@ export function useMapLayers(
           .map((p) => ({ id: p.id, name: p.name, lat: p.lat!, lng: p.lng! }))
       : [];
     return { mapDays, pool };
-  }, [days, visibleDays, items, places, showPool]);
+  }, [days, visibleDays, items, places, showPool, legs]);
 }
 
 /**

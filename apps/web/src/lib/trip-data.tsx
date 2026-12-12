@@ -20,7 +20,7 @@ type TripData = {
   addPlace: (input: NewPlace) => Promise<Place | null>;
   addPlaceToDay: (placeId: string, day: string, sortOrder?: number) => Promise<void>;
   addCustomItem: (day: string, input: NewCustomItem) => Promise<void>;
-  updateItem: (id: string, patch: Partial<Pick<ItineraryItem, "day" | "sort_order" | "start_time" | "duration_minutes" | "notes" | "title">>) => Promise<void>;
+  updateItem: (id: string, patch: Partial<Pick<ItineraryItem, "day" | "sort_order" | "start_time" | "duration_minutes" | "notes" | "title" | "travel_mode">>) => Promise<void>;
   deleteItem: (id: string) => Promise<void>;
   error: string | null;
   clearError: () => void;
@@ -177,7 +177,7 @@ export function TripDataProvider({
       await insertItem({
         id: crypto.randomUUID(), trip_id: tripId, day, start_time: null, duration_minutes: null,
         sort_order: sortOrder ?? nextSortOrder(day), kind: "place", place_id: placeId, title: null,
-        notes: null, created_at: new Date().toISOString(),
+        notes: null, travel_mode: null, created_at: new Date().toISOString(),
       });
     },
 
@@ -185,7 +185,7 @@ export function TripDataProvider({
       await insertItem({
         id: crypto.randomUUID(), trip_id: tripId, day, start_time: input.startTime ?? null,
         duration_minutes: input.durationMinutes ?? null, sort_order: nextSortOrder(day), kind: input.kind,
-        place_id: null, title: input.title, notes: input.notes ?? null, created_at: new Date().toISOString(),
+        place_id: null, title: input.title, notes: input.notes ?? null, travel_mode: null, created_at: new Date().toISOString(),
       });
     },
 

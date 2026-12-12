@@ -203,6 +203,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      '@here/flexpolyline':
+        specifier: 0.1.4
+        version: 0.1.4
       '@mozilla/readability':
         specifier: ^0.6.0
         version: 0.6.0
@@ -414,6 +417,10 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@here/flexpolyline@0.1.4':
+    resolution: {integrity: sha512-3yc/Ofx923RbcwY2zTBUuR72qrtsVoOnxn0IDj3BJZ3n8eFCgJnZO0oksFjzz1e/1C3HlkD5AVfdRUoIU+JjlQ==}
+    hasBin: true
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2765,6 +2772,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@here/flexpolyline@0.1.4': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
