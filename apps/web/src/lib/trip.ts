@@ -107,7 +107,7 @@ export async function getTripData(tripId: string): Promise<{ places: Place[]; it
 }
 
 const DOCUMENT_COLUMNS =
-  "id, trip_id, kind, title, storage_path, mime_type, size_bytes, relevant_on, itinerary_item_id, is_sensitive, available_offline, uploaded_by, created_at";
+  "id, trip_id, kind, title, storage_path, mime_type, size_bytes, relevant_on, itinerary_item_id, stay_id, is_sensitive, available_offline, uploaded_by, created_at";
 
 /** The trip's documents (metadata only; files are opened through signed URLs on the client). */
 export async function getDocuments(tripId: string): Promise<TripDocument[]> {
@@ -118,7 +118,7 @@ export async function getDocuments(tripId: string): Promise<TripDocument[]> {
 }
 
 const EXPENSE_COLUMNS =
-  "id, trip_id, amount, currency, rate_to_home, category, description, paid_by, spent_on, place_id, itinerary_item_id, is_shared, created_at";
+  "id, trip_id, amount, currency, rate_to_home, category, description, paid_by, spent_on, place_id, itinerary_item_id, stay_id, is_shared, created_at";
 
 export type Member = { user_id: string; display_name: string | null };
 

@@ -8,6 +8,7 @@ import { useTripHref } from "@/lib/use-trip-path";
 const ICONS: Record<string, string> = {
   schedule: "M3 5h18v16H3zM3 10h18M8 3v4M16 3v4",
   pool: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.3l6.1-.7z",
+  stays: "M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
   map: "M12 21s7-6.1 7-11a7 7 0 0 0-14 0c0 4.9 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   timeline: "M4 6h10M4 12h16M4 18h7",
   expenses: "M3 6h18v13H3zM3 10h18M16 15h2",
@@ -18,6 +19,7 @@ const ICONS: Record<string, string> = {
 export const NAV = [
   { href: "", label: "לו״ז", icon: "schedule", mobile: true },
   { href: "/pool", label: "מאגר", icon: "pool", mobile: true },
+  { href: "/stays", label: "לינה", icon: "stays", mobile: false },
   { href: "/map", label: "מפה", icon: "map", mobile: true },
   { href: "/timeline", label: "ציר זמן", icon: "timeline", mobile: false },
   { href: "/expenses", label: "הוצאות", icon: "expenses", mobile: true },
@@ -67,7 +69,7 @@ export function NavRail() {
   );
 }
 
-/** Phone: five tabs along the bottom. Timeline and videos are reached from inside the schedule and pool. */
+/** Phone: five tabs along the bottom. Timeline, imports and lodging are reached from inside the schedule and pool. */
 export function TabBar() {
   const isActive = useActive();
   const href = useTripHref();

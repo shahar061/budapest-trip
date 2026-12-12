@@ -185,6 +185,7 @@ export function DocumentsProvider({
           size_bytes: file.size,
           relevant_on: meta.relevantOn ?? null,
           itinerary_item_id: meta.itineraryItemId ?? null,
+          stay_id: meta.stayId ?? null,
           is_sensitive: meta.isSensitive,
           available_offline: meta.availableOffline,
           uploaded_by: session.session?.user.id ?? null,

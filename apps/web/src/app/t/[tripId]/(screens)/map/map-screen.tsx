@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { dayColor } from "@trip/core";
-import { TripMapLazy, useMapLayers } from "@/components/trip-map-lazy";
+import { TripMapLazy, useMapHomes, useMapLayers } from "@/components/trip-map-lazy";
+import { useStays } from "@/lib/stays/store";
 import { dayLabel } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 
@@ -10,7 +11,9 @@ export function MapScreen() {
   const { days, items, places } = useTripData();
   const [visible, setVisible] = useState<string[]>(days);
   const [showPool, setShowPool] = useState(true);
+  const [showHomes, setShowHomes] = useState(true);
   const { mapDays, pool } = useMapLayers(days, visible, items, places, showPool);
+  const allHomes = useMapHomes(useStays().stays, visible);
 
   const toggle = (d: string) => setVisible((v) => (v.includes(d) ? v.filter((x) => x !== d) : [...v, d]));
 
@@ -35,10 +38,17 @@ export function MapScreen() {
           <span aria-hidden="true" className="size-2.5 rounded-full border-2 border-current" />
           מהמאגר
         </button>
+        {allHomes.length > 0 && (
+          <button type="button" aria-pressed={showHomes} onClick={() => setShowHomes((s) => !s)}
+            className={`chip h-9 px-3 text-[13px] ${showHomes ? "chip-on" : ""}`}>
+            <span aria-hidden="true" className="size-2.5 rounded-[3px] border-2 border-current" />
+            מלונות
+          </button>
+        )}
       </header>
       <div className="relative min-h-[60dvh] flex-1">
         <div className="absolute inset-0">
-          <TripMapLazy days={mapDays} pool={pool} fitKey={visible.join(",")} />
+          <TripMapLazy days={mapDays} pool={pool} homes={showHomes ? allHomes : undefined} fitKey={visible.join(",")} />
         </div>
       </div>
     </div>
