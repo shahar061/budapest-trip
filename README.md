@@ -25,7 +25,7 @@ Sign-in emails from the local stack land in Mailpit at http://127.0.0.1:54324.
 
 Video imports need `OPENROUTER_API_KEY`. Instagram Reel links also need `APIFY_TOKEN` (an [Apify](https://apify.com) API token; Instagram refuses logged-out server fetches). Without it, Reels fall back to the post caption and ask for a file upload. TikTok links go through tikwm.com and need no key.
 
-Directions between a day's stops need `HERE_API_KEY` (a free [HERE](https://platform.here.com) key with Routing and Public Transit enabled; the base plan includes 5,000 transit and 30,000 walk/car routes a month). Answers are cached per trip in `route_legs`. Without the key, each leg still has Google Maps and Apple Maps buttons.
+Directions between a day's stops need `HERE_API_KEY` (a free [HERE](https://platform.here.com) key with Routing and Public Transit enabled; the base plan includes 5,000 transit and 30,000 walk/car routes a month). Answers are cached per trip in `route_legs`. Without the key, each leg still has Google Maps and Apple Maps buttons. Calls to HERE are counted per month in `route_usage` and stop at 90% of the free amounts (4,500 transit, 27,000 walk/car), after which legs show only the map buttons until the next month.
 
 ## How access works
 
