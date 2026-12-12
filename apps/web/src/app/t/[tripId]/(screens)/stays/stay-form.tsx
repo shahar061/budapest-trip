@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  RATE_CURRENCIES, STAY_PAYMENTS, STAY_PROVIDERS, addDays, newStaySchema, nightsBetween,
+  RATE_CURRENCIES, STAY_PAYMENTS, STAY_PROVIDERS, addDays, isShortMapsLink, isWebLink, newStaySchema, nightsBetween, parseMapsLink,
   type NewStay, type Stay, type StayPayment,
 } from "@trip/core";
 import { TripMapLazy } from "@/components/trip-map-lazy";
@@ -69,7 +69,8 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
   const [currency, setCurrency] = useState(s?.currency ?? destination.localCurrency);
   const [payment, setPayment] = useState<StayPayment>(s?.payment ?? "paid");
   const [hits, setHits] = useState<Hit[] | null>(null);
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearching] = useState<null | "name" | "address" | "link">(null);
+  const [link, setLink] = useState("");
   const [searchError, setSearchError] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -78,14 +79,20 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
   const currencies = [...new Set([destination.localCurrency, destination.homeCurrency, "EUR", "USD", "GBP", ...RATE_CURRENCIES, ...(s?.currency ? [s.currency] : [])])];
   const nights = checkIn && checkOut && checkOut > checkIn ? nightsBetween(checkIn, checkOut) : 0;
 
-  async function search() {
-    const q = name.trim();
+  async function search(by: "name" | "address") {
+    const q = (by === "name" ? name : address).trim();
     if (q.length < 2) return;
-    setSearching(true);
+    // A map link pasted into the name box: take its point instead of searching.
+    if (by === "name" && isWebLink(q)) {
+      setName("");
+      return fromLink(q);
+    }
+    setSearching(by);
     setSearchError(null);
     try {
       const url = new URL(`/api/trips/${tripId}/places/search`, location.origin);
       url.searchParams.set("q", q);
+      url.searchParams.set("by", by);
       if (stopIndex != null) url.searchParams.set("stop", String(stopIndex));
       const res = await fetch(url);
       const body = (await res.json()) as { results?: Hit[]; error?: string };
@@ -95,12 +102,44 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
       setSearchError((e as Error).message || "החיפוש נכשל.");
       setHits(null);
     } finally {
-      setSearching(false);
+      setSearching(null);
     }
   }
 
+  /** Pin from a Google Maps link: read in the browser, or expanded on the server for short share links. */
+  async function fromLink(raw: string) {
+    const v = raw.trim();
+    if (!v) return;
+    setSearchError(null);
+    let point = parseMapsLink(v);
+    if (!point && isShortMapsLink(v)) {
+      setSearching("link");
+      try {
+        const url = new URL(`/api/trips/${tripId}/places/resolve`, location.origin);
+        url.searchParams.set("url", v);
+        const res = await fetch(url);
+        const body = (await res.json()) as { point?: typeof point; error?: string };
+        if (!res.ok || !body.point) throw new Error(body.error ?? "לא מצאנו מיקום בקישור.");
+        point = body.point;
+      } catch (e) {
+        setSearchError((e as Error).message);
+        return;
+      } finally {
+        setSearching(null);
+      }
+    }
+    if (!point) {
+      setSearchError("לא מצאנו מיקום בקישור. פתחו את המקום ב־Google Maps והעתיקו את הקישור.");
+      return;
+    }
+    setLoc({ lat: point.lat, lng: point.lng });
+    if (point.name && !name.trim()) setName(point.name);
+    setLink("");
+    setHits(null);
+  }
+
   function pick(h: Hit) {
-    if (!name.trim() || name.trim().length < h.name.length) setName(h.name);
+    if (!name.trim()) setName(h.name);
     setAddress(h.address ?? "");
     setLoc({ lat: h.lat, lng: h.lng });
     setHits(null);
@@ -177,10 +216,10 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
             <label htmlFor="st-name" className={label}>שם המלון</label>
             <div className="flex gap-2">
               <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200}
-                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search("name"); } }}
                 placeholder="למשל: Premier Inn London City" className={`${field} min-w-0 flex-1`} />
-              <button type="button" onClick={search} disabled={searching || name.trim().length < 2} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
-                {searching ? "מחפש…" : "חיפוש במפה"}
+              <button type="button" onClick={() => search("name")} disabled={!!searching || name.trim().length < 2} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
+                {searching === "name" ? "מחפש…" : "חיפוש"}
               </button>
             </div>
           </div>
@@ -195,24 +234,40 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
           )}
         </div>
 
-        {searchError && <p role="alert" className="-mt-2 text-sm text-[#8F3414]">{searchError}</p>}
-        {hits && (
-          <ul aria-label="תוצאות חיפוש" className="-mt-2 flex flex-col gap-1 rounded-xl border border-line p-1">
-            {hits.length === 0 && <li className="p-2 text-sm text-muted">לא נמצא. נסו שם אחר, או סמנו על המפה.</li>}
-            {hits.map((h) => (
-              <li key={`${h.lat},${h.lng}`}>
-                <button type="button" onClick={() => pick(h)} className="w-full rounded-lg p-2 text-start hover:bg-teal-tint">
-                  <span className="block font-medium" dir="auto">{h.name}</span>
-                  {h.address && <span className="block text-xs text-muted" dir="auto">{h.address}</span>}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-
         <div className="flex flex-col gap-1.5">
           <label htmlFor="st-address" className={label}>כתובת</label>
-          <input id="st-address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} dir="auto" className={field} />
+          <div className="flex gap-2">
+            <input id="st-address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} dir="auto"
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search("address"); } }}
+              placeholder="כמו באישור ההזמנה" className={`${field} min-w-0 flex-1`} />
+            <button type="button" onClick={() => search("address")} disabled={!!searching || address.trim().length < 4} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
+              {searching === "address" ? "מחפש…" : "חיפוש כתובת"}
+            </button>
+          </div>
+          <div className="flex gap-2">
+            <label htmlFor="st-link" className="sr-only">קישור מ־Google Maps</label>
+            <input id="st-link" value={link} onChange={(e) => setLink(e.target.value)} dir="ltr" inputMode="url"
+              onPaste={(e) => { const t = e.clipboardData.getData("text"); if (t) { e.preventDefault(); setLink(t); fromLink(t); } }}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); fromLink(link); } }}
+              placeholder="או הדביקו קישור מ־Google Maps" className={`${field} min-w-0 flex-1 text-left`} />
+            <button type="button" onClick={() => fromLink(link)} disabled={!!searching || !link.trim()} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
+              {searching === "link" ? "פותח…" : "מיקום מהקישור"}
+            </button>
+          </div>
+          {searchError && <p role="alert" className="text-sm text-[#8F3414]">{searchError}</p>}
+          {hits && (
+            <ul aria-label="תוצאות חיפוש" className="flex flex-col gap-1 rounded-xl border border-line p-1">
+              {hits.length === 0 && <li className="p-2 text-sm text-muted">לא נמצא. נסו את הכתובת מאישור ההזמנה, הדביקו קישור מ־Google Maps, או סמנו על המפה.</li>}
+              {hits.map((h) => (
+                <li key={`${h.lat},${h.lng}`}>
+                  <button type="button" onClick={() => pick(h)} className="w-full rounded-lg p-2 text-start hover:bg-teal-tint">
+                    <span className="block font-medium" dir="auto">{h.name}</span>
+                    {h.address && <span className="block text-xs text-muted" dir="auto">{h.address}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
             <span className="tabular-nums">{loc ? `מסומן במפה · ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : "לא מסומן במפה"}</span>
             <button type="button" onClick={() => setShowMap((v) => !v)} className="link-action px-1 py-0.5 text-xs">
