@@ -42,10 +42,10 @@ export function PoolScreen() {
           <div className="flex gap-2">
             {/* Phones get the simplified import screen; desktop has the full video inbox in the rail. */}
             <Link href={href("/pool/import")} className="btn btn-outline h-10 px-3 text-sm md:hidden">
-              ייבוא מסרטון
+              ייבוא מסרטון או מכתבה
             </Link>
             <Link href={href("/videos")} className="btn btn-outline hidden h-10 px-3 text-sm md:inline-flex">
-              ייבוא מסרטון
+              ייבוא מסרטון או מכתבה
             </Link>
             <button type="button" onClick={() => setAdding(true)} className="btn btn-primary h-10 px-4 text-sm">
               + הוספת מקום

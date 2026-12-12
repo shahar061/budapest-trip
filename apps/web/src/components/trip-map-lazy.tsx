@@ -3,8 +3,10 @@
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { dayColor, type ItineraryItem, type LegSection, type Place } from "@trip/core";
+import { coversNight, type Stay } from "@trip/core";
 import type { LegState } from "@/lib/routes/legs";
-import type { MapDay, MapPoolPlace, TripMapProps } from "./trip-map";
+import { cityColor } from "@/lib/stays/look";
+import type { MapDay, MapHome, MapPoolPlace, TripMapProps } from "./trip-map";
 
 /** The map, loaded in the browser only (MapLibre needs `window`). */
 export const TripMapLazy = dynamic<TripMapProps>(() => import("./trip-map"), {
@@ -52,4 +54,19 @@ export function useMapLayers(
       : [];
     return { mapDays, pool };
   }, [days, visibleDays, items, places, showPool, legs]);
+}
+
+/**
+ * Hotels to pin: with `days`, only those slept in the night before or the night of one of those
+ * days (so a day's map shows where it starts and ends); without, every hotel with a location.
+ */
+export function useMapHomes(stays: Stay[], days?: string[]): MapHome[] {
+  return useMemo(
+    () =>
+      stays
+        .filter((s) => s.kind === "hotel" && s.lat != null && s.lng != null)
+        .filter((s) => !days || days.some((d) => coversNight(s, d) || s.check_out === d))
+        .map((s) => ({ id: s.id, name: s.name, lat: s.lat!, lng: s.lng!, color: cityColor(s.stop_index) })),
+    [stays, days],
+  );
 }

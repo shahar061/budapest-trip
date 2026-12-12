@@ -5,6 +5,7 @@ import { DOCUMENT_ACCEPT, DOCUMENT_KINDS, newDocumentSchema, type DocumentKind }
 import { useDocuments } from "@/lib/documents/store";
 import { useTripData } from "@/lib/trip-data";
 import { dayLabel } from "@/lib/days";
+import { useStays } from "@/lib/stays/store";
 
 const field = "h-11 rounded-xl border border-line bg-surface px-3";
 const label = "text-sm font-medium";
@@ -17,16 +18,21 @@ const KIND_FROM_NAME: [RegExp, DocumentKind][] = [
   [/ticket|כרטיס/i, "ticket"],
 ];
 
+/** Fields the form opens with when it is opened from a hotel card. */
+export type UploadPreset = { stayId: string; title: string; day: string };
+
 /** Upload form. The file goes from the browser straight to Storage, so the 4.5 MB function limit does not apply. */
-export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function UploadDialog({ open, onClose, preset }: { open: boolean; onClose: () => void; preset?: UploadPreset | null }) {
   const { upload } = useDocuments();
   const { days, items, placeById } = useTripData();
+  const hotels = useStays().stays.filter((s) => s.kind === "hotel");
   const ref = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [kind, setKind] = useState<DocumentKind>("other");
   const [title, setTitle] = useState("");
   const [day, setDay] = useState("");
   const [itemId, setItemId] = useState("");
+  const [stayId, setStayId] = useState("");
   const [sensitive, setSensitive] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
@@ -38,12 +44,24 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     if (!open && d.open) d.close();
   }, [open]);
 
+  // Opened from a hotel card: a lodging document for that hotel. Set while rendering, when the preset changes.
+  const [seenPreset, setSeenPreset] = useState<UploadPreset | null | undefined>(null);
+  if (open && preset && preset !== seenPreset) {
+    setSeenPreset(preset);
+    setKind("lodging");
+    setSensitive(false);
+    setTitle(preset.title);
+    setDay(preset.day);
+    setStayId(preset.stayId);
+  }
+
   function reset() {
     formRef.current?.reset();
     setKind("other");
     setTitle("");
     setDay("");
     setItemId("");
+    setStayId("");
     setSensitive(false);
     setErrors([]);
   }
@@ -84,6 +102,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
       title,
       relevantOn: day || undefined,
       itineraryItemId: itemId || undefined,
+      stayId: (kind === "lodging" && stayId) || undefined,
       isSensitive: sensitive,
       availableOffline: fd.get("offline") === "on",
     });
@@ -160,6 +179,19 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
               </select>
             </div>
           </div>
+          {kind === "lodging" && hotels.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="up-stay" className={label}>מלון</label>
+              <select id="up-stay" value={stayId} onChange={(e) => {
+                setStayId(e.target.value);
+                const h = hotels.find((x) => x.id === e.target.value);
+                if (h && !day) setDay(h.check_in);
+              }} className={field}>
+                <option value="">ללא</option>
+                {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+              </select>
+            </div>
+          )}
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" name="offline" defaultChecked className="size-5 accent-teal" />
             <span>

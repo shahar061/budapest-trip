@@ -1,5 +1,5 @@
 import { after } from "next/server";
-import { detectVideoPlatform, videoImportRequestSchema } from "@trip/core";
+import { detectVideoPlatform, isWebLink, videoImportRequestSchema } from "@trip/core";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
@@ -11,8 +11,10 @@ export const maxDuration = 300;
 const err = (status: number, message: string) => Response.json({ error: message }, { status });
 
 /**
- * Starts a video import: a pasted TikTok/Reels link, a file already uploaded to the `videos`
- * bucket, or a retry of a failed import, for the trip in the path. The row is written with the user's own client, so RLS
+ * Starts an import for the trip in the path: a pasted TikTok/Reels link, any other web link (read
+ * as an article), pasted text, a file already uploaded to the `videos` bucket, or a retry of a
+ * failed import. Pasted text with a `retryId` turns an article that couldn't be read into a text
+ * import, keeping its link. The row is written with the user's own client, so RLS
  * proves trip membership before the service-role pipeline touches anything.
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/trips/[tripId]/videos">) {
@@ -30,7 +32,18 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   const body = parsed.data;
 
   let videoId: string;
-  if ("retryId" in body) {
+  if ("text" in body && body.retryId) {
+    const { data, error } = await supabase
+      .from("video_imports")
+      .update({ platform: "text", transcript: body.text, status: "queued", error: null, updated_at: new Date().toISOString() })
+      .eq("id", body.retryId)
+      .eq("trip_id", trip.id)
+      .select("id")
+      .maybeSingle();
+    if (error) return err(500, "לא הצלחנו לשמור את הטקסט.");
+    if (!data) return err(404, "הייבוא לא נמצא.");
+    videoId = data.id;
+  } else if ("retryId" in body) {
     const { data: row } = await supabase
       .from("video_imports")
       .select("id, platform, storage_path")
@@ -48,9 +61,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   } else {
     let insert: Record<string, unknown>;
     if ("url" in body) {
-      const platform = detectVideoPlatform(body.url);
-      if (!platform) return err(400, "זה לא נראה כמו קישור לטיקטוק או לאינסטגרם.");
-      insert = { url: body.url.trim(), platform };
+      if (!isWebLink(body.url)) return err(400, "זה לא נראה כמו קישור.");
+      insert = { url: body.url.trim(), platform: detectVideoPlatform(body.url) ?? "article" };
+    } else if ("text" in body) {
+      insert = { platform: "text", transcript: body.text };
     } else {
       if (!body.storagePath.startsWith(`${trip.id}/`) || body.storagePath.includes("..")) {
         return err(400, "נתיב קובץ לא תקין.");

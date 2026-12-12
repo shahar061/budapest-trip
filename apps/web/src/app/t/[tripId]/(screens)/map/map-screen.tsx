@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { dayColor } from "@trip/core";
-import { TripMapLazy, useMapLayers } from "@/components/trip-map-lazy";
+import { TripMapLazy, useMapHomes, useMapLayers } from "@/components/trip-map-lazy";
+import { useStays } from "@/lib/stays/store";
 import { dayLabel, tripToday } from "@/lib/days";
 import { planDayLegs, useDayLegs } from "@/lib/routes/legs";
 import { useTripData } from "@/lib/trip-data";
@@ -11,12 +12,14 @@ export function MapScreen() {
   const { tripId, days, items, places, itemsOfDay, placeById, destination } = useTripData();
   const [visible, setVisible] = useState<string[]>(days);
   const [showPool, setShowPool] = useState(true);
+  const [showHomes, setShowHomes] = useState(true);
   // With one day shown, its legs are drawn as real routes (fetched once, shared with the schedule).
   const single = visible.length === 1 ? visible[0] : null;
   const planKey = single ? JSON.stringify(planDayLegs(itemsOfDay(single), placeById, single, destination.timezone, tripToday(destination.timezone))) : "[]";
   const plans = useMemo(() => JSON.parse(planKey) as ReturnType<typeof planDayLegs>, [planKey]);
   const legs = useDayLegs(tripId, plans);
   const { mapDays, pool } = useMapLayers(days, visible, items, places, showPool, legs);
+  const allHomes = useMapHomes(useStays().stays, visible);
 
   const toggle = (d: string) => setVisible((v) => (v.includes(d) ? v.filter((x) => x !== d) : [...v, d]));
 
@@ -41,10 +44,17 @@ export function MapScreen() {
           <span aria-hidden="true" className="size-2.5 rounded-full border-2 border-current" />
           מהמאגר
         </button>
+        {allHomes.length > 0 && (
+          <button type="button" aria-pressed={showHomes} onClick={() => setShowHomes((s) => !s)}
+            className={`chip h-9 px-3 text-[13px] ${showHomes ? "chip-on" : ""}`}>
+            <span aria-hidden="true" className="size-2.5 rounded-[3px] border-2 border-current" />
+            מלונות
+          </button>
+        )}
       </header>
       <div className="relative min-h-[60dvh] flex-1">
         <div className="absolute inset-0">
-          <TripMapLazy days={mapDays} pool={pool} fitKey={visible.join(",")} />
+          <TripMapLazy days={mapDays} pool={pool} homes={showHomes ? allHomes : undefined} fitKey={visible.join(",")} />
         </div>
       </div>
     </div>

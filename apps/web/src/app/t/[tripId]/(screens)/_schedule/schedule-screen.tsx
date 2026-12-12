@@ -12,10 +12,12 @@ import { PLACE_CATEGORIES, dayColor, sortOrderBetween, type ItineraryItem, type 
 import { TripSwitcher } from "@/components/trip-switcher";
 import { AddPlaceDialog } from "@/components/add-place-dialog";
 import { PlaceSummary } from "@/components/place-card";
-import { TripMapLazy, useMapLayers } from "@/components/trip-map-lazy";
+import { TripMapLazy, useMapHomes, useMapLayers } from "@/components/trip-map-lazy";
+import { useStays } from "@/lib/stays/store";
 import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 import { CustomItemForm } from "./custom-item-form";
+import { StayDayBottom, StayDayTop } from "./stay-band";
 import { SortableItemRow, formatDuration, itemTitle } from "./item-row";
 import { LegRow } from "./leg-row";
 import { planDayLegs, useDayLegs } from "@/lib/routes/legs";
@@ -44,6 +46,7 @@ export function ScheduleScreen() {
   // Legs are hidden while a row is dragged: they belong between the rows as they are now.
   const shownLegs: DayLegs = dragging ? EMPTY_LEGS : legs;
   const { mapDays, pool } = useMapLayers(days, visible, items, places, true, legs);
+  const homes = useMapHomes(useStays().stays, visible);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -115,12 +118,14 @@ export function ScheduleScreen() {
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_1fr] lg:grid-cols-[minmax(300px,360px)_1fr_280px]">
         <section aria-label="תכנית היום" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-e border-line bg-surface p-4">
           <DayHeading day={day} index={dayIdx} count={list.length} />
+          <StayDayTop day={day} />
           <DayList list={list} color={dayColor(dayIdx)} legs={shownLegs} />
+          <StayDayBottom day={day} />
           <CustomItemForm day={day} />
         </section>
         <div className="relative min-h-[480px]">
           <div className="absolute inset-0">
-            <TripMapLazy days={mapDays} pool={pool} fitKey={day} />
+            <TripMapLazy days={mapDays} pool={pool} homes={homes} fitKey={day} />
           </div>
         </div>
         <PoolPanel />
@@ -269,6 +274,7 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
           {next.duration_minutes && <span className="text-xs opacity-80">{formatDuration(next.duration_minutes)}</span>}
         </div>
       )}
+      <StayDayTop day={day} />
       <SortableContext items={list.map((i) => i.id)} strategy={verticalListSortingStrategy}>
         <ol className="flex flex-col gap-2">
           {list.length === 0 && (
@@ -288,6 +294,7 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
           })}
         </ol>
       </SortableContext>
+      <StayDayBottom day={day} />
 
       <button type="button" onClick={() => setSheet("menu")} aria-label="הוספה ליום"
         className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] start-4 z-30 btn btn-primary size-14 rounded-full text-3xl font-normal">
@@ -302,7 +309,7 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
               <>
                 <button type="button" onClick={() => setSheet("pool")} className="btn btn-soft h-12 justify-start ps-4">מקום מהמאגר</button>
                 <button type="button" onClick={() => setSheet("new-place")} className="btn btn-soft h-12 justify-start ps-4">מקום חדש למאגר</button>
-                <button type="button" onClick={() => setSheet("custom")} className="btn btn-soft h-12 justify-start ps-4">הערה, טיסה או לינה</button>
+                <button type="button" onClick={() => setSheet("custom")} className="btn btn-soft h-12 justify-start ps-4">הערה, טיסה או נסיעה</button>
               </>
             )}
             {sheet === "pool" && <PoolPicker day={day} onDone={() => setSheet(null)} />}

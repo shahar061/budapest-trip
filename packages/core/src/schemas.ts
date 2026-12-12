@@ -16,7 +16,7 @@ export const placeCategorySchema = z.enum(
   Object.keys(PLACE_CATEGORIES) as [PlaceCategory, ...PlaceCategory[]],
 );
 
-export const placeSourceSchema = z.enum(["manual", "video", "suggestion"]);
+export const placeSourceSchema = z.enum(["manual", "video", "article", "suggestion"]);
 export type PlaceSource = z.infer<typeof placeSourceSchema>;
 
 /** An ISO 4217 code ("HUF", "EUR", "JPY"). Which ones a trip uses comes from the trip row. */
@@ -94,6 +94,8 @@ export const newDocumentSchema = z.object({
   title: z.string().trim().min(1).max(200),
   relevantOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   itineraryItemId: z.string().uuid().optional(),
+  /** The hotel this document belongs to (its voucher or confirmation). */
+  stayId: z.string().uuid().optional(),
   isSensitive: z.boolean(),
   availableOffline: z.boolean(),
 });
@@ -110,6 +112,7 @@ export type TripDocument = {
   size_bytes: number | null;
   relevant_on: string | null;
   itinerary_item_id: string | null;
+  stay_id: string | null;
   is_sensitive: boolean;
   available_offline: boolean;
   uploaded_by: string | null;
@@ -127,7 +130,7 @@ export const expenseCategorySchema = z.enum([
 export type ExpenseCategory = z.infer<typeof expenseCategorySchema>;
 
 /** Hebrew labels for place sources. */
-export const PLACE_SOURCES = { manual: "ידני", video: "מסרטון", suggestion: "הצעה" } as const;
+export const PLACE_SOURCES = { manual: "ידני", video: "מסרטון", article: "מכתבה", suggestion: "הצעה" } as const;
 
 /** Input for adding a place to the pool by hand. */
 export const newPlaceSchema = z.object({
@@ -185,9 +188,9 @@ export const ITEM_KINDS: Record<ItemKind, string> = {
   note: "הערה",
 };
 
-/** A hand-entered schedule item that is not a place (note, flight, lodging, transport). */
+/** A hand-entered schedule item that is not a place (note, flight, transport). Hotels live on the לינה tab. */
 export const newCustomItemSchema = z.object({
-  kind: z.enum(["note", "flight", "lodging", "transport"]),
+  kind: z.enum(["note", "flight", "transport"]),
   title: z.string().trim().min(1).max(200),
   startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   durationMinutes: z.number().int().positive().max(24 * 60).optional(),
@@ -252,14 +255,45 @@ export const VIDEO_STATUSES: Record<VideoStatus, string> = {
   failed: "נכשל",
 };
 
-export type VideoPlatform = "tiktok" | "instagram" | "upload" | "other";
+/** Where an import came from. "article" is any other web link, read as text; "text" is pasted text. */
+export type VideoPlatform = "tiktok" | "instagram" | "upload" | "article" | "text" | "other";
 
 export const VIDEO_PLATFORMS: Record<VideoPlatform, string> = {
   tiktok: "TikTok",
   instagram: "Reels",
   upload: "קובץ",
+  article: "כתבה",
+  text: "טקסט שהודבק",
   other: "קישור",
 };
+
+/** Imports that are read as text (an article or pasted text) rather than watched as a video. */
+export function isTextImport(platform: VideoPlatform | null): boolean {
+  return platform === "article" || platform === "text";
+}
+
+/** Status label for one import: text imports are read, not downloaded and transcribed. */
+export function importStatusLabel(status: VideoStatus, platform: VideoPlatform | null): string {
+  if (isTextImport(platform)) {
+    if (status === "downloading") return platform === "article" ? "קורא את הכתבה…" : "קורא את הטקסט…";
+    if (status === "transcribing") return "מנתח…";
+  }
+  return VIDEO_STATUSES[status];
+}
+
+/** Pasted text: long enough to name places, short enough for one model call. */
+export const PASTED_TEXT_MIN = 80;
+export const PASTED_TEXT_MAX = 30_000;
+
+/** Whether a pasted string is an http(s) link at all. Links that aren't TikTok or Instagram are imported as articles. */
+export function isWebLink(raw: string): boolean {
+  try {
+    const u = new URL(raw.trim());
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 /** Which platform a pasted link belongs to, or null when it is not a TikTok or Instagram link. */
 export function detectVideoPlatform(raw: string): "tiktok" | "instagram" | null {
@@ -276,9 +310,13 @@ export function detectVideoPlatform(raw: string): "tiktok" | "instagram" | null 
   return null;
 }
 
-/** Body of POST /api/videos: a pasted link, an uploaded file's storage path, or a retry. */
+/**
+ * Body of POST /api/videos: a pasted link (video or article), an uploaded file's storage path,
+ * pasted text (with `retryId` it replaces an article that couldn't be read), or a retry.
+ */
 export const videoImportRequestSchema = z.union([
   z.object({ url: z.url().max(2000) }),
+  z.object({ text: z.string().trim().min(PASTED_TEXT_MIN).max(PASTED_TEXT_MAX), retryId: z.uuid().optional() }),
   z.object({ storagePath: z.string().min(1).max(300) }),
   z.object({ retryId: z.uuid() }),
 ]);
@@ -343,6 +381,8 @@ export const newExpenseSchema = z.object({
   isShared: z.boolean(),
   placeId: z.string().uuid().nullable(),
   itineraryItemId: z.string().uuid().nullable(),
+  /** The hotel this expense pays for. Left out when editing keeps the current link. */
+  stayId: z.string().uuid().nullable().optional(),
 });
 export type NewExpense = z.infer<typeof newExpenseSchema>;
 
@@ -359,6 +399,7 @@ export type Expense = {
   spent_on: string;
   place_id: string | null;
   itinerary_item_id: string | null;
+  stay_id: string | null;
   is_shared: boolean;
   created_at: string;
 };
