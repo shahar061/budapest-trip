@@ -32,3 +32,4 @@ Directions between a day's stops need `HERE_API_KEY` (a free [HERE](https://plat
 - Emails in `ALLOWED_EMAILS` get a sign-in link, and so does any email with a pending trip invite or already on a trip (checked with the service-role key, so inviting a companion needs no redeploy).
 - Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
 - Every table is scoped by `trip_id` and protected by RLS through `trip_members`.
+- **Sign-in switch:** set `NO_LOGIN_EMAIL` to an existing user's email to turn sign-in off. Any visitor without a session is signed in as that user on the spot (a one-time token from the service role, no email sent), so they see and edit that user's trips. `/login` and `/access` redirect home while it is set. Unset it and redeploy to bring sign-in back. Anyone with the URL gets full access while it is on.
