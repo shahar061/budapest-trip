@@ -1,22 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
-import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 /** Trip screens from before /t/[tripId]. Installed apps and bookmarks still open them. */
 const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|videos|print)\/?$/;
-
-/** Pages that make sign-in links or change the password: closed while sign-in is off. */
-const ACCOUNT_PATHS = ["/access", "/login"];
-
-/**
- * Sign-in switch. With NO_LOGIN_EMAIL set, nobody signs in: a visitor without a session is signed
- * in as that (existing) user on the spot, with a one-time token made by the service role and used
- * right away, so no email is sent. RLS stays as it is, so every visitor sees that user's trips.
- * Unset it to bring sign-in back.
- */
-const NO_LOGIN_EMAIL = process.env.NO_LOGIN_EMAIL?.trim().toLowerCase() || null;
 
 /**
  * Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login.
@@ -45,23 +32,6 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
-
-  if (NO_LOGIN_EMAIL) {
-    if (ACCOUNT_PATHS.some((p) => path === p || path.startsWith(`${p}/`))) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/";
-      url.search = "";
-      return NextResponse.redirect(url);
-    }
-    if (!data?.claims) {
-      const signedIn = await signInAs(supabase, NO_LOGIN_EMAIL);
-      // Redirect to the same URL so the page renders with the new session cookie.
-      const redirect = NextResponse.redirect(request.nextUrl.clone());
-      response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
-      if (signedIn) return redirect;
-      return new NextResponse("Sign-in is off, but signing in as NO_LOGIN_EMAIL failed. See the server log.", { status: 500 });
-    }
-  }
 
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();
@@ -93,24 +63,6 @@ export async function proxy(request: NextRequest) {
     }
   }
   return response;
-}
-
-/** Signs `supabase` (whose cookies go on the response) in as `email`, without sending an email. */
-async function signInAs(supabase: ReturnType<typeof createServerClient>, email: string): Promise<boolean> {
-  try {
-    const admin = createAdminClient();
-    const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
-    if (error) throw error;
-    const verified = await supabase.auth.verifyOtp({
-      token_hash: data.properties.hashed_token,
-      type: data.properties.verification_type as EmailOtpType,
-    });
-    if (verified.error) throw verified.error;
-    return true;
-  } catch (error) {
-    console.error("no-login sign-in failed", { error: error instanceof Error ? error.message : error });
-    return false;
-  }
 }
 
 export const config = {

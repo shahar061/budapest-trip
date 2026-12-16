@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { signOut } from "@/app/login/actions";
 import { tripDateRange } from "@/lib/days";
 import { createClient } from "@/lib/supabase/client";
 import { tripPath } from "@/lib/trip-path";
@@ -106,6 +107,11 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
             className="btn btn-outline mt-1 h-10 text-sm">
             + טיול חדש
           </Link>
+          <form action={signOut}>
+            <button type="submit" className="mt-1 h-10 w-full rounded-xl text-sm text-muted hover:bg-ground">
+              יציאה מהחשבון
+            </button>
+          </form>
         </div>
       )}
     </div>
