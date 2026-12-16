@@ -21,7 +21,7 @@ cp apps/web/.env.example apps/web/.env.local   # fill in the key and your two em
 pnpm dev
 ```
 
-Sign-in emails from the local stack land in Mailpit at http://127.0.0.1:54324.
+Local Google sign-in needs the Google provider turned on in the local Supabase config, or point `.env.local` at the hosted project.
 
 Video imports need `OPENROUTER_API_KEY`. Instagram Reel links also need `APIFY_TOKEN` (an [Apify](https://apify.com) API token; Instagram refuses logged-out server fetches). Without it, Reels fall back to the post caption and ask for a file upload. TikTok links go through tikwm.com and need no key.
 
@@ -29,7 +29,7 @@ Directions between a day's stops need `HERE_API_KEY` (a free [HERE](https://plat
 
 ## How access works
 
-- Emails in `ALLOWED_EMAILS` get a sign-in link, and so does any email with a pending trip invite or already on a trip (checked with the service-role key, so inviting a companion needs no redeploy).
+- Sign-in is Google only (Supabase OAuth). After Google, `/auth/callback` lets the user in if their email is in `ALLOWED_EMAILS`, has a pending trip invite or is already on a trip (checked with the service-role key, so inviting a companion needs no redeploy). Anyone else is signed out and told to ask for an invite. A Google account with the same email as an existing user joins that user, so trips carry over.
 - Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
 - Every table is scoped by `trip_id` and protected by RLS through `trip_members`.
-- **Sign-in switch:** set `NO_LOGIN_EMAIL` to an existing user's email to turn sign-in off. Any visitor without a session is signed in as that user on the spot (a one-time token from the service role, no email sent), so they see and edit that user's trips. `/login` and `/access` redirect home while it is set. Unset it and redeploy to bring sign-in back. Anyone with the URL gets full access while it is on.
+- **Google setup:** create an OAuth client (Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then enable the Google provider in Supabase (Authentication > Sign In / Providers) with its client ID and secret. Add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for dev) to Supabase's Redirect URLs.

@@ -2,41 +2,31 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { maySignIn } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 
-export type LoginState = { status: "idle" | "sent" | "error"; message?: string };
-
-/** Sends a sign-in link to an email in ALLOWED_EMAILS, or to one invited to (or already on) a trip. */
-export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!email.includes("@")) return { status: "error", message: "כתובת המייל לא תקינה." };
-
-  // Same answer whether or not the email is allowed, so the form doesn't reveal who has access.
-  if (!(await maySignIn(email))) return { status: "sent" };
-
+/**
+ * Starts Google sign-in: asks Supabase for Google's consent URL and sends the browser there.
+ * Google comes back to /auth/callback, which checks that the email may use the app.
+ */
+export async function signInWithGoogle(): Promise<void> {
   const h = await headers();
   const origin = h.get("origin") ?? `https://${h.get("host")}`;
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    // select_account lets someone sharing a device pick their own Google account.
+    options: { redirectTo: `${origin}/auth/callback`, queryParams: { prompt: "select_account" } },
   });
-  if (error) {
-    console.error("magic link failed", { email, error: error.message });
-    return { status: "error", message: "לא הצלחנו לשלוח את הקישור. נסו שוב בעוד דקה." };
+  if (error || !data.url) {
+    console.error("google sign-in failed to start", { error: error?.message });
+    redirect("/login?error=google");
   }
-  return { status: "sent" };
+  redirect(data.url);
 }
 
-/** Signs in with email and password, for when sign-in emails can't be sent. Set the password at /access. */
-export async function signInWithPassword(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  if (!email.includes("@") || !password) return { status: "error", message: "צריך מייל וסיסמה." };
-
+/** Signs out and goes back to the sign-in page. */
+export async function signOut(): Promise<void> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { status: "error", message: "המייל או הסיסמה לא נכונים." };
-  redirect("/");
+  await supabase.auth.signOut();
+  redirect("/login");
 }
