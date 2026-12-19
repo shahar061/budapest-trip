@@ -1,0 +1,82 @@
+# Builds the Flutter app as an installable Android APK and attaches it to a
+# GitHub pre-release, so it can be downloaded and installed from a phone.
+#   main            -> release "android-latest"
+#   a pull request  -> release "android-pr-<number>"
+#   manual run      -> release "android-<branch>"
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/mobile/**", ".github/workflows/android-apk.yml"]
+  pull_request:
+    paths: ["apps/mobile/**", ".github/workflows/android-apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Fork PRs get no secrets, so skip them.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Write env.json
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the repository secret SUPABASE_ANON_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          jq -n --arg key "$SUPABASE_ANON_KEY" '{
+            SUPABASE_URL: "https://znapenqmdzragetcpynj.supabase.co",
+            SUPABASE_ANON_KEY: $key,
+            GOOGLE_WEB_CLIENT_ID: "511508451940-557s72pd186r3j4nkh8up6our39ngvq4.apps.googleusercontent.com",
+            WEB_APP_URL: "https://budapest-trip-three.vercel.app"
+          }' > env.json
+
+      - run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define-from-file=env.json
+
+      - name: Publish to a GitHub pre-release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ github.event_name }}" in
+            push) TAG=android-latest ;;
+            pull_request) TAG=android-pr-${{ github.event.pull_request.number }} ;;
+            *) TAG=android-$(echo "${{ github.ref_name }}" | tr '/' '-') ;;
+          esac
+          SHA=${{ github.event.pull_request.head.sha || github.sha }}
+          APK=trips-${TAG#android-}-${{ github.run_number }}.apk
+          cp apps/mobile/build/app/outputs/flutter-apk/app-release.apk "$APK"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "$APK" --prerelease --target "$SHA" \
+            --title "Android test build: ${TAG#android-} #${{ github.run_number }}" \
+            --notes "Built from ${SHA::7}. On your Android phone, tap the .apk below to download it, then open it to install (allow installs from your browser the first time)."
+          echo "### [Download the APK](https://github.com/${{ github.repository }}/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"
