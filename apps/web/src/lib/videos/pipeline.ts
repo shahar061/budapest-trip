@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isTextImport, type VideoExtraction, type VideoPlatform, type VideoStatus } from "@trip/core";
 import { defaultMatcher, type PlaceMatcher } from "@/lib/places/matcher";
+import { HereMatcher, claimSearchAsService } from "@/lib/places/here-search";
 import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, fetchCaption, type DownloadedVideo } from "./download";
 import { ArticleError, readArticle } from "./article";
 import { extractFromText, extractFromVideo } from "./extract";
@@ -68,9 +69,16 @@ export async function runVideoImport(
 
   const { data: trip, error: tripError } = await admin
     .from("trips")
-    .select("destination, country_code, bbox, stops")
+    .select("destination, country_code, lat, lng, bbox, stops")
     .eq("id", row.trip_id)
-    .single<{ destination: string; country_code: string | null; bbox: number[] | null; stops: { countryCode?: string }[] | null }>();
+    .single<{
+      destination: string;
+      country_code: string | null;
+      lat: number;
+      lng: number;
+      bbox: number[] | null;
+      stops: { destination: string; countryCode?: string; lat: number; lng: number; bbox: number[] | null }[] | null;
+    }>();
   if (tripError || !trip) {
     console.error("video import trip not found", { ...log, error: tripError?.message });
     await setStatus("failed", { error: MSG_EXTRACT });
@@ -78,7 +86,12 @@ export async function runVideoImport(
   }
   // A trip across countries searches all of them (Nominatim takes a comma-separated list).
   const countries = [...new Set([trip.country_code, ...(trip.stops ?? []).map((s) => s.countryCode)].filter(Boolean))];
-  const matcher = matcherOverride ?? defaultMatcher({ countryCode: countries.join(",") || null, bbox: trip.bbox });
+  const osm = defaultMatcher({ countryCode: countries.join(",") || null, bbox: trip.bbox });
+  const stops = trip.stops?.length ? trip.stops : [{ destination: trip.destination, lat: trip.lat, lng: trip.lng, bbox: trip.bbox }];
+  // HERE first (it knows far more venues), counted against the shared monthly search cap.
+  const matcher =
+    matcherOverride ??
+    new HereMatcher({ apiKey: process.env.HERE_API_KEY, stops, claim: () => claimSearchAsService(admin), fallback: osm });
 
   if (isTextImport(row.platform)) {
     await runTextImport(admin, row, trip.destination, matcher, setStatus, log);

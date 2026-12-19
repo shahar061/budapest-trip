@@ -17,8 +17,9 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService(ref.watch
 String? userIdOf(SupabaseClient db) => db.auth.currentUser?.id;
 
 /// JSON rows from the cache back into a list of models.
-List<T> rowsOf<T>(Object? json, T Function(Map<String, dynamic>) parse) =>
-    [for (final row in json as List) parse(Map<String, dynamic>.from(row as Map))];
+List<T> rowsOf<T>(Object? json, T Function(Map<String, dynamic>) parse) => [
+  for (final row in json as List) parse(Map<String, dynamic>.from(row as Map)),
+];
 
 final tripsProvider = FutureProvider.autoDispose<List<Trip>>((ref) {
   final db = ref.watch(supabaseProvider);
@@ -99,3 +100,26 @@ final importDetailProvider = StreamProvider.autoDispose.family<ImportDetail, Str
     await Future<void>.delayed(const Duration(seconds: 3));
   }
 });
+
+/// The import a place came from, for its "where we found it" card. Null when it is gone.
+final sourceImportProvider = FutureProvider.autoDispose.family<VideoImport?, String>((ref, importId) async {
+  final row = await ref
+      .watch(supabaseProvider)
+      .from('video_imports')
+      .select(VideoImport.columns)
+      .eq('id', importId)
+      .maybeSingle();
+  return row == null ? null : VideoImport.fromJson(row);
+});
+
+/// Places deleted a moment ago whose delete can still be undone: hidden now, removed for real when
+/// the undo bar goes away.
+class HiddenPlaces extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void hide(String id) => state = {...state, id};
+  void show(String id) => state = {...state}..remove(id);
+}
+
+final hiddenPlacesProvider = NotifierProvider<HiddenPlaces, Set<String>>(HiddenPlaces.new);

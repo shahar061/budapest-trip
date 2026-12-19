@@ -1,0 +1,468 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../data/maps_link.dart';
+import '../data/models.dart';
+import '../data/providers.dart';
+import '../theme.dart';
+import '../widgets/category.dart';
+import 'locate_sheet.dart';
+import 'mini_map.dart';
+import 'place_actions.dart';
+
+/// Opens a place's details: where it is, how to get there, where we heard of it, and its actions.
+Future<void> showPlaceSheet(BuildContext context, {required String tripId, required String placeId}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      backgroundColor: Sunset.ground,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.86,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (context, scroll) => PlaceSheet(tripId: tripId, placeId: placeId, scroll: scroll),
+      ),
+    );
+
+/// Opens directions in Google Maps (the app when installed), or a search by name and address.
+Future<void> openDirections(Place p) => launchUrl(
+  p.hasLocation
+      ? directionsUri(p.lat!, p.lng!)
+      : Uri.https('www.google.com', '/maps/search/', {
+          'api': '1',
+          'query': [p.name, p.address].nonNulls.join(', '),
+        }),
+  mode: LaunchMode.externalApplication,
+);
+
+class PlaceSheet extends ConsumerWidget {
+  const PlaceSheet({super.key, required this.tripId, required this.placeId, this.scroll});
+
+  final String tripId;
+  final String placeId;
+  final ScrollController? scroll;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(tripDataProvider(tripId)).value;
+    final p = data?.place(placeId);
+    if (data == null || p == null) {
+      return const Center(
+        child: Padding(padding: EdgeInsets.all(32), child: Text('המקום כבר לא במאגר.')),
+      );
+    }
+    final look = categoryLook(p.category);
+    final stops = data.itemsFor(p.id);
+    final text = Theme.of(context).textTheme;
+
+    return ListView(
+      controller: scroll,
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.paddingOf(context).bottom),
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: look.bg, borderRadius: BorderRadius.circular(18)),
+              child: Icon(look.icon, color: look.fg, size: 30),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.name, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.15)),
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      _Tag(label: p.category.label, bg: Sunset.coralTint, fg: Sunset.coralInk),
+                      for (final s in stops.take(3))
+                        _Tag(
+                          label: 'משובץ ב${dayLabel(data.trip, s.day)}',
+                          bg: Sunset.violetTint,
+                          fg: const Color(0xFF5A17C9),
+                        ),
+                      if (p.price case final price?) _Tag(label: price, bg: Colors.white, fg: Sunset.ink),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        if (p.address case final address?) ...[const SizedBox(height: 14), _AddressRow(address: address)],
+        const SizedBox(height: 14),
+        if (p.hasLocation)
+          _MapPreview(place: p)
+        else
+          _NoLocation(
+            onFind: () => locatePlace(context, tripId: tripId, place: p),
+          ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => openDirections(p),
+                style: FilledButton.styleFrom(backgroundColor: Sunset.ink, minimumSize: const Size.fromHeight(48)),
+                icon: const Icon(Icons.near_me_rounded, color: Sunset.sun, size: 20),
+                label: const Text('ניווט'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: () => addPlaceToDay(context, ref, tripId: tripId, place: p),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Sunset.ink,
+                  minimumSize: const Size.fromHeight(48),
+                ),
+                icon: const Icon(Icons.event_rounded, size: 20),
+                label: const Text('לשבץ ביום'),
+              ),
+            ),
+          ],
+        ),
+        if (_fromImport(p)) ...[
+          const SizedBox(height: 14),
+          _SourceCard(
+            place: p,
+            others: data.places
+                .where((o) => o.id != p.id && o.sourceVideoId != null && o.sourceVideoId == p.sourceVideoId)
+                .length,
+          ),
+        ] else if (p.notes case final notes?) ...[
+          const SizedBox(height: 14),
+          _NotesCard(notes: notes),
+        ],
+        if (p.url case final url? when !_fromImport(p)) ...[const SizedBox(height: 10), _LinkRow(url: url)],
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Action(
+              label: 'עריכה',
+              icon: Icons.edit_rounded,
+              onTap: () => editPlace(context, tripId: tripId, place: p),
+            ),
+            if (p.hasLocation)
+              _Action(
+                label: 'תיקון מיקום',
+                icon: Icons.edit_location_alt_rounded,
+                onTap: () => locatePlace(context, tripId: tripId, place: p),
+              ),
+            _Action(
+              label: 'מחיקה',
+              icon: Icons.delete_outline_rounded,
+              danger: true,
+              // The sheet closes once the delete is agreed, so the undo bar shows over the pool.
+              onTap: () =>
+                  deletePlace(context, ref, tripId: tripId, place: p, onConfirmed: () => Navigator.pop(context)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Found in a video, an article or pasted text, rather than added by hand or suggested.
+bool _fromImport(Place p) => p.sourceVideoId != null || p.source == 'video' || p.source == 'article';
+
+class _Tag extends StatelessWidget {
+  const _Tag({required this.label, required this.bg, required this.fg});
+
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
+    child: Text(
+      label,
+      style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700),
+    ),
+  );
+}
+
+class _AddressRow extends StatelessWidget {
+  const _AddressRow({required this.address});
+
+  final String address;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(Icons.place_outlined, size: 20, color: Sunset.coral),
+      const SizedBox(width: 8),
+      Expanded(child: SelectableText(address, style: const TextStyle(fontSize: 15))),
+      TextButton(
+        onPressed: () async {
+          await Clipboard.setData(ClipboardData(text: address));
+          HapticFeedback.selectionClick();
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('הכתובת הועתקה')));
+          }
+        },
+        child: const Text('העתקה'),
+      ),
+    ],
+  );
+}
+
+class _MapPreview extends ConsumerWidget {
+  const _MapPreview({required this.place});
+
+  final Place place;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Semantics(
+    button: true,
+    label: 'פתיחה במפות',
+    child: GestureDetector(
+      onTap: () => openDirections(place),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: SizedBox(
+          height: 160,
+          child: Stack(
+            children: [
+              Positioned.fill(child: ref.watch(miniMapProvider)(place.lat!, place.lng!)),
+              const IgnorePointer(child: Center(child: CenterPin())),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _NoLocation extends StatelessWidget {
+  const _NoLocation({required this.onFind});
+
+  final VoidCallback onFind;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 10, 14),
+    decoration: BoxDecoration(color: Sunset.coralTint, borderRadius: BorderRadius.circular(20)),
+    child: Row(
+      children: [
+        const Icon(Icons.location_off_rounded, color: Sunset.coralInk),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Text(
+            'אין עדיין מיקום, אז המקום לא מופיע במפה.',
+            style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+          ),
+        ),
+        FilledButton(
+          onPressed: onFind,
+          style: FilledButton.styleFrom(
+            backgroundColor: Sunset.coral,
+            minimumSize: const Size(0, 40),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+          ),
+          child: const Text('מצאו מיקום'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// "Where we found it": the video, article or pasted text, what it said about this place, and a
+/// button that opens the original (TikTok and Instagram open in their apps when installed).
+class _SourceCard extends ConsumerWidget {
+  const _SourceCard({required this.place, required this.others});
+
+  final Place place;
+  final int others;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = place.sourceVideoId;
+    final imp = id == null ? null : ref.watch(sourceImportProvider(id)).value;
+    final url = imp?.url ?? place.url;
+    final platform = imp?.platform ?? _platformOf(url) ?? (place.source == 'article' ? 'article' : null);
+    final (kind, icon, open) = switch (platform) {
+      'tiktok' => ('טיקטוק', Icons.music_note_rounded, 'לצפייה בטיקטוק'),
+      'instagram' => ('אינסטגרם', Icons.camera_alt_rounded, 'לצפייה באינסטגרם'),
+      'article' => ('כתבה', Icons.article_rounded, 'לקריאת הכתבה'),
+      'text' => ('טקסט שהודבק', Icons.notes_rounded, null),
+      'upload' => ('סרטון שהועלה', Icons.movie_rounded, null),
+      _ => ('קישור', Icons.link_rounded, 'פתיחת הקישור'),
+    };
+    final title = imp?.title;
+    final quote = place.notes;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(color: Sunset.ink, borderRadius: BorderRadius.circular(12)),
+                child: Icon(icon, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('איפה מצאנו את זה', style: TextStyle(fontSize: 12, color: Sunset.muted)),
+                    Text(
+                      title == null ? kind : '$kind · $title',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (quote != null && quote.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: Sunset.ground, borderRadius: BorderRadius.circular(14)),
+              child: Text('״$quote״', style: const TextStyle(fontSize: 14, height: 1.45)),
+            ),
+          ],
+          if (imp?.summary case final summary? when summary.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              summary,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Sunset.muted, fontSize: 13, height: 1.4),
+            ),
+          ],
+          if (others > 0 || (open != null && url != null)) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: others > 0
+                      ? Text(
+                          others == 1 ? 'עוד מקום אחד מאותו מקור' : 'עוד $others מקומות מאותו מקור',
+                          style: const TextStyle(fontSize: 13, color: Sunset.muted),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                if (open != null && url != null)
+                  FilledButton.icon(
+                    onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Sunset.coral,
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: Text(open),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static String? _platformOf(String? url) {
+    final host = url == null ? '' : Uri.tryParse(url)?.host.toLowerCase() ?? '';
+    if (host.contains('tiktok.com')) return 'tiktok';
+    if (host.contains('instagram.com')) return 'instagram';
+    return null;
+  }
+}
+
+class _NotesCard extends StatelessWidget {
+  const _NotesCard({required this.notes});
+
+  final String notes;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('הערות', style: TextStyle(fontSize: 12, color: Sunset.muted)),
+        const SizedBox(height: 4),
+        Text(notes, style: const TextStyle(fontSize: 15, height: 1.45)),
+      ],
+    ),
+  );
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Sunset.violetTint,
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.link_rounded, size: 18, color: Sunset.violet),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                Uri.tryParse(url)?.host ?? url,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _Action extends StatelessWidget {
+  const _Action({required this.label, required this.icon, required this.onTap, this.danger = false});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) => ActionChip(
+    avatar: Icon(icon, size: 18, color: danger ? Sunset.coralInk : Sunset.ink),
+    label: Text(label),
+    onPressed: onTap,
+    backgroundColor: danger ? Sunset.coralTint : Colors.white,
+    side: BorderSide.none,
+    shape: const StadiumBorder(),
+    labelStyle: TextStyle(fontWeight: FontWeight.w600, color: danger ? Sunset.coralInk : Sunset.ink),
+  );
+}

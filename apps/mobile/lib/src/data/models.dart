@@ -91,6 +91,7 @@ class Place {
     this.lng,
     this.notes,
     this.url,
+    this.sourceVideoId,
   });
 
   factory Place.fromJson(Map<String, dynamic> j) => Place(
@@ -104,9 +105,11 @@ class Place {
     lng: (j['lng'] as num?)?.toDouble(),
     notes: j['notes'] as String?,
     url: j['url'] as String?,
+    sourceVideoId: j['source_video_id'] as String?,
   );
 
-  static const columns = 'id, name, category, address, source, price, lat, lng, notes, url, created_at';
+  static const columns =
+      'id, name, category, address, source, price, lat, lng, notes, url, source_video_id, created_at';
 
   final String id;
   final String name;
@@ -120,6 +123,9 @@ class Place {
   final double? lng;
   final String? notes;
   final String? url;
+
+  /// The import (video, article or pasted text) it came from.
+  final String? sourceVideoId;
 
   bool get hasLocation => lat != null && lng != null;
 }
@@ -324,6 +330,10 @@ class TripData {
 
   Place? place(String? id) => id == null ? null : places.where((p) => p.id == id).firstOrNull;
 
+  /// The schedule stops that point at a place, first day first.
+  List<ItineraryItem> itemsFor(String placeId) =>
+      items.where((i) => i.placeId == placeId).toList()..sort((a, b) => a.day.compareTo(b.day));
+
   String itemTitle(ItineraryItem item) => item.title ?? place(item.placeId)?.name ?? '';
 
   /// Where a new stop goes: after the day's last one, as the web app does.
@@ -344,7 +354,8 @@ bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month 
 bool sameDay(DateTime a, DateTime b) => _sameDay(a, b);
 
 /// "יום שני" for a Monday.
-String weekdayName(DateTime d) => 'יום ${const ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון'][d.weekday - 1]}';
+String weekdayName(DateTime d) =>
+    'יום ${const ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון'][d.weekday - 1]}';
 
 /// A date as Postgres `date` text.
 String isoDay(DateTime d) =>
@@ -354,7 +365,8 @@ String isoDay(DateTime d) =>
 class Member {
   const Member({required this.userId, this.displayName});
 
-  factory Member.fromJson(Map<String, dynamic> j) => Member(userId: j['user_id'] as String, displayName: j['display_name'] as String?);
+  factory Member.fromJson(Map<String, dynamic> j) =>
+      Member(userId: j['user_id'] as String, displayName: j['display_name'] as String?);
 
   static const columns = 'user_id, display_name, created_at';
 
@@ -637,7 +649,11 @@ class Stay {
 
   bool get isHotel => kind == 'hotel';
   bool get hasLocation => lat != null && lng != null;
-  int get nights => DateTime.utc(checkOut.year, checkOut.month, checkOut.day).difference(DateTime.utc(checkIn.year, checkIn.month, checkIn.day)).inDays;
+  int get nights => DateTime.utc(
+    checkOut.year,
+    checkOut.month,
+    checkOut.day,
+  ).difference(DateTime.utc(checkIn.year, checkIn.month, checkIn.day)).inDays;
 
   /// Whether it covers the night that starts on [day].
   bool coversNight(DateTime day) => !day.isBefore(checkIn) && day.isBefore(checkOut);
@@ -656,6 +672,7 @@ class NightCover {
 List<NightCover> nightCoverage(Trip trip, List<Stay> stays) {
   final days = trip.days;
   return [
-    for (final night in days.take(days.length - 1)) NightCover(night, stays.where((s) => s.coversNight(night)).toList()),
+    for (final night in days.take(days.length - 1))
+      NightCover(night, stays.where((s) => s.coversNight(night)).toList()),
   ];
 }
