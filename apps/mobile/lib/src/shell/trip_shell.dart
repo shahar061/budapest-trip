@@ -1,14 +1,17 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../add/add_place_sheet.dart';
 import '../add/import_sheet.dart';
+import '../data/live_sync.dart';
+import '../data/offline_cache.dart';
 import '../share/share_intake.dart';
 import '../theme.dart';
 
 /// The trip's tabs: לו״ז, מאגר, the add button, מפה, עוד. In RTL the first tab sits on the right.
-class TripShell extends StatelessWidget {
+class TripShell extends ConsumerWidget {
   const TripShell({super.key, required this.tripId, required this.shell});
 
   final String tripId;
@@ -21,10 +24,22 @@ class TripShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     lastTripId = tripId;
+    // Partner's changes arrive live while any of the trip's screens is open.
+    ref.watch(tripLiveProvider(tripId));
+    final offline = ref.watch(offlineProvider);
     return Scaffold(
-      body: shell,
+      body: Column(
+        children: [
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            child: offline ? const OfflineBanner() : const SizedBox(width: double.infinity),
+          ),
+          // The banner already sits under the status bar.
+          Expanded(child: MediaQuery.removePadding(context: context, removeTop: offline, child: shell)),
+        ],
+      ),
       extendBody: true,
       bottomNavigationBar: _NavBar(current: shell.currentIndex, onTab: _go, onAdd: () => _showAddSheet(context)),
     );
@@ -171,4 +186,28 @@ class _Tab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shown over the trip while it shows saved data because there is no connection.
+class OfflineBanner extends StatelessWidget {
+  const OfflineBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    color: Sunset.ink,
+    padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 6, 20, 8),
+    child: const Row(
+      children: [
+        Icon(Icons.cloud_off_rounded, color: Sunset.sun, size: 18),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'אין חיבור. מוצג המידע השמור בטלפון, והוצאות חדשות יישמרו כשהחיבור יחזור.',
+            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ),
+  );
 }

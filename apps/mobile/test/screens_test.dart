@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/src/auth/sign_in_screen.dart';
+import 'package:trips/src/data/live_sync.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/pool/pool_screen.dart';
 import 'package:trips/src/router.dart';
@@ -116,6 +117,8 @@ void main() {
       overrides: [
         supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
         tripDataProvider.overrideWith((ref, id) async => tripData),
+        // No Realtime server in tests.
+        tripLiveProvider.overrideWith((ref, id) {}),
       ],
       child: MaterialApp.router(
         theme: buildTheme(),

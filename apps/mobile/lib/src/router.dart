@@ -14,6 +14,8 @@ import 'map/map_screen.dart';
 import 'pool/pool_screen.dart';
 import 'share/share_intake.dart';
 import 'share/share_screen.dart';
+import 'stays/stays_screen.dart';
+import 'timeline/timeline_screen.dart';
 import 'shell/more_screen.dart';
 import 'shell/trip_shell.dart';
 import 'today/today_screen.dart';
@@ -43,7 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
-/// `tripId` in from the current trip when switching tabs. Imports, expenses and documents open over the tabs; `/share` takes links shared from other apps.
+/// `tripId` in from the current trip when switching tabs. Imports, expenses, documents, stays and the timeline open over the tabs; `/share` takes links shared from other apps.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
   String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
@@ -68,6 +70,8 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
         routes: [
           // Full-screen pages over the tabs.
           GoRoute(path: 'expenses', builder: (context, state) => ExpensesScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
+          GoRoute(path: 'stays', builder: (context, state) => StaysScreen(tripId: trip(state))),
+          GoRoute(path: 'timeline', builder: (context, state) => TimelineScreen(tripId: trip(state))),
           GoRoute(path: 'documents', builder: (context, state) => DocumentsScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
           GoRoute(
             path: 'imports',

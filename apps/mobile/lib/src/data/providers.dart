@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_service.dart';
 import 'models.dart';
+import 'offline_cache.dart';
 import 'trip_actions.dart';
 import 'web_api.dart';
 
@@ -11,22 +12,47 @@ final supabaseProvider = Provider<SupabaseClient>((ref) => Supabase.instance.cli
 final authServiceProvider = Provider<AuthService>((ref) => AuthService(ref.watch(supabaseProvider)));
 
 /// The trips the user belongs to, newest first. RLS limits rows to the user's own trips.
-final tripsProvider = FutureProvider.autoDispose<List<Trip>>((ref) async {
-  final rows = await ref.watch(supabaseProvider).from('trips').select(Trip.columns).order('start_date', ascending: false);
-  return rows.map(Trip.fromJson).toList();
+/// The signed-in user's id; offline copies are kept per user.
+String? userIdOf(SupabaseClient db) => db.auth.currentUser?.id;
+
+/// JSON rows from the cache back into a list of models.
+List<T> rowsOf<T>(Object? json, T Function(Map<String, dynamic>) parse) =>
+    [for (final row in json as List) parse(Map<String, dynamic>.from(row as Map))];
+
+final tripsProvider = FutureProvider.autoDispose<List<Trip>>((ref) {
+  final db = ref.watch(supabaseProvider);
+  return readThrough(
+    ref,
+    user: userIdOf(db),
+    key: 'trips',
+    fetch: () => db.from('trips').select(Trip.columns).order('start_date', ascending: false),
+    parse: (json) => rowsOf(json, Trip.fromJson),
+  );
 });
 
-final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((ref, tripId) async {
+/// The trip, its pool and its schedule. Read through the offline cache, so it opens without signal.
+final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((ref, tripId) {
   final db = ref.watch(supabaseProvider);
-  final (trip, places, items) = await (
-    db.from('trips').select(Trip.columns).eq('id', tripId).single(),
-    db.from('places').select(Place.columns).eq('trip_id', tripId).order('created_at', ascending: false),
-    db.from('itinerary_items').select(ItineraryItem.columns).eq('trip_id', tripId).order('sort_order'),
-  ).wait;
-  return TripData(
-    trip: Trip.fromJson(trip),
-    places: places.map(Place.fromJson).toList(),
-    items: items.map(ItineraryItem.fromJson).toList(),
+  return readThrough(
+    ref,
+    user: userIdOf(db),
+    key: 'trip-$tripId',
+    fetch: () async {
+      final (trip, places, items) = await (
+        db.from('trips').select(Trip.columns).eq('id', tripId).single(),
+        db.from('places').select(Place.columns).eq('trip_id', tripId).order('created_at', ascending: false),
+        db.from('itinerary_items').select(ItineraryItem.columns).eq('trip_id', tripId).order('sort_order'),
+      ).wait;
+      return {'trip': trip, 'places': places, 'items': items};
+    },
+    parse: (json) {
+      final m = json as Map;
+      return TripData(
+        trip: Trip.fromJson(Map<String, dynamic>.from(m['trip'] as Map)),
+        places: rowsOf(m['places'], Place.fromJson),
+        items: rowsOf(m['items'], ItineraryItem.fromJson),
+      );
+    },
   );
 });
 

@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'models.dart';
+import 'money.dart';
+import 'outbox.dart';
+import 'offline_cache.dart';
 import 'providers.dart';
 import 'rates.dart';
 
@@ -9,20 +12,37 @@ final ratesProvider = Provider<Rates>((ref) => Rates());
 
 /// The trip's expenses. RLS limits rows to the user's trips.
 final expensesProvider = FutureProvider.autoDispose.family<List<Expense>, String>((ref, tripId) async {
-  final rows = await ref.watch(supabaseProvider).from('expenses').select(Expense.columns).eq('trip_id', tripId).order('spent_on');
-  return rows.map(Expense.fromJson).toList();
+  final db = ref.watch(supabaseProvider);
+  final saved = await readThrough(
+    ref,
+    user: userIdOf(db),
+    key: 'expenses-$tripId',
+    fetch: () => db.from('expenses').select(Expense.columns).eq('trip_id', tripId).order('spent_on'),
+    parse: (json) => rowsOf(json, Expense.fromJson),
+  );
+  // Expenses added without signal show up right away, marked as waiting.
+  final waiting = await ref.watch(outboxProvider(tripId).future);
+  return [...saved, ...waiting.map((p) => p.toExpense(saved))];
 });
 
 /// Who is on the trip, in the order they joined (the web app colors payers by this order).
-final membersProvider = FutureProvider.autoDispose.family<List<Member>, String>((ref, tripId) async {
-  final rows = await ref.watch(supabaseProvider).from('trip_members').select(Member.columns).eq('trip_id', tripId).order('created_at');
-  return rows.map(Member.fromJson).toList();
+final membersProvider = FutureProvider.autoDispose.family<List<Member>, String>((ref, tripId) {
+  final db = ref.watch(supabaseProvider);
+  return readThrough(
+    ref,
+    user: userIdOf(db),
+    key: 'members-$tripId',
+    fetch: () => db.from('trip_members').select(Member.columns).eq('trip_id', tripId).order('created_at'),
+    parse: (json) => rowsOf(json, Member.fromJson),
+  );
 });
 
 /// The signed-in user's id.
 final meProvider = Provider<String?>((ref) => ref.watch(supabaseProvider).auth.currentUser?.id);
 
-final expenseActionsProvider = Provider<ExpenseActions>((ref) => ExpenseActions(ref.watch(supabaseProvider), ref.watch(ratesProvider)));
+final expenseActionsProvider = Provider<ExpenseActions>(
+  (ref) => ExpenseActions(ref.watch(supabaseProvider), ref.watch(ratesProvider), ref.watch(outboxStoreProvider)),
+);
 
 /// What the expense form fills in.
 class ExpenseInput {
@@ -58,10 +78,11 @@ class ExpenseException implements Exception {
 
 /// Writes to `expenses` with the user's own client, as the web app's expenses store does.
 class ExpenseActions {
-  const ExpenseActions(this._db, this._rates);
+  const ExpenseActions(this._db, this._rates, this._outbox);
 
   final SupabaseClient _db;
   final Rates _rates;
+  final Outbox _outbox;
 
   Future<double> _rate(ExpenseInput input, String home) async {
     final rate = await _rates.rateToHome(input.currency, home, input.spentOn);
@@ -82,19 +103,50 @@ class ExpenseActions {
     'place_id': input.placeId,
   };
 
-  Future<void> add(String tripId, ExpenseInput input, {required String home}) async {
-    final rate = await _rate(input, home);
-    await _db.from('expenses').insert({'trip_id': tripId, ..._fields(input, rate)});
+  /// Saves a new expense. Without signal it waits on the phone instead and is saved when the
+  /// connection is back; returns false then.
+  Future<bool> add(String tripId, ExpenseInput input, {required String home}) async {
+    final id = newRowId();
+    Future<bool> later() async {
+      final fields = _fields(input, 0)..remove('rate_to_home');
+      await _outbox.add(PendingExpense(id: id, tripId: tripId, home: home, fields: fields, createdAt: DateTime.now()));
+      return false;
+    }
+
+    final rate = await _rates.rateToHome(input.currency, home, input.spentOn);
+    if (rate == null) {
+      // A currency the ECB knows with no rate means no connection; any other has no rate at all.
+      if (rateCurrencies.contains(input.currency) && rateCurrencies.contains(home)) return later();
+      throw const ExpenseException('אין שער המרה למטבע הזה.');
+    }
+    try {
+      await _db.from('expenses').insert({'id': id, 'trip_id': tripId, ..._fields(input, rate)}).timeout(const Duration(seconds: 12));
+      return true;
+    } on PostgrestException {
+      rethrow;
+    } catch (_) {
+      // The row carries its id, so if it did reach the server the later save is a no-op.
+      return later();
+    }
   }
 
   /// Keeps the stored rate unless the currency or the day changed.
   Future<void> update(Expense before, ExpenseInput input, {required String home}) async {
+    if (before.pending) {
+      // Still on the phone: change what will be saved.
+      final waiting = (await _outbox.all()).where((p) => p.id == before.id).firstOrNull;
+      if (waiting == null) return;
+      final fields = _fields(input, 0)..remove('rate_to_home');
+      await _outbox.replace(PendingExpense(id: waiting.id, tripId: waiting.tripId, home: home, fields: fields, createdAt: waiting.createdAt));
+      return;
+    }
     final same = input.currency == before.currency && sameDay(input.spentOn, before.spentOn);
     final rate = same ? before.rateToHome : await _rate(input, home);
     await _db.from('expenses').update(_fields(input, rate)).eq('id', before.id);
   }
 
-  Future<void> delete(Expense expense) => _db.from('expenses').delete().eq('id', expense.id);
+  Future<void> delete(Expense expense) =>
+      expense.pending ? _outbox.remove(expense.id) : _db.from('expenses').delete().eq('id', expense.id);
 
   /// The name the summary shows for the user on this trip.
   Future<void> setMyName(String tripId, String userId, String name) {

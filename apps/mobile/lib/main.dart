@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'src/config.dart';
+import 'src/data/live_sync.dart';
 import 'src/router.dart';
 import 'src/share/share_intake.dart';
 import 'src/theme.dart';
@@ -34,6 +35,8 @@ class _TripsAppState extends ConsumerState<TripsApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Saves expenses that were added without signal.
+    ref.watch(outboxSyncProvider);
     return MaterialApp.router(
       title: 'הטיולים שלנו',
       debugShowCheckedModeBanner: false,
