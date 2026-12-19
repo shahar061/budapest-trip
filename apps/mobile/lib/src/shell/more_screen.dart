@@ -14,9 +14,7 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     const soon = [
-      (Icons.receipt_long_rounded, 'הוצאות'),
       (Icons.hotel_rounded, 'לינה'),
-      (Icons.description_rounded, 'מסמכים'),
       (Icons.timeline_rounded, 'ציר זמן'),
     ];
     return Scaffold(
@@ -27,6 +25,8 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
           _Row(icon: Icons.auto_awesome_rounded, label: 'ייבוא', onTap: () => context.push('/t/$tripId/imports')),
+          _Row(icon: Icons.receipt_long_rounded, label: 'הוצאות', onTap: () => context.push('/t/$tripId/expenses')),
+          _Row(icon: Icons.description_rounded, label: 'מסמכים', onTap: () => context.push('/t/$tripId/documents')),
           for (final (icon, label) in soon) _Row(icon: icon, label: label, subtitle: 'בקרוב באפליקציה'),
           const SizedBox(height: 16),
           _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => context.go('/')),

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'src/config.dart';
 import 'src/router.dart';
+import 'src/share/share_intake.dart';
 import 'src/theme.dart';
 
 Future<void> main() async {
@@ -16,11 +17,23 @@ Future<void> main() async {
   runApp(const ProviderScope(child: TripsApp()));
 }
 
-class TripsApp extends ConsumerWidget {
+class TripsApp extends ConsumerStatefulWidget {
   const TripsApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TripsApp> createState() => _TripsAppState();
+}
+
+class _TripsAppState extends ConsumerState<TripsApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Links shared from TikTok, Instagram or a browser through Android's share sheet.
+    ShareIntake(ref.read(routerProvider)).start();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'הטיולים שלנו',
       debugShowCheckedModeBanner: false,

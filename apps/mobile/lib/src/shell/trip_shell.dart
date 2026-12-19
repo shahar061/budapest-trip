@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/add_place_sheet.dart';
 import '../add/import_sheet.dart';
+import '../share/share_intake.dart';
 import '../theme.dart';
 
 /// The trip's tabs: לו״ז, מאגר, the add button, מפה, עוד. In RTL the first tab sits on the right.
@@ -21,6 +22,7 @@ class TripShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    lastTripId = tripId;
     return Scaffold(
       body: shell,
       extendBody: true,
@@ -46,8 +48,8 @@ class TripShell extends StatelessWidget {
               for (final (icon, label, color, open) in [
                 (Icons.link_rounded, 'לינק מטיקטוק, אינסטגרם או כתבה', Sunset.sun, showImportSheet),
                 (Icons.place_rounded, 'מקום למאגר', Sunset.coral, showAddPlaceSheet),
-                (Icons.receipt_long_rounded, 'הוצאה', Sunset.violet, null),
-                (Icons.description_rounded, 'מסמך', Sunset.ink, null),
+                (Icons.receipt_long_rounded, 'הוצאה', Sunset.violet, (BuildContext c, String id) => c.push('/t/$id/expenses?add=1')),
+                (Icons.description_rounded, 'מסמך', Sunset.ink, (BuildContext c, String id) => c.push('/t/$id/documents?add=1')),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -60,13 +62,11 @@ class TripShell extends StatelessWidget {
                       child: Icon(icon),
                     ),
                     title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: open == null ? const Text('בקרוב באפליקציה') : null,
-                    enabled: open != null,
-                    trailing: open == null ? null : const Icon(Icons.chevron_left_rounded),
+                    trailing: const Icon(Icons.chevron_left_rounded),
                     onTap: () {
                       Navigator.pop(sheet);
-                      // The shell's context outlives the sheet; the next sheet opens from it.
-                      open?.call(context, tripId);
+                      // The shell's context outlives the sheet; the next sheet or page opens from it.
+                      open(context, tripId);
                     },
                   ),
                 ),
