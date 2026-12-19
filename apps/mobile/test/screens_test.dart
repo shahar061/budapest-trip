@@ -1,0 +1,109 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trips/src/auth/sign_in_screen.dart';
+import 'package:trips/src/data/providers.dart';
+import 'package:trips/src/pool/pool_screen.dart';
+import 'package:trips/src/theme.dart';
+import 'package:trips/src/today/today_screen.dart';
+
+import 'helpers.dart';
+
+Future<void> _loadRubik() async {
+  final loader = FontLoader('Rubik');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    loader.addFont(rootBundle.load('assets/fonts/Rubik-$w.ttf'));
+  }
+  await loader.load();
+  // Real icons in the golden screenshots instead of placeholder boxes.
+  await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+}
+
+Widget _app(Widget child) => ProviderScope(
+      overrides: [
+        supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
+        tripDataProvider.overrideWith((ref, id) async => tripData),
+      ],
+      child: MaterialApp(
+        theme: buildTheme(),
+        locale: const Locale('he'),
+        supportedLocales: const [Locale('he')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: child,
+      ),
+    );
+
+void main() {
+  setUpAll(_loadRubik);
+
+  Future<void> phone(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('today shows the next stop and marks earlier ones done', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(TodayScreen(tripId: 't1', now: DateTime(2027, 3, 14, 13, 5))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('יום 2 בבודפשט'), findsOneWidget);
+    expect(find.text('הבא בתור'), findsOneWidget);
+    expect(find.text('בעוד 25 דק׳'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget); // מצודת הדייגים, 09:30–11:00
+    expect(find.text('תחב״צ'), findsOneWidget);
+    await expectLater(find.byType(TodayScreen), matchesGoldenFile('goldens/today.png'));
+  });
+
+  testWidgets('picking another day shows its plan and no next-up card', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(TodayScreen(tripId: 't1', now: DateTime(2027, 3, 14, 13, 5))));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('15'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('יום 3 בבודפשט'), findsOneWidget);
+    expect(find.text('סיור בפרלמנט'), findsOneWidget);
+    expect(find.text('הבא בתור'), findsNothing);
+  });
+
+  testWidgets('the pool filters by category', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(const PoolScreen(tripId: 't1')));
+    await tester.pumpAndSettle();
+    expect(find.text('הכל 4'), findsOneWidget);
+    await expectLater(find.byType(PoolScreen), matchesGoldenFile('goldens/pool.png'));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'שווקים'));
+    await tester.pumpAndSettle();
+    expect(find.text('השוק הגדול'), findsOneWidget);
+    expect(find.text('סימפלה קרט'), findsNothing);
+  });
+
+  testWidgets('sign-in offers Apple on iOS and Google everywhere', (tester) async {
+    await phone(tester);
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await tester.pumpWidget(_app(const SignInScreen(missingConfig: [])));
+    await tester.pumpAndSettle();
+    expect(find.text('המשך עם Apple'), findsOneWidget);
+    expect(find.text('המשך עם Google'), findsOneWidget);
+    await expectLater(find.byType(SignInScreen), matchesGoldenFile('goldens/sign_in.png'));
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await tester.pumpWidget(_app(const SignInScreen(missingConfig: [])));
+    await tester.pumpAndSettle();
+    expect(find.text('המשך עם Apple'), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('sign-in names missing build settings instead of failing later', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(const SignInScreen(missingConfig: ['SUPABASE_URL'])));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('SUPABASE_URL'), findsOneWidget);
+    expect(find.text('המשך עם Google'), findsNothing);
+  });
+}
