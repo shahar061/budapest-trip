@@ -18,6 +18,8 @@
 	<string>he</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleDisplayName</key>
 	<string>הטיולים שלנו</string>
 	<key>CFBundleExecutable</key>
