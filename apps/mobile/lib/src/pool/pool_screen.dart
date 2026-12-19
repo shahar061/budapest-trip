@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../add/import_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/category.dart';
 
 /// מאגר: the trip's saved places, filterable by category.
 class PoolScreen extends ConsumerStatefulWidget {
@@ -59,14 +61,24 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: [
-                          _Chip(label: 'הכל ${data.places.length}', selected: _filter == null, onTap: () => setState(() => _filter = null)),
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: PillChip(
+                              label: 'הכל ${data.places.length}',
+                              selected: _filter == null,
+                              onTap: () => setState(() => _filter = null),
+                            ),
+                          ),
                           for (final c in categories)
-                            _Chip(label: c.label, selected: _filter == c, onTap: () => setState(() => _filter = c)),
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 8),
+                              child: PillChip(label: c.label, selected: _filter == c, onTap: () => setState(() => _filter = c)),
+                            ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const _ShareHint(),
+                    _ImportHint(onTap: () => showImportSheet(context, widget.tripId)),
                     const SizedBox(height: 14),
                   ],
                 ),
@@ -92,53 +104,44 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.selected, required this.onTap});
+class _ImportHint extends StatelessWidget {
+  const _ImportHint({required this.onTap});
 
-  final String label;
-  final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(end: 8),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: selected,
-          onSelected: (_) => onTap(),
-          showCheckmark: false,
-          selectedColor: Sunset.ink,
-          backgroundColor: Colors.white,
-          side: BorderSide.none,
-          shape: const StadiumBorder(),
-          labelStyle: TextStyle(fontWeight: FontWeight.w600, color: selected ? Colors.white : Sunset.ink),
-        ),
-      );
-}
-
-class _ShareHint extends StatelessWidget {
-  const _ShareHint();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(22)),
-        child: const Row(
+  Widget build(BuildContext context) => Material(
+    color: Sunset.sun,
+    borderRadius: BorderRadius.circular(22),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: onTap,
+      child: const Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
           children: [
-            CircleAvatar(backgroundColor: Sunset.ink, foregroundColor: Sunset.sun, child: Icon(Icons.ios_share_rounded)),
+            CircleAvatar(backgroundColor: Sunset.ink, foregroundColor: Sunset.sun, child: Icon(Icons.auto_awesome_rounded)),
             SizedBox(width: 12),
             Expanded(
               child: Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: 'ראיתם סרטון טוב?\n', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                  TextSpan(text: 'בקרוב: שיתוף מטיקטוק או מאינסטגרם ישר לכאן'),
-                ]),
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'ראיתם סרטון טוב?\n',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                    ),
+                    TextSpan(text: 'הדביקו קישור מטיקטוק, מאינסטגרם או מכתבה ונמצא בו מקומות'),
+                  ],
+                ),
                 style: TextStyle(color: Sunset.ink, height: 1.4),
               ),
             ),
+            Icon(Icons.chevron_left_rounded, color: Sunset.ink),
           ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _PlaceCard extends StatelessWidget {
@@ -146,19 +149,9 @@ class _PlaceCard extends StatelessWidget {
 
   final Place place;
 
-  static const _looks = {
-    PlaceCategory.food: (Sunset.coral, Colors.white, Icons.restaurant_rounded),
-    PlaceCategory.baths: (Sunset.violet, Colors.white, Icons.hot_tub_rounded),
-    PlaceCategory.sight: (Sunset.violet, Colors.white, Icons.account_balance_rounded),
-    PlaceCategory.market: (Sunset.sun, Sunset.ink, Icons.storefront_rounded),
-    PlaceCategory.shopping: (Sunset.sun, Sunset.ink, Icons.shopping_bag_rounded),
-    PlaceCategory.nightlife: (Sunset.ink, Sunset.sun, Icons.local_bar_rounded),
-    PlaceCategory.other: (Sunset.coralTint, Sunset.coralInk, Icons.place_rounded),
-  };
-
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, icon) = _looks[place.category]!;
+    final (:bg, :fg, :icon) = categoryLook(place.category);
     final badge = switch (place.source) {
       'video' => 'מסרטון',
       'article' => 'מכתבה',
@@ -183,7 +176,10 @@ class _PlaceCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(color: Sunset.ink, borderRadius: BorderRadius.circular(99)),
-                        child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                        child: Text(
+                          badge,
+                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                 ],
@@ -195,7 +191,12 @@ class _PlaceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(place.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                Text(
+                  place.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                ),
                 Text(
                   place.address ?? place.category.label,
                   maxLines: 1,

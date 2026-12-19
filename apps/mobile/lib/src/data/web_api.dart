@@ -1,0 +1,99 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../config.dart';
+import 'maps_link.dart';
+import 'models.dart';
+
+/// A failed call, with the web app's Hebrew message when it sent one.
+class WebApiException implements Exception {
+  const WebApiException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// The web app's API routes (place search, map links, imports). They hold the server-side keys
+/// (HERE, the model, the downloaders), so the app calls them with the user's Supabase access
+/// token instead of holding those keys itself.
+class WebApi {
+  WebApi(this._token, {http.Client? client, String? baseUrl})
+      : _http = client ?? http.Client(),
+        _base = Uri.parse(baseUrl ?? Config.webAppUrl);
+
+  /// The signed-in user's access token, fresh from the auth client (see [supabaseToken]).
+  final Future<String?> Function() _token;
+  final http.Client _http;
+  final Uri _base;
+
+  Future<Map<String, String>> _headers() async {
+    final token = await _token();
+    if (token == null) throw const WebApiException('צריך להתחבר מחדש.');
+    return {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'};
+  }
+
+  Uri _url(String tripId, String path, [Map<String, String>? query]) =>
+      _base.replace(path: '/api/trips/$tripId/$path', queryParameters: query);
+
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function(Map<String, String> headers) call) async {
+    http.Response res;
+    try {
+      res = await call(await _headers()).timeout(const Duration(seconds: 30));
+    } on WebApiException {
+      rethrow;
+    } catch (_) {
+      throw const WebApiException('אין חיבור. בדקו את האינטרנט ונסו שוב.');
+    }
+    Map<String, dynamic> body;
+    try {
+      body = jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {
+      body = const {};
+    }
+    if (res.statusCode >= 400) {
+      throw WebApiException(body['error'] as String? ?? 'משהו השתבש (${res.statusCode}). נסו שוב.');
+    }
+    return body;
+  }
+
+  /// Places matching a name near the trip's cities.
+  Future<List<PlaceMatch>> searchPlaces(String tripId, String query) async {
+    final body = await _send((h) => _http.get(_url(tripId, 'places/search', {'q': query, 'by': 'name'}), headers: h));
+    return [for (final r in (body['results'] as List? ?? const [])) PlaceMatch.fromJson(r as Map<String, dynamic>)];
+  }
+
+  /// The point in a Google Maps link: read here, or expanded by the server for short share links.
+  Future<MapsPoint> resolveMapsLink(String tripId, String link) async {
+    final direct = parseMapsLink(link);
+    if (direct != null) return direct;
+    if (!isShortMapsLink(link)) throw const WebApiException('לא מצאנו מיקום בקישור.');
+    final body = await _send((h) => _http.get(_url(tripId, 'places/resolve', {'url': link.trim()}), headers: h));
+    final p = body['point'] as Map<String, dynamic>?;
+    if (p == null) throw const WebApiException('לא מצאנו מיקום בקישור.');
+    return MapsPoint((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble(), p['name'] as String?);
+  }
+
+  /// Starts reading a TikTok/Reels link or an article for places. Returns the import's id.
+  Future<String> importLink(String tripId, String url) => _startImport(tripId, {'url': url.trim()});
+
+  /// Starts reading pasted text (an article behind a paywall, a friend's message).
+  Future<String> importText(String tripId, String text) => _startImport(tripId, {'text': text.trim()});
+
+  /// Runs a failed import again.
+  Future<String> retryImport(String tripId, String importId) => _startImport(tripId, {'retryId': importId});
+
+  Future<String> _startImport(String tripId, Map<String, String> payload) async {
+    final body = await _send((h) => _http.post(_url(tripId, 'videos'), headers: h, body: jsonEncode(payload)));
+    return body['id'] as String;
+  }
+}
+
+/// The current access token, refreshed first if it has expired.
+Future<String?> Function() supabaseToken(GoTrueClient auth) => () async {
+      var session = auth.currentSession;
+      if (session == null) return null;
+      if (session.isExpired) session = (await auth.refreshSession()).session ?? session;
+      return session.accessToken;
+    };

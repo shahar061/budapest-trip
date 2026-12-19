@@ -3,6 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_service.dart';
 import 'models.dart';
+import 'trip_actions.dart';
+import 'web_api.dart';
 
 final supabaseProvider = Provider<SupabaseClient>((ref) => Supabase.instance.client);
 
@@ -26,4 +28,44 @@ final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((re
     places: places.map(Place.fromJson).toList(),
     items: items.map(ItineraryItem.fromJson).toList(),
   );
+});
+
+final webApiProvider = Provider<WebApi>((ref) => WebApi(supabaseToken(ref.watch(supabaseProvider).auth)));
+
+final tripActionsProvider = Provider<TripActions>((ref) => TripActions(ref.watch(supabaseProvider)));
+
+/// The trip's imports, newest first.
+final importsProvider = FutureProvider.autoDispose.family<List<VideoImport>, String>((ref, tripId) async {
+  final rows = await ref
+      .watch(supabaseProvider)
+      .from('video_imports')
+      .select(VideoImport.columns)
+      .eq('trip_id', tripId)
+      .order('created_at', ascending: false)
+      .limit(50);
+  return rows.map(VideoImport.fromJson).toList();
+});
+
+/// One import and the places found in it.
+class ImportDetail {
+  const ImportDetail(this.import, this.candidates);
+  final VideoImport import;
+  final List<Candidate> candidates;
+}
+
+/// One import, re-read every few seconds until it is ready or failed.
+final importDetailProvider = StreamProvider.autoDispose.family<ImportDetail, String>((ref, importId) async* {
+  final db = ref.watch(supabaseProvider);
+  var alive = true;
+  ref.onDispose(() => alive = false);
+  while (alive) {
+    final (row, candidates) = await (
+      db.from('video_imports').select(VideoImport.columns).eq('id', importId).single(),
+      db.from('video_place_candidates').select(Candidate.columns).eq('video_id', importId).order('created_at'),
+    ).wait;
+    final detail = ImportDetail(VideoImport.fromJson(row), candidates.map(Candidate.fromJson).toList());
+    yield detail;
+    if (detail.import.done) return;
+    await Future<void>.delayed(const Duration(seconds: 3));
+  }
 });

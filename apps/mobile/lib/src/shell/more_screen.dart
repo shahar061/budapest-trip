@@ -18,15 +18,16 @@ class MoreScreen extends ConsumerWidget {
       (Icons.hotel_rounded, 'לינה'),
       (Icons.description_rounded, 'מסמכים'),
       (Icons.timeline_rounded, 'ציר זמן'),
-      (Icons.download_rounded, 'ייבוא'),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('עוד', style: TextStyle(fontWeight: FontWeight.w800))),
+      appBar: AppBar(
+        title: const Text('עוד', style: TextStyle(fontWeight: FontWeight.w800)),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
-          for (final (icon, label) in soon)
-            _Row(icon: icon, label: label, subtitle: 'בקרוב באפליקציה'),
+          _Row(icon: Icons.auto_awesome_rounded, label: 'ייבוא', onTap: () => context.push('/t/$tripId/imports')),
+          for (final (icon, label) in soon) _Row(icon: icon, label: label, subtitle: 'בקרוב באפליקציה'),
           const SizedBox(height: 16),
           _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => context.go('/')),
           _Row(icon: Icons.logout_rounded, label: 'התנתקות', onTap: () => ref.read(authServiceProvider).signOut()),
@@ -46,17 +47,17 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: ListTile(
-          tileColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          leading: Icon(icon, color: Sunset.violet),
-          title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-          subtitle: subtitle == null ? null : Text(subtitle!),
-          enabled: onTap != null || subtitle != null,
-          onTap: onTap,
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 10),
+    child: ListTile(
+      tileColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      leading: Icon(icon, color: Sunset.violet),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: subtitle == null ? null : Text(subtitle!),
+      enabled: onTap != null || subtitle != null,
+      onTap: onTap,
+    ),
+  );
 }
 
 class ComingSoon extends StatelessWidget {
@@ -67,7 +68,11 @@ class ComingSoon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800))),
-        body: Center(child: Text(note, style: const TextStyle(color: Sunset.muted, fontSize: 16))),
-      );
+    appBar: AppBar(
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+    ),
+    body: Center(
+      child: Text(note, style: const TextStyle(color: Sunset.muted, fontSize: 16)),
+    ),
+  );
 }

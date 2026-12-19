@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../add/add_place_sheet.dart';
+import '../add/import_sheet.dart';
 import '../theme.dart';
 
 /// The trip's tabs: לו״ז, מאגר, the add button, מפה, עוד. In RTL the first tab sits on the right.
@@ -22,11 +24,7 @@ class TripShell extends StatelessWidget {
     return Scaffold(
       body: shell,
       extendBody: true,
-      bottomNavigationBar: _NavBar(
-        current: shell.currentIndex,
-        onTab: _go,
-        onAdd: () => _showAddSheet(context),
-      ),
+      bottomNavigationBar: _NavBar(current: shell.currentIndex, onTab: _go, onAdd: () => _showAddSheet(context)),
     );
   }
 
@@ -36,30 +34,40 @@ class TripShell extends StatelessWidget {
       context: context,
       showDragHandle: true,
       backgroundColor: Sunset.ground,
-      builder: (context) => SafeArea(
+      builder: (sheet) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('מה מוסיפים?', style: Theme.of(context).textTheme.headlineMedium),
+              Text('מה מוסיפים?', style: Theme.of(sheet).textTheme.headlineMedium),
               const SizedBox(height: 16),
-              for (final (icon, label, color) in const [
-                (Icons.link_rounded, 'לינק מטיקטוק, אינסטגרם או כתבה', Sunset.sun),
-                (Icons.place_rounded, 'מקום למאגר', Sunset.coral),
-                (Icons.receipt_long_rounded, 'הוצאה', Sunset.violet),
-                (Icons.description_rounded, 'מסמך', Sunset.ink),
+              for (final (icon, label, color, open) in [
+                (Icons.link_rounded, 'לינק מטיקטוק, אינסטגרם או כתבה', Sunset.sun, showImportSheet),
+                (Icons.place_rounded, 'מקום למאגר', Sunset.coral, showAddPlaceSheet),
+                (Icons.receipt_long_rounded, 'הוצאה', Sunset.violet, null),
+                (Icons.description_rounded, 'מסמך', Sunset.ink, null),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
                     tileColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    leading: CircleAvatar(backgroundColor: color, foregroundColor: color == Sunset.sun ? Sunset.ink : Colors.white, child: Icon(icon)),
+                    leading: CircleAvatar(
+                      backgroundColor: color,
+                      foregroundColor: color == Sunset.sun ? Sunset.ink : Colors.white,
+                      child: Icon(icon),
+                    ),
                     title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('בקרוב באפליקציה'),
-                    onTap: () => Navigator.pop(context),
+                    subtitle: open == null ? const Text('בקרוב באפליקציה') : null,
+                    enabled: open != null,
+                    trailing: open == null ? null : const Icon(Icons.chevron_left_rounded),
+                    onTap: () {
+                      Navigator.pop(sheet);
+                      // The shell's context outlives the sheet; the next sheet opens from it.
+                      open?.call(context, tripId);
+                    },
                   ),
                 ),
             ],
@@ -80,8 +88,8 @@ class _NavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget tab(int i, IconData icon, String label) => Expanded(
-          child: _Tab(icon: icon, label: label, selected: current == i, onTap: () => onTab(i)),
-        );
+      child: _Tab(icon: icon, label: label, selected: current == i, onTap: () => onTab(i)),
+    );
 
     return Container(
       decoration: const BoxDecoration(
@@ -153,7 +161,10 @@ class _Tab extends StatelessWidget {
             children: [
               Icon(icon, color: color),
               const SizedBox(height: 4),
-              Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+              Text(
+                label,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+              ),
             ],
           ),
         ),

@@ -1,0 +1,214 @@
+import 'dart:async';
+import 'dart:math' show Point;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:maplibre_gl/maplibre_gl.dart';
+
+import '../data/models.dart';
+import '../theme.dart';
+import '../widgets/category.dart';
+
+/// OpenFreeMap's free vector tiles, the same style as the web app's map. No key, no quota.
+const mapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+
+/// A place on the map. Day stops carry their number in the day's order.
+class MapPin {
+  const MapPin({required this.place, this.number, this.time});
+
+  final Place place;
+  final int? number;
+  final String? time;
+}
+
+typedef MapCanvasBuilder = Widget Function({
+  required ({double lat, double lng})? center,
+  required List<MapPin> pins,
+  required bool route,
+  required int? selected,
+  required ValueChanged<int> onPinTap,
+});
+
+String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+/// The native MapLibre map with the pins, the day's line and the selected pin raised.
+class MapCanvas extends StatefulWidget {
+  const MapCanvas({
+    super.key,
+    required this.center,
+    required this.pins,
+    required this.route,
+    required this.selected,
+    required this.onPinTap,
+  });
+
+  final ({double lat, double lng})? center;
+  final List<MapPin> pins;
+
+  /// Join the pins in order with a line (a day's stops).
+  final bool route;
+  final int? selected;
+  final ValueChanged<int> onPinTap;
+
+  @override
+  State<MapCanvas> createState() => _MapCanvasState();
+}
+
+class _MapCanvasState extends State<MapCanvas> {
+  MapLibreMapController? _map;
+  bool _styleReady = false;
+  List<Circle> _circles = [];
+
+  /// Serializes redraws, so a fast day switch can't interleave two.
+  Future<void> _drawing = Future.value();
+
+  @override
+  void didUpdateWidget(MapCanvas old) {
+    super.didUpdateWidget(old);
+    if (!_styleReady) return;
+    if (!identical(old.pins, widget.pins) && !_samePins(old.pins, widget.pins) || old.route != widget.route) {
+      _queue(() => _draw(fit: true));
+    } else if (old.selected != widget.selected) {
+      _queue(_highlight);
+    }
+  }
+
+  bool _samePins(List<MapPin> a, List<MapPin> b) =>
+      a.length == b.length &&
+      [for (var i = 0; i < a.length; i++) a[i].place.id == b[i].place.id && a[i].number == b[i].number].every((x) => x);
+
+  void _queue(Future<void> Function() step) {
+    _drawing = _drawing.then((_) => mounted ? step() : null).catchError((Object e) => debugPrint('map draw failed: $e'));
+  }
+
+  void _onCreated(MapLibreMapController map) {
+    _map = map;
+    map.onCircleTapped.add(_onCircle);
+    map.onSymbolTapped.add(_onSymbol);
+  }
+
+  void _onCircle(Circle c) => _tap(c.data);
+  void _onSymbol(Symbol s) => _tap(s.data);
+
+  void _tap(Map<dynamic, dynamic>? data) {
+    final i = data?['i'];
+    if (i is int) widget.onPinTap(i);
+  }
+
+  void _onStyleLoaded() {
+    _styleReady = true;
+    _queue(() => _draw(fit: true));
+  }
+
+  @override
+  void dispose() {
+    _map?.onCircleTapped.remove(_onCircle);
+    _map?.onSymbolTapped.remove(_onSymbol);
+    super.dispose();
+  }
+
+  CircleOptions _circle(MapPin pin, bool selected) {
+    final look = categoryLook(pin.place.category);
+    final color = widget.route ? Sunset.coral : look.bg;
+    return CircleOptions(
+      geometry: LatLng(pin.place.lat!, pin.place.lng!),
+      circleRadius: selected ? 16 : (widget.route ? 13 : 9),
+      circleColor: _hex(selected ? Sunset.violet : color),
+      circleStrokeColor: '#FFFFFF',
+      circleStrokeWidth: selected ? 4 : 3,
+    );
+  }
+
+  Future<void> _draw({required bool fit}) async {
+    final map = _map;
+    if (map == null) return;
+    await map.clearLines();
+    await map.clearSymbols();
+    await map.clearCircles();
+    final pins = widget.pins;
+    if (widget.route && pins.length > 1) {
+      await map.addLine(
+        LineOptions(
+          geometry: [for (final p in pins) LatLng(p.place.lat!, p.place.lng!)],
+          lineColor: _hex(Sunset.violet),
+          lineWidth: 4,
+          lineOpacity: 0.8,
+        ),
+      );
+    }
+    _circles = [
+      for (final (i, p) in pins.indexed) await map.addCircle(_circle(p, i == widget.selected), {'i': i}),
+    ];
+    if (widget.route) {
+      for (final (i, p) in pins.indexed) {
+        await map.addSymbol(
+          SymbolOptions(
+            geometry: LatLng(p.place.lat!, p.place.lng!),
+            textField: '${p.number}',
+            textSize: 13,
+            textColor: '#FFFFFF',
+            fontNames: const ['Noto Sans Bold'],
+          ),
+          {'i': i},
+        );
+      }
+    }
+    if (fit) await _fit();
+  }
+
+  Future<void> _highlight() async {
+    final map = _map;
+    if (map == null) return;
+    for (final (i, c) in _circles.indexed) {
+      if (i >= widget.pins.length) break;
+      await map.updateCircle(c, _circle(widget.pins[i], i == widget.selected));
+    }
+    final s = widget.selected;
+    if (s != null && s < widget.pins.length) {
+      final p = widget.pins[s].place;
+      await map.animateCamera(CameraUpdate.newLatLng(LatLng(p.lat!, p.lng!)), duration: const Duration(milliseconds: 400));
+    }
+  }
+
+  Future<void> _fit() async {
+    final map = _map!;
+    final pts = [for (final p in widget.pins) LatLng(p.place.lat!, p.place.lng!)];
+    if (pts.isEmpty) return;
+    if (pts.length == 1) {
+      await map.animateCamera(CameraUpdate.newLatLngZoom(pts.first, 15));
+      return;
+    }
+    double minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+    for (final p in pts) {
+      if (p.latitude < minLat) minLat = p.latitude;
+      if (p.latitude > maxLat) maxLat = p.latitude;
+      if (p.longitude < minLng) minLng = p.longitude;
+      if (p.longitude > maxLng) maxLng = p.longitude;
+    }
+    final top = MediaQuery.paddingOf(context).top;
+    await map.animateCamera(
+      CameraUpdate.newLatLngBounds(
+        LatLngBounds(southwest: LatLng(minLat, minLng), northeast: LatLng(maxLat, maxLng)),
+        left: 48,
+        right: 48,
+        top: top + 80,
+        bottom: 260,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.center;
+    return MapLibreMap(
+      styleString: mapStyleUrl,
+      initialCameraPosition: CameraPosition(target: c == null ? const LatLng(47.4979, 19.0402) : LatLng(c.lat, c.lng), zoom: 12),
+      onMapCreated: _onCreated,
+      onStyleLoadedCallback: _onStyleLoaded,
+      compassEnabled: false,
+      rotateGesturesEnabled: false,
+      tiltGesturesEnabled: false,
+      attributionButtonPosition: AttributionButtonPosition.topLeft,
+      attributionButtonMargins: Point(12, MediaQuery.paddingOf(context).top + 64),
+    );
+  }
+}

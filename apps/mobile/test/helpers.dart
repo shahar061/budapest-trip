@@ -9,9 +9,9 @@ final trip = Trip(
 );
 
 final places = [
-  const Place(id: 'p1', name: 'מצודת הדייגים', category: PlaceCategory.sight),
-  const Place(id: 'p2', name: 'מרחצאות סצ׳ני', category: PlaceCategory.baths, source: 'video'),
-  const Place(id: 'p3', name: 'סימפלה קרט', category: PlaceCategory.nightlife, address: 'Kazinczy u. 14'),
+  const Place(id: 'p1', name: 'מצודת הדייגים', category: PlaceCategory.sight, lat: 47.5022, lng: 19.0348),
+  const Place(id: 'p2', name: 'מרחצאות סצ׳ני', category: PlaceCategory.baths, source: 'video', lat: 47.5186, lng: 19.0823),
+  const Place(id: 'p3', name: 'סימפלה קרט', category: PlaceCategory.nightlife, address: 'Kazinczy u. 14', lat: 47.4970, lng: 19.0633),
   const Place(id: 'p4', name: 'השוק הגדול', category: PlaceCategory.market, source: 'video'),
 ];
 
