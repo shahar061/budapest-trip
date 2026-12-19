@@ -150,6 +150,10 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
           value: 'go',
           child: _MenuRow(icon: Icons.near_me_outlined, label: 'ניווט'),
         ),
+        const PopupMenuItem(
+          value: 'maps',
+          child: _MenuRow(icon: Icons.map_outlined, label: 'פתיחה בגוגל מפות'),
+        ),
         if (!place.hasLocation)
           const PopupMenuItem(
             value: 'locate',
@@ -170,6 +174,8 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
         await addPlaceToDay(context, ref, tripId: widget.tripId, place: place);
       case 'go':
         await openDirections(place);
+      case 'maps':
+        await openInGoogleMaps(place);
       case 'locate':
         await locatePlace(context, tripId: widget.tripId, place: place);
       case 'delete':
