@@ -34,7 +34,7 @@ Without `env.json` the app opens on a sign-in screen that lists the missing sett
 - *Google*: add the iOS client ID to "Client IDs" after the web one (comma-separated), so tokens from the iOS client are accepted.
 - *Apple*: enable it and add `com.shahar061.trips` to "Client IDs". Native sign-in needs no secret key.
 
-**Apple Developer** ($99/yr): register the App ID `com.shahar061.trips` with the "Sign in with Apple" capability (the app already carries the entitlement in `ios/Runner/Runner.entitlements`), and pick your team in Xcode under Runner > Signing & Capabilities.
+**Apple Developer** (team `25SDULH784`, already set as the Runner target's signing team): the App ID `com.shahar061.trips` is registered with the "Sign in with Apple" capability, matching `ios/Runner/Runner.entitlements`. Xcode creates the development certificate and profile on first build if "Automatically manage signing" is on.
 
 ## Who can get in
 
