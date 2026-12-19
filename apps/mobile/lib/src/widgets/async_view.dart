@@ -13,26 +13,31 @@ class AsyncView<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return switch (value) {
-      AsyncData(:final value) => builder(value),
-      AsyncError(:final error) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.cloud_off_rounded, size: 48, color: Sunset.muted),
-                const SizedBox(height: 12),
-                Text('לא הצלחנו לטעון', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
-                Text('$error', textAlign: TextAlign.center, style: const TextStyle(color: Sunset.muted)),
-                const SizedBox(height: 16),
-                FilledButton(onPressed: onRetry, child: const Text('לנסות שוב')),
-              ],
-            ),
+    // Keeps showing the data while a refresh runs, instead of a spinner.
+    return value.when(
+      data: builder,
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (error, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.cloud_off_rounded, size: 48, color: Sunset.muted),
+              const SizedBox(height: 12),
+              Text('לא הצלחנו לטעון', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                '$error',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Sunset.muted),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: onRetry, child: const Text('לנסות שוב')),
+            ],
           ),
         ),
-      _ => const Center(child: CircularProgressIndicator()),
-    };
+      ),
+    );
   }
 }

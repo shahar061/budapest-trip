@@ -10,8 +10,14 @@ const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|vi
  * For signed-in users, "/" and the old trip paths go straight to a trip: an old path to the same
  * screen of the latest trip (query kept, for the share sheet), "/" to the only trip, and either
  * one to /setup when there is no trip yet. "/" with several trips renders the trip list.
+ * API calls with a bearer token (the mobile app) pass straight through.
  */
 export async function proxy(request: NextRequest) {
+  // The mobile app calls the API with its access token instead of a cookie; the route checks it.
+  if (request.nextUrl.pathname.startsWith("/api/") && /^Bearer\s/i.test(request.headers.get("authorization") ?? "")) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

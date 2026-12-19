@@ -5,12 +5,15 @@ Flutter app for iOS and Android on the same Supabase project as `apps/web`: same
 ## What's here
 
 - Sign-in: Google (iOS and Android) and Apple (iOS), as native sheets. Each returns an ID token that goes to Supabase `signInWithIdToken` with a nonce. A Google account with the same email as an existing user joins that user, so trips carry over.
-- Trip list, then a trip with a bottom tab bar: לו״ז (days strip, "next up" card on today, the day's stops with travel mode), מאגר (places with category filter and search), a big add button (sheet, actions coming), מפה and עוד (placeholders, plus switch trip and sign out).
+- Trip list, then a trip with a bottom tab bar: לו״ז (days strip, "next up" card on today, the day's stops with travel mode), מאגר (places with category filter and search), a big add button, מפה and עוד (imports, switch trip, sign out; other sections coming).
+- Add button: **מקום למאגר** finds a place by name (the web app's place search) or a Google Maps link, picks a category and can put it straight on a day. **לינק** sends a TikTok, Instagram or article link (or pasted text) to the web app's import pipeline, then shows its progress and the places found, to add to the pool. Expense and document are coming.
+- מפה: MapLibre on OpenFreeMap tiles (same style as the web, no key). A day shows its stops numbered and joined in order; "כל המאגר" shows every place with a location. Cards along the bottom follow the pins, and each opens directions in Google Maps.
+- The app calls the web app's API routes (`WEB_APP_URL`) with the user's Supabase access token as `Authorization: Bearer …`, so the HERE, model and downloader keys stay on the server.
 - Pull to refresh on the lists. Rubik ships in `assets/fonts`, so type works offline.
 
 ## Run
 
-Needs Flutter 3.50+ (and Xcode for iOS, Android Studio for Android).
+Needs Flutter 3.50+ (and Xcode for iOS, Android Studio for Android). The map plugin needs iOS 15.5+, Android API 24+, and Swift Package Manager on for iOS (Flutter's default).
 
 ```bash
 cd apps/mobile

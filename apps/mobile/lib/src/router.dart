@@ -7,6 +7,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth/sign_in_screen.dart';
 import 'data/providers.dart';
+import 'imports/imports_screen.dart';
+import 'map/map_screen.dart';
 import 'pool/pool_screen.dart';
 import 'shell/more_screen.dart';
 import 'shell/trip_shell.dart';
@@ -37,7 +39,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
-/// `tripId` in from the current trip when switching tabs.
+/// `tripId` in from the current trip when switching tabs. Imports open over the tabs.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
   String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
@@ -58,21 +60,52 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
         // The trip itself opens on its לו״ז tab.
         redirect: (context, state) => state.uri.path == '/t/${trip(state)}' ? '/t/${trip(state)}/today' : null,
         routes: [
+          // Full-screen pages over the tabs.
+          GoRoute(
+            path: 'imports',
+            builder: (context, state) => ImportsScreen(tripId: trip(state)),
+            routes: [
+              GoRoute(
+                path: ':importId',
+                builder: (context, state) => ImportScreen(tripId: trip(state), importId: state.pathParameters['importId']!),
+              ),
+            ],
+          ),
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => TripShell(tripId: trip(state), shell: shell),
             branches: [
-              StatefulShellBranch(routes: [
-                GoRoute(path: 'today', builder: (context, state) => TodayScreen(tripId: trip(state))),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: 'pool', builder: (context, state) => PoolScreen(tripId: trip(state))),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: 'map', builder: (context, state) => const ComingSoon(title: 'מפה', note: 'מפת היום עם המסלול בין העצירות')),
-              ]),
-              StatefulShellBranch(routes: [
-                GoRoute(path: 'more', builder: (context, state) => MoreScreen(tripId: trip(state))),
-              ]),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'today',
+                    builder: (context, state) => TodayScreen(tripId: trip(state)),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'pool',
+                    builder: (context, state) => PoolScreen(tripId: trip(state)),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'map',
+                    builder: (context, state) => MapScreen(tripId: trip(state)),
+                  ),
+                ],
+              ),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'more',
+                    builder: (context, state) => MoreScreen(tripId: trip(state)),
+                  ),
+                ],
+              ),
             ],
           ),
         ],
