@@ -4,7 +4,17 @@ library;
 DateTime _date(String s) => DateTime.parse(s);
 
 class Trip {
-  const Trip({required this.id, required this.name, required this.startDate, required this.endDate, this.destination, this.lat, this.lng});
+  const Trip({
+    required this.id,
+    required this.name,
+    required this.startDate,
+    required this.endDate,
+    this.destination,
+    this.lat,
+    this.lng,
+    this.localCurrency = 'EUR',
+    this.homeCurrency = 'ILS',
+  });
 
   factory Trip.fromJson(Map<String, dynamic> j) => Trip(
     id: j['id'] as String,
@@ -14,9 +24,11 @@ class Trip {
     destination: j['destination'] as String?,
     lat: (j['lat'] as num?)?.toDouble(),
     lng: (j['lng'] as num?)?.toDouble(),
+    localCurrency: j['local_currency'] as String? ?? 'EUR',
+    homeCurrency: j['home_currency'] as String? ?? 'ILS',
   );
 
-  static const columns = 'id, name, start_date, end_date, destination, lat, lng';
+  static const columns = 'id, name, start_date, end_date, destination, lat, lng, local_currency, home_currency';
 
   final String id;
   final String name;
@@ -27,6 +39,10 @@ class Trip {
   /// The (first) destination's center.
   final double? lat;
   final double? lng;
+
+  /// ISO 4217 codes: the destination's money, and the one totals are shown in.
+  final String localCurrency;
+  final String homeCurrency;
 
   /// Every day of the trip, in order.
   List<DateTime> get days => [for (var d = startDate; !d.isAfter(endDate); d = DateTime(d.year, d.month, d.day + 1)) d];
@@ -311,6 +327,187 @@ class TripData {
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 bool sameDay(DateTime a, DateTime b) => _sameDay(a, b);
 
+/// "יום שני" for a Monday.
+String weekdayName(DateTime d) => 'יום ${const ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון'][d.weekday - 1]}';
+
 /// A date as Postgres `date` text.
 String isoDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+/// Someone on the trip (`trip_members`).
+class Member {
+  const Member({required this.userId, this.displayName});
+
+  factory Member.fromJson(Map<String, dynamic> j) => Member(userId: j['user_id'] as String, displayName: j['display_name'] as String?);
+
+  static const columns = 'user_id, display_name, created_at';
+
+  final String userId;
+  final String? displayName;
+}
+
+enum ExpenseCategory {
+  food('אוכל'),
+  attractions('אטרקציות'),
+  transport('תחבורה'),
+  shopping('שופינג'),
+  lodging('לינה'),
+  other('אחר');
+
+  const ExpenseCategory(this.label);
+  final String label;
+
+  static ExpenseCategory parse(String? s) => values.firstWhere((c) => c.name == s, orElse: () => other);
+}
+
+/// A row of `expenses`. Each row keeps the exchange rate of its day, so totals never drift.
+class Expense {
+  const Expense({
+    required this.id,
+    required this.amount,
+    required this.currency,
+    required this.rateToHome,
+    required this.category,
+    required this.paidBy,
+    required this.spentOn,
+    required this.isShared,
+    required this.createdAt,
+    this.description,
+    this.placeId,
+    this.itineraryItemId,
+    this.stayId,
+  });
+
+  factory Expense.fromJson(Map<String, dynamic> j) => Expense(
+    id: j['id'] as String,
+    // numeric columns can arrive as strings.
+    amount: num.parse('${j['amount']}').toDouble(),
+    currency: j['currency'] as String,
+    rateToHome: num.parse('${j['rate_to_home']}').toDouble(),
+    category: ExpenseCategory.parse(j['category'] as String?),
+    paidBy: j['paid_by'] as String,
+    spentOn: _date(j['spent_on'] as String),
+    isShared: j['is_shared'] as bool? ?? true,
+    createdAt: DateTime.parse(j['created_at'] as String),
+    description: j['description'] as String?,
+    placeId: j['place_id'] as String?,
+    itineraryItemId: j['itinerary_item_id'] as String?,
+    stayId: j['stay_id'] as String?,
+  );
+
+  static const columns =
+      'id, amount, currency, rate_to_home, category, description, paid_by, spent_on, place_id, itinerary_item_id, stay_id, is_shared, created_at';
+
+  final String id;
+  final double amount;
+  final String currency;
+
+  /// One unit of [currency] in the trip's home currency, fixed when the expense was entered.
+  final double rateToHome;
+  final ExpenseCategory category;
+  final String paidBy;
+  final DateTime spentOn;
+
+  /// Paid for both, split 50/50. False: a personal expense of the payer.
+  final bool isShared;
+  final DateTime createdAt;
+  final String? description;
+  final String? placeId;
+  final String? itineraryItemId;
+
+  /// The hotel this payment is for, set by the web app's stays tab.
+  final String? stayId;
+
+  /// The amount in the trip's home currency, to the cent.
+  double get home => (amount * rateToHome * 100).roundToDouble() / 100;
+}
+
+enum DocumentKind {
+  flight('טיסות', 'טיסה'),
+  lodging('לינה', 'לינה'),
+  ticket('כרטיסים', 'כרטיס'),
+  insurance('ביטוח', 'ביטוח'),
+  passport('דרכונים', 'דרכון'),
+  other('אחר', 'מסמך');
+
+  const DocumentKind(this.label, this.one);
+
+  /// The group's name, as the wallet shows it.
+  final String label;
+
+  /// One document of this kind.
+  final String one;
+
+  static DocumentKind parse(String? s) => values.firstWhere((k) => k.name == s, orElse: () => other);
+}
+
+/// A row of `documents`. The file lives in the private `documents` bucket at [storagePath].
+class TripDocument {
+  const TripDocument({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.storagePath,
+    required this.createdAt,
+    this.mimeType,
+    this.sizeBytes,
+    this.relevantOn,
+    this.itineraryItemId,
+    this.stayId,
+    this.isSensitive = false,
+    this.availableOffline = false,
+  });
+
+  factory TripDocument.fromJson(Map<String, dynamic> j) => TripDocument(
+    id: j['id'] as String,
+    kind: DocumentKind.parse(j['kind'] as String?),
+    title: j['title'] as String,
+    storagePath: j['storage_path'] as String,
+    createdAt: DateTime.parse(j['created_at'] as String),
+    mimeType: j['mime_type'] as String?,
+    sizeBytes: (j['size_bytes'] as num?)?.toInt(),
+    relevantOn: j['relevant_on'] == null ? null : _date(j['relevant_on'] as String),
+    itineraryItemId: j['itinerary_item_id'] as String?,
+    stayId: j['stay_id'] as String?,
+    isSensitive: j['is_sensitive'] as bool? ?? false,
+    availableOffline: j['available_offline'] as bool? ?? false,
+  );
+
+  static const columns =
+      'id, kind, title, storage_path, mime_type, size_bytes, relevant_on, itinerary_item_id, stay_id, is_sensitive, available_offline, created_at';
+
+  final String id;
+  final DocumentKind kind;
+  final String title;
+  final String storagePath;
+  final DateTime createdAt;
+  final String? mimeType;
+  final int? sizeBytes;
+  final DateTime? relevantOn;
+  final String? itineraryItemId;
+  final String? stayId;
+
+  /// A passport and the like: hidden until tapped.
+  final bool isSensitive;
+
+  /// Shared flag: every phone on the trip keeps a copy for use without signal.
+  final bool availableOffline;
+
+  bool get isImage => mimeType?.startsWith('image/') ?? false;
+  bool get isPdf => mimeType == 'application/pdf' || storagePath.toLowerCase().endsWith('.pdf');
+
+  TripDocument copyWith({bool? availableOffline}) => TripDocument(
+    id: id,
+    kind: kind,
+    title: title,
+    storagePath: storagePath,
+    createdAt: createdAt,
+    mimeType: mimeType,
+    sizeBytes: sizeBytes,
+    relevantOn: relevantOn,
+    itineraryItemId: itineraryItemId,
+    stayId: stayId,
+    isSensitive: isSensitive,
+    availableOffline: availableOffline ?? this.availableOffline,
+  );
+}

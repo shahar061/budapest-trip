@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where documents opened in another app live: offline copies and one-off downloads. -->
+<paths>
+    <files-path name="documents" path="documents/" />
+    <cache-path name="downloads" path="documents/" />
+</paths>

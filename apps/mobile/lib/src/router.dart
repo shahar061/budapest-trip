@@ -7,9 +7,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth/sign_in_screen.dart';
 import 'data/providers.dart';
+import 'documents/documents_screen.dart';
+import 'expenses/expenses_screen.dart';
 import 'imports/imports_screen.dart';
 import 'map/map_screen.dart';
 import 'pool/pool_screen.dart';
+import 'share/share_intake.dart';
+import 'share/share_screen.dart';
 import 'shell/more_screen.dart';
 import 'shell/trip_shell.dart';
 import 'today/today_screen.dart';
@@ -39,7 +43,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
-/// `tripId` in from the current trip when switching tabs. Imports open over the tabs.
+/// `tripId` in from the current trip when switching tabs. Imports, expenses and documents open over the tabs; `/share` takes links shared from other apps.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
   String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
@@ -49,18 +53,22 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
     redirect: (context, state) {
       final atSignIn = state.matchedLocation == '/sign-in';
       if (!signedIn()) return atSignIn ? null : '/sign-in';
-      if (atSignIn) return '/';
+      // A link shared before signing in waits for the sign-in.
+      if (atSignIn) return shareInbox.value != null ? '/share' : '/';
       return null;
     },
     routes: [
       GoRoute(path: '/sign-in', builder: (context, state) => const SignInScreen()),
       GoRoute(path: '/', builder: (context, state) => const TripsScreen()),
+      GoRoute(path: '/share', builder: (context, state) => const ShareScreen()),
       GoRoute(
         path: '/t/:tripId',
         // The trip itself opens on its לו״ז tab.
         redirect: (context, state) => state.uri.path == '/t/${trip(state)}' ? '/t/${trip(state)}/today' : null,
         routes: [
           // Full-screen pages over the tabs.
+          GoRoute(path: 'expenses', builder: (context, state) => ExpensesScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
+          GoRoute(path: 'documents', builder: (context, state) => DocumentsScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
           GoRoute(
             path: 'imports',
             builder: (context, state) => ImportsScreen(tripId: trip(state)),
