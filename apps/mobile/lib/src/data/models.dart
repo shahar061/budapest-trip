@@ -14,6 +14,7 @@ class Trip {
     this.lng,
     this.localCurrency = 'EUR',
     this.homeCurrency = 'ILS',
+    this.stops = const [],
   });
 
   factory Trip.fromJson(Map<String, dynamic> j) => Trip(
@@ -26,9 +27,13 @@ class Trip {
     lng: (j['lng'] as num?)?.toDouble(),
     localCurrency: j['local_currency'] as String? ?? 'EUR',
     homeCurrency: j['home_currency'] as String? ?? 'ILS',
+    stops: [
+      for (final s in (j['stops'] as List?) ?? const [])
+        if (s is Map && s['destination'] is String) s['destination'] as String,
+    ],
   );
 
-  static const columns = 'id, name, start_date, end_date, destination, lat, lng, local_currency, home_currency';
+  static const columns = 'id, name, start_date, end_date, destination, lat, lng, local_currency, home_currency, stops';
 
   final String id;
   final String name;
@@ -43,6 +48,9 @@ class Trip {
   /// ISO 4217 codes: the destination's money, and the one totals are shown in.
   final String localCurrency;
   final String homeCurrency;
+
+  /// The route's cities in order (`trips.stops`); empty for trips from before cities existed.
+  final List<String> stops;
 
   /// Every day of the trip, in order.
   List<DateTime> get days => [for (var d = startDate; !d.isAfter(endDate); d = DateTime(d.year, d.month, d.day + 1)) d];
@@ -376,6 +384,7 @@ class Expense {
     this.placeId,
     this.itineraryItemId,
     this.stayId,
+    this.pending = false,
   });
 
   factory Expense.fromJson(Map<String, dynamic> j) => Expense(
@@ -417,6 +426,9 @@ class Expense {
 
   /// The hotel this payment is for, set by the web app's stays tab.
   final String? stayId;
+
+  /// Added on this phone without signal and not saved yet; [rateToHome] is an estimate until then.
+  final bool pending;
 
   /// The amount in the trip's home currency, to the cent.
   double get home => (amount * rateToHome * 100).roundToDouble() / 100;
@@ -510,4 +522,132 @@ class TripDocument {
     isSensitive: isSensitive,
     availableOffline: availableOffline ?? this.availableOffline,
   );
+}
+
+enum StayPayment {
+  paid('שולם'),
+  atProperty('תשלום במקום');
+
+  const StayPayment(this.label);
+  final String label;
+
+  String get db => this == paid ? 'paid' : 'at_property';
+
+  static StayPayment? parse(String? s) => switch (s) {
+    'paid' => paid,
+    'at_property' => atProperty,
+    _ => null,
+  };
+}
+
+/// Where people usually book; the form offers these and takes anything else (as the web app).
+const stayProviders = ['Booking.com', 'Airbnb', 'Expedia', 'Hotels.com', 'Agoda', 'ישירות'];
+
+/// A row of `stays`: a booked hotel, or a night on the way ('transit'). It covers the nights from
+/// [checkIn] up to, not including, [checkOut].
+class Stay {
+  const Stay({
+    required this.id,
+    required this.name,
+    required this.checkIn,
+    required this.checkOut,
+    required this.createdAt,
+    this.kind = 'hotel',
+    this.stopIndex,
+    this.address,
+    this.lat,
+    this.lng,
+    this.checkInTime,
+    this.checkOutTime,
+    this.confirmation,
+    this.provider,
+    this.url,
+    this.phone,
+    this.price,
+    this.currency,
+    this.payment,
+    this.freeCancelUntil,
+    this.notes,
+  });
+
+  factory Stay.fromJson(Map<String, dynamic> j) => Stay(
+    id: j['id'] as String,
+    kind: j['kind'] as String? ?? 'hotel',
+    name: j['name'] as String,
+    stopIndex: j['stop_index'] as int?,
+    address: j['address'] as String?,
+    lat: (j['lat'] as num?)?.toDouble(),
+    lng: (j['lng'] as num?)?.toDouble(),
+    checkIn: _date(j['check_in'] as String),
+    checkOut: _date(j['check_out'] as String),
+    checkInTime: (j['check_in_time'] as String?)?.substring(0, 5),
+    checkOutTime: (j['check_out_time'] as String?)?.substring(0, 5),
+    confirmation: j['confirmation'] as String?,
+    provider: j['provider'] as String?,
+    url: j['url'] as String?,
+    phone: j['phone'] as String?,
+    price: j['price'] == null ? null : num.parse('${j['price']}').toDouble(),
+    currency: j['currency'] as String?,
+    payment: StayPayment.parse(j['payment'] as String?),
+    freeCancelUntil: j['free_cancel_until'] == null ? null : _date(j['free_cancel_until'] as String),
+    notes: j['notes'] as String?,
+    createdAt: DateTime.parse(j['created_at'] as String),
+  );
+
+  static const columns =
+      'id, kind, name, stop_index, address, lat, lng, check_in, check_out, check_in_time, check_out_time, confirmation, provider, url, phone, price, currency, payment, free_cancel_until, notes, created_at';
+
+  final String id;
+
+  /// hotel, or transit for a night on a flight, train or bus.
+  final String kind;
+  final String name;
+
+  /// Which of the trip's cities ([Trip.stops]) it is in.
+  final int? stopIndex;
+  final String? address;
+  final double? lat;
+  final double? lng;
+  final DateTime checkIn;
+  final DateTime checkOut;
+
+  /// "HH:MM".
+  final String? checkInTime;
+  final String? checkOutTime;
+  final String? confirmation;
+  final String? provider;
+  final String? url;
+  final String? phone;
+
+  /// The whole stay's price, in [currency].
+  final double? price;
+  final String? currency;
+  final StayPayment? payment;
+  final DateTime? freeCancelUntil;
+  final String? notes;
+  final DateTime createdAt;
+
+  bool get isHotel => kind == 'hotel';
+  bool get hasLocation => lat != null && lng != null;
+  int get nights => DateTime.utc(checkOut.year, checkOut.month, checkOut.day).difference(DateTime.utc(checkIn.year, checkIn.month, checkIn.day)).inDays;
+
+  /// Whether it covers the night that starts on [day].
+  bool coversNight(DateTime day) => !day.isBefore(checkIn) && day.isBefore(checkOut);
+}
+
+/// One night of the trip and the stays that cover it. Two hotels on one night is a double booking.
+class NightCover {
+  const NightCover(this.night, this.stays);
+  final DateTime night;
+  final List<Stay> stays;
+
+  Stay? get hotel => stays.where((s) => s.isHotel).firstOrNull;
+}
+
+/// The trip's nights (every day but the last) and who covers each.
+List<NightCover> nightCoverage(Trip trip, List<Stay> stays) {
+  final days = trip.days;
+  return [
+    for (final night in days.take(days.length - 1)) NightCover(night, stays.where((s) => s.coversNight(night)).toList()),
+  ];
 }

@@ -309,12 +309,28 @@ class _ExpenseRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                   ),
-                  Text(
-                    sub,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Sunset.muted, fontSize: 12),
-                  ),
+                  if (e.pending)
+                    const Row(
+                      children: [
+                        Icon(Icons.cloud_upload_outlined, size: 14, color: Sunset.violet),
+                        SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            'שמורה בטלפון, תישמר כשיחזור החיבור',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Sunset.violet, fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    )
+                  else
+                    Text(
+                      sub,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Sunset.muted, fontSize: 12),
+                    ),
                 ],
               ),
             ),
@@ -325,7 +341,7 @@ class _ExpenseRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(formatMoney(e.amount, e.currency), style: const TextStyle(fontWeight: FontWeight.w800)),
-                if (e.currency != ledger.home)
+                if (e.currency != ledger.home && e.rateToHome > 0)
                   Text('≈ ${formatWhole(e.home, ledger.home)}', style: const TextStyle(color: Sunset.muted, fontSize: 12)),
               ],
             ),

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'models.dart';
+import 'offline_cache.dart';
 import 'providers.dart';
 
 const _bucket = 'documents';
@@ -15,9 +16,15 @@ const _bucket = 'documents';
 const documentMaxBytes = 20 * 1024 * 1024;
 
 /// The trip's documents (metadata; the files are in Storage).
-final documentsProvider = FutureProvider.autoDispose.family<List<TripDocument>, String>((ref, tripId) async {
-  final rows = await ref.watch(supabaseProvider).from('documents').select(TripDocument.columns).eq('trip_id', tripId).order('created_at');
-  return rows.map(TripDocument.fromJson).toList();
+final documentsProvider = FutureProvider.autoDispose.family<List<TripDocument>, String>((ref, tripId) {
+  final db = ref.watch(supabaseProvider);
+  return readThrough(
+    ref,
+    user: userIdOf(db),
+    key: 'documents-$tripId',
+    fetch: () => db.from('documents').select(TripDocument.columns).eq('trip_id', tripId).order('created_at'),
+    parse: (json) => rowsOf(json, TripDocument.fromJson),
+  );
 });
 
 final docFilesProvider = Provider<DocFiles>((ref) => DocFiles(ref.watch(supabaseProvider)));
@@ -141,6 +148,7 @@ class DocFiles {
     DateTime? relevantOn,
     bool isSensitive = false,
     bool availableOffline = false,
+    String? stayId,
   }) async {
     final size = bytes.length;
     if (size > documentMaxBytes) throw const DocumentException('הקובץ גדול מ־20MB.');
@@ -160,6 +168,7 @@ class DocFiles {
         'relevant_on': relevantOn == null ? null : isoDay(relevantOn),
         'is_sensitive': isSensitive,
         'available_offline': availableOffline,
+        'stay_id': ?stayId,
         'uploaded_by': _db.auth.currentUser?.id,
       });
     } catch (_) {

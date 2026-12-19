@@ -10,32 +10,43 @@ import '../theme.dart';
 import '../widgets/category.dart';
 import 'documents_screen.dart';
 
-Future<void> showUploadSheet(BuildContext context, {required String tripId, required Trip trip}) => showModalBottomSheet<void>(
+/// Opens the upload form. [preset] fills it in for a hotel's confirmation (from לינה).
+Future<void> showUploadSheet(BuildContext context, {required String tripId, required Trip trip, UploadPreset? preset}) =>
+    showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
   backgroundColor: Sunset.ground,
-  builder: (context) => UploadSheet(tripId: tripId, trip: trip),
+  builder: (context) => UploadSheet(tripId: tripId, trip: trip, preset: preset),
 );
+
+/// A document that belongs to a hotel: its kind, title, day and link are filled in.
+class UploadPreset {
+  const UploadPreset({required this.stayId, required this.title, required this.day});
+  final String stayId;
+  final String title;
+  final DateTime day;
+}
 
 /// Pick a PDF or photo from the phone, name it, and upload it to the trip's wallet.
 class UploadSheet extends ConsumerStatefulWidget {
-  const UploadSheet({super.key, required this.tripId, required this.trip});
+  const UploadSheet({super.key, required this.tripId, required this.trip, this.preset});
 
   final String tripId;
   final Trip trip;
+  final UploadPreset? preset;
 
   @override
   ConsumerState<UploadSheet> createState() => _UploadSheetState();
 }
 
 class _UploadSheetState extends ConsumerState<UploadSheet> {
-  final _title = TextEditingController();
+  late final _title = TextEditingController(text: widget.preset?.title ?? '');
   PlatformFile? _file;
   int? _size;
-  DocumentKind _kind = DocumentKind.flight;
-  DateTime? _day;
+  late DocumentKind _kind = widget.preset == null ? DocumentKind.flight : DocumentKind.lodging;
+  late DateTime? _day = widget.preset?.day;
   bool _sensitive = false;
   bool _offline = true;
   bool _busy = false;
@@ -90,6 +101,7 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
         relevantOn: _day,
         isSensitive: _sensitive,
         availableOffline: _offline,
+        stayId: widget.preset?.stayId,
       );
       ref.invalidate(documentsProvider(widget.tripId));
       HapticFeedback.mediumImpact();

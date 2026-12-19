@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/offline_cache.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 
@@ -13,10 +14,6 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const soon = [
-      (Icons.hotel_rounded, 'לינה'),
-      (Icons.timeline_rounded, 'ציר זמן'),
-    ];
     return Scaffold(
       appBar: AppBar(
         title: const Text('עוד', style: TextStyle(fontWeight: FontWeight.w800)),
@@ -25,12 +22,22 @@ class MoreScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
           _Row(icon: Icons.auto_awesome_rounded, label: 'ייבוא', onTap: () => context.push('/t/$tripId/imports')),
+          _Row(icon: Icons.hotel_rounded, label: 'לינה', onTap: () => context.push('/t/$tripId/stays')),
+          _Row(icon: Icons.timeline_rounded, label: 'ציר זמן', onTap: () => context.push('/t/$tripId/timeline')),
           _Row(icon: Icons.receipt_long_rounded, label: 'הוצאות', onTap: () => context.push('/t/$tripId/expenses')),
           _Row(icon: Icons.description_rounded, label: 'מסמכים', onTap: () => context.push('/t/$tripId/documents')),
-          for (final (icon, label) in soon) _Row(icon: icon, label: label, subtitle: 'בקרוב באפליקציה'),
           const SizedBox(height: 16),
           _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => context.go('/')),
-          _Row(icon: Icons.logout_rounded, label: 'התנתקות', onTap: () => ref.read(authServiceProvider).signOut()),
+          _Row(
+            icon: Icons.logout_rounded,
+            label: 'התנתקות',
+            onTap: () async {
+              // The phone's copies of the trips go with the account; waiting expenses stay for its next sign-in.
+              final me = userIdOf(ref.read(supabaseProvider));
+              if (me != null) await ref.read(offlineCacheProvider).clear(me);
+              await ref.read(authServiceProvider).signOut();
+            },
+          ),
         ],
       ),
     );
@@ -38,11 +45,10 @@ class MoreScreen extends ConsumerWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, this.subtitle, this.onTap});
+  const _Row({required this.icon, required this.label, this.onTap});
 
   final IconData icon;
   final String label;
-  final String? subtitle;
   final VoidCallback? onTap;
 
   @override
@@ -53,8 +59,6 @@ class _Row extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       leading: Icon(icon, color: Sunset.violet),
       title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: subtitle == null ? null : Text(subtitle!),
-      enabled: onTap != null || subtitle != null,
       onTap: onTap,
     ),
   );

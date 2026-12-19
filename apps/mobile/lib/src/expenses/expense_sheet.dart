@@ -85,14 +85,18 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final actions = ref.read(expenseActionsProvider);
     final home = widget.ledger.home;
     try {
+      var saved = true;
       if (widget.expense case final before?) {
         await actions.update(before, input, home: home);
       } else {
-        await actions.add(widget.tripId, input, home: home);
+        saved = await actions.add(widget.tripId, input, home: home);
       }
       ref.invalidate(expensesProvider(widget.tripId));
       HapticFeedback.mediumImpact();
-      if (mounted) Navigator.pop(context);
+      if (!mounted) return;
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      Navigator.pop(context);
+      if (!saved) messenger?.showSnackBar(const SnackBar(content: Text('אין חיבור. ההוצאה שמורה בטלפון ותישמר כשהחיבור יחזור.')));
     } on ExpenseException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
