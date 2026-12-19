@@ -1,0 +1,152 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/maps_link.dart';
+import '../data/providers.dart';
+import '../theme.dart';
+import '../widgets/category.dart';
+
+/// Same limits as the web app (PASTED_TEXT_MIN/MAX in packages/core).
+const _textMin = 80;
+const _textMax = 30000;
+
+/// Opens the import sheet. Once an import starts it goes to that import's screen.
+Future<void> showImportSheet(BuildContext context, String tripId) async {
+  final id = await showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    backgroundColor: Sunset.ground,
+    builder: (context) => ImportSheet(tripId: tripId),
+  );
+  if (id != null && context.mounted) context.push('/t/$tripId/imports/$id');
+}
+
+/// Paste a TikTok, Instagram or article link (or the text itself) and the web app's pipeline
+/// reads it for places.
+class ImportSheet extends ConsumerStatefulWidget {
+  const ImportSheet({super.key, required this.tripId});
+
+  final String tripId;
+
+  @override
+  ConsumerState<ImportSheet> createState() => _ImportSheetState();
+}
+
+class _ImportSheetState extends ConsumerState<ImportSheet> {
+  final _input = TextEditingController();
+  bool _asText = false;
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  /// Fills the box from the clipboard. Only on a tap: iOS asks before every paste.
+  Future<void> _pasteFromClipboard() async {
+    final clip = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim() ?? '';
+    if (!mounted || clip.isEmpty) return;
+    setState(() => _input.text = clip);
+  }
+
+  Future<void> _send() async {
+    final value = _input.text.trim();
+    if (_asText ? value.length < _textMin : !isWebLink(value)) {
+      setState(() => _error = _asText ? 'צריך לפחות $_textMin תווים של טקסט.' : 'זה לא נראה כמו קישור.');
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      final api = ref.read(webApiProvider);
+      final id = _asText
+          ? await api.importText(widget.tripId, value.substring(0, value.length.clamp(0, _textMax)))
+          : await api.importLink(widget.tripId, value);
+      ref.invalidate(importsProvider(widget.tripId));
+      HapticFeedback.mediumImpact();
+      if (mounted) Navigator.pop(context, id);
+    } catch (e) {
+      if (mounted) setState(() => _error = '$e');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const CircleAvatar(backgroundColor: Sunset.sun, foregroundColor: Sunset.ink, child: Icon(Icons.auto_awesome_rounded)),
+                const SizedBox(width: 12),
+                Expanded(child: Text(_asText ? 'מדביקים טקסט' : 'ייבוא מקישור', style: text.headlineMedium)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _asText
+                  ? 'כתבה מאחורי חומת תשלום, או הודעה עם המלצות? הדביקו את הטקסט ונמצא בו מקומות.'
+                  : 'סרטון מטיקטוק או מאינסטגרם, או כתבה עם המלצות. נמצא את המקומות ונציע להוסיף אותם למאגר.',
+              style: const TextStyle(color: Sunset.muted, height: 1.4),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _input,
+              autofocus: true,
+              keyboardType: _asText ? TextInputType.multiline : TextInputType.url,
+              textDirection: _asText ? null : TextDirection.ltr,
+              minLines: _asText ? 5 : 1,
+              maxLines: _asText ? 10 : 1,
+              textInputAction: _asText ? TextInputAction.newline : TextInputAction.go,
+              onSubmitted: _asText ? null : (_) => _send(),
+              decoration: fieldDecoration(
+                _asText ? 'הדביקו כאן את הטקסט' : 'https://',
+                prefixIcon: _asText ? null : const Icon(Icons.link_rounded),
+                suffixIcon: IconButton(tooltip: 'הדבקה', icon: const Icon(Icons.content_paste_rounded), onPressed: _pasteFromClipboard),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => setState(() {
+                  _asText = !_asText;
+                  _error = null;
+                  _input.clear();
+                }),
+                child: Text(_asText ? 'יש לי קישור' : 'אין קישור? הדביקו טקסט'),
+              ),
+            ),
+            if (_error != null) ...[
+              Text(
+                _error!,
+                style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 6),
+            FilledButton.icon(
+              onPressed: _sending ? null : _send,
+              icon: const Icon(Icons.auto_awesome_rounded),
+              label: Text(_sending ? 'שולחים…' : 'חיפוש מקומות'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
