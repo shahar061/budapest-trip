@@ -1,0 +1,4 @@
+// Copy to GoogleSignIn.xcconfig and fill in the iOS OAuth client's "iOS URL scheme"
+// (its client ID reversed), from Google Cloud > APIs & Services > Credentials.
+// Not a secret, but kept out of git with env.json so each checkout sets its own.
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.REPLACE_ME

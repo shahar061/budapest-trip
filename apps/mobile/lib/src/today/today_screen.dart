@@ -1,0 +1,310 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/models.dart';
+import '../data/providers.dart';
+import '../theme.dart';
+import '../widgets/async_view.dart';
+
+const _weekdays = ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳']; // DateTime.weekday 1 = Monday
+
+/// לו״ז: the day's plan, with a "next up" card on today's date.
+class TodayScreen extends ConsumerStatefulWidget {
+  const TodayScreen({super.key, required this.tripId, this.now});
+
+  final String tripId;
+
+  /// For tests; defaults to the device clock.
+  final DateTime? now;
+
+  @override
+  ConsumerState<TodayScreen> createState() => _TodayScreenState();
+}
+
+class _TodayScreenState extends ConsumerState<TodayScreen> {
+  DateTime? _selected;
+
+  DateTime get _now => widget.now ?? DateTime.now();
+
+  /// Today if the trip is on, else its first day.
+  DateTime _defaultDay(Trip trip) => trip.days.firstWhere((d) => sameDay(d, _now), orElse: () => trip.days.first);
+
+  @override
+  Widget build(BuildContext context) {
+    final data = ref.watch(tripDataProvider(widget.tripId));
+    return Scaffold(
+      body: AsyncView(
+        value: data,
+        onRetry: () => ref.invalidate(tripDataProvider(widget.tripId)),
+        builder: (data) {
+          final days = data.trip.days;
+          final day = _selected ?? _defaultDay(data.trip);
+          final index = days.indexWhere((d) => sameDay(d, day));
+          final items = data.itemsOn(day);
+          final isToday = sameDay(day, _now);
+          final next = isToday ? _nextUp(items) : null;
+          final text = Theme.of(context).textTheme;
+
+          return RefreshIndicator(
+            onRefresh: () => ref.refresh(tripDataProvider(widget.tripId).future),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 130),
+              children: [
+                Text(data.trip.name, style: text.bodyLarge?.copyWith(color: Sunset.muted)),
+                Text('יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}', style: text.headlineLarge),
+                const SizedBox(height: 16),
+                _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d)),
+                const SizedBox(height: 16),
+                if (next != null) ...[
+                  _NextUpCard(title: data.itemTitle(next), item: next, now: _now),
+                  const SizedBox(height: 16),
+                ],
+                if (items.isEmpty)
+                  const _EmptyDay()
+                else
+                  for (final (i, item) in items.indexed) ...[
+                    if (i > 0 && item.travelMode != null) _Leg(mode: item.travelMode!),
+                    if (i > 0 && item.travelMode == null) const SizedBox(height: 10),
+                    _StopTile(
+                      number: i + 1,
+                      title: data.itemTitle(item),
+                      subtitle: _subtitle(data, item),
+                      state: !isToday
+                          ? _StopState.upcoming
+                          : item == next
+                              ? _StopState.next
+                              : _isPast(item)
+                                  ? _StopState.done
+                                  : _StopState.upcoming,
+                    ),
+                  ],
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  String _subtitle(TripData data, ItineraryItem item) {
+    final category = data.place(item.placeId)?.category.label;
+    return [item.startTime, category ?? _kindLabel(item.kind)].whereType<String>().join(' · ');
+  }
+
+  static String? _kindLabel(String kind) => const {'flight': 'טיסה', 'lodging': 'לינה', 'transport': 'נסיעה', 'note': 'הערה'}[kind];
+
+  DateTime? _startOf(ItineraryItem item) {
+    final t = item.startTime;
+    if (t == null) return null;
+    final parts = t.split(':');
+    return DateTime(_now.year, _now.month, _now.day, int.parse(parts[0]), int.parse(parts[1]));
+  }
+
+  bool _isPast(ItineraryItem item) {
+    final start = _startOf(item);
+    if (start == null) return false;
+    return start.add(Duration(minutes: item.durationMinutes ?? 60)).isBefore(_now);
+  }
+
+  /// The first timed stop today that hasn't started yet.
+  ItineraryItem? _nextUp(List<ItineraryItem> items) {
+    for (final item in items) {
+      final start = _startOf(item);
+      if (start != null && start.isAfter(_now)) return item;
+    }
+    return null;
+  }
+}
+
+class _DayStrip extends StatelessWidget {
+  const _DayStrip({required this.days, required this.selected, required this.onSelect});
+
+  final List<DateTime> days;
+  final DateTime selected;
+  final ValueChanged<DateTime> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 68,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: days.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final d = days[i];
+          final on = sameDay(d, selected);
+          return Semantics(
+            selected: on,
+            button: true,
+            label: DateFormat('d.M').format(d),
+            child: Material(
+              color: on ? Sunset.coral : Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => onSelect(d),
+                child: SizedBox(
+                  width: 60,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(_weekdays[d.weekday - 1], style: TextStyle(fontSize: 13, color: on ? Colors.white : Sunset.muted)),
+                      Text('${d.day}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: on ? Colors.white : Sunset.ink)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _NextUpCard extends StatelessWidget {
+  const _NextUpCard({required this.title, required this.item, required this.now});
+
+  final String title;
+  final ItineraryItem item;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = item.startTime!.split(':');
+    final start = DateTime(now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]));
+    final minutes = start.difference(now).inMinutes;
+    final until = minutes < 60 ? 'בעוד $minutes דק׳' : 'בעוד ${(minutes / 60).floor()} ש׳ ${minutes % 60} דק׳';
+    final details = [item.startTime, if (item.durationMinutes != null) formatDuration(item.durationMinutes!)].join(' · ');
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: Sunset.violet, borderRadius: BorderRadius.circular(28)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text('הבא בתור', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(99)),
+                child: Text(until, style: const TextStyle(color: Sunset.ink, fontWeight: FontWeight.w800, fontSize: 14)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(title, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(details, style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 15)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 45 → "45 דק׳", 90 → "שעה וחצי", 120 → "שעתיים", 150 → "2.5 ש׳".
+String formatDuration(int minutes) => switch (minutes) {
+      60 => 'שעה',
+      90 => 'שעה וחצי',
+      120 => 'שעתיים',
+      < 60 => '$minutes דק׳',
+      _ when minutes % 60 == 0 => '${minutes ~/ 60} ש׳',
+      _ => '${(minutes / 60).toStringAsFixed(1)} ש׳',
+    };
+
+enum _StopState { done, next, upcoming }
+
+class _StopTile extends StatelessWidget {
+  const _StopTile({required this.number, required this.title, required this.subtitle, required this.state});
+
+  final int number;
+  final String title;
+  final String subtitle;
+  final _StopState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = state == _StopState.done;
+    final (badgeBg, badgeFg) = switch (state) {
+      _StopState.done => (Sunset.mintTint, Sunset.mint),
+      _StopState.next => (Sunset.violetTint, Sunset.violet),
+      _StopState.upcoming => (Sunset.coralTint, Sunset.coralInk),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(Sunset.radius),
+        border: state == _StopState.next ? Border.all(color: Sunset.violet, width: 2) : null,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(14)),
+            child: done
+                ? Icon(Icons.check_rounded, color: badgeFg, semanticLabel: 'הושלם')
+                : Text('$number', style: TextStyle(color: badgeFg, fontWeight: FontWeight.w800, fontSize: 16)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    color: done ? Sunset.muted : Sunset.ink,
+                    decoration: done ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                if (subtitle.isNotEmpty) Text(subtitle, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Leg extends StatelessWidget {
+  const _Leg({required this.mode});
+
+  final TravelMode mode;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(32, 8, 0, 8),
+        child: Row(
+          children: [
+            Container(width: 2, height: 20, color: Sunset.line),
+            const SizedBox(width: 8),
+            Text(mode.label, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+          ],
+        ),
+      );
+}
+
+class _EmptyDay extends StatelessWidget {
+  const _EmptyDay();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Sunset.radius)),
+        child: const Text(
+          'היום הזה עוד ריק. הוסיפו מקומות מהמאגר.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Sunset.muted, fontSize: 16),
+        ),
+      );
+}

@@ -7,6 +7,7 @@ Trip planner for any destination, with several trips side by side: schedule, att
 | Path | What |
 |------|------|
 | `apps/web` | Next.js 16 app (App Router, Tailwind 4, RTL Hebrew), installable as a PWA |
+| `apps/mobile` | Flutter app for iOS and Android on the same Supabase project, with Google and Apple sign-in ([its README](apps/mobile/README.md)) |
 | `packages/core` | Shared Zod schemas, money helpers, LLM prompts — no UI, so a future Expo app can reuse it |
 | `supabase/` | Migrations (schema, RLS, storage bucket, realtime) |
 

@@ -1,0 +1,41 @@
+# הטיולים שלנו: mobile app
+
+Flutter app for iOS and Android on the same Supabase project as `apps/web`: same users, trips and data, protected by the same RLS. Hebrew RTL, "Sunset Pop" look (Rubik; coral `#FF4D6D`, violet `#7B2FF7`, sun `#FFC233`, ink `#1B1036`).
+
+## What's here
+
+- Sign-in: Google (iOS and Android) and Apple (iOS), as native sheets. Each returns an ID token that goes to Supabase `signInWithIdToken` with a nonce. A Google account with the same email as an existing user joins that user, so trips carry over.
+- Trip list, then a trip with a bottom tab bar: לו״ז (days strip, "next up" card on today, the day's stops with travel mode), מאגר (places with category filter and search), a big add button (sheet, actions coming), מפה and עוד (placeholders, plus switch trip and sign out).
+- Pull to refresh on the lists. Rubik ships in `assets/fonts`, so type works offline.
+
+## Run
+
+Needs Flutter 3.50+ (and Xcode for iOS, Android Studio for Android).
+
+```bash
+cd apps/mobile
+cp env.example.json env.json                                   # fill in the anon key and the iOS client ID
+cp ios/Flutter/GoogleSignIn.example.xcconfig ios/Flutter/GoogleSignIn.xcconfig   # iOS only
+flutter pub get
+flutter run --dart-define-from-file=env.json
+flutter test                                                   # unit + widget tests; goldens in test/goldens
+```
+
+Without `env.json` the app opens on a sign-in screen that lists the missing settings.
+
+## One-time setup
+
+**Google Cloud** (project "Trips app", same as the web sign-in): APIs & Services > Credentials > Create OAuth client ID.
+- *iOS* client, bundle ID `com.shahar061.trips`. Its client ID goes in `env.json` as `GOOGLE_IOS_CLIENT_ID`, and its "iOS URL scheme" in `ios/Flutter/GoogleSignIn.xcconfig`.
+- *Android* client, package `com.shahar061.trips` and the SHA-1 of the signing key (`keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android` for debug builds; add the Play signing key's SHA-1 later). Android needs no client ID in the app.
+- The existing *Web* client stays the `serverClientId` (`GOOGLE_WEB_CLIENT_ID`), because Supabase checks the token is for it.
+
+**Supabase** > Authentication > Sign In / Providers:
+- *Google*: add the iOS client ID to "Client IDs" after the web one (comma-separated), so tokens from the iOS client are accepted.
+- *Apple*: enable it and add `com.shahar061.trips` to "Client IDs". Native sign-in needs no secret key.
+
+**Apple Developer** ($99/yr): register the App ID `com.shahar061.trips` with the "Sign in with Apple" capability (the app already carries the entitlement in `ios/Runner/Runner.entitlements`), and pick your team in Xcode under Runner > Signing & Capabilities.
+
+## Who can get in
+
+The web app's `/auth/callback` turns away emails that aren't in `ALLOWED_EMAILS` or invited to a trip. Native sign-in talks to Supabase directly, so the app can't run that check: anyone can sign in, but RLS shows them only trips they belong to, and they see a "no trips yet" screen. Invites still turn into memberships on first sign-in (the `accept_invites_on_signup` trigger). Apple's "Hide my email" gives a relay address that won't match an invite, so a companion who hides their email needs an invite for that relay address, or should sign in with Google.
