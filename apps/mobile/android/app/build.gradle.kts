@@ -29,10 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        // One shared, non-secret debug key (password "android", like every
+        // Android debug key) so the Mac and the cloud build produce the same
+        // SHA-1, which is registered in the Google OAuth Android client.
+        // A real upload key replaces this for Play Store releases.
+        getByName("debug") {
+            storeFile = file("shared-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
+            // Test builds (Mac and GitHub Actions) use the shared debug key.
             signingConfig = signingConfigs.getByName("debug")
         }
     }

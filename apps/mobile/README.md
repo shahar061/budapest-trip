@@ -27,7 +27,11 @@ Without `env.json` the app opens on a sign-in screen that lists the missing sett
 
 **Google Cloud** (project "Trips app", same as the web sign-in): APIs & Services > Credentials > Create OAuth client ID.
 - *iOS* client, bundle ID `com.shahar061.trips`. Its client ID goes in `env.json` as `GOOGLE_IOS_CLIENT_ID`, and its "iOS URL scheme" in `ios/Flutter/GoogleSignIn.xcconfig`.
-- *Android* client, package `com.shahar061.trips` and the SHA-1 of the signing key (`keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android` for debug builds; add the Play signing key's SHA-1 later). Android needs no client ID in the app.
+- *Android* client, package `com.shahar061.trips` and SHA-1 `7D:12:E1:2E:C2:B4:61:0C:D7:6D:74:11:F6:83:9A:42:4D:43:58:57`. That is the shared debug key committed at `android/app/shared-debug.keystore` (password `android`, not a secret), which every debug and test build uses, on any Mac and in GitHub Actions. Add the Play signing key's SHA-1 when the app goes to the Play Store. Android needs no client ID in the app.
+
+## Android test builds from a phone
+
+`.github/workflows/android-apk.yml` builds a release APK on every push to `main` that touches `apps/mobile`, on every pull request that does, and on demand (Actions > Android APK > Run workflow). Each build is attached to a GitHub pre-release: `android-latest` for `main`, `android-pr-<n>` for a pull request. Open the release on the phone (signed in to GitHub, since the repo is private), tap the `.apk` and install it. The workflow needs one repository secret, `SUPABASE_ANON_KEY`, the same anon key as the web app.
 - The existing *Web* client stays the `serverClientId` (`GOOGLE_WEB_CLIENT_ID`), because Supabase checks the token is for it.
 
 **Supabase** > Authentication > Sign In / Providers:
