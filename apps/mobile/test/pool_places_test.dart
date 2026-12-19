@@ -119,6 +119,7 @@ void main() {
     expect(find.text('טיקטוק · 10 דברים בבודפשט'), findsOneWidget);
     expect(find.text('״הכי שווה להגיע בערב״'), findsOneWidget);
     expect(find.text('לצפייה בטיקטוק'), findsOneWidget);
+    expect(find.text('פתיחה בגוגל מפות'), findsOneWidget);
     await expectLater(find.byType(PlaceSheet), matchesGoldenFile('goldens/place_sheet.png'));
   });
 
@@ -130,6 +131,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('מצאו מיקום'), findsOneWidget);
     expect(find.text('תיקון מיקום'), findsNothing);
+    expect(find.text('חיפוש בגוגל מפות'), findsOneWidget);
+  });
+
+  test('Google Maps opens on the point, or searches by name without one', () {
+    expect(placeMapsUri(_fromVideo).toString(), 'https://www.google.com/maps/search/?api=1&query=47.5186%2C19.0823');
+    expect(placeMapsUri(places[3]).queryParameters['query'], 'השוק הגדול');
   });
 
   testWidgets('deleting a scheduled place asks first and can be undone', (tester) async {

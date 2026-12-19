@@ -40,6 +40,15 @@ Future<void> openDirections(Place p) => launchUrl(
   mode: LaunchMode.externalApplication,
 );
 
+/// The place in Google Maps (the app when installed): a pin on its point when known, else a search
+/// by name and address.
+Uri placeMapsUri(Place p) => Uri.https('www.google.com', '/maps/search/', {
+  'api': '1',
+  'query': p.hasLocation ? '${p.lat},${p.lng}' : [p.name, p.address].nonNulls.join(', '),
+});
+
+Future<void> openInGoogleMaps(Place p) => launchUrl(placeMapsUri(p), mode: LaunchMode.externalApplication);
+
 class PlaceSheet extends ConsumerWidget {
   const PlaceSheet({super.key, required this.tripId, required this.placeId, this.scroll});
 
@@ -105,6 +114,15 @@ class PlaceSheet extends ConsumerWidget {
         else
           _NoLocation(
             onFind: () => locatePlace(context, tripId: tripId, place: p),
+          ),
+        if (!p.hasLocation)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => openInGoogleMaps(p),
+              icon: const Icon(Icons.map_rounded, size: 20),
+              label: const Text('חיפוש בגוגל מפות'),
+            ),
           ),
         const SizedBox(height: 14),
         Row(
@@ -230,9 +248,9 @@ class _MapPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
     button: true,
-    label: 'פתיחה במפות',
+    label: 'פתיחה בגוגל מפות',
     child: GestureDetector(
-      onTap: () => openDirections(place),
+      onTap: () => openInGoogleMaps(place),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
@@ -241,6 +259,22 @@ class _MapPreview extends ConsumerWidget {
             children: [
               Positioned.fill(child: ref.watch(miniMapProvider)(place.lat!, place.lng!)),
               const IgnorePointer(child: Center(child: CenterPin())),
+              PositionedDirectional(
+                start: 10,
+                bottom: 10,
+                child: FilledButton.icon(
+                  onPressed: () => openInGoogleMaps(place),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Sunset.ink,
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    elevation: 2,
+                  ),
+                  icon: const Icon(Icons.map_rounded, size: 18, color: Sunset.coral),
+                  label: const Text('פתיחה בגוגל מפות'),
+                ),
+              ),
             ],
           ),
         ),
