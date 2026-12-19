@@ -15,7 +15,7 @@ name: iOS TestFlight
 
 on:
   push:
-    branches: [main, ios-testflight]  # ios-testflight: temporary, to test before merging
+    branches: [main]
     paths: ["apps/mobile/**", ".github/workflows/ios-testflight.yml"]
   workflow_dispatch:
 
