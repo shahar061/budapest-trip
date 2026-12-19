@@ -1,9 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../add/import_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../place/locate_sheet.dart';
+import '../place/place_actions.dart';
+import '../place/place_sheet.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
@@ -25,14 +29,17 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(tripDataProvider(widget.tripId));
+    final hidden = ref.watch(hiddenPlacesProvider);
     return Scaffold(
       body: AsyncView(
         value: data,
         onRetry: () => ref.invalidate(tripDataProvider(widget.tripId)),
         builder: (data) {
-          final categories = PlaceCategory.values.where((c) => data.places.any((p) => p.category == c)).toList();
+          final all = data.places.where((p) => !hidden.contains(p.id)).toList();
+          final categories = PlaceCategory.values.where((c) => all.any((p) => p.category == c)).toList();
+          final missing = all.where((p) => !p.hasLocation).toList();
           final q = _query.trim();
-          final shown = data.places
+          final shown = all
               .where((p) => _filter == null || p.category == _filter)
               .where((p) => q.isEmpty || p.name.contains(q) || (p.address?.contains(q) ?? false))
               .toList();
@@ -52,7 +59,10 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: Colors.white,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -64,7 +74,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                           Padding(
                             padding: const EdgeInsetsDirectional.only(end: 8),
                             child: PillChip(
-                              label: 'הכל ${data.places.length}',
+                              label: 'הכל ${all.length}',
                               selected: _filter == null,
                               onTap: () => setState(() => _filter = null),
                             ),
@@ -72,11 +82,22 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                           for (final c in categories)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(end: 8),
-                              child: PillChip(label: c.label, selected: _filter == c, onTap: () => setState(() => _filter = c)),
+                              child: PillChip(
+                                label: c.label,
+                                selected: _filter == c,
+                                onTap: () => setState(() => _filter = c),
+                              ),
                             ),
                         ],
                       ),
                     ),
+                    if (missing.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      _MissingBar(
+                        count: missing.length,
+                        onTap: () => locateMissing(context, tripId: widget.tripId, places: missing),
+                      ),
+                    ],
                     const SizedBox(height: 14),
                     _ImportHint(onTap: () => showImportSheet(context, widget.tripId)),
                     const SizedBox(height: 14),
@@ -93,7 +114,11 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                     childAspectRatio: 0.92,
                   ),
                   itemCount: shown.length,
-                  itemBuilder: (context, i) => _PlaceCard(place: shown[i]),
+                  itemBuilder: (context, i) => _PlaceCard(
+                    place: shown[i],
+                    onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: shown[i].id),
+                    onLongPress: (at) => _menu(context, shown[i], at),
+                  ),
                 ),
               ),
             ],
@@ -102,6 +127,113 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
       ),
     );
   }
+
+  /// The long-press menu on a card.
+  Future<void> _menu(BuildContext context, Place place, Offset at) async {
+    HapticFeedback.mediumImpact();
+    final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+    final choice = await showMenu<String>(
+      context: context,
+      position: RelativeRect.fromRect(at & const Size(1, 1), Offset.zero & overlay.size),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      items: [
+        const PopupMenuItem(
+          value: 'details',
+          child: _MenuRow(icon: Icons.info_outline_rounded, label: 'פרטים'),
+        ),
+        const PopupMenuItem(
+          value: 'day',
+          child: _MenuRow(icon: Icons.event_rounded, label: 'לשבץ ביום'),
+        ),
+        const PopupMenuItem(
+          value: 'go',
+          child: _MenuRow(icon: Icons.near_me_outlined, label: 'ניווט'),
+        ),
+        if (!place.hasLocation)
+          const PopupMenuItem(
+            value: 'locate',
+            child: _MenuRow(icon: Icons.add_location_alt_outlined, label: 'מצאו מיקום'),
+          ),
+        const PopupMenuDivider(),
+        const PopupMenuItem(
+          value: 'delete',
+          child: _MenuRow(icon: Icons.delete_outline_rounded, label: 'מחיקה מהמאגר', color: Sunset.coralInk),
+        ),
+      ],
+    );
+    if (!context.mounted) return;
+    switch (choice) {
+      case 'details':
+        await showPlaceSheet(context, tripId: widget.tripId, placeId: place.id);
+      case 'day':
+        await addPlaceToDay(context, ref, tripId: widget.tripId, place: place);
+      case 'go':
+        await openDirections(place);
+      case 'locate':
+        await locatePlace(context, tripId: widget.tripId, place: place);
+      case 'delete':
+        await deletePlace(context, ref, tripId: widget.tripId, place: place);
+    }
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label, this.color = Sunset.ink});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 20, color: color),
+      const SizedBox(width: 12),
+      Text(
+        label,
+        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      ),
+    ],
+  );
+}
+
+/// "3 places have no location": they don't show on the map until found.
+class _MissingBar extends StatelessWidget {
+  const _MissingBar({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Sunset.coralTint,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.location_off_rounded, size: 20, color: Sunset.coralInk),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                count == 1 ? 'מקום אחד בלי מיקום' : '$count מקומות בלי מיקום',
+                style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const Text(
+              'מצאו עכשיו',
+              style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700),
+            ),
+            const Icon(Icons.chevron_left_rounded, color: Sunset.coralInk),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _ImportHint extends StatelessWidget {
@@ -120,7 +252,11 @@ class _ImportHint extends StatelessWidget {
         padding: EdgeInsets.all(16),
         child: Row(
           children: [
-            CircleAvatar(backgroundColor: Sunset.ink, foregroundColor: Sunset.sun, child: Icon(Icons.auto_awesome_rounded)),
+            CircleAvatar(
+              backgroundColor: Sunset.ink,
+              foregroundColor: Sunset.sun,
+              child: Icon(Icons.auto_awesome_rounded),
+            ),
             SizedBox(width: 12),
             Expanded(
               child: Text.rich(
@@ -145,9 +281,11 @@ class _ImportHint extends StatelessWidget {
 }
 
 class _PlaceCard extends StatelessWidget {
-  const _PlaceCard({required this.place});
+  const _PlaceCard({required this.place, required this.onTap, required this.onLongPress});
 
   final Place place;
+  final VoidCallback onTap;
+  final ValueChanged<Offset> onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -157,56 +295,63 @@ class _PlaceCard extends StatelessWidget {
       'article' => 'מכתבה',
       _ => null,
     };
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: Container(
-              color: bg,
-              child: Stack(
-                children: [
-                  Center(child: Icon(icon, color: fg, size: 44)),
-                  if (badge != null)
-                    PositionedDirectional(
-                      top: 10,
-                      start: 10,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(color: Sunset.ink, borderRadius: BorderRadius.circular(99)),
-                        child: Text(
-                          badge,
-                          style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+    return GestureDetector(
+      onLongPressStart: (d) => onLongPress(d.globalPosition),
+      child: Material(
+        color: Colors.white,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Container(
+                  color: bg,
+                  child: Stack(
+                    children: [
+                      Center(child: Icon(icon, color: fg, size: 44)),
+                      if (badge != null)
+                        PositionedDirectional(
+                          top: 10,
+                          start: 10,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(color: Sunset.ink, borderRadius: BorderRadius.circular(99)),
+                            child: Text(
+                              badge,
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  place.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      place.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                    ),
+                    Text(
+                      place.address ?? place.category.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 12, color: Sunset.muted),
+                    ),
+                  ],
                 ),
-                Text(
-                  place.address ?? place.category.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Sunset.muted),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

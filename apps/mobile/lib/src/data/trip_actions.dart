@@ -41,13 +41,47 @@ class TripActions {
     return place;
   }
 
-  Future<void> addToDay({required String tripId, required String placeId, required DateTime day, required double sortOrder}) => _db
-      .from('itinerary_items')
-      .insert({'trip_id': tripId, 'day': isoDay(day), 'sort_order': sortOrder, 'kind': 'place', 'place_id': placeId});
+  Future<void> addToDay({
+    required String tripId,
+    required String placeId,
+    required DateTime day,
+    required double sortOrder,
+  }) => _db.from('itinerary_items').insert({
+    'trip_id': tripId,
+    'day': isoDay(day),
+    'sort_order': sortOrder,
+    'kind': 'place',
+    'place_id': placeId,
+  });
+
+  /// Removes a place from the pool. Its stops on the schedule go too: a stop with no title of its
+  /// own would be left pointing at nothing (and the database refuses that), while a stop with its
+  /// own title just loses the link.
+  Future<void> deletePlace(String placeId) async {
+    await _db.from('itinerary_items').delete().eq('place_id', placeId).isFilter('title', null);
+    await _db.from('places').delete().eq('id', placeId);
+  }
+
+  /// Changes a place's name, category or notes.
+  Future<void> updatePlace(String placeId, {required String name, required PlaceCategory category, String? notes}) =>
+      _db
+          .from('places')
+          .update({'name': name.trim(), 'category': category.name, 'notes': _blank(notes)})
+          .eq('id', placeId);
+
+  /// Sets where a place is. [address] replaces the old one only when given.
+  Future<void> setLocation(String placeId, {required double lat, required double lng, String? address}) => _db
+      .from('places')
+      .update({'lat': lat, 'lng': lng, if (_blank(address) != null) 'address': _blank(address)})
+      .eq('id', placeId);
 
   /// Adds the chosen places found in an import to the pool, as the web app's import screen does.
   /// Returns how many were added.
-  Future<int> addCandidates({required String tripId, required VideoImport from, required List<Candidate> candidates}) async {
+  Future<int> addCandidates({
+    required String tripId,
+    required VideoImport from,
+    required List<Candidate> candidates,
+  }) async {
     var added = 0;
     for (final c in candidates.where((c) => !c.accepted)) {
       final place = await _db
