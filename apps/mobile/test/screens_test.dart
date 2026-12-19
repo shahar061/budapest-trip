@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/src/auth/sign_in_screen.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/pool/pool_screen.dart';
+import 'package:trips/src/router.dart';
 import 'package:trips/src/theme.dart';
 import 'package:trips/src/today/today_screen.dart';
 
@@ -106,4 +108,55 @@ void main() {
     expect(find.textContaining('SUPABASE_URL'), findsOneWidget);
     expect(find.text('המשך עם Google'), findsNothing);
   });
+
+  testWidgets('a trip opens on לו״ז and its tabs switch screens', (tester) async {
+    await phone(tester);
+    final router = buildRouter(signedIn: () => true, initialLocation: '/t/t1');
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
+        tripDataProvider.overrideWith((ref, id) async => tripData),
+      ],
+      child: MaterialApp.router(
+        theme: buildTheme(),
+        locale: const Locale('he'),
+        supportedLocales: const [Locale('he')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        routerConfig: router,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/today');
+    expect(find.byType(TodayScreen), findsOneWidget);
+
+    await tester.tap(find.text('מאגר'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PoolScreen), findsOneWidget);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/pool');
+
+    await tester.tap(find.text('עוד'));
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/more');
+  });
+
+  testWidgets('signed out, any route lands on sign-in', (tester) async {
+    await phone(tester);
+    final router = buildRouter(signedIn: () => false, initialLocation: '/t/t1/pool');
+    await tester.pumpWidget(_appRouter(router));
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/sign-in');
+  });
 }
+
+Widget _appRouter(GoRouter router) => ProviderScope(
+      overrides: [
+        supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
+      ],
+      child: MaterialApp.router(
+        theme: buildTheme(),
+        locale: const Locale('he'),
+        supportedLocales: const [Locale('he')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        routerConfig: router,
+      ),
+    );

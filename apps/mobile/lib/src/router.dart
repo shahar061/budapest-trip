@@ -32,36 +32,51 @@ final routerProvider = Provider<GoRouter>((ref) {
   final auth = ref.watch(supabaseProvider).auth;
   final changes = _AuthChanges(auth);
   ref.onDispose(changes.dispose);
+  return buildRouter(signedIn: () => auth.currentSession != null, refresh: changes);
+});
+
+/// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
+/// because go_router can't use a parameterized route as a tab's first location; the shell fills
+/// `tripId` in from the current trip when switching tabs.
+GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
+  String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
   return GoRouter(
-    refreshListenable: changes,
+    initialLocation: initialLocation,
+    refreshListenable: refresh,
     redirect: (context, state) {
-      final signedIn = auth.currentSession != null;
       final atSignIn = state.matchedLocation == '/sign-in';
-      if (!signedIn) return atSignIn ? null : '/sign-in';
+      if (!signedIn()) return atSignIn ? null : '/sign-in';
       if (atSignIn) return '/';
       return null;
     },
     routes: [
       GoRoute(path: '/sign-in', builder: (context, state) => const SignInScreen()),
       GoRoute(path: '/', builder: (context, state) => const TripsScreen()),
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => TripShell(tripId: state.pathParameters['tripId']!, shell: shell),
-        branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/t/:tripId', builder: (context, state) => TodayScreen(tripId: state.pathParameters['tripId']!)),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/t/:tripId/pool', builder: (context, state) => PoolScreen(tripId: state.pathParameters['tripId']!)),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/t/:tripId/map', builder: (context, state) => const ComingSoon(title: 'מפה', note: 'מפת היום עם המסלול בין העצירות')),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/t/:tripId/more', builder: (context, state) => MoreScreen(tripId: state.pathParameters['tripId']!)),
-          ]),
+      GoRoute(
+        path: '/t/:tripId',
+        // The trip itself opens on its לו״ז tab.
+        redirect: (context, state) => state.uri.path == '/t/${trip(state)}' ? '/t/${trip(state)}/today' : null,
+        routes: [
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, shell) => TripShell(tripId: trip(state), shell: shell),
+            branches: [
+              StatefulShellBranch(routes: [
+                GoRoute(path: 'today', builder: (context, state) => TodayScreen(tripId: trip(state))),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: 'pool', builder: (context, state) => PoolScreen(tripId: trip(state))),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: 'map', builder: (context, state) => const ComingSoon(title: 'מפה', note: 'מפת היום עם המסלול בין העצירות')),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: 'more', builder: (context, state) => MoreScreen(tripId: trip(state))),
+              ]),
+            ],
+          ),
         ],
       ),
     ],
   );
-});
+}
