@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_service.dart';
+import 'destinations.dart';
 import 'models.dart';
 import 'offline_cache.dart';
 import 'trip_actions.dart';
@@ -57,6 +58,9 @@ final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((re
 });
 
 final webApiProvider = Provider<WebApi>((ref) => WebApi(supabaseToken(ref.watch(supabaseProvider).auth)));
+
+/// City search for the new-trip wizard.
+final destinationSearchProvider = Provider<DestinationSearch>((ref) => DestinationSearch());
 
 final tripActionsProvider = Provider<TripActions>((ref) => TripActions(ref.watch(supabaseProvider)));
 

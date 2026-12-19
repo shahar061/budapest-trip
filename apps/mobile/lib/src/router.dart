@@ -19,6 +19,7 @@ import 'timeline/timeline_screen.dart';
 import 'shell/more_screen.dart';
 import 'shell/trip_shell.dart';
 import 'today/today_screen.dart';
+import 'trips/new_trip_screen.dart';
 import 'trips/trips_screen.dart';
 
 /// Re-runs the router's redirect whenever Supabase signs the user in or out.
@@ -62,6 +63,8 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
     routes: [
       GoRoute(path: '/sign-in', builder: (context, state) => const SignInScreen()),
       GoRoute(path: '/', builder: (context, state) => const TripsScreen()),
+      // The new-trip wizard slides up over the trips list or the trip it was opened from.
+      GoRoute(path: '/new', pageBuilder: (context, state) => const MaterialPage(fullscreenDialog: true, child: NewTripScreen())),
       GoRoute(path: '/share', builder: (context, state) => const ShareScreen()),
       GoRoute(
         path: '/t/:tripId',

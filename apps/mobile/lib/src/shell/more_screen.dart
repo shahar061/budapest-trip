@@ -5,6 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/offline_cache.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../trips/trip_switcher.dart';
+
+/// Signs out. The phone's copies of the trips go with the account; waiting expenses stay for its next sign-in.
+Future<void> signOut(WidgetRef ref) async {
+  final me = userIdOf(ref.read(supabaseProvider));
+  if (me != null) await ref.read(offlineCacheProvider).clear(me);
+  await ref.read(authServiceProvider).signOut();
+}
 
 /// Everything that is not a main tab: the web app's other sections, trip switching, sign-out.
 class MoreScreen extends ConsumerWidget {
@@ -27,16 +35,11 @@ class MoreScreen extends ConsumerWidget {
           _Row(icon: Icons.receipt_long_rounded, label: 'הוצאות', onTap: () => context.push('/t/$tripId/expenses')),
           _Row(icon: Icons.description_rounded, label: 'מסמכים', onTap: () => context.push('/t/$tripId/documents')),
           const SizedBox(height: 16),
-          _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => context.go('/')),
+          _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => showTripSwitcher(context, current: tripId)),
           _Row(
             icon: Icons.logout_rounded,
             label: 'התנתקות',
-            onTap: () async {
-              // The phone's copies of the trips go with the account; waiting expenses stay for its next sign-in.
-              final me = userIdOf(ref.read(supabaseProvider));
-              if (me != null) await ref.read(offlineCacheProvider).clear(me);
-              await ref.read(authServiceProvider).signOut();
-            },
+            onTap: () => signOut(ref),
           ),
         ],
       ),
