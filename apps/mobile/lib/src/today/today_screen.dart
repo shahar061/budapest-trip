@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../trips/trip_switcher.dart';
+import '../trips/trips_screen.dart';
 import '../widgets/async_view.dart';
 
 const _weekdays = ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳']; // DateTime.weekday 1 = Monday
@@ -51,7 +53,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 130),
               children: [
-                Text(data.trip.name, style: text.bodyLarge?.copyWith(color: Sunset.muted)),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TripNameButton(trip: data.trip, onTap: () => showTripSwitcher(context, current: widget.tripId)),
+                ),
+                const SizedBox(height: 8),
                 Text('יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}', style: text.headlineLarge),
                 const SizedBox(height: 16),
                 _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d)),
@@ -307,4 +313,48 @@ class _EmptyDay extends StatelessWidget {
           style: TextStyle(color: Sunset.muted, fontSize: 16),
         ),
       );
+}
+
+/// The trip's name as a pill at the top of לו״ז. Tapping it brings up the trip switcher.
+class TripNameButton extends StatelessWidget {
+  const TripNameButton({super.key, required this.trip, required this.onTap});
+
+  final Trip trip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final flag = trip.countryCodes.isEmpty ? '' : tripFlags(trip).split(' ').first;
+    return Semantics(
+      button: true,
+      hint: 'החלפת טיול',
+      child: Material(
+        color: Colors.white,
+        elevation: 2,
+        shadowColor: const Color(0x331B1036),
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 10, 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (flag.isNotEmpty) ...[Text(flag, style: const TextStyle(fontSize: 16)), const SizedBox(width: 8)],
+                  Flexible(
+                    child: Text(trip.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

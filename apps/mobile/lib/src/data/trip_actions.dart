@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'destinations.dart';
 import 'models.dart';
 
 /// Writes to the trip, with the user's own client: RLS allows them only on the user's trips.
@@ -7,6 +8,44 @@ class TripActions {
   const TripActions(this._db);
 
   final SupabaseClient _db;
+
+  /// Creates a trip through `create_trip`, as the web's /setup does: the user becomes its first
+  /// member. Then invites each email; an invite that fails is skipped, since the trip is saved.
+  /// Returns the new trip's id and the emails that could not be invited.
+  Future<(String, List<String>)> createTrip({
+    required String name,
+    required DateTime start,
+    required DateTime end,
+    required List<Destination> stops,
+    required String localCurrency,
+    String homeCurrency = 'ILS',
+    List<String> invite = const [],
+  }) async {
+    final first = stops.first;
+    final id = await _db.rpc<String>('create_trip', params: {
+      'p_name': name.trim(),
+      'p_start': isoDay(start),
+      'p_end': isoDay(end),
+      'p_destination': joinNames([for (final s in stops) s.name]),
+      'p_country_code': first.countryCode,
+      'p_lat': first.lat,
+      'p_lng': first.lng,
+      'p_bbox': unionBox(stops),
+      'p_timezone': first.timezone,
+      'p_local_currency': localCurrency.toUpperCase(),
+      'p_home_currency': homeCurrency.toUpperCase(),
+      'p_stops': [for (final s in stops) s.toStop()],
+    });
+    final failed = <String>[];
+    for (final email in invite) {
+      try {
+        await _db.rpc<void>('invite_to_trip', params: {'p_trip': id, 'p_email': email});
+      } catch (_) {
+        failed.add(email);
+      }
+    }
+    return (id, failed);
+  }
 
   /// Saves a place to the pool and, when [day] is given, adds it as that day's last stop.
   Future<Place> addPlace({

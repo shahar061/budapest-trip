@@ -15,6 +15,7 @@ class Trip {
     this.localCurrency = 'EUR',
     this.homeCurrency = 'ILS',
     this.stops = const [],
+    this.countryCodes = const [],
   });
 
   factory Trip.fromJson(Map<String, dynamic> j) => Trip(
@@ -31,6 +32,10 @@ class Trip {
       for (final s in (j['stops'] as List?) ?? const [])
         if (s is Map && s['destination'] is String) s['destination'] as String,
     ],
+    countryCodes: {
+      for (final s in (j['stops'] as List?) ?? const [])
+        if (s is Map && s['countryCode'] is String) s['countryCode'] as String,
+    }.toList(),
   );
 
   static const columns = 'id, name, start_date, end_date, destination, lat, lng, local_currency, home_currency, stops';
@@ -51,6 +56,9 @@ class Trip {
 
   /// The route's cities in order (`trips.stops`); empty for trips from before cities existed.
   final List<String> stops;
+
+  /// The route's countries, each once, in route order ("HU", "AT").
+  final List<String> countryCodes;
 
   /// Every day of the trip, in order.
   List<DateTime> get days => [for (var d = startDate; !d.isAfter(endDate); d = DateTime(d.year, d.month, d.day + 1)) d];
