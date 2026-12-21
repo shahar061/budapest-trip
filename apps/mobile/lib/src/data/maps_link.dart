@@ -62,5 +62,8 @@ bool isWebLink(String raw) {
   return u != null && (u.scheme == 'http' || u.scheme == 'https') && u.host.contains('.');
 }
 
+/// A pin on a point in Google Maps (the app if installed, else the browser).
+Uri mapsPinUri(double lat, double lng) => Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '$lat,$lng'});
+
 /// Turn-by-turn directions to a point in Google Maps (the app if installed, else the browser).
 Uri directionsUri(double lat, double lng) => Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '$lat,$lng'});

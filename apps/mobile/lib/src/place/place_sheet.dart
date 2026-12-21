@@ -42,10 +42,12 @@ Future<void> openDirections(Place p) => launchUrl(
 
 /// The place in Google Maps (the app when installed): a pin on its point when known, else a search
 /// by name and address.
-Uri placeMapsUri(Place p) => Uri.https('www.google.com', '/maps/search/', {
-  'api': '1',
-  'query': p.hasLocation ? '${p.lat},${p.lng}' : [p.name, p.address].nonNulls.join(', '),
-});
+Uri placeMapsUri(Place p) => p.hasLocation
+    ? mapsPinUri(p.lat!, p.lng!)
+    : Uri.https('www.google.com', '/maps/search/', {
+        'api': '1',
+        'query': [p.name, p.address].nonNulls.join(', '),
+      });
 
 Future<void> openInGoogleMaps(Place p) => launchUrl(placeMapsUri(p), mode: LaunchMode.externalApplication);
 

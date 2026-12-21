@@ -205,6 +205,35 @@ void main() {
     await expectLater(find.byType(AddPlaceSheet), matchesGoldenFile('goldens/add_place.png'));
   });
 
+  testWidgets('a search result opens in Google Maps without being picked', (tester) async {
+    await phone(tester);
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch') opened.add((call.arguments as Map)['url'] as String);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    final api = _api((r) async => _json({
+          'results': [
+            {'name': 'Szimpla Kert', 'address': 'Kazinczy u. 14, 1075 Budapest, Magyarország', 'lat': 47.497, 'lng': 19.063, 'ref': 'osm:node/1'},
+            {'name': 'Szimpla Farmers Market', 'address': null, 'lat': 47.4971, 'lng': 19.0634, 'ref': 'osm:node/2'},
+          ],
+        }));
+    await tester.pumpWidget(_app(const Scaffold(body: AddPlaceSheet(tripId: 't1')), overrides: [webApiProvider.overrideWithValue(api)]));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'szimpla');
+    await tester.tap(find.byTooltip('חיפוש'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('פתיחה בגוגל מפות').last);
+    await tester.pumpAndSettle();
+    expect(opened, ['https://www.google.com/maps/search/?api=1&query=47.4971%2C19.0634']);
+    expect(find.text('Szimpla Kert'), findsOneWidget); // still choosing
+    expect(find.text('Szimpla Farmers Market'), findsOneWidget);
+    await expectLater(find.byType(AddPlaceSheet), matchesGoldenFile('goldens/add_place_results.png'));
+  });
+
   testWidgets('a ready import lists its places, new ones chosen', (tester) async {
     await phone(tester);
     final detail = ImportDetail(
