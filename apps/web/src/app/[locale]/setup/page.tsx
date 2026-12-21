@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { TripForm } from "@/components/trip-form";
+import { RecentlyDeletedLink } from "@/components/recently-deleted-link";
 import { createTrip } from "./actions";
 
 export default function SetupPage() {
@@ -10,6 +12,10 @@ export default function SetupPage() {
           <p className="text-muted">לאן נוסעים ומתי. אפשר לשנות אחר כך.</p>
         </div>
         <TripForm action={createTrip} />
+        {/* With every trip deleted, "/" lands here, so restoring has to be reachable from here too. */}
+        <Suspense fallback={null}>
+          <RecentlyDeletedLink />
+        </Suspense>
       </main>
     </div>
   );

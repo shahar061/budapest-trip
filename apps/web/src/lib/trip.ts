@@ -89,6 +89,38 @@ export const listTrips = cache(async (): Promise<TripSummary[]> => {
   return data;
 });
 
+export type DeletedTrip = TripSummary & {
+  /** When the creator deleted it. */
+  deleted_at: string;
+  /** When the daily cleanup removes it for good, 30 days after deleted_at. */
+  purge_at: string;
+};
+
+/**
+ * The signed-in user's deleted trips that can still be restored, latest first. Only a trip's
+ * creator deletes it, so these are always trips they created. Empty on a query error: the list
+ * only feeds a link and the restore page, which then shows nothing to restore.
+ */
+export const listDeletedTrips = cache(async (): Promise<DeletedTrip[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("deleted_trips");
+  if (error) {
+    console.error("list deleted trips failed", { error: error.message });
+    return [];
+  }
+  return (data ?? []) as DeletedTrip[];
+});
+
+/** Whether the signed-in user created the trip, and so deletes it rather than leaving it. */
+export async function isTripCreator(tripId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const [{ data: trip }, { data: claims }] = await Promise.all([
+    supabase.from("trips").select("created_by").eq("id", tripId).maybeSingle(),
+    supabase.auth.getClaims(),
+  ]);
+  return !!trip && trip.created_by === claims?.claims.sub;
+}
+
 const PLACE_COLUMNS =
   "id, trip_id, name, category, address, lat, lng, url, opening_hours, price, notes, source, created_at";
 const ITEM_COLUMNS =
