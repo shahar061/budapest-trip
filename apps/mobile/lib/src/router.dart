@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth/sign_in_screen.dart';
+import 'checklist/checklist_screen.dart';
 import 'data/providers.dart';
 import 'documents/documents_screen.dart';
 import 'expenses/expenses_screen.dart';
@@ -54,17 +55,18 @@ void openCountdownTap(GoRouter router, CountdownTap tap) {
   final page = tap.action == 'mute'
       ? 'notifications'
       : switch (tap.target) {
+          CountdownTarget.checklist => 'checklist',
+          CountdownTarget.packing => 'checklist?tab=pack',
           CountdownTarget.stays => 'stays',
           CountdownTarget.documents => 'documents',
-          // The checklist screen isn't in the app yet: these open the trip.
-          CountdownTarget.checklist || CountdownTarget.packing || CountdownTarget.today => null,
+          CountdownTarget.today => null,
         };
   if (page != null) router.push('$base/$page');
 }
 
 /// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
-/// `tripId` in from the current trip when switching tabs. Imports, expenses, documents, stays, the timeline and reminder settings open over the tabs; `/share` takes links shared from other apps.
+/// `tripId` in from the current trip when switching tabs. The checklist, imports, expenses, documents, stays, the timeline and reminder settings open over the tabs; `/share` takes links shared from other apps.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
   String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
@@ -91,6 +93,10 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
         routes: [
           // Full-screen pages over the tabs.
           GoRoute(path: 'expenses', builder: (context, state) => ExpensesScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
+          GoRoute(
+            path: 'checklist',
+            builder: (context, state) => ChecklistScreen(tripId: trip(state), startOnPacking: state.uri.queryParameters['tab'] == 'pack'),
+          ),
           GoRoute(path: 'stays', builder: (context, state) => StaysScreen(tripId: trip(state))),
           GoRoute(path: 'timeline', builder: (context, state) => TimelineScreen(tripId: trip(state))),
           GoRoute(path: 'notifications', builder: (context, state) => NotificationsScreen(tripId: trip(state))),
