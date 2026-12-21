@@ -16,6 +16,8 @@ import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/imports/imports_screen.dart';
 import 'package:trips/src/map/map_canvas.dart';
 import 'package:trips/src/map/map_screen.dart';
+import 'package:trips/src/place/mini_map.dart';
+import 'package:trips/src/place/place_sheet.dart';
 import 'package:trips/src/theme.dart';
 
 import 'helpers.dart';
@@ -149,6 +151,20 @@ void main() {
     await tester.tap(find.text('כל המאגר'));
     await tester.pumpAndSettle();
     expect(_canvas(tester), 'pool:p1,p2,p3 sel:0'); // השוק הגדול has no location
+  });
+
+  testWidgets('tapping a map card opens the place\'s details with a Google Maps link', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(
+      MapScreen(tripId: 't1', now: DateTime(2027, 3, 14, 10), canvas: _fakeCanvas),
+      overrides: [miniMapProvider.overrideWithValue((lat, lng) => Text('map $lat,$lng'))],
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('מצודת הדייגים'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceSheet), findsOneWidget);
+    expect(find.text('פתיחה בגוגל מפות'), findsOneWidget);
   });
 
   testWidgets('a day without located stops says so', (tester) async {

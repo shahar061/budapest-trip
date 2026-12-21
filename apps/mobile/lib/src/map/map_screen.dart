@@ -7,13 +7,16 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../place/place_sheet.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
+import '../widgets/onward_chevron.dart';
 import 'map_canvas.dart';
 
 /// מפה: a day's stops in order, joined by a line, or every place in the pool. Cards along the
-/// bottom follow the pins; each one opens directions in Google Maps.
+/// bottom follow the pins; tapping one opens the place's details, and its button opens directions in
+/// Google Maps.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, required this.tripId, this.now, this.canvas = MapCanvas.new});
 
@@ -119,7 +122,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           controller: _pages,
                           itemCount: pins.length,
                           onPageChanged: _select,
-                          itemBuilder: (context, i) => _PinCard(pin: pins[i], selected: i == selected),
+                          itemBuilder: (context, i) => _PinCard(
+                            pin: pins[i],
+                            selected: i == selected,
+                            onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: pins[i].place.id),
+                          ),
                         ),
                       ),
               ),
@@ -191,10 +198,13 @@ class _Pill extends StatelessWidget {
 }
 
 class _PinCard extends StatelessWidget {
-  const _PinCard({required this.pin, required this.selected});
+  const _PinCard({required this.pin, required this.selected, required this.onTap});
 
   final MapPin pin;
   final bool selected;
+
+  /// Opens the place's details.
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -205,56 +215,81 @@ class _PinCard extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 6),
-        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
           borderRadius: BorderRadius.circular(22),
           boxShadow: const [BoxShadow(color: Color(0x261B1036), blurRadius: 18, offset: Offset(0, 6))],
         ),
-        child: Row(
-          children: [
-            Container(
-              width: 64,
-              height: 88,
-              decoration: BoxDecoration(color: look.bg, borderRadius: BorderRadius.circular(16)),
-              alignment: Alignment.center,
-              child: pin.number == null
-                  ? Icon(look.icon, color: look.fg, size: 30)
-                  : Text(
-                      '${pin.number}',
-                      style: TextStyle(color: look.fg, fontWeight: FontWeight.w800, fontSize: 28),
-                    ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
                 children: [
-                  Text(
-                    p.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  Container(
+                    width: 64,
+                    height: 88,
+                    decoration: BoxDecoration(color: look.bg, borderRadius: BorderRadius.circular(16)),
+                    alignment: Alignment.center,
+                    child: pin.number == null
+                        ? Icon(look.icon, color: look.fg, size: 30)
+                        : Text(
+                            '${pin.number}',
+                            style: TextStyle(color: look.fg, fontWeight: FontWeight.w800, fontSize: 28),
+                          ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    [if (pin.time != null) pin.time!, p.category.label, if (p.address != null) p.address!].join(' · '),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Sunset.muted, fontSize: 13),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                p.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const OnwardChevron(color: Sunset.muted),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          [
+                            if (pin.time != null) pin.time!,
+                            p.category.label,
+                            if (p.address != null) p.address!,
+                          ].join(' · '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Sunset.muted, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: 'ניווט',
+                    style: IconButton.styleFrom(
+                      backgroundColor: Sunset.violet,
+                      foregroundColor: Colors.white,
+                      fixedSize: const Size.square(48),
+                    ),
+                    icon: const Icon(Icons.directions_rounded),
+                    onPressed: () => launchUrl(directionsUri(p.lat!, p.lng!), mode: LaunchMode.externalApplication),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            IconButton.filled(
-              tooltip: 'ניווט',
-              style: IconButton.styleFrom(backgroundColor: Sunset.violet, foregroundColor: Colors.white, fixedSize: const Size.square(48)),
-              icon: const Icon(Icons.directions_rounded),
-              onPressed: () => launchUrl(directionsUri(p.lat!, p.lng!), mode: LaunchMode.externalApplication),
-            ),
-          ],
+          ),
         ),
       ),
     );
