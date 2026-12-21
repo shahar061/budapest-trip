@@ -28,6 +28,8 @@ Video imports need `OPENROUTER_API_KEY`. Instagram Reel links also need `APIFY_T
 
 Directions between a day's stops need `HERE_API_KEY` (a free [HERE](https://platform.here.com) key with Routing and Public Transit enabled; the base plan includes 5,000 transit and 30,000 walk/car routes a month). Answers are cached per trip in `route_legs`. Without the key, each leg still has Google Maps and Apple Maps buttons. Calls to HERE are counted per month in `route_usage` and stop at 90% of the free amounts (4,500 transit, 27,000 walk/car), after which legs show only the map buttons until the next month.
 
+The mobile trip header shows a photo of the trip's first city from [Unsplash](https://unsplash.com/developers). It needs `UNSPLASH_ACCESS_KEY` (an Unsplash app's Access Key; a new app's demo limit of 50 requests an hour is enough, since each trip searches once and keeps the photo in `trips.cover_photo`). Without the key, the header is plain violet.
+
 ## How access works
 
 - Sign-in is Google only (Supabase OAuth). After Google, `/auth/callback` lets the user in if their email is in `ALLOWED_EMAILS`, has a pending trip invite or is already on a trip (checked with the service-role key, so inviting a companion needs no redeploy). Anyone else is signed out and told to ask for an invite. A Google account with the same email as an existing user joins that user, so trips carry over.

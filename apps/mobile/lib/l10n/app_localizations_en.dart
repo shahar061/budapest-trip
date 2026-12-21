@@ -51,6 +51,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
+  String get photoCredit => 'Photo';
+
+  @override
+  String get anotherPhoto => 'Another photo';
+
+  @override
   String get countdownNow => 'On the trip now';
 
   @override

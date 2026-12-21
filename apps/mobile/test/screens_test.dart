@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/auth/sign_in_screen.dart';
+import 'package:trips/src/data/cover.dart';
 import 'package:trips/src/data/live_sync.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/pool/pool_screen.dart';
@@ -26,10 +27,11 @@ Future<void> _loadRubik() async {
   await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
 }
 
-Widget _app(Widget child) => ProviderScope(
+Widget _app(Widget child, {CoverPhoto? cover}) => ProviderScope(
       overrides: [
         supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
         tripDataProvider.overrideWith((ref, id) async => tripData),
+        coverPhotoProvider.overrideWith((ref, id) async => cover),
       ],
       child: MaterialApp(
         theme: buildTheme(),
@@ -60,6 +62,26 @@ void main() {
     expect(find.byIcon(Icons.check_rounded), findsOneWidget); // מצודת הדייגים, 09:30–11:00
     expect(find.text('תחב״צ'), findsOneWidget);
     await expectLater(find.byType(TodayScreen), matchesGoldenFile('goldens/today.png'));
+  });
+
+  testWidgets('the header photo credits its photographer and can be swapped', (tester) async {
+    await phone(tester);
+    const cover = CoverPhoto(
+      id: 'p1',
+      url: 'https://images.unsplash.com/photo-1?w=1200',
+      author: 'Jane Doe',
+      authorUrl: 'https://unsplash.com/@jane?utm_source=trips_app&utm_medium=referral',
+      link: 'https://unsplash.com/photos/p1?utm_source=trips_app&utm_medium=referral',
+      color: '#402060',
+    );
+    await tester.pumpWidget(_app(TodayScreen(tripId: 't1', now: DateTime(2027, 3, 1)), cover: cover));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Jane Doe'), findsOneWidget);
+    expect(find.text('Unsplash'), findsOneWidget);
+    expect(find.byTooltip('תמונה אחרת'), findsOneWidget);
+    expect(find.byTooltip('החשבון שלי'), findsOneWidget);
+    expect(find.text('עוד 12 ימים'), findsOneWidget); // the trip starts 13.3.27
   });
 
   testWidgets('picking another day shows its plan and no next-up card', (tester) async {
