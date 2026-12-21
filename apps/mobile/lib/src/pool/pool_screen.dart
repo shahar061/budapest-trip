@@ -9,6 +9,7 @@ import '../place/locate_sheet.dart';
 import '../place/place_actions.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
+import '../widgets/account_button.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
 import '../widgets/onward_chevron.dart';
@@ -51,7 +52,12 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                 padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 0),
                 sliver: SliverList.list(
                   children: [
-                    Text('המאגר שלנו', style: Theme.of(context).textTheme.headlineLarge),
+                    Row(
+                      children: [
+                        Expanded(child: Text('המאגר שלנו', style: Theme.of(context).textTheme.headlineLarge)),
+                        const AccountButton(),
+                      ],
+                    ),
                     const SizedBox(height: 14),
                     TextField(
                       onChanged: (v) => setState(() => _query = v),

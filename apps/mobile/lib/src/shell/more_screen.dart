@@ -7,6 +7,7 @@ import '../data/offline_cache.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import '../trips/trip_switcher.dart';
+import '../widgets/account_button.dart';
 
 /// Signs out. The phone's copies of the trips go with the account; waiting expenses stay for its next sign-in.
 Future<void> signOut(WidgetRef ref) async {
@@ -27,6 +28,7 @@ class MoreScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.tabMore, style: const TextStyle(fontWeight: FontWeight.w800)),
+        actions: const [Padding(padding: EdgeInsetsDirectional.only(end: 16), child: AccountButton())],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),

@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import '../trips/trip_switcher.dart';
+import '../widgets/account_button.dart';
 import '../trips/trips_screen.dart';
 import '../widgets/async_view.dart';
 
@@ -54,9 +55,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 130),
               children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TripNameButton(trip: data.trip, onTap: () => showTripSwitcher(context, current: widget.tripId)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TripNameButton(trip: data.trip, onTap: () => showTripSwitcher(context, current: widget.tripId)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const AccountButton(),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 Text('יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}', style: text.headlineLarge),
