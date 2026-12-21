@@ -11,6 +11,9 @@ import 'documents/documents_screen.dart';
 import 'expenses/expenses_screen.dart';
 import 'imports/imports_screen.dart';
 import 'map/map_screen.dart';
+import 'notifications/countdown.dart';
+import 'notifications/countdown_service.dart';
+import 'notifications/notifications_screen.dart';
 import 'pool/pool_screen.dart';
 import 'share/share_intake.dart';
 import 'share/share_screen.dart';
@@ -44,9 +47,24 @@ final routerProvider = Provider<GoRouter>((ref) {
   return buildRouter(signedIn: () => auth.currentSession != null, refresh: changes);
 });
 
+/// Opens the screen a countdown reminder points to, over the trip's לו״ז.
+void openCountdownTap(GoRouter router, CountdownTap tap) {
+  final base = '/t/${tap.tripId}';
+  router.go('$base/today');
+  final page = tap.action == 'mute'
+      ? 'notifications'
+      : switch (tap.target) {
+          CountdownTarget.stays => 'stays',
+          CountdownTarget.documents => 'documents',
+          // The checklist screen isn't in the app yet: these open the trip.
+          CountdownTarget.checklist || CountdownTarget.packing || CountdownTarget.today => null,
+        };
+  if (page != null) router.push('$base/$page');
+}
+
 /// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
-/// `tripId` in from the current trip when switching tabs. Imports, expenses, documents, stays and the timeline open over the tabs; `/share` takes links shared from other apps.
+/// `tripId` in from the current trip when switching tabs. Imports, expenses, documents, stays, the timeline and reminder settings open over the tabs; `/share` takes links shared from other apps.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
   String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
@@ -75,6 +93,7 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
           GoRoute(path: 'expenses', builder: (context, state) => ExpensesScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
           GoRoute(path: 'stays', builder: (context, state) => StaysScreen(tripId: trip(state))),
           GoRoute(path: 'timeline', builder: (context, state) => TimelineScreen(tripId: trip(state))),
+          GoRoute(path: 'notifications', builder: (context, state) => NotificationsScreen(tripId: trip(state))),
           GoRoute(path: 'documents', builder: (context, state) => DocumentsScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
           GoRoute(
             path: 'imports',

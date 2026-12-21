@@ -34,6 +34,7 @@ class MoreScreen extends ConsumerWidget {
           _Row(icon: Icons.timeline_rounded, label: 'ציר זמן', onTap: () => context.push('/t/$tripId/timeline')),
           _Row(icon: Icons.receipt_long_rounded, label: 'הוצאות', onTap: () => context.push('/t/$tripId/expenses')),
           _Row(icon: Icons.description_rounded, label: 'מסמכים', onTap: () => context.push('/t/$tripId/documents')),
+          _Row(icon: Icons.notifications_rounded, label: 'התראות', onTap: () => context.push('/t/$tripId/notifications')),
           const SizedBox(height: 16),
           _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => showTripSwitcher(context, current: tripId)),
           _Row(
