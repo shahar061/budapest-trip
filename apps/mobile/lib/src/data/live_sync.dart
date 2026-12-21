@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'checklist.dart';
 import 'documents.dart';
 import 'expenses.dart';
 import 'offline_cache.dart';
@@ -12,7 +13,7 @@ import 'providers.dart';
 import 'stays.dart';
 
 /// Live updates for one trip, while its screens are open: when a partner changes the schedule,
-/// pool, stays, expenses, documents or imports, Supabase Realtime tells the app and the screens
+/// pool, stays, expenses, documents, imports or checklist, Supabase Realtime tells the app and the screens
 /// read again. Missed changes (the phone slept or lost signal) are caught by reading everything
 /// again when the channel reconnects and when the app comes back to the front.
 final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId) {
@@ -21,10 +22,14 @@ final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId)
   final refreshers = <String, void Function()>{
     'places': () => ref.invalidate(tripDataProvider(tripId)),
     'itinerary_items': () => ref.invalidate(tripDataProvider(tripId)),
-    'stays': () => ref.invalidate(staysProvider(tripId)),
+    'stays': () => ref
+      ..invalidate(staysProvider(tripId))
+      ..invalidate(checklistProvider(tripId)),
     'expenses': () => ref.invalidate(expensesProvider(tripId)),
     'documents': () => ref.invalidate(documentsProvider(tripId)),
     'video_imports': () => ref.invalidate(importsProvider(tripId)),
+    'checklist_items': () => ref.invalidate(checklistProvider(tripId)),
+    'checklist_checks': () => ref.invalidate(checklistProvider(tripId)),
   };
 
   // Several rows often change together (a reorder moves every stop), so wait for a short lull.
@@ -44,6 +49,7 @@ final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId)
     'stays' => ref.read(staysProvider(tripId)).value?.any((s) => s.id == id) ?? false,
     'expenses' => ref.read(expensesProvider(tripId)).value?.any((e) => e.id == id) ?? false,
     'documents' => ref.read(documentsProvider(tripId)).value?.any((d) => d.id == id) ?? false,
+    'checklist_items' => ref.read(checklistProvider(tripId)).value?.items.any((i) => i.id == id) ?? false,
     _ => true,
   };
 
@@ -69,7 +75,12 @@ final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId)
           schema: 'public',
           table: table,
           callback: (p) {
-            final id = p.oldRecord['id'];
+            // A tick has no id of its own: it is known by its item.
+            final id = p.oldRecord[table == 'checklist_checks' ? 'item_id' : 'id'];
+            if (table == 'checklist_checks') {
+              if (id is String && (ref.read(checklistProvider(tripId)).value?.items.any((i) => i.id == id) ?? false)) soon(table);
+              return;
+            }
             if (id is String && shown(table, id)) soon(table);
           },
         );
