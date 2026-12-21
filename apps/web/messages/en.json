@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "Our Trips",
+    "shortName": "Trips",
+    "description": "Schedule, places, map, documents and expenses for your trip",
+    "loading": "Loading…",
+    "offline": "You're offline. Try again later."
+  },
+  "login": {
+    "subtitle": "Sign in with your Google account.",
+    "google": "Sign in with Google",
+    "redirecting": "Going to Google…",
+    "denied": "This account has no access{hasEmail, select, yes { (<email></email>)} other {}}. Ask whoever is planning the trip to invite this email, or sign in with another Google account.",
+    "failed": "Signing in with Google didn't work. Please try again."
+  },
+  "home": {
+    "title": "My trips",
+    "newTrip": "+ New trip",
+    "settings": "Settings"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "schedule": "Schedule",
+    "pool": "Places",
+    "stays": "Stays",
+    "map": "Map",
+    "timeline": "Timeline",
+    "expenses": "Expenses",
+    "documents": "Documents",
+    "videos": "Import"
+  },
+  "tripSwitcher": {
+    "open": "Switch trip",
+    "myTrips": "My trips",
+    "editTrip": "Edit this trip",
+    "newTrip": "+ New trip",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "language": "Language",
+    "languageHint": "Applies to the website and the app on all your devices.",
+    "auto": "Like my device",
+    "saving": "Saving…",
+    "saveFailed": "Couldn't save. Please try again."
+  }
+}

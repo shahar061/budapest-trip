@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../add/add_place_sheet.dart';
 import '../add/import_sheet.dart';
 import '../data/live_sync.dart';
 import '../data/offline_cache.dart';
 import '../share/share_intake.dart';
 import '../theme.dart';
+import '../widgets/onward_chevron.dart';
 
 /// The trip's tabs: לו״ז, מאגר, the add button, מפה, עוד. In RTL the first tab sits on the right.
 class TripShell extends ConsumerWidget {
@@ -47,6 +49,7 @@ class TripShell extends ConsumerWidget {
 
   void _showAddSheet(BuildContext context) {
     HapticFeedback.mediumImpact();
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -58,13 +61,13 @@ class TripShell extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('מה מוסיפים?', style: Theme.of(sheet).textTheme.headlineMedium),
+              Text(l10n.addSheetTitle, style: Theme.of(sheet).textTheme.headlineMedium),
               const SizedBox(height: 16),
               for (final (icon, label, color, open) in [
-                (Icons.link_rounded, 'לינק מטיקטוק, אינסטגרם או כתבה', Sunset.sun, showImportSheet),
-                (Icons.place_rounded, 'מקום למאגר', Sunset.coral, showAddPlaceSheet),
-                (Icons.receipt_long_rounded, 'הוצאה', Sunset.violet, (BuildContext c, String id) => c.push('/t/$id/expenses?add=1')),
-                (Icons.description_rounded, 'מסמך', Sunset.ink, (BuildContext c, String id) => c.push('/t/$id/documents?add=1')),
+                (Icons.link_rounded, l10n.addLink, Sunset.sun, showImportSheet),
+                (Icons.place_rounded, l10n.addPlace, Sunset.coral, showAddPlaceSheet),
+                (Icons.receipt_long_rounded, l10n.addExpense, Sunset.violet, (BuildContext c, String id) => c.push('/t/$id/expenses?add=1')),
+                (Icons.description_rounded, l10n.addDocument, Sunset.ink, (BuildContext c, String id) => c.push('/t/$id/documents?add=1')),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -77,7 +80,7 @@ class TripShell extends ConsumerWidget {
                       child: Icon(icon),
                     ),
                     title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: const Icon(Icons.chevron_left_rounded),
+                    trailing: const OnwardChevron(),
                     onTap: () {
                       Navigator.pop(sheet);
                       // The shell's context outlives the sheet; the next sheet or page opens from it.
@@ -102,6 +105,7 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     Widget tab(int i, IconData icon, String label) => Expanded(
       child: _Tab(icon: icon, label: label, selected: current == i, onTap: () => onTab(i)),
     );
@@ -119,15 +123,15 @@ class _NavBar extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              tab(0, Icons.calendar_month_rounded, 'לו״ז'),
-              tab(1, Icons.star_rounded, 'מאגר'),
+              tab(0, Icons.calendar_month_rounded, l10n.tabToday),
+              tab(1, Icons.star_rounded, l10n.tabPool),
               Expanded(
                 child: Transform.translate(
                   offset: const Offset(0, -22),
                   child: Center(
                     child: Semantics(
                       button: true,
-                      label: 'הוספה',
+                      label: l10n.addButton,
                       child: Material(
                         color: Sunset.coral,
                         shape: const CircleBorder(side: BorderSide(color: Colors.white, width: 4)),
@@ -143,8 +147,8 @@ class _NavBar extends StatelessWidget {
                   ),
                 ),
               ),
-              tab(2, Icons.place_rounded, 'מפה'),
-              tab(3, Icons.menu_rounded, 'עוד'),
+              tab(2, Icons.place_rounded, l10n.tabMap),
+              tab(3, Icons.menu_rounded, l10n.tabMore),
             ],
           ),
         ),
@@ -197,14 +201,14 @@ class OfflineBanner extends StatelessWidget {
     width: double.infinity,
     color: Sunset.ink,
     padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 6, 20, 8),
-    child: const Row(
+    child: Row(
       children: [
-        Icon(Icons.cloud_off_rounded, color: Sunset.sun, size: 18),
-        SizedBox(width: 8),
+        const Icon(Icons.cloud_off_rounded, color: Sunset.sun, size: 18),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'אין חיבור. מוצג המידע השמור בטלפון, והוצאות חדשות יישמרו כשהחיבור יחזור.',
-            style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+            AppLocalizations.of(context).offlineBanner,
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
       ],

@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'l10n/app_localizations.dart';
 import 'src/config.dart';
 import 'src/data/live_sync.dart';
 import 'src/notifications/countdown_service.dart';
 import 'src/router.dart';
+import 'src/settings/language.dart';
 import 'src/share/share_intake.dart';
 import 'src/theme.dart';
 
@@ -68,13 +70,15 @@ class _TripsAppState extends ConsumerState<TripsApp> {
     // Keeps the trip countdown reminders in step with the trips.
     ref.watch(countdownSyncProvider);
     return MaterialApp.router(
-      title: 'הטיולים שלנו',
+      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: ref.watch(routerProvider),
-      locale: const Locale('he'),
-      supportedLocales: const [Locale('he')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // The user's setting (user_settings), or the phone's language when it is "like my device".
+      locale: ref.watch(languageProvider).locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: (phone, _) => resolveAppLocale(phone),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
     );
   }
 }

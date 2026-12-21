@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/data/models.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/notifications/countdown.dart';
@@ -137,7 +138,7 @@ void main() {
           theme: buildTheme(),
           locale: const Locale('he'),
           supportedLocales: const [Locale('he')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: NotificationsScreen(tripId: 't1', now: now),
         ),
       );

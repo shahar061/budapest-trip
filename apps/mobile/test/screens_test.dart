@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/auth/sign_in_screen.dart';
 import 'package:trips/src/data/live_sync.dart';
 import 'package:trips/src/data/providers.dart';
@@ -34,7 +35,7 @@ Widget _app(Widget child) => ProviderScope(
         theme: buildTheme(),
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: child,
       ),
     );
@@ -124,7 +125,7 @@ void main() {
         theme: buildTheme(),
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         routerConfig: router,
       ),
     ));
@@ -159,7 +160,7 @@ Widget _appRouter(GoRouter router) => ProviderScope(
         theme: buildTheme(),
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         routerConfig: router,
       ),
     );

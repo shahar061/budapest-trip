@@ -1,9 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 /** Trip screens from before /t/[tripId]. Installed apps and bookmarks still open them. */
 const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|videos|print)\/?$/;
+/** Route Handlers live outside app/[locale] and are never rewritten. */
+const UNLOCALIZED = /^\/(?:api|auth)(?:\/|$)/;
 
 /**
  * Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login.
@@ -11,6 +14,10 @@ const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|vi
  * screen of the latest trip (query kept, for the share sheet), "/" to the only trip, and either
  * one to /setup when there is no trip yet. "/" with several trips renders the trip list.
  * API calls with a bearer token (the mobile app) pass straight through.
+ *
+ * Pages are then rewritten to /<locale>/<path> (app/[locale]), keeping the URL as it is. The
+ * language is the user's setting from the `lang` cookie; when that is missing or expired it is
+ * read again from user_settings, and "auto" (or signed out) follows the browser.
  */
 export async function proxy(request: NextRequest) {
   // The mobile app calls the API with its access token instead of a cookie; the route checks it.
@@ -39,11 +46,32 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
+  let pref = request.cookies.get(LANG_COOKIE)?.value as LocalePref | undefined;
+  let refreshed = false;
+  if (!isLocalePref(pref)) {
+    pref = undefined;
+    if (data?.claims && !UNLOCALIZED.test(path)) {
+      // RLS limits this to the user's own row; no row yet means the device's language.
+      const { data: row, error } = await supabase.from("user_settings").select("locale").maybeSingle();
+      if (error) console.error("read user settings failed", { error: error.message });
+      else {
+        pref = (row?.locale as LocalePref | null) ?? "auto";
+        refreshed = true;
+      }
+    }
+  }
+  /** Carries the refreshed Supabase session, and the language setting when it was just read. */
+  const withCookies = (res: NextResponse) => {
+    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    if (refreshed && pref) res.cookies.set(LANG_COOKIE, pref, { path: "/", maxAge: LANG_COOKIE_MAX_AGE, sameSite: "lax" });
+    return res;
+  };
+
   if (!data?.claims && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
-    return NextResponse.redirect(url);
+    return withCookies(NextResponse.redirect(url));
   }
 
   const legacy = LEGACY_PATHS.test(path);
@@ -63,12 +91,14 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = target;
       if (!legacy) url.search = "";
-      const redirect = NextResponse.redirect(url);
-      response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
-      return redirect;
+      return withCookies(NextResponse.redirect(url));
     }
   }
-  return response;
+  if (UNLOCALIZED.test(path)) return withCookies(response);
+
+  const url = request.nextUrl.clone();
+  url.pathname = `/${resolveLocale(pref, request.headers.get("accept-language"))}${path === "/" ? "" : path}`;
+  return withCookies(NextResponse.rewrite(url, { request }));
 }
 
 export const config = {

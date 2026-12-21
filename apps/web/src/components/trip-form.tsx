@@ -5,7 +5,7 @@ import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, 
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { MAX_TRIP_STOPS, RATE_CURRENCIES, type TripStop } from "@trip/core";
-import { findDestinations } from "@/app/setup/actions";
+import { findDestinations } from "@/app/[locale]/setup/actions";
 import type { DestinationOption } from "@/lib/places/destinations";
 import { MAX_PARTNERS, daysBetween, flagEmoji, isEmail, joinNames, type TripFormState } from "@/lib/trip-form";
 

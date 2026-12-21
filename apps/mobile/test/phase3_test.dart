@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/data/documents.dart';
 import 'package:trips/src/data/expenses.dart';
 import 'package:trips/src/data/models.dart';
@@ -121,7 +122,7 @@ Widget _app(Widget child, {List overrides = const []}) => ProviderScope(
         theme: buildTheme(),
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: child,
       ),
     );

@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../data/destinations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../shell/more_screen.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/onward_chevron.dart';
 
 /// The first screen after sign-in: the user's trips, coming ones first, or a welcome with a
 /// button to create the first one. Only members see a trip, so someone waiting for an invite
@@ -34,10 +36,10 @@ class TripsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
               child: Row(
                 children: [
-                  Expanded(child: Text('הטיולים שלנו', style: Theme.of(context).textTheme.headlineLarge)),
+                  Expanded(child: Text(AppLocalizations.of(context).appName, style: Theme.of(context).textTheme.headlineLarge)),
                   if (hasTrips) ...[
                     _RoundButton(
-                      tooltip: 'טיול חדש',
+                      tooltip: AppLocalizations.of(context).newTrip,
                       color: Sunset.coral,
                       onPressed: () => openNewTrip(context),
                       child: const Icon(Icons.add_rounded, color: Colors.white),
@@ -84,11 +86,12 @@ class _TripList extends StatelessWidget {
     final coming = trips.where((t) => !t.endDate.isBefore(today)).toList()..sort((a, b) => a.startDate.compareTo(b.startDate));
     final past = trips.where((t) => t.endDate.isBefore(today)).toList()..sort((a, b) => b.startDate.compareTo(a.startDate));
     const label = TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Sunset.muted);
+    final l10n = AppLocalizations.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
       children: [
         if (coming.isNotEmpty) ...[
-          const Text('קרוב', style: label),
+          Text(l10n.tripsComing, style: label),
           const SizedBox(height: 10),
           for (final (i, t) in coming.indexed)
             Padding(
@@ -98,7 +101,7 @@ class _TripList extends StatelessWidget {
         ],
         if (past.isNotEmpty) ...[
           const SizedBox(height: 4),
-          const Text('היו', style: label),
+          Text(l10n.tripsPast, style: label),
           const SizedBox(height: 10),
           for (final t in past)
             Padding(padding: const EdgeInsets.only(bottom: 12), child: _PastTripRow(trip: t)),
@@ -117,13 +120,11 @@ String tripDates(Trip t) => '${DateFormat('d.M').format(t.startDate)}–${DateFo
 String tripFlags(Trip t) => t.countryCodes.map(flagEmoji).join(' ');
 
 /// "עוד 83 ימים", "מחר יוצאים", "עכשיו בטיול".
-String countdown(Trip t, DateTime today) {
+String countdown(AppLocalizations l10n, Trip t, DateTime today) {
   final days = DateTime.utc(t.startDate.year, t.startDate.month, t.startDate.day)
       .difference(DateTime.utc(today.year, today.month, today.day))
       .inDays;
-  if (days <= 0) return 'עכשיו בטיול';
-  if (days == 1) return 'מחר יוצאים';
-  return 'עוד $days ימים';
+  return days <= 0 ? l10n.countdownNow : l10n.countdownDays(days);
 }
 
 class TripCard extends StatelessWidget {
@@ -153,7 +154,7 @@ class TripCard extends StatelessWidget {
                 children: [
                   _DatePill(text: tripDates(trip)),
                   const Spacer(),
-                  Text(countdown(trip, today), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(countdown(AppLocalizations.of(context), trip, today), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                 ],
               ),
               const SizedBox(height: 12),
@@ -213,7 +214,7 @@ class _PastTripRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_left_rounded, color: Colors.white),
+            const OnwardChevron(color: Colors.white),
           ],
         ),
       ),
@@ -240,12 +241,12 @@ class NewTripTile extends StatelessWidget {
         onTap: onTap ?? () => openNewTrip(context),
         child: SizedBox(
           height: height,
-          child: const Row(
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.add_rounded, color: Sunset.coralInk),
-              SizedBox(width: 8),
-              Text('טיול חדש', style: TextStyle(color: Sunset.coralInk, fontSize: 17, fontWeight: FontWeight.w700)),
+              const Icon(Icons.add_rounded, color: Sunset.coralInk),
+              const SizedBox(width: 8),
+              Text(AppLocalizations.of(context).newTrip, style: const TextStyle(color: Sunset.coralInk, fontSize: 17, fontWeight: FontWeight.w700)),
             ],
           ),
         ),
@@ -291,11 +292,11 @@ class _NoTrips extends StatelessWidget {
         child: const SizedBox(height: 260, child: CustomPaint(painter: _TravelPicture())),
       ),
       const SizedBox(height: 22),
-      Text('עוד אין כאן טיולים', style: Theme.of(context).textTheme.headlineMedium),
+      Text(AppLocalizations.of(context).noTripsTitle, style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 8),
-      const Text(
-        'מתכננים לצאת? צרו טיול חדש והזמינו את מי שמצטרף. הכול נשמר אצל כולם בזמן אמת.',
-        style: TextStyle(fontSize: 16, height: 1.5, color: Sunset.muted),
+      Text(
+        AppLocalizations.of(context).noTripsBody,
+        style: const TextStyle(fontSize: 16, height: 1.5, color: Sunset.muted),
       ),
       const SizedBox(height: 20),
       SizedBox(
@@ -309,32 +310,32 @@ class _NoTrips extends StatelessWidget {
             textStyle: const TextStyle(fontFamily: 'Rubik', fontSize: 19, fontWeight: FontWeight.w700),
           ),
           icon: const Icon(Icons.add_rounded, size: 26),
-          label: const Text('טיול חדש'),
+          label: Text(AppLocalizations.of(context).newTrip),
         ),
       ),
       const SizedBox(height: 18),
       Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-        child: const Row(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CircleAvatar(
+            const CircleAvatar(
               radius: 20,
               backgroundColor: Sunset.violetTint,
               foregroundColor: Sunset.violet,
               child: Icon(Icons.mail_outline_rounded, size: 22),
             ),
-            SizedBox(width: 14),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('מחכים להזמנה?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                  SizedBox(height: 4),
+                  Text(AppLocalizations.of(context).waitingInviteTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
                   Text(
-                    'כשמישהו יזמין את המייל שאיתו נכנסתם, הטיול יופיע כאן. משכו למטה כדי לרענן.',
-                    style: TextStyle(fontSize: 14, height: 1.45, color: Sunset.muted),
+                    AppLocalizations.of(context).waitingInviteBody,
+                    style: const TextStyle(fontSize: 14, height: 1.45, color: Sunset.muted),
                   ),
                 ],
               ),
@@ -419,7 +420,7 @@ class _AccountButton extends ConsumerWidget {
     final name = (user?.userMetadata?['full_name'] as String?) ?? user?.email ?? '';
     final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
     return _RoundButton(
-      tooltip: 'החשבון שלי',
+      tooltip: AppLocalizations.of(context).myAccount,
       color: Sunset.violet,
       onPressed: () => showModalBottomSheet<void>(
         context: context,
@@ -434,13 +435,24 @@ class _AccountButton extends ConsumerWidget {
               children: [
                 if (name.isNotEmpty) Text(name, style: Theme.of(sheet).textTheme.titleMedium),
                 if (user?.email != null && user!.email != name)
-                  Text(user.email!, textDirection: TextDirection.ltr, textAlign: TextAlign.right, style: const TextStyle(color: Sunset.muted)),
+                  Text(user.email!, textDirection: TextDirection.ltr, textAlign: Directionality.of(sheet) == TextDirection.rtl ? TextAlign.right : TextAlign.left, style: const TextStyle(color: Sunset.muted)),
                 const SizedBox(height: 16),
                 ListTile(
                   tileColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  leading: const Icon(Icons.settings_rounded, color: Sunset.violet),
+                  title: Text(AppLocalizations.of(sheet).settings, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  onTap: () {
+                    Navigator.pop(sheet);
+                    context.push('/settings');
+                  },
+                ),
+                const SizedBox(height: 10),
+                ListTile(
+                  tileColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                   leading: const Icon(Icons.logout_rounded, color: Sunset.violet),
-                  title: const Text('התנתקות', style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(AppLocalizations.of(sheet).signOut, style: const TextStyle(fontWeight: FontWeight.w600)),
                   onTap: () {
                     Navigator.pop(sheet);
                     signOut(ref);

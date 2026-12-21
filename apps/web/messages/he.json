@@ -1,0 +1,49 @@
+{
+  "app": {
+    "name": "הטיולים שלנו",
+    "shortName": "טיולים",
+    "description": "לו״ז, מאגר מקומות, מפה, מסמכים והוצאות לטיול",
+    "loading": "טוען…",
+    "offline": "אין חיבור. נסו שוב מאוחר יותר."
+  },
+  "login": {
+    "subtitle": "נכנסים עם חשבון Google.",
+    "google": "כניסה עם Google",
+    "redirecting": "מעביר ל-Google…",
+    "denied": "לחשבון הזה אין גישה{hasEmail, select, yes { (<email></email>)} other {}}. בקשו ממי שמתכנן את הטיול להזמין את המייל הזה, או היכנסו עם חשבון Google אחר.",
+    "failed": "הכניסה עם Google לא הצליחה. נסו שוב."
+  },
+  "home": {
+    "title": "הטיולים שלי",
+    "newTrip": "+ טיול חדש",
+    "settings": "הגדרות"
+  },
+  "nav": {
+    "label": "ניווט ראשי",
+    "schedule": "לו״ז",
+    "pool": "מאגר",
+    "stays": "לינה",
+    "map": "מפה",
+    "timeline": "ציר זמן",
+    "expenses": "הוצאות",
+    "documents": "מסמכים",
+    "videos": "ייבוא"
+  },
+  "tripSwitcher": {
+    "open": "החלפת טיול",
+    "myTrips": "הטיולים שלי",
+    "editTrip": "עריכת הטיול הזה",
+    "newTrip": "+ טיול חדש",
+    "settings": "הגדרות",
+    "signOut": "יציאה מהחשבון"
+  },
+  "settings": {
+    "title": "הגדרות",
+    "back": "חזרה",
+    "language": "שפה",
+    "languageHint": "חל על האתר ועל האפליקציה בכל המכשירים שלך.",
+    "auto": "כמו במכשיר",
+    "saving": "שומר…",
+    "saveFailed": "השמירה לא הצליחה. נסו שוב."
+  }
+}

@@ -3,6 +3,9 @@ packages:
   - packages/*
 
 allowBuilds:
+  # From next-intl; both ship prebuilt binaries as optional dependencies.
+  '@parcel/watcher': false
+  '@swc/core': false
   sharp: true
   supabase: true
   unrs-resolver: false
