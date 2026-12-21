@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.shahar061.trips"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 (and the androidx.core it pulls in) build against Android 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
