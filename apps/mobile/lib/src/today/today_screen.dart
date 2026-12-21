@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../checklist/before_trip_card.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
@@ -60,6 +61,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 const SizedBox(height: 8),
                 Text('יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}', style: text.headlineLarge),
                 const SizedBox(height: 16),
+                BeforeTripCard(trip: data.trip, now: _now),
                 _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d)),
                 const SizedBox(height: 16),
                 if (next != null) ...[

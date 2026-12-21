@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth/sign_in_screen.dart';
+import 'checklist/checklist_screen.dart';
 import 'data/providers.dart';
 import 'documents/documents_screen.dart';
 import 'expenses/expenses_screen.dart';
@@ -46,7 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 /// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
-/// `tripId` in from the current trip when switching tabs. Imports, expenses, documents, stays and the timeline open over the tabs; `/share` takes links shared from other apps.
+/// `tripId` in from the current trip when switching tabs. The checklist, imports, expenses, documents, stays and the timeline open over the tabs; `/share` takes links shared from other apps.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
   String trip(GoRouterState state) => state.pathParameters['tripId']!;
 
@@ -73,6 +74,7 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
         routes: [
           // Full-screen pages over the tabs.
           GoRoute(path: 'expenses', builder: (context, state) => ExpensesScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
+          GoRoute(path: 'checklist', builder: (context, state) => ChecklistScreen(tripId: trip(state))),
           GoRoute(path: 'stays', builder: (context, state) => StaysScreen(tripId: trip(state))),
           GoRoute(path: 'timeline', builder: (context, state) => TimelineScreen(tripId: trip(state))),
           GoRoute(path: 'documents', builder: (context, state) => DocumentsScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),

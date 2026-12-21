@@ -29,6 +29,7 @@ class MoreScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
+          _Row(icon: Icons.checklist_rounded, label: 'לפני הטיול', onTap: () => context.push('/t/$tripId/checklist')),
           _Row(icon: Icons.auto_awesome_rounded, label: 'ייבוא', onTap: () => context.push('/t/$tripId/imports')),
           _Row(icon: Icons.hotel_rounded, label: 'לינה', onTap: () => context.push('/t/$tripId/stays')),
           _Row(icon: Icons.timeline_rounded, label: 'ציר זמן', onTap: () => context.push('/t/$tripId/timeline')),
