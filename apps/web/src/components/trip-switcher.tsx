@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { signOut } from "@/app/login/actions";
+import { useTranslations } from "next-intl";
+import { signOut } from "@/app/[locale]/login/actions";
 import { tripDateRange } from "@/lib/days";
 import { createClient } from "@/lib/supabase/client";
 import { tripPath } from "@/lib/trip-path";
@@ -17,6 +18,8 @@ type TripRow = { id: string; name: string; destination: string; start_date: stri
  */
 export function TripSwitcher({ name = "", variant }: { name?: string; variant: "rail" | "title" }) {
   const current = useTripId();
+  const t = useTranslations("tripSwitcher");
+  const tApp = useTranslations("app");
   const [open, setOpen] = useState(false);
   const [trips, setTrips] = useState<TripRow[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -62,7 +65,7 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
   return (
     <div ref={box} className="relative">
       <button type="button" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}
-        aria-label={rail ? "החלפת טיול" : undefined}
+        aria-label={rail ? t("open") : undefined}
         className={rail
           ? "btn size-11 rounded-2xl bg-[linear-gradient(160deg,#ffc94d_0%,#ffa30f_100%)] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_6px_18px_-4px_rgb(255_176_32/0.6)] hover:brightness-105"
           : "flex items-center gap-1 rounded-lg text-start transition-colors hover:text-teal"}>
@@ -82,17 +85,17 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
       {open && (
         <div className={`absolute z-30 mt-2 w-64 rounded-2xl border border-line bg-surface p-1.5 font-sans text-base font-normal text-ink shadow-float ${
           rail ? "start-full top-0 ms-2 mt-0" : "start-0 top-full"}`}>
-          <p className="px-3 pb-1 pt-1.5 text-xs font-medium text-muted">הטיולים שלי</p>
-          {failed && <p className="px-3 py-2 text-sm text-muted">אין חיבור. נסו שוב מאוחר יותר.</p>}
-          {!trips && !failed && <p className="px-3 py-2 text-sm text-muted">טוען…</p>}
+          <p className="px-3 pb-1 pt-1.5 text-xs font-medium text-muted">{t("myTrips")}</p>
+          {failed && <p className="px-3 py-2 text-sm text-muted">{tApp("offline")}</p>}
+          {!trips && !failed && <p className="px-3 py-2 text-sm text-muted">{tApp("loading")}</p>}
           <ul>
-            {trips?.map((t) => (
-              <li key={t.id}>
-                <Link href={tripPath(t.id)} onClick={() => setOpen(false)}
-                  aria-current={t.id === current ? "page" : undefined}
-                  className={`flex flex-col rounded-xl px-3 py-2 hover:bg-ground ${t.id === current ? "bg-teal-tint" : ""}`}>
-                  <span className="font-bold">{t.name}</span>
-                  <span className="text-xs text-muted tabular-nums">{t.destination} · {tripDateRange(t.start_date, t.end_date)}</span>
+            {trips?.map((trip) => (
+              <li key={trip.id}>
+                <Link href={tripPath(trip.id)} onClick={() => setOpen(false)}
+                  aria-current={trip.id === current ? "page" : undefined}
+                  className={`flex flex-col rounded-xl px-3 py-2 hover:bg-ground ${trip.id === current ? "bg-teal-tint" : ""}`}>
+                  <span className="font-bold">{trip.name}</span>
+                  <span className="text-xs text-muted tabular-nums">{trip.destination} · {tripDateRange(trip.start_date, trip.end_date)}</span>
                 </Link>
               </li>
             ))}
@@ -100,16 +103,20 @@ export function TripSwitcher({ name = "", variant }: { name?: string; variant: "
           {current && (
             <Link href={tripPath(current, "/edit")} onClick={() => setOpen(false)}
               className="btn btn-outline mt-1 h-10 text-sm">
-              עריכת הטיול הזה
+              {t("editTrip")}
             </Link>
           )}
           <Link href="/setup" onClick={() => setOpen(false)}
             className="btn btn-outline mt-1 h-10 text-sm">
-            + טיול חדש
+            {t("newTrip")}
+          </Link>
+          <Link href="/settings" onClick={() => setOpen(false)}
+            className="btn btn-outline mt-1 h-10 text-sm">
+            {t("settings")}
           </Link>
           <form action={signOut}>
             <button type="submit" className="mt-1 h-10 w-full rounded-xl text-sm text-muted hover:bg-ground">
-              יציאה מהחשבון
+              {t("signOut")}
             </button>
           </form>
         </div>

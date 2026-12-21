@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { LANG_COOKIE } from "@/i18n/locales";
 import { maySignIn } from "@/lib/access";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,5 +29,8 @@ export async function GET(request: NextRequest) {
     await supabase.auth.signOut();
     return NextResponse.redirect(`${origin}/login?error=denied&email=${encodeURIComponent(email)}`);
   }
-  return NextResponse.redirect(`${origin}/`);
+  // Someone else may have used this browser: read the language from this user's settings.
+  const response = NextResponse.redirect(`${origin}/`);
+  response.cookies.delete(LANG_COOKIE);
+  return response;
 }

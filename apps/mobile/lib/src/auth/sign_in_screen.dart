@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../config.dart';
 import '../data/providers.dart';
 import '../theme.dart';
@@ -29,7 +30,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     } catch (e) {
       if (!mounted) return;
       final message = e is AuthException ? e.message : '$e';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('הכניסה נכשלה: $message')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).signInFailed(message))));
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -40,6 +41,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final auth = ref.watch(authServiceProvider);
     final text = Theme.of(context).textTheme;
     final missing = widget.missingConfig ?? Config.missing;
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       backgroundColor: Sunset.coral,
@@ -56,19 +58,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('הטיולים שלנו', style: text.headlineLarge?.copyWith(fontSize: 36)),
+                Text(l10n.appName, style: text.headlineLarge?.copyWith(fontSize: 36)),
                 const SizedBox(height: 10),
                 Text(
-                  'כל התוכניות, המקומות וההוצאות של הטיול, אצלכם בכיס. גם בלי קליטה.',
+                  l10n.signInPitch,
                   style: text.bodyLarge?.copyWith(color: Sunset.muted, height: 1.5),
                 ),
                 const SizedBox(height: 28),
                 if (missing.isNotEmpty)
-                  Text('חסרות הגדרות בבנייה: ${missing.join(', ')}', style: text.bodyMedium?.copyWith(color: Sunset.coralInk))
+                  Text(l10n.signInMissingConfig(missing.join(', ')), style: text.bodyMedium?.copyWith(color: Sunset.coralInk))
                 else ...[
                   if (AuthService.offersApple) ...[
                     _ProviderButton(
-                      label: 'המשך עם Apple',
+                      label: l10n.signInApple,
                       icon: const Icon(Icons.apple, color: Colors.white),
                       background: Colors.black,
                       foreground: Colors.white,
@@ -78,7 +80,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     const SizedBox(height: 12),
                   ],
                   _ProviderButton(
-                    label: 'המשך עם Google',
+                    label: l10n.signInGoogle,
                     icon: const _GoogleG(),
                     background: Colors.white,
                     foreground: Sunset.ink,
@@ -88,7 +90,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ],
                 const SizedBox(height: 14),
-                Text('רק מי שהוזמן לטיול רואה אותו', textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: Sunset.muted)),
+                Text(l10n.signInInvitedOnly, textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: Sunset.muted)),
               ],
             ),
           ),

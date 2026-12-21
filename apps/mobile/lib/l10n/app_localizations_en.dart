@@ -1,0 +1,155 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'Our Trips';
+
+  @override
+  String get signInPitch =>
+      'Every plan, place and expense of your trip, in your pocket. Even without signal.';
+
+  @override
+  String signInMissingConfig(String names) {
+    return 'Build settings missing: $names';
+  }
+
+  @override
+  String get signInApple => 'Continue with Apple';
+
+  @override
+  String get signInGoogle => 'Continue with Google';
+
+  @override
+  String get signInInvitedOnly => 'Only people invited to a trip can see it';
+
+  @override
+  String signInFailed(String message) {
+    return 'Sign-in failed: $message';
+  }
+
+  @override
+  String get tripsComing => 'Coming up';
+
+  @override
+  String get tripsPast => 'Past';
+
+  @override
+  String get newTrip => 'New trip';
+
+  @override
+  String get myAccount => 'My account';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get countdownNow => 'On the trip now';
+
+  @override
+  String countdownDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days to go',
+      one: 'Leaving tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noTripsTitle => 'No trips here yet';
+
+  @override
+  String get noTripsBody =>
+      'Planning to go somewhere? Create a trip and invite whoever\'s coming. Everything stays in sync for everyone.';
+
+  @override
+  String get waitingInviteTitle => 'Waiting for an invite?';
+
+  @override
+  String get waitingInviteBody =>
+      'When someone invites the email you signed in with, the trip shows up here. Pull down to refresh.';
+
+  @override
+  String get tabToday => 'Schedule';
+
+  @override
+  String get tabPool => 'Places';
+
+  @override
+  String get tabMap => 'Map';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get addSheetTitle => 'What are you adding?';
+
+  @override
+  String get addLink => 'A TikTok, Instagram or article link';
+
+  @override
+  String get addPlace => 'A place to the pool';
+
+  @override
+  String get addExpense => 'An expense';
+
+  @override
+  String get addDocument => 'A document';
+
+  @override
+  String get offlineBanner =>
+      'You\'re offline. Showing what\'s saved on the phone; new expenses are saved when you\'re back online.';
+
+  @override
+  String get moreChecklist => 'Before the trip';
+
+  @override
+  String get moreImports => 'Imports';
+
+  @override
+  String get moreStays => 'Stays';
+
+  @override
+  String get moreTimeline => 'Timeline';
+
+  @override
+  String get moreExpenses => 'Expenses';
+
+  @override
+  String get moreDocuments => 'Documents';
+
+  @override
+  String get moreNotifications => 'Notifications';
+
+  @override
+  String get moreSwitchTrip => 'Switch trip';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsLanguageHint =>
+      'Applies to the app and the website on all your devices.';
+
+  @override
+  String get settingsLanguageAuto => 'Like my device';
+
+  @override
+  String get settingsSaveFailed =>
+      'Not saved to your account yet. It will retry when you\'re online.';
+}

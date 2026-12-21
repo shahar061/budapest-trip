@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../widgets/onward_chevron.dart';
 import 'trips_screen.dart';
 
 /// Slides up the user's trips over the current one: tap one to switch, or start a new trip.
@@ -135,7 +136,7 @@ class _TripRow extends StatelessWidget {
                     child: Icon(Icons.check_rounded, size: 20),
                   )
                 else
-                  const Icon(Icons.chevron_left_rounded, color: Sunset.ink),
+                  const OnwardChevron(color: Sunset.ink),
               ],
             ),
           ),

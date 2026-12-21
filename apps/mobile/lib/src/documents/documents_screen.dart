@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
+import '../widgets/onward_chevron.dart';
 import 'upload_sheet.dart';
 
 /// Each document kind's tile colors and icon.
@@ -332,7 +333,7 @@ class _DocRow extends StatelessWidget {
               else if (doc.availableOffline && syncing)
                 const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Sunset.mint))
               else
-                const Icon(Icons.chevron_left_rounded, color: Sunset.muted),
+                const OnwardChevron(color: Sunset.muted),
             ],
           ),
         ),

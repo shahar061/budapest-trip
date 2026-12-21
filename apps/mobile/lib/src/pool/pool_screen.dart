@@ -11,6 +11,7 @@ import '../place/place_sheet.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
+import '../widgets/onward_chevron.dart';
 
 /// מאגר: the trip's saved places, filterable by category.
 class PoolScreen extends ConsumerStatefulWidget {
@@ -234,7 +235,7 @@ class _MissingBar extends StatelessWidget {
               'מצאו עכשיו',
               style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700),
             ),
-            const Icon(Icons.chevron_left_rounded, color: Sunset.coralInk),
+            const OnwardChevron(color: Sunset.coralInk),
           ],
         ),
       ),
@@ -278,7 +279,7 @@ class _ImportHint extends StatelessWidget {
                 style: TextStyle(color: Sunset.ink, height: 1.4),
               ),
             ),
-            Icon(Icons.chevron_left_rounded, color: Sunset.ink),
+            OnwardChevron(color: Sunset.ink),
           ],
         ),
       ),

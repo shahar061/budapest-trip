@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../data/offline_cache.dart';
 import '../data/providers.dart';
 import '../theme.dart';
@@ -22,25 +23,27 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('עוד', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(l10n.tabMore, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
-          _Row(icon: Icons.checklist_rounded, label: 'לפני הטיול', onTap: () => context.push('/t/$tripId/checklist')),
-          _Row(icon: Icons.auto_awesome_rounded, label: 'ייבוא', onTap: () => context.push('/t/$tripId/imports')),
-          _Row(icon: Icons.hotel_rounded, label: 'לינה', onTap: () => context.push('/t/$tripId/stays')),
-          _Row(icon: Icons.timeline_rounded, label: 'ציר זמן', onTap: () => context.push('/t/$tripId/timeline')),
-          _Row(icon: Icons.receipt_long_rounded, label: 'הוצאות', onTap: () => context.push('/t/$tripId/expenses')),
-          _Row(icon: Icons.description_rounded, label: 'מסמכים', onTap: () => context.push('/t/$tripId/documents')),
-          _Row(icon: Icons.notifications_rounded, label: 'התראות', onTap: () => context.push('/t/$tripId/notifications')),
+          _Row(icon: Icons.checklist_rounded, label: l10n.moreChecklist, onTap: () => context.push('/t/$tripId/checklist')),
+          _Row(icon: Icons.auto_awesome_rounded, label: l10n.moreImports, onTap: () => context.push('/t/$tripId/imports')),
+          _Row(icon: Icons.hotel_rounded, label: l10n.moreStays, onTap: () => context.push('/t/$tripId/stays')),
+          _Row(icon: Icons.timeline_rounded, label: l10n.moreTimeline, onTap: () => context.push('/t/$tripId/timeline')),
+          _Row(icon: Icons.receipt_long_rounded, label: l10n.moreExpenses, onTap: () => context.push('/t/$tripId/expenses')),
+          _Row(icon: Icons.description_rounded, label: l10n.moreDocuments, onTap: () => context.push('/t/$tripId/documents')),
+          _Row(icon: Icons.notifications_rounded, label: l10n.moreNotifications, onTap: () => context.push('/t/$tripId/notifications')),
           const SizedBox(height: 16),
-          _Row(icon: Icons.swap_horiz_rounded, label: 'החלפת טיול', onTap: () => showTripSwitcher(context, current: tripId)),
+          _Row(icon: Icons.settings_rounded, label: l10n.settings, onTap: () => context.push('/settings')),
+          _Row(icon: Icons.swap_horiz_rounded, label: l10n.moreSwitchTrip, onTap: () => showTripSwitcher(context, current: tripId)),
           _Row(
             icon: Icons.logout_rounded,
-            label: 'התנתקות',
+            label: l10n.signOut,
             onTap: () => signOut(ref),
           ),
         ],

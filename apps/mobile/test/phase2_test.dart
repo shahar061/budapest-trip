@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/add/add_place_sheet.dart';
 import 'package:trips/src/data/maps_link.dart';
 import 'package:trips/src/data/models.dart';
@@ -45,7 +46,7 @@ Widget _app(Widget child, {List overrides = const []}) => ProviderScope(
         theme: buildTheme(),
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         home: child,
       ),
     );

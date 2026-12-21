@@ -17,6 +17,7 @@ import 'notifications/countdown_service.dart';
 import 'notifications/notifications_screen.dart';
 import 'pool/pool_screen.dart';
 import 'share/share_intake.dart';
+import 'settings/settings_screen.dart';
 import 'share/share_screen.dart';
 import 'stays/stays_screen.dart';
 import 'timeline/timeline_screen.dart';
@@ -86,6 +87,7 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
       // The new-trip wizard slides up over the trips list or the trip it was opened from.
       GoRoute(path: '/new', pageBuilder: (context, state) => const MaterialPage(fullscreenDialog: true, child: NewTripScreen())),
       GoRoute(path: '/share', builder: (context, state) => const ShareScreen()),
+      GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
       GoRoute(
         path: '/t/:tripId',
         // The trip itself opens on its לו״ז tab.
