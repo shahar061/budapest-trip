@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/offline_cache.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../trips/trip_removal.dart';
 import '../trips/trip_switcher.dart';
 import '../widgets/account_button.dart';
 
@@ -48,6 +49,8 @@ class MoreScreen extends ConsumerWidget {
             label: l10n.signOut,
             onTap: () => signOut(ref),
           ),
+          const SizedBox(height: 16),
+          TripRemovalRow(tripId: tripId),
         ],
       ),
     );

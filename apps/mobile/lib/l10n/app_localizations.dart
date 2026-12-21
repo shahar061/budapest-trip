@@ -346,6 +346,132 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'לא נשמר בחשבון. ננסה שוב כשיהיה חיבור.'**
   String get settingsSaveFailed;
+
+  /// No description provided for @deleteTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת הטיול'**
+  String get deleteTrip;
+
+  /// No description provided for @deleteTripHint.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לשחזר תוך 30 יום'**
+  String get deleteTripHint;
+
+  /// No description provided for @deleteTripTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את {name}?'**
+  String deleteTripTitle(String name);
+
+  /// No description provided for @deleteTripBody.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול ייעלם לך ולכל מי שמוזמן אליו. אפשר לשחזר אותו מ״נמחקו לאחרונה״ במשך 30 יום, ואחרי זה הוא נמחק לגמרי, כולל המסמכים והסרטונים.'**
+  String get deleteTripBody;
+
+  /// No description provided for @leaveTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'עזיבת הטיול'**
+  String get leaveTrip;
+
+  /// No description provided for @leaveTripHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול יישאר לשאר המשתתפים'**
+  String get leaveTripHint;
+
+  /// No description provided for @leaveTripTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לעזוב את {name}?'**
+  String leaveTripTitle(String name);
+
+  /// No description provided for @leaveTripBody.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול יישאר כמו שהוא לכל השאר. כדי לחזור אליו, מישהו מהטיול יצטרך להזמין אותך שוב.'**
+  String get leaveTripBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get cancel;
+
+  /// No description provided for @undo.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול'**
+  String get undo;
+
+  /// No description provided for @tripDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול ״{name}״ נמחק'**
+  String tripDeleted(String name);
+
+  /// No description provided for @tripLeft.
+  ///
+  /// In he, this message translates to:
+  /// **'עזבת את ״{name}״'**
+  String tripLeft(String name);
+
+  /// No description provided for @tripRemoveFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'זה לא הצליח. בדקו את החיבור ונסו שוב.'**
+  String get tripRemoveFailed;
+
+  /// No description provided for @recentlyDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'נמחקו לאחרונה'**
+  String get recentlyDeleted;
+
+  /// No description provided for @recentlyDeletedCount.
+  ///
+  /// In he, this message translates to:
+  /// **'נמחקו לאחרונה ({count})'**
+  String recentlyDeletedCount(int count);
+
+  /// No description provided for @recentlyDeletedIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'טיולים שמחקת נשמרים כאן 30 יום. שחזור מחזיר את הטיול לכל מי שהיה בו, עם כל מה שהיה בו.'**
+  String get recentlyDeletedIntro;
+
+  /// No description provided for @recentlyDeletedEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'אין כאן כלום. טיולים שנמחקו מופיעים כאן במשך 30 יום.'**
+  String get recentlyDeletedEmpty;
+
+  /// No description provided for @recentlyDeletedCreatorOnly.
+  ///
+  /// In he, this message translates to:
+  /// **'רק מי שיצר את הטיול רואה אותו כאן ויכול לשחזר אותו.'**
+  String get recentlyDeletedCreatorOnly;
+
+  /// No description provided for @restore.
+  ///
+  /// In he, this message translates to:
+  /// **'שחזור'**
+  String get restore;
+
+  /// No description provided for @deletedAgo.
+  ///
+  /// In he, this message translates to:
+  /// **'{days, plural, =0{נמחק היום} =1{נמחק אתמול} other{נמחק לפני {days} ימים}}'**
+  String deletedAgo(int days);
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In he, this message translates to:
+  /// **'{days, plural, =1{נשאר יום אחד} other{נשארו {days} ימים}}'**
+  String daysLeft(int days);
 }
 
 class _AppLocalizationsDelegate

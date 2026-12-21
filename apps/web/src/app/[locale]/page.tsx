@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { tripDateRange } from "@/lib/days";
+import { RecentlyDeletedLink } from "@/components/recently-deleted-link";
 import { listTrips } from "@/lib/trip";
 import { tripPath } from "@/lib/trip-path";
 
@@ -21,6 +22,9 @@ export default async function HomePage() {
       <Link href="/settings" className="btn btn-outline h-11">
         {t("home.settings")}
       </Link>
+      <Suspense fallback={null}>
+        <RecentlyDeletedLink />
+      </Suspense>
     </main>
   );
 }
@@ -43,3 +47,4 @@ async function TripList() {
     </ul>
   );
 }
+

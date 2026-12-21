@@ -45,5 +45,33 @@
     "auto": "Like my device",
     "saving": "Saving…",
     "saveFailed": "Couldn't save. Please try again."
+  },
+  "trash": {
+    "title": "Recently deleted",
+    "back": "Back",
+    "link": "Recently deleted ({count})",
+    "intro": "Trips you delete stay here for 30 days. Restoring brings the trip back for everyone in it, with everything it had.",
+    "empty": "Nothing here. Deleted trips show up here for 30 days.",
+    "justDeleted": "\"{name}\" was deleted. Changed your mind? Restore it below.",
+    "deletedAgo": "{days, plural, =0 {Deleted today} =1 {Deleted yesterday} other {Deleted # days ago}}",
+    "daysLeft": "{days, plural, =1 {1 day left} other {# days left}}",
+    "creatorOnly": "Only the person who created a trip sees it here and can restore it.",
+    "restore": "Restore",
+    "restoreLabel": "Restore {name}",
+    "working": "One moment…",
+    "cancel": "Cancel",
+    "failed": "That didn't work. Please try again.",
+    "delete": {
+      "button": "Delete trip",
+      "title": "Delete {name}?",
+      "body": "It disappears for you and everyone invited to it. You can restore it from Recently deleted for 30 days. After that it's deleted for good, with its documents and videos.",
+      "confirm": "Delete trip"
+    },
+    "leave": {
+      "button": "Leave trip",
+      "title": "Leave {name}?",
+      "body": "The trip stays as it is for everyone else. To come back, someone in the trip will need to invite you again.",
+      "confirm": "Leave trip"
+    }
   }
 }

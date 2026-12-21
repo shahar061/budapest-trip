@@ -16,6 +16,7 @@ class Trip {
     this.homeCurrency = 'ILS',
     this.stops = const [],
     this.countryCodes = const [],
+    this.createdBy,
   });
 
   factory Trip.fromJson(Map<String, dynamic> j) => Trip(
@@ -36,9 +37,10 @@ class Trip {
       for (final s in (j['stops'] as List?) ?? const [])
         if (s is Map && s['countryCode'] is String) s['countryCode'] as String,
     }.toList(),
+    createdBy: j['created_by'] as String?,
   );
 
-  static const columns = 'id, name, start_date, end_date, destination, lat, lng, local_currency, home_currency, stops';
+  static const columns = 'id, name, start_date, end_date, destination, lat, lng, local_currency, home_currency, stops, created_by';
 
   final String id;
   final String name;
@@ -60,8 +62,33 @@ class Trip {
   /// The route's countries, each once, in route order ("HU", "AT").
   final List<String> countryCodes;
 
+  /// Who created the trip: the one person who can delete it (everyone else leaves it). Null in a
+  /// copy saved on the phone before this was read.
+  final String? createdBy;
+
   /// Every day of the trip, in order.
   List<DateTime> get days => [for (var d = startDate; !d.isAfter(endDate); d = DateTime(d.year, d.month, d.day + 1)) d];
+}
+
+/// A trip in "Recently deleted": its creator can restore it until [purgeAt], when it goes for good.
+class DeletedTrip {
+  const DeletedTrip({required this.trip, required this.deletedAt, required this.purgeAt});
+
+  factory DeletedTrip.fromJson(Map<String, dynamic> j) => DeletedTrip(
+    trip: Trip.fromJson(j),
+    deletedAt: DateTime.parse(j['deleted_at'] as String).toLocal(),
+    purgeAt: DateTime.parse(j['purge_at'] as String).toLocal(),
+  );
+
+  final Trip trip;
+  final DateTime deletedAt;
+  final DateTime purgeAt;
+
+  /// Whole days since it was deleted: 0 today.
+  int daysAgo(DateTime now) => now.difference(deletedAt).inDays.clamp(0, 30);
+
+  /// Days until it is deleted for good, at least 1 while it is still listed.
+  int daysLeft(DateTime now) => (purgeAt.difference(now).inHours / 24).ceil().clamp(1, 30);
 }
 
 enum PlaceCategory {

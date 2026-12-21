@@ -47,6 +47,15 @@ class TripActions {
     return (id, failed);
   }
 
+  /// Moves the trip to "Recently deleted" for 30 days. The database allows this only to its creator.
+  Future<void> deleteTrip(String tripId) => _db.rpc<void>('delete_trip', params: {'p_trip': tripId});
+
+  /// Brings a deleted trip back for everyone in it.
+  Future<void> restoreTrip(String tripId) => _db.rpc<void>('restore_trip', params: {'p_trip': tripId});
+
+  /// Takes the user out of a trip someone else created. The trip stays for everyone else.
+  Future<void> leaveTrip(String tripId) => _db.rpc<void>('leave_trip', params: {'p_trip': tripId});
+
   /// Saves a place to the pool and, when [day] is given, adds it as that day's last stop.
   Future<Place> addPlace({
     required String tripId,

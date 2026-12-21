@@ -72,6 +72,7 @@ Widget _app(GoRouter router, {List<Trip> trips = const [], TripActions? actions}
   overrides: [
     supabaseProvider.overrideWithValue(_db),
     tripsProvider.overrideWith((ref) async => trips),
+    deletedTripsProvider.overrideWith((ref) async => const []),
     tripDataProvider.overrideWith((ref, id) async => tripData),
     tripLiveProvider.overrideWith((ref, id) {}),
     destinationSearchProvider.overrideWithValue(_FakeSearch()),

@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { updateTrip } from "@/app/[locale]/setup/actions";
 import { TripForm } from "@/components/trip-form";
 import { createClient } from "@/lib/supabase/server";
-import { findTrip, getTrip, tripStops } from "@/lib/trip";
+import { findTrip, getTrip, isTripCreator, tripStops } from "@/lib/trip";
 import { tripPath } from "@/lib/trip-path";
+import { TripDangerZone } from "./trip-danger-zone";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/t/[tripId]/edit">): Promise<Metadata> {
   const trip = await findTrip((await params).tripId);
@@ -28,9 +29,10 @@ export default function EditTripPage({ params }: PageProps<"/[locale]/t/[tripId]
 async function EditTrip({ params }: { params: Promise<{ tripId: string }> }) {
   const trip = await getTrip((await params).tripId);
   const supabase = await createClient();
-  const [items, expenses] = await Promise.all([
+  const [items, expenses, isCreator] = await Promise.all([
     supabase.from("itinerary_items").select("day").eq("trip_id", trip.id),
     supabase.from("expenses").select("id", { count: "exact", head: true }).eq("trip_id", trip.id),
+    isTripCreator(trip.id),
   ]);
   if (items.error) console.error("load itinerary days failed", { tripId: trip.id, error: items.error.message });
   if (expenses.error) console.error("count expenses failed", { tripId: trip.id, error: expenses.error.message });
@@ -59,6 +61,7 @@ async function EditTrip({ params }: { params: Promise<{ tripId: string }> }) {
         // On a failed count, lock anyway: the database refuses the change when there are expenses.
         homeCurrencyLocked={!!expenses.error || (expenses.count ?? 0) > 0}
       />
+      <TripDangerZone tripId={trip.id} tripName={trip.name} isCreator={isCreator} />
     </>
   );
 }

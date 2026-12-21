@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../widgets/account_button.dart';
 import '../widgets/async_view.dart';
 import '../widgets/onward_chevron.dart';
+import 'trip_removal.dart';
 
 /// The first screen after sign-in: the user's trips, coming ones first, or a welcome with a
 /// button to create the first one. Only members see a trip, so someone waiting for an invite
@@ -108,6 +109,8 @@ class _TripList extends StatelessWidget {
         ],
         const SizedBox(height: 4),
         const NewTripTile(height: 96),
+        const SizedBox(height: 8),
+        const RecentlyDeletedLink(),
       ],
     );
   }
@@ -313,7 +316,10 @@ class _NoTrips extends StatelessWidget {
           label: Text(AppLocalizations.of(context).newTrip),
         ),
       ),
-      const SizedBox(height: 18),
+      // With every trip deleted, restoring has to be reachable from here too.
+      const SizedBox(height: 8),
+      const RecentlyDeletedLink(),
+      const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
