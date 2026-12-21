@@ -152,4 +152,100 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSaveFailed =>
       'Not saved to your account yet. It will retry when you\'re online.';
+
+  @override
+  String get deleteTrip => 'Delete trip';
+
+  @override
+  String get deleteTripHint => 'You can restore it for 30 days';
+
+  @override
+  String deleteTripTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteTripBody =>
+      'It disappears for you and everyone invited to it. You can restore it from Recently deleted for 30 days. After that it\'s deleted for good, with its documents and videos.';
+
+  @override
+  String get leaveTrip => 'Leave trip';
+
+  @override
+  String get leaveTripHint => 'The trip stays for everyone else';
+
+  @override
+  String leaveTripTitle(String name) {
+    return 'Leave $name?';
+  }
+
+  @override
+  String get leaveTripBody =>
+      'The trip stays as it is for everyone else. To come back, someone in the trip will need to invite you again.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String tripDeleted(String name) {
+    return '\"$name\" was deleted';
+  }
+
+  @override
+  String tripLeft(String name) {
+    return 'You left \"$name\"';
+  }
+
+  @override
+  String get tripRemoveFailed =>
+      'That didn\'t work. Check your connection and try again.';
+
+  @override
+  String get recentlyDeleted => 'Recently deleted';
+
+  @override
+  String recentlyDeletedCount(int count) {
+    return 'Recently deleted ($count)';
+  }
+
+  @override
+  String get recentlyDeletedIntro =>
+      'Trips you delete stay here for 30 days. Restoring brings the trip back for everyone in it, with everything it had.';
+
+  @override
+  String get recentlyDeletedEmpty =>
+      'Nothing here. Deleted trips show up here for 30 days.';
+
+  @override
+  String get recentlyDeletedCreatorOnly =>
+      'Only the person who created a trip sees it here and can restore it.';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String deletedAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Deleted $days days ago',
+      one: 'Deleted yesterday',
+      zero: 'Deleted today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
 }

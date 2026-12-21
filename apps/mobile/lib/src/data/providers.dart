@@ -16,6 +16,9 @@ final authServiceProvider = Provider<AuthService>((ref) => AuthService(ref.watch
 /// The signed-in user's id; offline copies are kept per user.
 String? userIdOf(SupabaseClient db) => db.auth.currentUser?.id;
 
+/// The signed-in user's id, as a provider so screens can be tested without signing in.
+final currentUserIdProvider = Provider<String?>((ref) => userIdOf(ref.watch(supabaseProvider)));
+
 /// JSON rows from the cache back into a list of models.
 List<T> rowsOf<T>(Object? json, T Function(Map<String, dynamic>) parse) => [
   for (final row in json as List) parse(Map<String, dynamic>.from(row as Map)),
@@ -30,6 +33,13 @@ final tripsProvider = FutureProvider.autoDispose<List<Trip>>((ref) {
     fetch: () => db.from('trips').select(Trip.columns).order('start_date', ascending: false),
     parse: (json) => rowsOf(json, Trip.fromJson),
   );
+});
+
+/// The user's deleted trips that can still be restored, latest first (only a trip's creator
+/// deletes it, so only they see it here). Not cached for offline: restoring needs a connection.
+final deletedTripsProvider = FutureProvider.autoDispose<List<DeletedTrip>>((ref) async {
+  final rows = await ref.watch(supabaseProvider).rpc<List<dynamic>>('deleted_trips');
+  return rowsOf(rows, DeletedTrip.fromJson);
 });
 
 /// The trip, its pool and its schedule. Read through the offline cache, so it opens without signal.

@@ -151,4 +151,99 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settingsSaveFailed => 'לא נשמר בחשבון. ננסה שוב כשיהיה חיבור.';
+
+  @override
+  String get deleteTrip => 'מחיקת הטיול';
+
+  @override
+  String get deleteTripHint => 'אפשר לשחזר תוך 30 יום';
+
+  @override
+  String deleteTripTitle(String name) {
+    return 'למחוק את $name?';
+  }
+
+  @override
+  String get deleteTripBody =>
+      'הטיול ייעלם לך ולכל מי שמוזמן אליו. אפשר לשחזר אותו מ״נמחקו לאחרונה״ במשך 30 יום, ואחרי זה הוא נמחק לגמרי, כולל המסמכים והסרטונים.';
+
+  @override
+  String get leaveTrip => 'עזיבת הטיול';
+
+  @override
+  String get leaveTripHint => 'הטיול יישאר לשאר המשתתפים';
+
+  @override
+  String leaveTripTitle(String name) {
+    return 'לעזוב את $name?';
+  }
+
+  @override
+  String get leaveTripBody =>
+      'הטיול יישאר כמו שהוא לכל השאר. כדי לחזור אליו, מישהו מהטיול יצטרך להזמין אותך שוב.';
+
+  @override
+  String get cancel => 'ביטול';
+
+  @override
+  String get undo => 'ביטול';
+
+  @override
+  String tripDeleted(String name) {
+    return 'הטיול ״$name״ נמחק';
+  }
+
+  @override
+  String tripLeft(String name) {
+    return 'עזבת את ״$name״';
+  }
+
+  @override
+  String get tripRemoveFailed => 'זה לא הצליח. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get recentlyDeleted => 'נמחקו לאחרונה';
+
+  @override
+  String recentlyDeletedCount(int count) {
+    return 'נמחקו לאחרונה ($count)';
+  }
+
+  @override
+  String get recentlyDeletedIntro =>
+      'טיולים שמחקת נשמרים כאן 30 יום. שחזור מחזיר את הטיול לכל מי שהיה בו, עם כל מה שהיה בו.';
+
+  @override
+  String get recentlyDeletedEmpty =>
+      'אין כאן כלום. טיולים שנמחקו מופיעים כאן במשך 30 יום.';
+
+  @override
+  String get recentlyDeletedCreatorOnly =>
+      'רק מי שיצר את הטיול רואה אותו כאן ויכול לשחזר אותו.';
+
+  @override
+  String get restore => 'שחזור';
+
+  @override
+  String deletedAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'נמחק לפני $days ימים',
+      one: 'נמחק אתמול',
+      zero: 'נמחק היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysLeft(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'נשארו $days ימים',
+      one: 'נשאר יום אחד',
+    );
+    return '$_temp0';
+  }
 }
