@@ -6,12 +6,15 @@ plugins {
 
 android {
     namespace = "com.shahar061.trips"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 (and the androidx.core it pulls in) build against Android 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // flutter_local_notifications schedules with java.time, which older Androids get this way.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -63,4 +66,5 @@ flutter {
 dependencies {
     // FileProvider, to open documents in other apps.
     implementation("androidx.core:core:1.13.1")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
