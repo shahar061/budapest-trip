@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-256 -256 1536 1536">
+<defs><linearGradient id="skyH" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024"><stop offset="0" stop-color="#7B2FF7"/><stop offset=".62" stop-color="#FF4D6D"/><stop offset="1" stop-color="#FF8A5C"/></linearGradient>
+<clipPath id="shH"><path d="M430 880 C 425 790 450 720 520 705 L 640 705 C 710 720 735 790 730 880 Z"/></clipPath></defs>
+<rect x="-400" y="-400" width="1824" height="1824" fill="url(#skyH)"/>
+<circle cx="700" cy="610" r="140" fill="#FFC233"/>
+<rect x="-400" y="610" width="1824" height="200" fill="#7B2FF7"/>
+<path d="M840 660 h110 M870 700 h70" stroke="#FFC233" stroke-width="16" stroke-linecap="round" opacity=".7"/>
+<path d="M-400 830 C 0 760 700 750 1424 810 V1424 H-400 Z" fill="#FFC233"/>
+<path d="M-400 835 C 0 765 700 755 1424 815" stroke="#FFF6F1" stroke-width="18" fill="none"/>
+<ellipse cx="300" cy="905" rx="150" ry="22" fill="#E0A21E"/>
+<path d="M235 905 C 250 760 245 560 330 330" stroke="#8A4B2A" stroke-width="52" fill="none" stroke-linecap="round"/>
+<path d="M226 840 h40 M226 760 h40 M232 680 h40 M245 600 h40 M262 520 h40 M282 440 h40" stroke="#6B3820" stroke-width="10" stroke-linecap="round" transform="translate(-6 0)"/>
+<g transform="translate(330 330)"><path d="M0 0 C 75 -70 210 -3 300 120 C 195 62 90 24 0 0 Z" fill="#0A6B49" transform="translate(0 0) rotate(-160)"/><path d="M0 0 C 65 -60 182 -19 260 70 C 169 33 78 21 0 0 Z" fill="#0E8A5F" transform="translate(0 0) rotate(-120)"/><path d="M0 0 C 65 -60 182 -19 260 70 C 169 33 78 21 0 0 Z" fill="#0E8A5F" transform="translate(0 0) rotate(-60)"/><path d="M0 0 C 75 -70 210 -3 300 120 C 195 62 90 24 0 0 Z" fill="#0A6B49" transform="translate(0 0) rotate(-20)"/><path d="M0 0 C 62 -55 175 20 250 140 C 162 76 75 19 0 0 Z" fill="#0E8A5F" transform="translate(0 0) rotate(-195)"/><path d="M0 0 C 62 -55 175 20 250 140 C 162 76 75 19 0 0 Z" fill="#0E8A5F" transform="translate(0 0) rotate(15)"/><path d="M0 0 C 48 -50 133 -40 190 10 C 124 -2 57 18 0 0 Z" fill="#0A6B49" transform="translate(0 0) rotate(-90)"/><circle r="26" fill="#0A6B49"/></g>
+<circle cx="345" cy="360" r="26" fill="#8A4B2A"/><circle cx="305" cy="365" r="24" fill="#6B3820"/>
+</svg>
