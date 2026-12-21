@@ -167,6 +167,18 @@ abstract class AppLocalizations {
   /// **'התנתקות'**
   String get signOut;
 
+  /// No description provided for @photoCredit.
+  ///
+  /// In he, this message translates to:
+  /// **'צילום'**
+  String get photoCredit;
+
+  /// No description provided for @anotherPhoto.
+  ///
+  /// In he, this message translates to:
+  /// **'תמונה אחרת'**
+  String get anotherPhoto;
+
   /// No description provided for @countdownNow.
   ///
   /// In he, this message translates to:

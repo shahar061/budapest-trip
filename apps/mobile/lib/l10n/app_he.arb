@@ -14,6 +14,8 @@
   "newTrip": "טיול חדש",
   "myAccount": "החשבון שלי",
   "signOut": "התנתקות",
+  "photoCredit": "צילום",
+  "anotherPhoto": "תמונה אחרת",
   "countdownNow": "עכשיו בטיול",
   "countdownDays": "{days, plural, =1{מחר יוצאים} other{עוד {days} ימים}}",
   "@countdownDays": { "placeholders": { "days": { "type": "int" } } },

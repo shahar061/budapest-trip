@@ -12,6 +12,8 @@
   "newTrip": "New trip",
   "myAccount": "My account",
   "signOut": "Sign out",
+  "photoCredit": "Photo",
+  "anotherPhoto": "Another photo",
   "countdownNow": "On the trip now",
   "countdownDays": "{days, plural, =1{Leaving tomorrow} other{{days} days to go}}",
   "noTripsTitle": "No trips here yet",

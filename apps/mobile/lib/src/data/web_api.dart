@@ -58,6 +58,13 @@ class WebApi {
     return body;
   }
 
+  /// The trip's header photo: picks one if the trip has none yet, or, with [another], a different
+  /// one. Null when the server found none.
+  Future<Map<String, dynamic>?> pickCover(String tripId, {bool another = false}) async {
+    final body = await _send((h) => _http.post(_url(tripId, 'cover'), headers: h, body: jsonEncode({'another': another})));
+    return body['cover'] as Map<String, dynamic>?;
+  }
+
   /// Places matching a name near the trip's cities.
   Future<List<PlaceMatch>> searchPlaces(String tripId, String query) async {
     final body = await _send((h) => _http.get(_url(tripId, 'places/search', {'q': query, 'by': 'name'}), headers: h));

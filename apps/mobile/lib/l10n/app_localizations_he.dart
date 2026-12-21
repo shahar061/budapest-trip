@@ -51,6 +51,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signOut => 'התנתקות';
 
   @override
+  String get photoCredit => 'צילום';
+
+  @override
+  String get anotherPhoto => 'תמונה אחרת';
+
+  @override
   String get countdownNow => 'עכשיו בטיול';
 
   @override

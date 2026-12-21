@@ -6,10 +6,9 @@ import '../checklist/before_trip_card.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
-import '../trips/trip_switcher.dart';
-import '../widgets/account_button.dart';
 import '../trips/trips_screen.dart';
 import '../widgets/async_view.dart';
+import 'trip_hero.dart';
 
 const _weekdays = ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳']; // DateTime.weekday 1 = Monday
 
@@ -48,54 +47,52 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           final items = data.itemsOn(day);
           final isToday = sameDay(day, _now);
           final next = isToday ? _nextUp(items) : null;
-          final text = Theme.of(context).textTheme;
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(tripDataProvider(widget.tripId).future),
             child: ListView(
-              padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 130),
+              padding: const EdgeInsets.only(bottom: 130),
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TripNameButton(trip: data.trip, onTap: () => showTripSwitcher(context, current: widget.tripId)),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const AccountButton(),
-                  ],
+                TripHero(
+                  trip: data.trip,
+                  title: 'יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}',
+                  subtitle: 'יום ${_weekdays[day.weekday - 1]} · ${DateFormat('d.M').format(day)}',
+                  now: _now,
+                  strip: _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d)),
                 ),
-                const SizedBox(height: 8),
-                Text('יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}', style: text.headlineLarge),
                 const SizedBox(height: 16),
-                BeforeTripCard(trip: data.trip, now: _now),
-                _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d)),
-                const SizedBox(height: 16),
-                if (next != null) ...[
-                  _NextUpCard(title: data.itemTitle(next), item: next, now: _now),
-                  const SizedBox(height: 16),
-                ],
-                if (items.isEmpty)
-                  const _EmptyDay()
-                else
-                  for (final (i, item) in items.indexed) ...[
-                    if (i > 0 && item.travelMode != null) _Leg(mode: item.travelMode!),
-                    if (i > 0 && item.travelMode == null) const SizedBox(height: 10),
-                    _StopTile(
-                      number: i + 1,
-                      title: data.itemTitle(item),
-                      subtitle: _subtitle(data, item),
-                      state: !isToday
-                          ? _StopState.upcoming
-                          : item == next
-                              ? _StopState.next
-                              : _isPast(item)
-                                  ? _StopState.done
-                                  : _StopState.upcoming,
-                    ),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BeforeTripCard(trip: data.trip, now: _now),
+                      if (next != null) ...[
+                        _NextUpCard(title: data.itemTitle(next), item: next, now: _now),
+                        const SizedBox(height: 16),
+                      ],
+                      if (items.isEmpty)
+                        const _EmptyDay()
+                      else
+                        for (final (i, item) in items.indexed) ...[
+                          if (i > 0 && item.travelMode != null) _Leg(mode: item.travelMode!),
+                          if (i > 0 && item.travelMode == null) const SizedBox(height: 10),
+                          _StopTile(
+                            number: i + 1,
+                            title: data.itemTitle(item),
+                            subtitle: _subtitle(data, item),
+                            state: !isToday
+                                ? _StopState.upcoming
+                                : item == next
+                                    ? _StopState.next
+                                    : _isPast(item)
+                                        ? _StopState.done
+                                        : _StopState.upcoming,
+                          ),
+                        ],
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -328,10 +325,13 @@ class _EmptyDay extends StatelessWidget {
 
 /// The trip's name as a pill at the top of לו״ז. Tapping it brings up the trip switcher.
 class TripNameButton extends StatelessWidget {
-  const TripNameButton({super.key, required this.trip, required this.onTap});
+  const TripNameButton({super.key, required this.trip, required this.onTap, this.onPhoto = false});
 
   final Trip trip;
   final VoidCallback onTap;
+
+  /// Frosted white on the header photo instead of a white pill.
+  final bool onPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -340,10 +340,10 @@ class TripNameButton extends StatelessWidget {
       button: true,
       hint: 'החלפת טיול',
       child: Material(
-        color: Colors.white,
-        elevation: 2,
+        color: onPhoto ? const Color(0x38FFFFFF) : Colors.white,
+        elevation: onPhoto ? 0 : 2,
         shadowColor: const Color(0x331B1036),
-        shape: const StadiumBorder(),
+        shape: onPhoto ? const StadiumBorder(side: BorderSide(color: Color(0x73FFFFFF))) : const StadiumBorder(),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
@@ -356,10 +356,14 @@ class TripNameButton extends StatelessWidget {
                 children: [
                   if (flag.isNotEmpty) ...[Text(flag, style: const TextStyle(fontSize: 16)), const SizedBox(width: 8)],
                   Flexible(
-                    child: Text(trip.name, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      trip.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: onPhoto ? Colors.white : null),
+                    ),
                   ),
                   const SizedBox(width: 4),
-                  const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                  Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: onPhoto ? Colors.white : null),
                 ],
               ),
             ),
