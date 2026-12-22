@@ -16,6 +16,8 @@ const _textMax = 30000;
 Future<void> showImportSheet(BuildContext context, String tripId) async {
   final id = await showModalBottomSheet<String>(
     context: context,
+    // Over the bottom bar, not under it.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,

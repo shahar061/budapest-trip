@@ -97,22 +97,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tabMore => 'עוד';
 
   @override
-  String get addButton => 'הוספה';
-
-  @override
-  String get addSheetTitle => 'מה מוסיפים?';
+  String get addToPool => 'הוספה למאגר';
 
   @override
   String get addLink => 'לינק מטיקטוק, אינסטגרם או כתבה';
 
   @override
-  String get addPlace => 'מקום למאגר';
-
-  @override
-  String get addExpense => 'הוצאה';
-
-  @override
-  String get addDocument => 'מסמך';
+  String get addPlace => 'מקום חדש';
 
   @override
   String get offlineBanner =>
@@ -252,6 +243,9 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get noteFree => 'הערה חופשית';
 
   @override
   String get noteNew => 'הערה חדשה';

@@ -14,6 +14,8 @@ import 'mini_map.dart';
 Future<bool> locatePlace(BuildContext context, {required String tripId, required Place place}) async =>
     await showModalBottomSheet<bool>(
       context: context,
+      // Over the bottom bar, not under it.
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
@@ -229,6 +231,8 @@ class _LocateSheetState extends ConsumerState<_LocateSheet> {
 Future<void> locateMissing(BuildContext context, {required String tripId, required List<Place> places}) =>
     showModalBottomSheet<void>(
       context: context,
+      // Over the bottom bar, not under it.
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,

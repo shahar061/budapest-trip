@@ -68,6 +68,7 @@ class TripActions {
     String? url,
     DateTime? day,
     double? sortOrder,
+    String? startTime,
   }) async {
     final row = await _db
         .from('places')
@@ -85,7 +86,7 @@ class TripActions {
         .select(Place.columns)
         .single();
     final place = Place.fromJson(row);
-    if (day != null) await addToDay(tripId: tripId, placeId: place.id, day: day, sortOrder: sortOrder ?? 1000);
+    if (day != null) await addToDay(tripId: tripId, placeId: place.id, day: day, sortOrder: sortOrder ?? 1000, startTime: startTime);
     return place;
   }
 
@@ -94,12 +95,14 @@ class TripActions {
     required String placeId,
     required DateTime day,
     required double sortOrder,
+    String? startTime,
   }) => _db.from('itinerary_items').insert({
     'trip_id': tripId,
     'day': isoDay(day),
     'sort_order': sortOrder,
     'kind': 'place',
     'place_id': placeId,
+    'start_time': startTime,
   });
 
   /// Adds a free-text note to a day, or changes the note with [id].
@@ -130,6 +133,31 @@ class TripActions {
   }
 
   Future<void> deleteNote(String id) => _db.from('itinerary_items').delete().eq('id', id);
+
+  /// Adds several places to a day in one go, each at its sort order. Returns the new stops' ids.
+  Future<List<String>> addPlacesToDay({
+    required String tripId,
+    required List<String> placeIds,
+    required DateTime day,
+    required List<double> sortOrders,
+    String? startTime,
+  }) async {
+    final rows = await _db.from('itinerary_items').insert([
+      for (final (i, id) in placeIds.indexed)
+        {
+          'trip_id': tripId,
+          'day': isoDay(day),
+          'sort_order': sortOrders[i],
+          'kind': 'place',
+          'place_id': id,
+          'start_time': startTime,
+        },
+    ]).select('id');
+    return [for (final r in rows) r['id'] as String];
+  }
+
+  /// Takes stops off the schedule. Their places stay in the pool.
+  Future<void> removeStops(List<String> ids) => _db.from('itinerary_items').delete().inFilter('id', ids);
 
   /// Removes a place from the pool. Its stops on the schedule go too: a stop with no title of its
   /// own would be left pointing at nothing (and the database refuses that), while a stop with its
