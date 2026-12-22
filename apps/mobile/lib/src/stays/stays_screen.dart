@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/documents.dart';
 import '../data/expenses.dart';
+import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
@@ -26,11 +27,9 @@ String? cityName(Trip trip, int? stopIndex) =>
 /// "ש׳ 13.3"
 String shortDay(DateTime d) => '${const ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳'][d.weekday - 1]} ${DateFormat('d.M').format(d)}';
 
-/// Google Maps for a hotel: its point when known, else its name and address.
-Uri stayMapsUri(Stay s) => Uri.https('www.google.com', '/maps/search/', {
-  'api': '1',
-  'query': s.hasLocation ? '${s.lat},${s.lng}' : [s.name, s.address].nonNulls.join(', '),
-});
+/// A hotel's page in Google Maps.
+Uri stayMapsUri(Stay s, Trip trip) =>
+    mapsPlaceUri(name: s.name, address: s.address, city: cityName(trip, s.stopIndex) ?? tripCityAt(trip, s.lat, s.lng));
 
 /// Everything the stays screen reads, loaded together.
 class StaysView {
@@ -522,7 +521,7 @@ class _StayCardState extends State<StayCard> {
                 if (s.address != null || s.hasLocation) ...[
                   const SizedBox(height: 10),
                   InkWell(
-                    onTap: () => launchUrl(stayMapsUri(s), mode: LaunchMode.externalApplication),
+                    onTap: () => launchUrl(stayMapsUri(s, widget.trip), mode: LaunchMode.externalApplication),
                     borderRadius: BorderRadius.circular(10),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),

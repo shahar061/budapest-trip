@@ -32,26 +32,16 @@ Future<void> showPlaceSheet(BuildContext context, {required String tripId, requi
     );
 
 /// Opens directions in Google Maps (the app when installed), or a search by name and address.
-Future<void> openDirections(Place p) => launchUrl(
-  p.hasLocation
-      ? directionsUri(p.lat!, p.lng!)
-      : Uri.https('www.google.com', '/maps/search/', {
-          'api': '1',
-          'query': [p.name, p.address].nonNulls.join(', '),
-        }),
+Future<void> openDirections(Place p, Trip? trip) => launchUrl(
+  p.hasLocation ? directionsUri(p.lat!, p.lng!) : placeMapsUri(p, trip),
   mode: LaunchMode.externalApplication,
 );
 
-/// The place in Google Maps (the app when installed): a pin on its point when known, else a search
-/// by name and address.
-Uri placeMapsUri(Place p) => p.hasLocation
-    ? mapsPinUri(p.lat!, p.lng!)
-    : Uri.https('www.google.com', '/maps/search/', {
-        'api': '1',
-        'query': [p.name, p.address].nonNulls.join(', '),
-      });
+/// The place's page in Google Maps (the app when installed).
+Uri placeMapsUri(Place p, Trip? trip) =>
+    mapsPlaceUri(name: p.name, address: p.address, city: trip == null ? null : tripCityAt(trip, p.lat, p.lng));
 
-Future<void> openInGoogleMaps(Place p) => launchUrl(placeMapsUri(p), mode: LaunchMode.externalApplication);
+Future<void> openInGoogleMaps(Place p, Trip? trip) => launchUrl(placeMapsUri(p, trip), mode: LaunchMode.externalApplication);
 
 class PlaceSheet extends ConsumerWidget {
   const PlaceSheet({super.key, required this.tripId, required this.placeId, this.scroll});
@@ -114,7 +104,7 @@ class PlaceSheet extends ConsumerWidget {
         if (p.address case final address?) ...[const SizedBox(height: 14), _AddressRow(address: address)],
         const SizedBox(height: 14),
         if (p.hasLocation)
-          _MapPreview(place: p)
+          _MapPreview(place: p, trip: data.trip)
         else
           _NoLocation(
             onFind: () => locatePlace(context, tripId: tripId, place: p),
@@ -123,7 +113,7 @@ class PlaceSheet extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: () => openInGoogleMaps(p),
+              onPressed: () => openInGoogleMaps(p, data.trip),
               icon: const Icon(Icons.map_rounded, size: 20),
               label: const Text('חיפוש בגוגל מפות'),
             ),
@@ -133,7 +123,7 @@ class PlaceSheet extends ConsumerWidget {
           children: [
             Expanded(
               child: FilledButton.icon(
-                onPressed: () => openDirections(p),
+                onPressed: () => openDirections(p, data.trip),
                 style: FilledButton.styleFrom(backgroundColor: Sunset.ink, minimumSize: const Size.fromHeight(48)),
                 icon: const Icon(Icons.near_me_rounded, color: Sunset.sun, size: 20),
                 label: const Text('ניווט'),
@@ -245,16 +235,17 @@ class _AddressRow extends StatelessWidget {
 }
 
 class _MapPreview extends ConsumerWidget {
-  const _MapPreview({required this.place});
+  const _MapPreview({required this.place, required this.trip});
 
   final Place place;
+  final Trip trip;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
     button: true,
     label: 'פתיחה בגוגל מפות',
     child: GestureDetector(
-      onTap: () => openInGoogleMaps(place),
+      onTap: () => openInGoogleMaps(place, trip),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
@@ -267,7 +258,7 @@ class _MapPreview extends ConsumerWidget {
                 start: 10,
                 bottom: 10,
                 child: FilledButton.icon(
-                  onPressed: () => openInGoogleMaps(place),
+                  onPressed: () => openInGoogleMaps(place, trip),
                   style: FilledButton.styleFrom(
                     backgroundColor: Colors.white,
                     foregroundColor: Sunset.ink,

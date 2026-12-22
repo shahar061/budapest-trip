@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/l10n/app_localizations.dart';
+import 'package:trips/src/data/maps_link.dart';
 import 'package:trips/src/data/models.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/trip_actions.dart';
@@ -179,9 +180,32 @@ void main() {
     expect(find.text('חיפוש בגוגל מפות'), findsOneWidget);
   });
 
-  test('Google Maps opens on the point, or searches by name without one', () {
-    expect(placeMapsUri(_fromVideo).toString(), 'https://www.google.com/maps/search/?api=1&query=47.5186%2C19.0823');
-    expect(placeMapsUri(places[3]).queryParameters['query'], 'השוק הגדול');
+  test('Google Maps opens the place itself, by name, address and city, not a bare point', () {
+    final uri = placeMapsUri(_fromVideo, trip);
+    expect('${uri.origin}${uri.path}', 'https://www.google.com/maps/search/');
+    expect(uri.queryParameters, {'api': '1', 'query': 'מרחצאות סצ׳ני, Állatkerti krt. 9-11, בודפשט'});
+    expect(placeMapsUri(places[3], trip).queryParameters['query'], 'השוק הגדול, בודפשט');
+    expect(placeMapsUri(places[3], null).queryParameters['query'], 'השוק הגדול');
+  });
+
+  test('the city in the search is the one the place is in', () {
+    final two = Trip(
+      id: 't2',
+      name: 'x',
+      startDate: DateTime(2027, 3, 13),
+      endDate: DateTime(2027, 3, 17),
+      stops: const ['Budapest', 'Wien'],
+      stopSpots: const [(lat: 47.498, lng: 19.040), (lat: 48.208, lng: 16.373)],
+    );
+    expect(tripCityAt(two, 48.2, 16.4), 'Wien');
+    expect(tripCityAt(two, 47.5186, 19.0823), 'Budapest');
+    expect(tripCityAt(two, 47.0, 17.9), isNull); // Balaton, far from both
+    expect(tripCityAt(two, null, null), isNull); // could be either
+    // Not said twice.
+    expect(
+      mapsPlaceUri(name: 'Four Seasons Budapest', city: 'Budapest').queryParameters['query'],
+      'Four Seasons Budapest',
+    );
   });
 
   testWidgets('deleting a scheduled place asks first and can be undone', (tester) async {

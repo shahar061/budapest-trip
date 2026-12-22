@@ -228,7 +228,7 @@ void main() {
 
     await tester.tap(find.byTooltip('פתיחה בגוגל מפות').last);
     await tester.pumpAndSettle();
-    expect(opened, ['https://www.google.com/maps/search/?api=1&query=47.4971%2C19.0634']);
+    expect(Uri.parse(opened.single).queryParameters['query'], 'Szimpla Farmers Market, בודפשט');
     expect(find.text('Szimpla Kert'), findsOneWidget); // still choosing
     expect(find.text('Szimpla Farmers Market'), findsOneWidget);
     await expectLater(find.byType(AddPlaceSheet), matchesGoldenFile('goldens/add_place_results.png'));

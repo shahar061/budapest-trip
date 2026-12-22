@@ -620,7 +620,7 @@ class _During extends ConsumerWidget {
       title: hotel.name,
       subtitle: hotel.address,
       actions: [
-        CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(hotel.hasLocation ? directionsUri(hotel.lat!, hotel.lng!) : stayMapsUri(hotel))),
+        CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(hotel.hasLocation ? directionsUri(hotel.lat!, hotel.lng!) : stayMapsUri(hotel, data.trip))),
         if (hotel.phone case final phone? when phone.isNotEmpty) CardAction(l10n.homeCall, Icons.call_rounded, () => launchUrl(Uri(scheme: 'tel', path: phone))),
       ],
     );

@@ -208,15 +208,16 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
       ],
     );
     if (!context.mounted) return;
+    final trip = ref.read(tripDataProvider(widget.tripId)).value?.trip;
     switch (choice) {
       case 'details':
         await showPlaceSheet(context, tripId: widget.tripId, placeId: place.id);
       case 'day':
         await addPlaceToDay(context, ref, tripId: widget.tripId, place: place);
       case 'go':
-        await openDirections(place);
+        await openDirections(place, trip);
       case 'maps':
-        await openInGoogleMaps(place);
+        await openInGoogleMaps(place, trip);
       case 'locate':
         await locatePlace(context, tripId: widget.tripId, place: place);
       case 'delete':

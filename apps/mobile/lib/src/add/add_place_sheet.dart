@@ -181,7 +181,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
               _SpotBadge(address: spot.address, onClear: () => setState(() => _spot = null)),
             ] else if (_results != null) ...[
               const SizedBox(height: 10),
-              _Results(results: _results!, onPick: _pick),
+              _Results(results: _results!, trip: data?.trip, onPick: _pick),
             ],
             const SizedBox(height: 18),
             Text('קטגוריה', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
@@ -290,9 +290,10 @@ class _SpotBadge extends StatelessWidget {
 }
 
 class _Results extends StatelessWidget {
-  const _Results({required this.results, required this.onPick});
+  const _Results({required this.results, required this.trip, required this.onPick});
 
   final List<PlaceMatch> results;
+  final Trip? trip;
   final ValueChanged<PlaceMatch> onPick;
 
   @override
@@ -324,7 +325,10 @@ class _Results extends StatelessWidget {
               trailing: IconButton(
                 tooltip: 'פתיחה בגוגל מפות',
                 icon: const Icon(Icons.map_rounded, color: Sunset.violet),
-                onPressed: () => launchUrl(mapsPinUri(m.lat, m.lng), mode: LaunchMode.externalApplication),
+                onPressed: () => launchUrl(
+                  mapsPlaceUri(name: m.name, address: m.address, city: trip == null ? null : tripCityAt(trip!, m.lat, m.lng)),
+                  mode: LaunchMode.externalApplication,
+                ),
               ),
               onTap: () => onPick(m),
             ),

@@ -1,6 +1,10 @@
 /// Google Maps links, read the same way as `parseMapsLink` in packages/core (stays.ts).
 library;
 
+import 'dart:math';
+
+import 'models.dart';
+
 class MapsPoint {
   const MapsPoint(this.lat, this.lng, [this.name]);
   final double lat;
@@ -62,8 +66,34 @@ bool isWebLink(String raw) {
   return u != null && (u.scheme == 'http' || u.scheme == 'https') && u.host.contains('.');
 }
 
-/// A pin on a point in Google Maps (the app if installed, else the browser).
-Uri mapsPinUri(double lat, double lng) => Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '$lat,$lng'});
+/// A place's own page in Google Maps, with its photos and ratings (the app if installed, else the
+/// browser). Google finds the page by name, address and city; coordinates would only drop a bare pin.
+Uri mapsPlaceUri({required String name, String? address, String? city}) {
+  final known = [name, ?address].join(', ');
+  return Uri.https('www.google.com', '/maps/search/', {
+    'api': '1',
+    'query': [known, if (city != null && !known.toLowerCase().contains(city.toLowerCase())) city].join(', '),
+  });
+}
+
+/// How far from a trip city's center a place still counts as in it.
+const _cityKm = 40;
+
+/// The trip city a point is in, for searching by name. Null when it is far from all of them, or when
+/// there is no telling which city it is.
+String? tripCityAt(Trip trip, double? lat, double? lng) {
+  final cities = trip.cities;
+  if (lat == null || lng == null || cities.isEmpty) {
+    return trip.stops.length > 1 ? null : trip.stops.firstOrNull ?? trip.destination;
+  }
+  double km(TripCity c) {
+    final dLat = (c.lat - lat) * 111, dLng = (c.lng - lng) * 111 * cos(lat * pi / 180);
+    return sqrt(dLat * dLat + dLng * dLng);
+  }
+
+  final nearest = cities.reduce((a, b) => km(b) < km(a) ? b : a);
+  return km(nearest) <= _cityKm ? nearest.name : null;
+}
 
 /// Turn-by-turn directions to a point in Google Maps (the app if installed, else the browser).
 /// [travelMode] is Google's own word: walking, transit or driving; it picks when null.
