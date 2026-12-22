@@ -105,7 +105,7 @@ void main() {
     await tester.tap(find.widgetWithText(SnackBarAction, 'ביטול'));
     await tester.pumpAndSettle();
     expect(actions.calls, ['delete t1', 'restore t1']);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/today');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/home');
   });
 
   testWidgets('a companion leaves the trip instead of deleting it', (tester) async {
@@ -153,6 +153,6 @@ void main() {
     await tester.tap(find.text('שחזור').first);
     await tester.pumpAndSettle();
     expect(actions.calls, ['restore t1']);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/today');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/home');
   });
 }

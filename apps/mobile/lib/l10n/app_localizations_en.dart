@@ -254,4 +254,334 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tabHome => 'Trip';
+
+  @override
+  String get homeMorning => 'Good morning!';
+
+  @override
+  String get homeEvening => 'Good evening';
+
+  @override
+  String get homeSetOff => 'Off we go!';
+
+  @override
+  String homeDayIn(String day, String city) {
+    return '$day in $city';
+  }
+
+  @override
+  String homeDayOf(int n, int total) {
+    return 'Day $n of $total';
+  }
+
+  @override
+  String homeNowUntil(String time) {
+    return 'Now · until $time';
+  }
+
+  @override
+  String get homeNow => 'Now';
+
+  @override
+  String homeNextAt(String time) {
+    return 'Up next · $time';
+  }
+
+  @override
+  String homeFirstAt(String time) {
+    return 'First stop · $time';
+  }
+
+  @override
+  String get homeNextAnytime => 'Next on the list';
+
+  @override
+  String get homeAnytime => 'Any time';
+
+  @override
+  String homeMinutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String homeHours(String time) {
+    return '$time h';
+  }
+
+  @override
+  String homeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String homeIn(String time) {
+    return 'In $time';
+  }
+
+  @override
+  String homeWalk(int n) {
+    return 'About $n min on foot';
+  }
+
+  @override
+  String homeRide(int n) {
+    return 'About $n min by transit';
+  }
+
+  @override
+  String get homeNavigate => 'Directions';
+
+  @override
+  String homeNavigateTo(String place) {
+    return 'Directions to $place';
+  }
+
+  @override
+  String get homeDone => 'Done here';
+
+  @override
+  String homeMarkedDone(String stop) {
+    return '\"$stop\" marked as done';
+  }
+
+  @override
+  String get homeDetails => 'Details';
+
+  @override
+  String get homeLater => 'Later today';
+
+  @override
+  String get homeFullPlan => 'Full plan';
+
+  @override
+  String homeMoreStops(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'and $n more stops',
+      one: 'and 1 more stop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDocsToday => 'Documents for today';
+
+  @override
+  String get homeAllDocs => 'All documents';
+
+  @override
+  String get homeSpentToday => 'Spent today';
+
+  @override
+  String get homeAddExpense => 'Add expense';
+
+  @override
+  String homeAbout(String amount) {
+    return 'About $amount';
+  }
+
+  @override
+  String get homeTonight => 'Tonight';
+
+  @override
+  String get homeNoHotel => 'No place to stay';
+
+  @override
+  String get homeAddHotel => 'Add a hotel';
+
+  @override
+  String get homeBackToHotel => 'Back to the hotel';
+
+  @override
+  String get homeCall => 'Call';
+
+  @override
+  String get homeDayDone => 'That\'s it for today';
+
+  @override
+  String get homeDayDoneHint => 'All of today\'s stops are behind you';
+
+  @override
+  String get homeFreeDay => 'A free day';
+
+  @override
+  String homeFreeDayHint(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places are waiting in the pool',
+      one: '1 place is waiting in the pool',
+      zero: 'Add some places to the plan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeOpenPool => 'Open the pool';
+
+  @override
+  String homeTomorrow(String day) {
+    return 'Tomorrow, $day';
+  }
+
+  @override
+  String get homeTomorrowFree => 'Tomorrow is still free';
+
+  @override
+  String get homeBefore => 'Before the trip';
+
+  @override
+  String get homeMissing => 'Still missing';
+
+  @override
+  String homeNoBed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n nights without a place to stay',
+      one: '1 night without a place to stay',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeEmptyDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days are still empty',
+      one: '1 day is still empty',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAdd => 'Add';
+
+  @override
+  String get homePlan => 'Plan';
+
+  @override
+  String get homePlannedDays => 'Days planned';
+
+  @override
+  String homeOf(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get homeToPlan => 'Open the plan';
+
+  @override
+  String get homeDocs => 'Documents';
+
+  @override
+  String homeDocsSaved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n saved',
+      zero: 'None yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeOffline(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n kept offline',
+      zero: 'None kept offline',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAfterTitle => 'What a trip!';
+
+  @override
+  String homeDaysCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStops => 'stops';
+
+  @override
+  String get homeDays => 'days';
+
+  @override
+  String get homeExpenses => 'expenses';
+
+  @override
+  String get homeSettle => 'Settle up';
+
+  @override
+  String homeOwes(String from, String to) {
+    return '$from pays $to';
+  }
+
+  @override
+  String get homeEven => 'You\'re even, nobody owes anything';
+
+  @override
+  String get homeSpentTotal => 'Spent in all';
+
+  @override
+  String get homeAllExpenses => 'All expenses';
+
+  @override
+  String get homeMissed => 'Didn\'t get to';
+
+  @override
+  String homeMissedHint(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places stayed in the pool for next time',
+      one: '1 place stayed in the pool for next time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeWhereNext => 'Where to next?';
+
+  @override
+  String get homeStartList => 'Make a list for before the trip';
+
+  @override
+  String get homeAllTasksDone => 'All tasks are done';
+
+  @override
+  String get homeNextTask => 'Next task';
+
+  @override
+  String homeDue(String date) {
+    return 'By $date';
+  }
+
+  @override
+  String get homeTaskDone => 'Done';
+
+  @override
+  String get homeStart => 'Start';
+
+  @override
+  String get homeWholeList => 'Whole list';
+
+  @override
+  String get homeSaveFailed =>
+      'That wasn\'t saved. Check your connection and try again.';
 }

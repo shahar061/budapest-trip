@@ -196,12 +196,12 @@ void main() {
       'local': 'HUF',
       'invite': ['michal@example.com'],
     });
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/new1/today');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/new1/home');
   });
 
   testWidgets("the trip's name on לו״ז opens the trip switcher", (tester) async {
     await phone(tester);
-    final router = buildRouter(signedIn: () => true, initialLocation: '/t/t1');
+    final router = buildRouter(signedIn: () => true, initialLocation: '/t/t1/today');
     await tester.pumpWidget(_app(router, trips: [_rome, trip, _bv]));
     await tester.pumpAndSettle();
 
@@ -213,6 +213,6 @@ void main() {
 
     await tester.tap(find.text('רומא'));
     await tester.pumpAndSettle();
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t0/today');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t0/home');
   });
 }

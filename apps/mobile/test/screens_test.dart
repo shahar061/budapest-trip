@@ -10,6 +10,7 @@ import 'package:trips/src/auth/sign_in_screen.dart';
 import 'package:trips/src/data/cover.dart';
 import 'package:trips/src/data/live_sync.dart';
 import 'package:trips/src/data/providers.dart';
+import 'package:trips/src/home/home_screen.dart';
 import 'package:trips/src/pool/pool_screen.dart';
 import 'package:trips/src/router.dart';
 import 'package:trips/src/theme.dart';
@@ -133,7 +134,7 @@ void main() {
     expect(find.text('המשך עם Google'), findsNothing);
   });
 
-  testWidgets('a trip opens on לו״ז and its tabs switch screens', (tester) async {
+  testWidgets('a trip opens on הטיול and its tabs switch screens', (tester) async {
     await phone(tester);
     final router = buildRouter(signedIn: () => true, initialLocation: '/t/t1');
     await tester.pumpWidget(ProviderScope(
@@ -152,7 +153,11 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/today');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/t/t1/home');
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.tap(find.text('לו״ז'));
+    await tester.pumpAndSettle();
     expect(find.byType(TodayScreen), findsOneWidget);
 
     await tester.tap(find.text('מאגר'));

@@ -484,6 +484,462 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{days, plural, =1{נשאר יום אחד} other{נשארו {days} ימים}}'**
   String daysLeft(int days);
+
+  /// No description provided for @tabHome.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול'**
+  String get tabHome;
+
+  /// No description provided for @homeMorning.
+  ///
+  /// In he, this message translates to:
+  /// **'בוקר טוב!'**
+  String get homeMorning;
+
+  /// No description provided for @homeEvening.
+  ///
+  /// In he, this message translates to:
+  /// **'ערב טוב'**
+  String get homeEvening;
+
+  /// No description provided for @homeSetOff.
+  ///
+  /// In he, this message translates to:
+  /// **'יוצאים לדרך!'**
+  String get homeSetOff;
+
+  /// No description provided for @homeDayIn.
+  ///
+  /// In he, this message translates to:
+  /// **'{day} ב{city}'**
+  String homeDayIn(String day, String city);
+
+  /// No description provided for @homeDayOf.
+  ///
+  /// In he, this message translates to:
+  /// **'יום {n} מתוך {total}'**
+  String homeDayOf(int n, int total);
+
+  /// No description provided for @homeNowUntil.
+  ///
+  /// In he, this message translates to:
+  /// **'עכשיו · עד {time}'**
+  String homeNowUntil(String time);
+
+  /// No description provided for @homeNow.
+  ///
+  /// In he, this message translates to:
+  /// **'עכשיו'**
+  String get homeNow;
+
+  /// No description provided for @homeNextAt.
+  ///
+  /// In he, this message translates to:
+  /// **'הבא בתור · {time}'**
+  String homeNextAt(String time);
+
+  /// No description provided for @homeFirstAt.
+  ///
+  /// In he, this message translates to:
+  /// **'התחנה הראשונה · {time}'**
+  String homeFirstAt(String time);
+
+  /// No description provided for @homeNextAnytime.
+  ///
+  /// In he, this message translates to:
+  /// **'הבא ברשימה'**
+  String get homeNextAnytime;
+
+  /// No description provided for @homeAnytime.
+  ///
+  /// In he, this message translates to:
+  /// **'מתי שנוח'**
+  String get homeAnytime;
+
+  /// No description provided for @homeMinutes.
+  ///
+  /// In he, this message translates to:
+  /// **'{n} דק׳'**
+  String homeMinutes(int n);
+
+  /// No description provided for @homeHours.
+  ///
+  /// In he, this message translates to:
+  /// **'{time} שע׳'**
+  String homeHours(String time);
+
+  /// No description provided for @homeLeft.
+  ///
+  /// In he, this message translates to:
+  /// **'עוד {time}'**
+  String homeLeft(String time);
+
+  /// No description provided for @homeIn.
+  ///
+  /// In he, this message translates to:
+  /// **'בעוד {time}'**
+  String homeIn(String time);
+
+  /// No description provided for @homeWalk.
+  ///
+  /// In he, this message translates to:
+  /// **'כ־{n} דק׳ הליכה'**
+  String homeWalk(int n);
+
+  /// No description provided for @homeRide.
+  ///
+  /// In he, this message translates to:
+  /// **'כ־{n} דק׳ בתחב״צ'**
+  String homeRide(int n);
+
+  /// No description provided for @homeNavigate.
+  ///
+  /// In he, this message translates to:
+  /// **'ניווט'**
+  String get homeNavigate;
+
+  /// No description provided for @homeNavigateTo.
+  ///
+  /// In he, this message translates to:
+  /// **'ניווט אל {place}'**
+  String homeNavigateTo(String place);
+
+  /// No description provided for @homeDone.
+  ///
+  /// In he, this message translates to:
+  /// **'סיימנו'**
+  String get homeDone;
+
+  /// No description provided for @homeMarkedDone.
+  ///
+  /// In he, this message translates to:
+  /// **'״{stop}״ סומן כהושלם'**
+  String homeMarkedDone(String stop);
+
+  /// No description provided for @homeDetails.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטים'**
+  String get homeDetails;
+
+  /// No description provided for @homeLater.
+  ///
+  /// In he, this message translates to:
+  /// **'אחר כך היום'**
+  String get homeLater;
+
+  /// No description provided for @homeFullPlan.
+  ///
+  /// In he, this message translates to:
+  /// **'כל הלו״ז'**
+  String get homeFullPlan;
+
+  /// No description provided for @homeMoreStops.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{ועוד תחנה אחת} other{ועוד {n} תחנות}}'**
+  String homeMoreStops(int n);
+
+  /// No description provided for @homeDocsToday.
+  ///
+  /// In he, this message translates to:
+  /// **'מסמכים להיום'**
+  String get homeDocsToday;
+
+  /// No description provided for @homeAllDocs.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המסמכים'**
+  String get homeAllDocs;
+
+  /// No description provided for @homeSpentToday.
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות היום'**
+  String get homeSpentToday;
+
+  /// No description provided for @homeAddExpense.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת הוצאה'**
+  String get homeAddExpense;
+
+  /// No description provided for @homeAbout.
+  ///
+  /// In he, this message translates to:
+  /// **'בערך {amount}'**
+  String homeAbout(String amount);
+
+  /// No description provided for @homeTonight.
+  ///
+  /// In he, this message translates to:
+  /// **'הלילה'**
+  String get homeTonight;
+
+  /// No description provided for @homeNoHotel.
+  ///
+  /// In he, this message translates to:
+  /// **'אין לינה'**
+  String get homeNoHotel;
+
+  /// No description provided for @homeAddHotel.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת מלון'**
+  String get homeAddHotel;
+
+  /// No description provided for @homeBackToHotel.
+  ///
+  /// In he, this message translates to:
+  /// **'חזרה למלון'**
+  String get homeBackToHotel;
+
+  /// No description provided for @homeCall.
+  ///
+  /// In he, this message translates to:
+  /// **'התקשרות'**
+  String get homeCall;
+
+  /// No description provided for @homeDayDone.
+  ///
+  /// In he, this message translates to:
+  /// **'סיימתם את היום'**
+  String get homeDayDone;
+
+  /// No description provided for @homeDayDoneHint.
+  ///
+  /// In he, this message translates to:
+  /// **'כל התחנות של היום מאחוריכם'**
+  String get homeDayDoneHint;
+
+  /// No description provided for @homeFreeDay.
+  ///
+  /// In he, this message translates to:
+  /// **'היום פנוי'**
+  String get homeFreeDay;
+
+  /// No description provided for @homeFreeDayHint.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =0{אפשר להוסיף מקומות ללו״ז} =1{מקום אחד מחכה במאגר} other{{n} מקומות מחכים במאגר}}'**
+  String homeFreeDayHint(int n);
+
+  /// No description provided for @homeOpenPool.
+  ///
+  /// In he, this message translates to:
+  /// **'למאגר'**
+  String get homeOpenPool;
+
+  /// No description provided for @homeTomorrow.
+  ///
+  /// In he, this message translates to:
+  /// **'מחר, {day}'**
+  String homeTomorrow(String day);
+
+  /// No description provided for @homeTomorrowFree.
+  ///
+  /// In he, this message translates to:
+  /// **'מחר עוד פנוי'**
+  String get homeTomorrowFree;
+
+  /// No description provided for @homeBefore.
+  ///
+  /// In he, this message translates to:
+  /// **'לפני הטיול'**
+  String get homeBefore;
+
+  /// No description provided for @homeMissing.
+  ///
+  /// In he, this message translates to:
+  /// **'מה עוד חסר'**
+  String get homeMissing;
+
+  /// No description provided for @homeNoBed.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{לילה אחד בלי לינה} other{{n} לילות בלי לינה}}'**
+  String homeNoBed(int n);
+
+  /// No description provided for @homeEmptyDays.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{יום אחד עוד ריק} other{{n} ימים עוד ריקים}}'**
+  String homeEmptyDays(int n);
+
+  /// No description provided for @homeAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספה'**
+  String get homeAdd;
+
+  /// No description provided for @homePlan.
+  ///
+  /// In he, this message translates to:
+  /// **'לתכנון'**
+  String get homePlan;
+
+  /// No description provided for @homePlannedDays.
+  ///
+  /// In he, this message translates to:
+  /// **'ימים מתוכננים'**
+  String get homePlannedDays;
+
+  /// No description provided for @homeOf.
+  ///
+  /// In he, this message translates to:
+  /// **'{n} מתוך {total}'**
+  String homeOf(int n, int total);
+
+  /// No description provided for @homeToPlan.
+  ///
+  /// In he, this message translates to:
+  /// **'ללו״ז'**
+  String get homeToPlan;
+
+  /// No description provided for @homeDocs.
+  ///
+  /// In he, this message translates to:
+  /// **'מסמכים'**
+  String get homeDocs;
+
+  /// No description provided for @homeDocsSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =0{אין עדיין} =1{אחד שמור} other{{n} שמורים}}'**
+  String homeDocsSaved(int n);
+
+  /// No description provided for @homeOffline.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =0{לא זמינים בלי אינטרנט} other{{n} זמינים בלי אינטרנט}}'**
+  String homeOffline(int n);
+
+  /// No description provided for @homeAfterTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'איזה טיול!'**
+  String get homeAfterTitle;
+
+  /// No description provided for @homeDaysCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{יום אחד} =2{יומיים} other{{n} ימים}}'**
+  String homeDaysCount(int n);
+
+  /// No description provided for @homeStops.
+  ///
+  /// In he, this message translates to:
+  /// **'תחנות'**
+  String get homeStops;
+
+  /// No description provided for @homeDays.
+  ///
+  /// In he, this message translates to:
+  /// **'ימים'**
+  String get homeDays;
+
+  /// No description provided for @homeExpenses.
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות'**
+  String get homeExpenses;
+
+  /// No description provided for @homeSettle.
+  ///
+  /// In he, this message translates to:
+  /// **'לסגור חשבון'**
+  String get homeSettle;
+
+  /// No description provided for @homeOwes.
+  ///
+  /// In he, this message translates to:
+  /// **'{from} מעביר/ה ל־{to}'**
+  String homeOwes(String from, String to);
+
+  /// No description provided for @homeEven.
+  ///
+  /// In he, this message translates to:
+  /// **'אתם מאוזנים, אף אחד לא חייב'**
+  String get homeEven;
+
+  /// No description provided for @homeSpentTotal.
+  ///
+  /// In he, this message translates to:
+  /// **'סך הכול הוצאתם'**
+  String get homeSpentTotal;
+
+  /// No description provided for @homeAllExpenses.
+  ///
+  /// In he, this message translates to:
+  /// **'לכל ההוצאות'**
+  String get homeAllExpenses;
+
+  /// No description provided for @homeMissed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הספקתם'**
+  String get homeMissed;
+
+  /// No description provided for @homeMissedHint.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{מקום אחד נשאר במאגר, לפעם הבאה} other{{n} מקומות נשארו במאגר, לפעם הבאה}}'**
+  String homeMissedHint(int n);
+
+  /// No description provided for @homeWhereNext.
+  ///
+  /// In he, this message translates to:
+  /// **'לאן נוסעים עכשיו?'**
+  String get homeWhereNext;
+
+  /// No description provided for @homeStartList.
+  ///
+  /// In he, this message translates to:
+  /// **'להכין רשימה לפני הטיול'**
+  String get homeStartList;
+
+  /// No description provided for @homeAllTasksDone.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המשימות בוצעו'**
+  String get homeAllTasksDone;
+
+  /// No description provided for @homeNextTask.
+  ///
+  /// In he, this message translates to:
+  /// **'המשימה הבאה'**
+  String get homeNextTask;
+
+  /// No description provided for @homeDue.
+  ///
+  /// In he, this message translates to:
+  /// **'עד {date}'**
+  String homeDue(String date);
+
+  /// No description provided for @homeTaskDone.
+  ///
+  /// In he, this message translates to:
+  /// **'בוצע'**
+  String get homeTaskDone;
+
+  /// No description provided for @homeStart.
+  ///
+  /// In he, this message translates to:
+  /// **'להתחיל'**
+  String get homeStart;
+
+  /// No description provided for @homeWholeList.
+  ///
+  /// In he, this message translates to:
+  /// **'כל הרשימה'**
+  String get homeWholeList;
+
+  /// No description provided for @homeSaveFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'זה לא נשמר. בדקו את החיבור ונסו שוב.'**
+  String get homeSaveFailed;
 }
 
 class _AppLocalizationsDelegate
