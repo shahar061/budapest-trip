@@ -102,6 +102,35 @@ class TripActions {
     'place_id': placeId,
   });
 
+  /// Adds a free-text note to a day, or changes the note with [id].
+  Future<void> saveNote({
+    required String tripId,
+    String? id,
+    required String title,
+    required DateTime day,
+    required double sortOrder,
+    String? startTime,
+    int? durationMinutes,
+    String? notes,
+  }) async {
+    final row = {
+      'day': isoDay(day),
+      'sort_order': sortOrder,
+      'title': title.trim(),
+      'start_time': startTime,
+      'duration_minutes': durationMinutes,
+      'notes': _blank(notes),
+    };
+    final items = _db.from('itinerary_items');
+    if (id == null) {
+      await items.insert({...row, 'trip_id': tripId, 'kind': 'note'});
+    } else {
+      await items.update(row).eq('id', id);
+    }
+  }
+
+  Future<void> deleteNote(String id) => _db.from('itinerary_items').delete().eq('id', id);
+
   /// Removes a place from the pool. Its stops on the schedule go too: a stop with no title of its
   /// own would be left pointing at nothing (and the database refuses that), while a stop with its
   /// own title just loses the link.
