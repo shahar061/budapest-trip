@@ -1037,4 +1037,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String lateSkipped(String stop) {
     return 'Skipped \"$stop\". It stays on the day without a time';
   }
+
+  @override
+  String get partMorning => 'Morning';
+
+  @override
+  String get partNoon => 'Afternoon';
+
+  @override
+  String get partEvening => 'Evening';
+
+  @override
+  String get partMorningHours => 'until 12:00';
+
+  @override
+  String get partNoonHours => '12:00 to 17:00';
+
+  @override
+  String get partEveningHours => 'from 17:00';
+
+  @override
+  String get partEmpty => 'Free. Drag a stop here or add a place';
+
+  @override
+  String get stopDrag => 'Drag to reorder';
+
+  @override
+  String get stopDetails => 'Place details and directions';
+
+  @override
+  String get stopPart => 'Part of the day';
+
+  @override
+  String get stopTime => 'Time';
+
+  @override
+  String get stopNoTime => 'No time';
+
+  @override
+  String get stopSetTime => 'Set a time';
+
+  @override
+  String get stopEarlier => '15 minutes earlier';
+
+  @override
+  String get stopLater => '15 minutes later';
+
+  @override
+  String get stopLength => 'How long';
+
+  @override
+  String get stopDay => 'Day';
+
+  @override
+  String get stopRemove => 'Remove from day';
+
+  @override
+  String get stopSave => 'Save';
+
+  @override
+  String get stopClose => 'Close';
+
+  @override
+  String stopSaved(String stop) {
+    return '$stop was updated';
+  }
+
+  @override
+  String stopMovedTo(String stop, String time) {
+    return '$stop at $time';
+  }
+
+  @override
+  String get stopOrdered => 'The order was updated';
+
+  @override
+  String stopMovedDay(String stop, int day) {
+    return '$stop moved to day $day';
+  }
+
+  @override
+  String stopRemoved(String stop) {
+    return '$stop was removed from the day';
+  }
+
+  @override
+  String stopRemovedInPool(String stop) {
+    return '$stop was removed from the day and stays in the pool';
+  }
 }

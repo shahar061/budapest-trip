@@ -326,6 +326,21 @@ enum TravelMode {
   static TravelMode? parse(String? s) => values.where((m) => m.name == s).firstOrNull;
 }
 
+/// The parts לו״ז splits a day into.
+enum DayPart {
+  morning(9 * 60),
+  noon(12 * 60),
+  evening(17 * 60);
+
+  const DayPart(this.usual);
+
+  /// When a stop dropped here starts, if nothing before it says otherwise. Minutes since midnight.
+  final int usual;
+
+  /// The part a stop starting at [minutes] since midnight is in.
+  static DayPart at(int minutes) => minutes < noon.usual ? morning : minutes < evening.usual ? noon : evening;
+}
+
 class ItineraryItem {
   const ItineraryItem({
     required this.id,
@@ -338,6 +353,7 @@ class ItineraryItem {
     this.title,
     this.notes,
     this.travelMode,
+    this.details = const {},
   });
 
   factory ItineraryItem.fromJson(Map<String, dynamic> j) => ItineraryItem(
@@ -351,9 +367,11 @@ class ItineraryItem {
     title: j['title'] as String?,
     notes: j['notes'] as String?,
     travelMode: TravelMode.parse(j['travel_mode'] as String?),
+    // Missing from copies kept offline by an older version.
+    details: Map<String, dynamic>.from(j['details'] as Map? ?? const {}),
   );
 
-  static const columns = 'id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, travel_mode';
+  static const columns = 'id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, travel_mode, details';
 
   final String id;
   final DateTime day;
@@ -373,6 +391,33 @@ class ItineraryItem {
 
   /// How to get here from the stop before. Null: the app picks.
   final TravelMode? travelMode;
+
+  /// Free-form extras.
+  final Map<String, dynamic> details;
+
+  /// The part of the day a stop without a time was put in, if it was.
+  DayPart? get dayPart => DayPart.values.asNameMap()[details['day_part']];
+
+  /// [startTime] and [durationMinutes] take a function, so that they can be set to null.
+  ItineraryItem copyWith({
+    DateTime? day,
+    double? sortOrder,
+    String? Function()? startTime,
+    int? Function()? durationMinutes,
+    DayPart? dayPart,
+  }) => ItineraryItem(
+    id: id,
+    day: day ?? this.day,
+    sortOrder: sortOrder ?? this.sortOrder,
+    kind: kind,
+    startTime: startTime == null ? this.startTime : startTime(),
+    durationMinutes: durationMinutes == null ? this.durationMinutes : durationMinutes(),
+    placeId: placeId,
+    title: title,
+    notes: notes,
+    travelMode: travelMode,
+    details: dayPart == null ? details : {...details, 'day_part': dayPart.name},
+  );
 }
 
 /// Everything one trip's screens need.

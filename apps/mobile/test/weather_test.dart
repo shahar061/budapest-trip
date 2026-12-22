@@ -344,9 +344,17 @@ void main() {
       final now = DateTime(2027, 3, 14, 9);
       await tester.pumpWidget(app(TodayScreen(tripId: 't1', now: now), now));
       await tester.pumpAndSettle();
+      expect(find.byType(DayWeatherBar), findsOneWidget);
+      await expectLater(find.byType(TodayScreen), matchesGoldenFile('goldens/weather_plan.png'));
+
+      // The day is longer than the screen: in a taller one every stop is built.
+      final size = tester.view.physicalSize;
+      tester.view.physicalSize = Size(size.width, size.height * 2);
+      await tester.pumpAndSettle();
       expect(find.byType(StopTemp), findsNWidgets(4));
       expect(find.text('שלג בזמן הביקור, סיכוי 60%'), findsOneWidget);
-      await expectLater(find.byType(TodayScreen), matchesGoldenFile('goldens/weather_plan.png'));
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byType(DayWeatherBar));
       await tester.pumpAndSettle();

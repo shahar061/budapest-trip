@@ -1618,6 +1618,162 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'דילגנו על ״{stop}״. העצירה נשארה ביום, בלי שעה'**
   String lateSkipped(String stop);
+
+  /// No description provided for @partMorning.
+  ///
+  /// In he, this message translates to:
+  /// **'בוקר'**
+  String get partMorning;
+
+  /// No description provided for @partNoon.
+  ///
+  /// In he, this message translates to:
+  /// **'צהריים'**
+  String get partNoon;
+
+  /// No description provided for @partEvening.
+  ///
+  /// In he, this message translates to:
+  /// **'ערב'**
+  String get partEvening;
+
+  /// No description provided for @partMorningHours.
+  ///
+  /// In he, this message translates to:
+  /// **'עד 12:00'**
+  String get partMorningHours;
+
+  /// No description provided for @partNoonHours.
+  ///
+  /// In he, this message translates to:
+  /// **'12:00 עד 17:00'**
+  String get partNoonHours;
+
+  /// No description provided for @partEveningHours.
+  ///
+  /// In he, this message translates to:
+  /// **'מ־17:00'**
+  String get partEveningHours;
+
+  /// No description provided for @partEmpty.
+  ///
+  /// In he, this message translates to:
+  /// **'פנוי. גררו לכאן או הוסיפו מקום'**
+  String get partEmpty;
+
+  /// No description provided for @stopDrag.
+  ///
+  /// In he, this message translates to:
+  /// **'גרירה לשינוי הסדר'**
+  String get stopDrag;
+
+  /// No description provided for @stopDetails.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי המקום וניווט'**
+  String get stopDetails;
+
+  /// No description provided for @stopPart.
+  ///
+  /// In he, this message translates to:
+  /// **'חלק ביום'**
+  String get stopPart;
+
+  /// No description provided for @stopTime.
+  ///
+  /// In he, this message translates to:
+  /// **'שעה'**
+  String get stopTime;
+
+  /// No description provided for @stopNoTime.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי שעה'**
+  String get stopNoTime;
+
+  /// No description provided for @stopSetTime.
+  ///
+  /// In he, this message translates to:
+  /// **'קביעת שעה'**
+  String get stopSetTime;
+
+  /// No description provided for @stopEarlier.
+  ///
+  /// In he, this message translates to:
+  /// **'רבע שעה קודם'**
+  String get stopEarlier;
+
+  /// No description provided for @stopLater.
+  ///
+  /// In he, this message translates to:
+  /// **'רבע שעה אחר כך'**
+  String get stopLater;
+
+  /// No description provided for @stopLength.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה זמן'**
+  String get stopLength;
+
+  /// No description provided for @stopDay.
+  ///
+  /// In he, this message translates to:
+  /// **'יום'**
+  String get stopDay;
+
+  /// No description provided for @stopRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרה מהיום'**
+  String get stopRemove;
+
+  /// No description provided for @stopSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get stopSave;
+
+  /// No description provided for @stopClose.
+  ///
+  /// In he, this message translates to:
+  /// **'סגירה'**
+  String get stopClose;
+
+  /// No description provided for @stopSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'{stop} עודכן'**
+  String stopSaved(String stop);
+
+  /// No description provided for @stopMovedTo.
+  ///
+  /// In he, this message translates to:
+  /// **'{stop} ב־{time}'**
+  String stopMovedTo(String stop, String time);
+
+  /// No description provided for @stopOrdered.
+  ///
+  /// In he, this message translates to:
+  /// **'הסדר עודכן'**
+  String get stopOrdered;
+
+  /// No description provided for @stopMovedDay.
+  ///
+  /// In he, this message translates to:
+  /// **'{stop} עבר ליום {day}'**
+  String stopMovedDay(String stop, int day);
+
+  /// No description provided for @stopRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'{stop} הוסר מהיום'**
+  String stopRemoved(String stop);
+
+  /// No description provided for @stopRemovedInPool.
+  ///
+  /// In he, this message translates to:
+  /// **'{stop} הוסר מהיום ונשאר במאגר'**
+  String stopRemovedInPool(String stop);
 }
 
 class _AppLocalizationsDelegate

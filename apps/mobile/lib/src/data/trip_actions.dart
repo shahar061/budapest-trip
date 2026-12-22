@@ -93,6 +93,7 @@ class TripActions {
     DateTime? day,
     double? sortOrder,
     String? startTime,
+    DayPart? part,
   }) async {
     final row = await _db
         .from('places')
@@ -110,7 +111,7 @@ class TripActions {
         .select(Place.columns)
         .single();
     final place = Place.fromJson(row);
-    if (day != null) await addToDay(tripId: tripId, placeId: place.id, day: day, sortOrder: sortOrder ?? 1000, startTime: startTime);
+    if (day != null) await addToDay(tripId: tripId, placeId: place.id, day: day, sortOrder: sortOrder ?? 1000, startTime: startTime, part: part);
     return place;
   }
 
@@ -120,6 +121,7 @@ class TripActions {
     required DateTime day,
     required double sortOrder,
     String? startTime,
+    DayPart? part,
   }) => _db.from('itinerary_items').insert({
     'trip_id': tripId,
     'day': isoDay(day),
@@ -127,6 +129,7 @@ class TripActions {
     'kind': 'place',
     'place_id': placeId,
     'start_time': startTime,
+    if (part != null) 'details': {'day_part': part.name},
   });
 
   /// Adds a free-text note to a day, or changes the note with [id].
@@ -165,6 +168,7 @@ class TripActions {
     required DateTime day,
     required List<double> sortOrders,
     String? startTime,
+    DayPart? part,
   }) async {
     final rows = await _db.from('itinerary_items').insert([
       for (final (i, id) in placeIds.indexed)
@@ -175,13 +179,14 @@ class TripActions {
           'kind': 'place',
           'place_id': id,
           'start_time': startTime,
+          if (part != null) 'details': {'day_part': part.name},
         },
     ]).select('id');
     return [for (final r in rows) r['id'] as String];
   }
 
-  /// Sets new times on several stops. If one of them fails, the ones already changed get their old
-  /// times back, so a day never stays half moved.
+  /// Sets new times, days or places in the order on several stops. If one of them fails, the ones
+  /// already changed get their old values back, so a day never stays half moved.
   Future<void> retimeStops(List<({String id, Map<String, Object?> to, Map<String, Object?> from})> changes) async {
     final items = _db.from('itinerary_items');
     var tried = 0;
