@@ -69,15 +69,20 @@ List<TimelineDay> buildTimeline(TripData data) => [
     }(),
 ];
 
-/// A walking or transit estimate between two places, from the straight-line distance (the web
-/// app's rule: up to 1.8 km of streets is a walk, more is a tram or metro).
-({bool walk, int meters, int minutes})? legBetween(Place? a, Place? b) {
-  if (a == null || b == null || !a.hasLocation || !b.hasLocation || a.id == b.id) return null;
+/// Straight-line distance between two places that have a location.
+double straightMeters(Place a, Place b) {
   const rad = pi / 180;
   final dLat = (b.lat! - a.lat!) * rad;
   final dLng = (b.lng! - a.lng!) * rad;
   final h = pow(sin(dLat / 2), 2) + cos(a.lat! * rad) * cos(b.lat! * rad) * pow(sin(dLng / 2), 2);
-  final meters = 2 * 6371000 * asin(sqrt(h)) * 1.3;
+  return 2 * 6371000 * asin(sqrt(h));
+}
+
+/// A walking or transit estimate between two places, from the straight-line distance (the web
+/// app's rule: up to 1.8 km of streets is a walk, more is a tram or metro).
+({bool walk, int meters, int minutes})? legBetween(Place? a, Place? b) {
+  if (a == null || b == null || !a.hasLocation || !b.hasLocation || a.id == b.id) return null;
+  final meters = straightMeters(a, b) * 1.3;
   if (meters < 50) return null;
   if (meters <= 1800) return (walk: true, meters: meters.round(), minutes: max(1, (meters / 75).round()));
   return (walk: false, meters: meters.round(), minutes: (10 + meters / 333).round());

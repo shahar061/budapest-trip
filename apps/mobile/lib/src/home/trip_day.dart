@@ -44,7 +44,7 @@ class DayStop {
 }
 
 class DayPlan {
-  const DayPlan({required this.total, this.current, this.previous, this.queue = const []});
+  const DayPlan({required this.total, this.current, this.previous, this.behind = const [], this.queue = const []});
 
   /// How many stops the day has in all.
   final int total;
@@ -52,6 +52,9 @@ class DayPlan {
 
   /// The stop left last, where the way to the next one starts when nothing is on now.
   final DayStop? previous;
+
+  /// Every stop already left, in order; [previous] is the last.
+  final List<DayStop> behind;
 
   /// What is still ahead: timed stops in order, then the "any time" ones.
   final List<DayStop> queue;
@@ -91,18 +94,18 @@ DayPlan planDay(TripData data, DateTime day, DateTime now, {Set<String> done = c
   }
 
   DayStop? current;
-  DayStop? previous;
+  final behind = <DayStop>[];
   final queue = <DayStop>[];
   for (final s in stops) {
     if (done.contains(s.item.id)) {
-      previous = s;
+      behind.add(s);
     } else if (s.start!.isAfter(now)) {
       queue.add(s);
     } else if (s.end!.isAfter(now)) {
       // Two at once: the one that started last is where we are.
       current = s;
     } else {
-      previous = s;
+      behind.add(s);
     }
   }
   // Late in the evening an "any time" stop isn't going to happen any more.
@@ -112,7 +115,7 @@ DayPlan planDay(TripData data, DateTime day, DateTime now, {Set<String> done = c
       if (i.startTime == null && !done.contains(i.id)) queue.add(DayStop(i, null, null));
     }
   }
-  return DayPlan(total: items.length, current: current, previous: previous, queue: queue);
+  return DayPlan(total: items.length, current: current, previous: behind.lastOrNull, behind: behind, queue: queue);
 }
 
 /// The hotel we sleep in on the night that starts on [day].

@@ -641,4 +641,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String noteDayChip(int day, String date) {
     return 'Day $day · $date';
   }
+
+  @override
+  String homeLeaveAt(String time) {
+    return 'Leave at $time';
+  }
+
+  @override
+  String get homeLeaveNow => 'Time to go';
+
+  @override
+  String homeWalkExact(int n) {
+    return '$n min on foot';
+  }
+
+  @override
+  String homeDriveExact(int n) {
+    return '$n min by car';
+  }
+
+  @override
+  String homeLines(int n, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Lines $lines',
+      one: 'Line $lines',
+    );
+    return '$_temp0';
+  }
 }

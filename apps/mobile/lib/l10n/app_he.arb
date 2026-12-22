@@ -195,5 +195,14 @@
   "noteFailed": "ההערה לא נשמרה. בדקו את החיבור ונסו שוב.",
   "noteDeleteFailed": "ההערה לא נמחקה. בדקו את החיבור ונסו שוב.",
   "noteDayChip": "יום {day} · {date}",
-  "@noteDayChip": { "placeholders": { "day": { "type": "int" }, "date": { "type": "String" } } }
+  "@noteDayChip": { "placeholders": { "day": { "type": "int" }, "date": { "type": "String" } } },
+  "homeLeaveAt": "לצאת ב־{time}",
+  "@homeLeaveAt": { "placeholders": { "time": { "type": "String" } } },
+  "homeLeaveNow": "זמן לצאת",
+  "homeWalkExact": "{n} דק׳ הליכה",
+  "@homeWalkExact": { "placeholders": { "n": { "type": "int" } } },
+  "homeDriveExact": "{n} דק׳ נסיעה",
+  "@homeDriveExact": { "placeholders": { "n": { "type": "int" } } },
+  "homeLines": "{n, plural, =1{קו {lines}} other{קווים {lines}}}",
+  "@homeLines": { "placeholders": { "n": { "type": "int" }, "lines": { "type": "String" } } }
 }
