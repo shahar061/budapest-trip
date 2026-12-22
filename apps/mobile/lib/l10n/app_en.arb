@@ -157,5 +157,10 @@
   "noteBadEnd": "The end time must be after the start.",
   "noteFailed": "The note wasn't saved. Check your connection and try again.",
   "noteDeleteFailed": "The note wasn't deleted. Check your connection and try again.",
-  "noteDayChip": "Day {day} · {date}"
+  "noteDayChip": "Day {day} · {date}",
+  "homeLeaveAt": "Leave at {time}",
+  "homeLeaveNow": "Time to go",
+  "homeWalkExact": "{n} min on foot",
+  "homeDriveExact": "{n} min by car",
+  "homeLines": "{n, plural, =1{Line {lines}} other{Lines {lines}}}"
 }

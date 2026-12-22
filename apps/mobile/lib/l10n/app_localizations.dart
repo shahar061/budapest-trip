@@ -1042,6 +1042,36 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יום {day} · {date}'**
   String noteDayChip(int day, String date);
+
+  /// No description provided for @homeLeaveAt.
+  ///
+  /// In he, this message translates to:
+  /// **'לצאת ב־{time}'**
+  String homeLeaveAt(String time);
+
+  /// No description provided for @homeLeaveNow.
+  ///
+  /// In he, this message translates to:
+  /// **'זמן לצאת'**
+  String get homeLeaveNow;
+
+  /// No description provided for @homeWalkExact.
+  ///
+  /// In he, this message translates to:
+  /// **'{n} דק׳ הליכה'**
+  String homeWalkExact(int n);
+
+  /// No description provided for @homeDriveExact.
+  ///
+  /// In he, this message translates to:
+  /// **'{n} דק׳ נסיעה'**
+  String homeDriveExact(int n);
+
+  /// No description provided for @homeLines.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{קו {lines}} other{קווים {lines}}}'**
+  String homeLines(int n, String lines);
 }
 
 class _AppLocalizationsDelegate

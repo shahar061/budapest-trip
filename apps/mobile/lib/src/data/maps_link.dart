@@ -66,4 +66,6 @@ bool isWebLink(String raw) {
 Uri mapsPinUri(double lat, double lng) => Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '$lat,$lng'});
 
 /// Turn-by-turn directions to a point in Google Maps (the app if installed, else the browser).
-Uri directionsUri(double lat, double lng) => Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '$lat,$lng'});
+/// [travelMode] is Google's own word: walking, transit or driving; it picks when null.
+Uri directionsUri(double lat, double lng, {String? travelMode}) =>
+    Uri.https('www.google.com', '/maps/dir/', {'api': '1', 'destination': '$lat,$lng', 'travelmode': ?travelMode});
