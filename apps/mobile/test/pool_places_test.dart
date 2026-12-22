@@ -106,6 +106,50 @@ void main() {
     expect(find.text('מקום אחד בלי מיקום'), findsOneWidget); // השוק הגדול
   });
 
+  testWidgets('the search bar stays put while the results scroll', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(const PoolScreen(tripId: 't1')));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField);
+    final before = tester.getTopLeft(search);
+    final list = tester.state<ScrollableState>(
+      find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first,
+    );
+
+    // With the keyboard up, dragging the results moves only the results.
+    await tester.tap(search);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -150));
+    await tester.pumpAndSettle();
+    expect(list.position.pixels, greaterThan(0));
+    expect(tester.getTopLeft(search), before);
+
+    // Dragging the search bar moves nothing.
+    final scrolled = list.position.pixels;
+    await tester.drag(search, const Offset(0, -150), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(list.position.pixels, scrolled);
+    expect(tester.getTopLeft(search), before);
+
+    // A new search shows its results from the top.
+    await tester.enterText(search, 'ה');
+    await tester.pumpAndSettle();
+    expect(list.position.pixels, 0);
+    expect(tester.getTopLeft(search), before);
+  });
+
+  testWidgets('the search fits a phone on its side with the keyboard up', (tester) async {
+    tester.view.physicalSize = const Size(844 * 3, 390 * 3);
+    tester.view.devicePixelRatio = 3;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 210 * 3);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(const PoolScreen(tripId: 't1')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
   testWidgets('tapping a card opens its sheet with the map and where we found it', (tester) async {
     await phone(tester);
     await tester.pumpWidget(_app(const PoolScreen(tripId: 't1')));
