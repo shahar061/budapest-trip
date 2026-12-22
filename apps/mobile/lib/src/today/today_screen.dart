@@ -7,6 +7,7 @@ import '../checklist/before_trip_card.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../timeline/note_sheet.dart';
 import '../timeline/timeline_screen.dart' show clock;
 import '../trips/trips_screen.dart';
 import '../widgets/add_button.dart';
@@ -85,18 +86,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                             _GapButton(gap: gap, onTap: () => showAddToDaySheet(context, tripId: widget.tripId, day: day, gap: gap)),
                           if (i > 0 && item.travelMode != null) _Leg(mode: item.travelMode!),
                           if (i > 0 && item.travelMode == null) const SizedBox(height: 10),
-                          _StopTile(
-                            number: i + 1,
-                            title: data.itemTitle(item),
-                            subtitle: _subtitle(data, item),
-                            state: !isToday
-                                ? _StopState.upcoming
-                                : item == next
-                                    ? _StopState.next
-                                    : _isPast(item)
-                                        ? _StopState.done
-                                        : _StopState.upcoming,
-                          ),
+                          if (item.kind == 'note')
+                            _NoteTile(
+                              note: item,
+                              state: _stateOf(item, next, isToday),
+                              onTap: () => showNoteSheet(context, widget.tripId, day: item.day, note: item),
+                            )
+                          else
+                            _StopTile(
+                              // Notes sit between the stops and aren't counted.
+                              number: items.take(i + 1).where((x) => x.kind != 'note').length,
+                              title: data.itemTitle(item),
+                              subtitle: _subtitle(data, item),
+                              state: _stateOf(item, next, isToday),
+                            ),
                         ],
                     ],
                   ),
@@ -109,6 +112,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
       ),
     );
   }
+
+  _StopState _stateOf(ItineraryItem item, ItineraryItem? next, bool isToday) => switch (item) {
+    _ when !isToday => _StopState.upcoming,
+    _ when item == next => _StopState.next,
+    _ when _isPast(item) => _StopState.done,
+    _ => _StopState.upcoming,
+  };
 
   /// The free time before stop [i]; on today's date, what is left of it.
   DayGap? _gapBefore(List<ItineraryItem> items, int i, {required bool isToday}) {
@@ -300,6 +310,76 @@ class _StopTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A free-text note between the stops: yellow, with its hours and details. Tapping it edits it.
+class _NoteTile extends StatelessWidget {
+  const _NoteTile({required this.note, required this.state, required this.onTap});
+
+  final ItineraryItem note;
+  final _StopState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = state == _StopState.done;
+    final minutes = note.durationMinutes;
+    final when = [
+      ?noteHours(note),
+      if (note.startTime != null && minutes != null) formatDuration(minutes),
+    ].join(' · ');
+    return Material(
+      color: Sunset.sunTint,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Sunset.radius),
+        side: state == _StopState.next ? const BorderSide(color: Sunset.violet, width: 2) : BorderSide.none,
+      ),
+      child: InkWell(
+        customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Sunset.radius)),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: done ? Sunset.mintTint : Sunset.sun, borderRadius: BorderRadius.circular(14)),
+                child: done
+                    ? const Icon(Icons.check_rounded, color: Sunset.mint, semanticLabel: 'הושלם')
+                    : const Icon(Icons.sticky_note_2_rounded, color: Sunset.ink, size: 22, semanticLabel: 'הערה'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 40),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        note.title ?? '',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 16,
+                          color: done ? Sunset.muted : Sunset.ink,
+                          decoration: done ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                      if (when.isNotEmpty) Text(when, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+                      if (note.notes case final d?)
+                        Padding(padding: const EdgeInsets.only(top: 6), child: Text(d, style: const TextStyle(fontSize: 14))),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

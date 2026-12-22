@@ -313,6 +313,7 @@ class ItineraryItem {
     this.durationMinutes,
     this.placeId,
     this.title,
+    this.notes,
     this.travelMode,
   });
 
@@ -325,10 +326,11 @@ class ItineraryItem {
     durationMinutes: j['duration_minutes'] as int?,
     placeId: j['place_id'] as String?,
     title: j['title'] as String?,
+    notes: j['notes'] as String?,
     travelMode: TravelMode.parse(j['travel_mode'] as String?),
   );
 
-  static const columns = 'id, day, start_time, duration_minutes, sort_order, kind, place_id, title, travel_mode';
+  static const columns = 'id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, travel_mode';
 
   final String id;
   final DateTime day;
@@ -342,6 +344,9 @@ class ItineraryItem {
   final int? durationMinutes;
   final String? placeId;
   final String? title;
+
+  /// Details of a hand-written item.
+  final String? notes;
 
   /// How to get here from the stop before. Null: the app picks.
   final TravelMode? travelMode;
@@ -367,6 +372,28 @@ class TripData {
   double nextSortOrder(DateTime day) {
     final list = itemsOn(day);
     return list.isEmpty ? 1000 : list.last.sortOrder + 1000;
+  }
+
+  /// Where a stop that starts at [start] ("HH:MM") goes: after the last timed stop that starts by
+  /// then, or before the first later one. Without a time, or on a day with no times, it goes last.
+  /// [moving] is the stop being moved, if it's already on the schedule.
+  double sortOrderAt(DateTime day, String? start, {String? moving}) {
+    final list = itemsOn(day).where((i) => i.id != moving).toList();
+    if (list.isEmpty) return 1000;
+    // "HH:MM" compares as text.
+    var at = list.length;
+    if (start != null) {
+      final before = list.lastIndexWhere((i) => i.startTime != null && i.startTime!.compareTo(start) <= 0);
+      final after = list.indexWhere((i) => i.startTime != null);
+      if (before >= 0) {
+        at = before + 1;
+      } else if (after >= 0) {
+        at = after;
+      }
+    }
+    if (at == 0) return list.first.sortOrder - 1000;
+    if (at == list.length) return list.last.sortOrder + 1000;
+    return (list[at - 1].sortOrder + list[at].sortOrder) / 2;
   }
 
   List<ItineraryItem> itemsOn(DateTime day) {

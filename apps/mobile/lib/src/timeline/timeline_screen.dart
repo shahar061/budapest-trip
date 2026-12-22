@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../today/today_screen.dart' show formatDuration;
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
+import 'note_sheet.dart';
 
 /// One stop on the timeline, with its times in minutes since midnight.
 class TimelineEntry {
@@ -87,7 +88,7 @@ String _distance(int m) => m < 1000 ? '${(m / 10).round() * 10} מ׳' : '${(m / 
 /// One color per day, cycling.
 const _dayColors = [Sunset.coral, Sunset.violet, Sunset.mint, Color(0xFF2348E0), Color(0xFFB7791F), Color(0xFFB02E8A)];
 
-/// ציר זמן: the whole trip at a glance, day by day, read-only.
+/// ציר זמן: the whole trip at a glance, day by day, read-only but for the notes, which open for editing.
 class TimelineScreen extends ConsumerWidget {
   const TimelineScreen({super.key, required this.tripId, this.now});
 
@@ -154,7 +155,7 @@ class TimelineScreen extends ConsumerWidget {
                                 child: const Text('יום פנוי', style: TextStyle(color: Sunset.muted)),
                               ),
                             for (final (j, e) in day.timed.indexed) ...[
-                              _Row(entry: e, color: _dayColors[i % _dayColors.length], past: sameDay(day.day, now) && (e.end ?? e.start!) < minutesNow),
+                              _Row(tripId: tripId, entry: e, color: _dayColors[i % _dayColors.length], past: sameDay(day.day, now) && (e.end ?? e.start!) < minutesNow),
                               if (j + 1 < day.timed.length) _Gap(prev: e, next: day.timed[j + 1]),
                             ],
                             if (day.anytime.isNotEmpty) ...[
@@ -164,7 +165,7 @@ class TimelineScreen extends ConsumerWidget {
                                 child: Text('בכל שעה', style: TextStyle(fontWeight: FontWeight.w700, color: Sunset.muted, fontSize: 13)),
                               ),
                               for (final e in day.anytime) ...[
-                                _Row(entry: e, color: _dayColors[i % _dayColors.length]),
+                                _Row(tripId: tripId, entry: e, color: _dayColors[i % _dayColors.length]),
                                 const SizedBox(height: 8),
                               ],
                             ],
@@ -243,28 +244,30 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     'flight' => (bg: Sunset.ink, fg: Colors.white, icon: Icons.flight_rounded, label: 'טיסה'),
     'lodging' => (bg: Sunset.violetTint, fg: Sunset.violet, icon: Icons.hotel_rounded, label: 'לינה'),
     'transport' => (bg: Sunset.sun, fg: Sunset.ink, icon: Icons.directions_bus_rounded, label: 'נסיעה'),
-    _ => (bg: Sunset.coralTint, fg: Sunset.coralInk, icon: Icons.sticky_note_2_rounded, label: 'הערה'),
+    _ => (bg: Sunset.sun, fg: Sunset.ink, icon: Icons.sticky_note_2_rounded, label: 'הערה'),
   };
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.entry, required this.color, this.past = false});
+  const _Row({required this.tripId, required this.entry, required this.color, this.past = false});
 
+  final String tripId;
   final TimelineEntry entry;
   final Color color;
   final bool past;
 
   @override
   Widget build(BuildContext context) {
+    final note = entry.item.kind == 'note' ? entry.item : null;
     final look = _look(entry);
     final title = entry.place?.name ?? entry.item.title ?? 'מקום שנמחק';
     final details = [look.label, if (entry.item.durationMinutes case final d?) formatDuration(d)].join(' · ');
-    return Opacity(
+    final row = Opacity(
       opacity: past ? 0.55 : 1,
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: note == null ? Colors.white : Sunset.sunTint,
           borderRadius: BorderRadius.circular(Sunset.radius),
           border: BorderDirectional(start: BorderSide(color: color, width: 4)),
         ),
@@ -297,11 +300,22 @@ class _Row extends StatelessWidget {
                   Text(details, style: const TextStyle(color: Sunset.muted, fontSize: 12)),
                   if (entry.place?.address case final a?)
                     Text(a, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Sunset.muted, fontSize: 12)),
+                  if (note?.notes case final d?)
+                    Padding(padding: const EdgeInsets.only(top: 4), child: Text(d, style: const TextStyle(fontSize: 13))),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+    if (note == null) return row;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => showNoteSheet(context, tripId, day: note.day, note: note),
+        child: row,
       ),
     );
   }

@@ -245,4 +245,70 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get noteFree => 'Free note';
+
+  @override
+  String get noteNew => 'New note';
+
+  @override
+  String get noteEdit => 'Edit note';
+
+  @override
+  String get noteText => 'What\'s the plan?';
+
+  @override
+  String get noteHint => 'For example: shopping downtown';
+
+  @override
+  String get noteDay => 'Which day?';
+
+  @override
+  String get noteWhen => 'When?';
+
+  @override
+  String get noteNoTime => 'No time';
+
+  @override
+  String get noteFrom => 'From';
+
+  @override
+  String get noteTo => 'Until (optional)';
+
+  @override
+  String get noteDetails => 'Details (optional)';
+
+  @override
+  String noteAdd(int day) {
+    return 'Add to day $day';
+  }
+
+  @override
+  String get noteSave => 'Save';
+
+  @override
+  String get noteSaving => 'Saving…';
+
+  @override
+  String get noteDelete => 'Delete';
+
+  @override
+  String get noteNeedsText => 'Write something first.';
+
+  @override
+  String get noteBadEnd => 'The end time must be after the start.';
+
+  @override
+  String get noteFailed =>
+      'The note wasn\'t saved. Check your connection and try again.';
+
+  @override
+  String get noteDeleteFailed =>
+      'The note wasn\'t deleted. Check your connection and try again.';
+
+  @override
+  String noteDayChip(int day, String date) {
+    return 'Day $day · $date';
+  }
 }

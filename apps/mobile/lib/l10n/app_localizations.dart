@@ -466,6 +466,126 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{days, plural, =1{נשאר יום אחד} other{נשארו {days} ימים}}'**
   String daysLeft(int days);
+
+  /// No description provided for @noteFree.
+  ///
+  /// In he, this message translates to:
+  /// **'הערה חופשית'**
+  String get noteFree;
+
+  /// No description provided for @noteNew.
+  ///
+  /// In he, this message translates to:
+  /// **'הערה חדשה'**
+  String get noteNew;
+
+  /// No description provided for @noteEdit.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכת הערה'**
+  String get noteEdit;
+
+  /// No description provided for @noteText.
+  ///
+  /// In he, this message translates to:
+  /// **'מה התוכנית?'**
+  String get noteText;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In he, this message translates to:
+  /// **'למשל: שופינג במרכז'**
+  String get noteHint;
+
+  /// No description provided for @noteDay.
+  ///
+  /// In he, this message translates to:
+  /// **'באיזה יום?'**
+  String get noteDay;
+
+  /// No description provided for @noteWhen.
+  ///
+  /// In he, this message translates to:
+  /// **'מתי?'**
+  String get noteWhen;
+
+  /// No description provided for @noteNoTime.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי שעה'**
+  String get noteNoTime;
+
+  /// No description provided for @noteFrom.
+  ///
+  /// In he, this message translates to:
+  /// **'משעה'**
+  String get noteFrom;
+
+  /// No description provided for @noteTo.
+  ///
+  /// In he, this message translates to:
+  /// **'עד שעה (לא חובה)'**
+  String get noteTo;
+
+  /// No description provided for @noteDetails.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטים (לא חובה)'**
+  String get noteDetails;
+
+  /// No description provided for @noteAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספה ליום {day}'**
+  String noteAdd(int day);
+
+  /// No description provided for @noteSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get noteSave;
+
+  /// No description provided for @noteSaving.
+  ///
+  /// In he, this message translates to:
+  /// **'שומרים…'**
+  String get noteSaving;
+
+  /// No description provided for @noteDelete.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה'**
+  String get noteDelete;
+
+  /// No description provided for @noteNeedsText.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך לכתוב משהו.'**
+  String get noteNeedsText;
+
+  /// No description provided for @noteBadEnd.
+  ///
+  /// In he, this message translates to:
+  /// **'שעת הסיום צריכה להיות אחרי ההתחלה.'**
+  String get noteBadEnd;
+
+  /// No description provided for @noteFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'ההערה לא נשמרה. בדקו את החיבור ונסו שוב.'**
+  String get noteFailed;
+
+  /// No description provided for @noteDeleteFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'ההערה לא נמחקה. בדקו את החיבור ונסו שוב.'**
+  String get noteDeleteFailed;
+
+  /// No description provided for @noteDayChip.
+  ///
+  /// In he, this message translates to:
+  /// **'יום {day} · {date}'**
+  String noteDayChip(int day, String date);
 }
 
 class _AppLocalizationsDelegate

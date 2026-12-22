@@ -13,6 +13,7 @@ import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/trip_actions.dart';
 import 'package:trips/src/router.dart';
 import 'package:trips/src/theme.dart';
+import 'package:trips/src/timeline/note_sheet.dart';
 import 'package:trips/src/today/today_screen.dart';
 
 import 'helpers.dart';
@@ -191,6 +192,18 @@ void main() {
     await tester.tap(find.text('מקום חדש'));
     await tester.pumpAndSettle();
     expect(tester.widget<AddPlaceSheet>(find.byType(AddPlaceSheet)).day, DateTime(2027, 3, 14));
+  });
+
+  testWidgets('a note from a gap starts out at the free time', (tester) async {
+    await day2(tester);
+    await tester.scrollUntilVisible(find.text('פנוי 11:00 עד 13:30'), 100, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('פנוי 11:00 עד 13:30'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('הערה חופשית'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<NoteSheet>(find.byType(NoteSheet));
+    expect((sheet.day, sheet.start, sheet.note), (DateTime(2027, 3, 14), '11:00', null));
+    await expectLater(find.byType(NoteSheet), matchesGoldenFile('goldens/note_from_gap.png'));
   });
 
   testWidgets('the pool button adds to the pool, and steps aside for the keyboard', (tester) async {

@@ -8,6 +8,7 @@ abstract final class Sunset {
   static const violet = Color(0xFF7B2FF7);
   static const violetTint = Color(0xFFEFE6FF);
   static const sun = Color(0xFFFFC233);
+  static const sunTint = Color(0xFFFFF0C7);
   static const ink = Color(0xFF1B1036);
   static const muted = Color(0xFF6B6180);
   static const ground = Color(0xFFFFF6F1);

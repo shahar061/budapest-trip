@@ -243,4 +243,68 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get noteFree => 'הערה חופשית';
+
+  @override
+  String get noteNew => 'הערה חדשה';
+
+  @override
+  String get noteEdit => 'עריכת הערה';
+
+  @override
+  String get noteText => 'מה התוכנית?';
+
+  @override
+  String get noteHint => 'למשל: שופינג במרכז';
+
+  @override
+  String get noteDay => 'באיזה יום?';
+
+  @override
+  String get noteWhen => 'מתי?';
+
+  @override
+  String get noteNoTime => 'בלי שעה';
+
+  @override
+  String get noteFrom => 'משעה';
+
+  @override
+  String get noteTo => 'עד שעה (לא חובה)';
+
+  @override
+  String get noteDetails => 'פרטים (לא חובה)';
+
+  @override
+  String noteAdd(int day) {
+    return 'הוספה ליום $day';
+  }
+
+  @override
+  String get noteSave => 'שמירה';
+
+  @override
+  String get noteSaving => 'שומרים…';
+
+  @override
+  String get noteDelete => 'מחיקה';
+
+  @override
+  String get noteNeedsText => 'צריך לכתוב משהו.';
+
+  @override
+  String get noteBadEnd => 'שעת הסיום צריכה להיות אחרי ההתחלה.';
+
+  @override
+  String get noteFailed => 'ההערה לא נשמרה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get noteDeleteFailed => 'ההערה לא נמחקה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String noteDayChip(int day, String date) {
+    return 'יום $day · $date';
+  }
 }
