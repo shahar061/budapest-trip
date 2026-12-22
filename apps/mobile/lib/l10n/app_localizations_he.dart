@@ -1030,4 +1030,92 @@ class AppLocalizationsHe extends AppLocalizations {
   String lateSkipped(String stop) {
     return 'דילגנו על ״$stop״. העצירה נשארה ביום, בלי שעה';
   }
+
+  @override
+  String get partMorning => 'בוקר';
+
+  @override
+  String get partNoon => 'צהריים';
+
+  @override
+  String get partEvening => 'ערב';
+
+  @override
+  String get partMorningHours => 'עד 12:00';
+
+  @override
+  String get partNoonHours => '12:00 עד 17:00';
+
+  @override
+  String get partEveningHours => 'מ־17:00';
+
+  @override
+  String get partEmpty => 'פנוי. גררו לכאן או הוסיפו מקום';
+
+  @override
+  String get stopDrag => 'גרירה לשינוי הסדר';
+
+  @override
+  String get stopDetails => 'פרטי המקום וניווט';
+
+  @override
+  String get stopPart => 'חלק ביום';
+
+  @override
+  String get stopTime => 'שעה';
+
+  @override
+  String get stopNoTime => 'בלי שעה';
+
+  @override
+  String get stopSetTime => 'קביעת שעה';
+
+  @override
+  String get stopEarlier => 'רבע שעה קודם';
+
+  @override
+  String get stopLater => 'רבע שעה אחר כך';
+
+  @override
+  String get stopLength => 'כמה זמן';
+
+  @override
+  String get stopDay => 'יום';
+
+  @override
+  String get stopRemove => 'הסרה מהיום';
+
+  @override
+  String get stopSave => 'שמירה';
+
+  @override
+  String get stopClose => 'סגירה';
+
+  @override
+  String stopSaved(String stop) {
+    return '$stop עודכן';
+  }
+
+  @override
+  String stopMovedTo(String stop, String time) {
+    return '$stop ב־$time';
+  }
+
+  @override
+  String get stopOrdered => 'הסדר עודכן';
+
+  @override
+  String stopMovedDay(String stop, int day) {
+    return '$stop עבר ליום $day';
+  }
+
+  @override
+  String stopRemoved(String stop) {
+    return '$stop הוסר מהיום';
+  }
+
+  @override
+  String stopRemovedInPool(String stop) {
+    return '$stop הוסר מהיום ונשאר במאגר';
+  }
 }

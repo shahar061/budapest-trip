@@ -34,6 +34,7 @@ class _Actions extends TripActions {
     required DateTime day,
     required List<double> sortOrders,
     String? startTime,
+    DayPart? part,
   }) async {
     added.add((ids: [...placeIds], day: day, orders: sortOrders, start: startTime));
     return [for (final id in placeIds) 'new-$id'];

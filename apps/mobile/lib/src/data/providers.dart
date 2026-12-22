@@ -138,3 +138,6 @@ class HiddenPlaces extends Notifier<Set<String>> {
 }
 
 final hiddenPlacesProvider = NotifierProvider<HiddenPlaces, Set<String>>(HiddenPlaces.new);
+
+/// The same for stops taken off a day.
+final hiddenStopsProvider = NotifierProvider<HiddenPlaces, Set<String>>(HiddenPlaces.new);

@@ -11,13 +11,14 @@ import '../theme.dart';
 import '../widgets/category.dart';
 
 /// Opens the "new place" sheet. Resolves to the saved place, or null if closed. With a [day], the
-/// place starts out set for it, at [sortOrder] and [startTime] when given.
+/// place starts out set for it, at [sortOrder], [startTime] and [part] of the day when given.
 Future<Place?> showAddPlaceSheet(
   BuildContext context,
   String tripId, {
   DateTime? day,
   double? sortOrder,
   String? startTime,
+  DayPart? part,
 }) => showModalBottomSheet<Place>(
   context: context,
   // Over the bottom bar, not under it.
@@ -26,13 +27,13 @@ Future<Place?> showAddPlaceSheet(
   showDragHandle: true,
   useSafeArea: true,
   backgroundColor: Sunset.ground,
-  builder: (context) => AddPlaceSheet(tripId: tripId, day: day, sortOrder: sortOrder, startTime: startTime),
+  builder: (context) => AddPlaceSheet(tripId: tripId, day: day, sortOrder: sortOrder, startTime: startTime, part: part),
 );
 
 /// Add a place: find it by name (the web app's place search) or a Google Maps link, pick a
 /// category, and optionally put it straight on a day.
 class AddPlaceSheet extends ConsumerStatefulWidget {
-  const AddPlaceSheet({super.key, required this.tripId, this.day, this.sortOrder, this.startTime});
+  const AddPlaceSheet({super.key, required this.tripId, this.day, this.sortOrder, this.startTime, this.part});
 
   final String tripId;
   final DateTime? day;
@@ -40,6 +41,7 @@ class AddPlaceSheet extends ConsumerStatefulWidget {
   /// Where on [day] it goes; the end of the day when null.
   final double? sortOrder;
   final String? startTime;
+  final DayPart? part;
 
   @override
   ConsumerState<AddPlaceSheet> createState() => _AddPlaceSheetState();
@@ -130,6 +132,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
             day: _day,
             sortOrder: _day == null ? null : (slot ? widget.sortOrder : null) ?? data?.nextSortOrder(_day!),
             startTime: slot ? widget.startTime : null,
+            part: slot ? widget.part : null,
           );
       ref.invalidate(tripDataProvider(widget.tripId));
       HapticFeedback.mediumImpact();

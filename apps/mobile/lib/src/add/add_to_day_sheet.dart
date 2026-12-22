@@ -8,6 +8,8 @@ import '../data/providers.dart';
 import '../place/place_actions.dart';
 import '../theme.dart';
 import '../timeline/note_sheet.dart';
+import '../today/day_edit.dart' show partsOf;
+import '../today/stop_sheet.dart' show partName;
 import '../timeline/timeline_screen.dart' show clock, legBetween;
 import '../widgets/category.dart';
 import 'add_place_sheet.dart';
@@ -49,8 +51,8 @@ DayGap? gapBetween(ItineraryItem a, ItineraryItem b) {
 }
 
 /// Opens "add to day N": pick places from the pool, make a new one, or write a note. With a [gap] they go
-/// between its two stops, else after the day's last one.
-Future<void> showAddToDaySheet(BuildContext context, {required String tripId, required DateTime day, DayGap? gap}) async {
+/// between its two stops, with a [part] into that empty part of the day, else after the day's last one.
+Future<void> showAddToDaySheet(BuildContext context, {required String tripId, required DateTime day, DayGap? gap, DayPart? part}) async {
   final messenger = ScaffoldMessenger.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final result = await showModalBottomSheet<Object>(
@@ -61,7 +63,7 @@ Future<void> showAddToDaySheet(BuildContext context, {required String tripId, re
     showDragHandle: true,
     useSafeArea: true,
     backgroundColor: Sunset.ground,
-    builder: (_) => AddToDaySheet(tripId: tripId, day: day, gap: gap),
+    builder: (_) => AddToDaySheet(tripId: tripId, day: day, gap: gap, part: part),
   );
   final data = container.read(tripDataProvider(tripId)).value;
   if (data == null) return;
@@ -71,12 +73,17 @@ Future<void> showAddToDaySheet(BuildContext context, {required String tripId, re
       context,
       tripId,
       day: day,
-      sortOrder: gap == null ? null : _between(gap, 1).single,
+      sortOrder: gap != null
+          ? _between(gap, 1).single
+          : part != null
+          ? _inPart(data.itemsOn(day), part, 1).single
+          : null,
       startTime: gap == null ? null : clock(gap.start),
+      part: part,
     );
   } else if (result == _newNote) {
     if (!context.mounted) return;
-    await showNoteSheet(context, tripId, day: day, start: gap == null ? null : clock(gap.start));
+    await showNoteSheet(context, tripId, day: day, start: gap != null ? clock(gap.start) : part == null ? null : clock(part.usual));
   } else if (result is List<String>) {
     final to = dayLabel(data.trip, day).split(' · ').first;
     messenger.hideCurrentSnackBar();
@@ -114,13 +121,26 @@ List<double> _between(DayGap gap, int n) {
   return [for (var i = 1; i <= n; i++) from + step * i];
 }
 
+/// [n] sort orders for an empty [part]: after the parts before it and ahead of the later ones.
+List<double> _inPart(List<ItineraryItem> stops, DayPart part, int n) {
+  final parts = partsOf(stops);
+  final before = [for (final p in DayPart.values) if (p.index < part.index) ...parts[p]!].lastOrNull?.sortOrder;
+  final after = [for (final p in DayPart.values) if (p.index > part.index) ...parts[p]!].firstOrNull?.sortOrder;
+  // With nothing earlier they go right before the later ones. Saved orders that don't follow the
+  // day are fine: the part itself decides where these show.
+  final from = before ?? (after ?? 1000) - 1000.0 * n;
+  final step = after != null && after > from ? (after - from) / (n + 1) : 1000.0;
+  return [for (var i = 1; i <= n; i++) from + step * i];
+}
+
 /// Pops the new stops' ids, or [_newPlace] or [_newNote] when one of those was asked for.
 class AddToDaySheet extends ConsumerStatefulWidget {
-  const AddToDaySheet({super.key, required this.tripId, required this.day, this.gap});
+  const AddToDaySheet({super.key, required this.tripId, required this.day, this.gap, this.part});
 
   final String tripId;
   final DateTime day;
   final DayGap? gap;
+  final DayPart? part;
 
   @override
   ConsumerState<AddToDaySheet> createState() => _AddToDaySheetState();
@@ -139,6 +159,7 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
       _error = null;
     });
     final gap = widget.gap;
+    final part = widget.part;
     final n = _picked.length;
     final last = data.nextSortOrder(widget.day);
     try {
@@ -148,9 +169,14 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
             tripId: widget.tripId,
             placeIds: _picked,
             day: widget.day,
-            sortOrders: gap == null ? [for (var i = 0; i < n; i++) last + 1000 * i] : _between(gap, n),
+            sortOrders: gap != null
+                ? _between(gap, n)
+                : part != null
+                ? _inPart(data.itemsOn(widget.day), part, n)
+                : [for (var i = 0; i < n; i++) last + 1000 * i],
             // Several places can't all start when the gap does.
             startTime: gap != null && n == 1 ? clock(gap.start) : null,
+            part: part,
           );
       ref.invalidate(tripDataProvider(widget.tripId));
       HapticFeedback.mediumImpact();
@@ -213,7 +239,11 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                           [
                             weekdayName(widget.day),
                             dayName.last,
-                            gap == null ? 'בסוף היום' : 'החל מ־${clock(gap.start)}',
+                            gap != null
+                                ? 'החל מ־${clock(gap.start)}'
+                                : widget.part == null
+                                ? 'בסוף היום'
+                                : partName(AppLocalizations.of(context), widget.part!),
                           ].join(' · '),
                           style: const TextStyle(color: Sunset.muted),
                         ),
