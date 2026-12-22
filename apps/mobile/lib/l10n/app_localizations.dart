@@ -1072,6 +1072,168 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{n, plural, =1{קו {lines}} other{קווים {lines}}}'**
   String homeLines(int n, String lines);
+
+  /// No description provided for @wxClear.
+  ///
+  /// In he, this message translates to:
+  /// **'בהיר'**
+  String get wxClear;
+
+  /// No description provided for @wxPartly.
+  ///
+  /// In he, this message translates to:
+  /// **'מעונן חלקית'**
+  String get wxPartly;
+
+  /// No description provided for @wxCloudy.
+  ///
+  /// In he, this message translates to:
+  /// **'מעונן'**
+  String get wxCloudy;
+
+  /// No description provided for @wxFog.
+  ///
+  /// In he, this message translates to:
+  /// **'ערפל'**
+  String get wxFog;
+
+  /// No description provided for @wxRain.
+  ///
+  /// In he, this message translates to:
+  /// **'גשם'**
+  String get wxRain;
+
+  /// No description provided for @wxSnow.
+  ///
+  /// In he, this message translates to:
+  /// **'שלג'**
+  String get wxSnow;
+
+  /// No description provided for @wxStorm.
+  ///
+  /// In he, this message translates to:
+  /// **'סופת רעמים'**
+  String get wxStorm;
+
+  /// No description provided for @wxFrom.
+  ///
+  /// In he, this message translates to:
+  /// **'{sky} מ־{time}'**
+  String wxFrom(String sky, String time);
+
+  /// No description provided for @wxUntil.
+  ///
+  /// In he, this message translates to:
+  /// **'{sky} עד {time}'**
+  String wxUntil(String sky, String time);
+
+  /// No description provided for @wxBetween.
+  ///
+  /// In he, this message translates to:
+  /// **'{sky} מ־{from} עד {to}'**
+  String wxBetween(String sky, String from, String to);
+
+  /// No description provided for @wxAtStop.
+  ///
+  /// In he, this message translates to:
+  /// **'{sky} בזמן הביקור, סיכוי {chance}%'**
+  String wxAtStop(String sky, int chance);
+
+  /// No description provided for @wxDayNight.
+  ///
+  /// In he, this message translates to:
+  /// **'{max} ביום, {min} בלילה'**
+  String wxDayNight(String max, String min);
+
+  /// No description provided for @wxHours.
+  ///
+  /// In he, this message translates to:
+  /// **'לפי שעות'**
+  String get wxHours;
+
+  /// No description provided for @wxTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מזג האוויר'**
+  String get wxTitle;
+
+  /// No description provided for @wxPlanned.
+  ///
+  /// In he, this message translates to:
+  /// **'מה מתוכנן'**
+  String get wxPlanned;
+
+  /// No description provided for @wxSunset.
+  ///
+  /// In he, this message translates to:
+  /// **'שקיעה {time}'**
+  String wxSunset(String time);
+
+  /// No description provided for @wxWind.
+  ///
+  /// In he, this message translates to:
+  /// **'רוח עד {speed} קמ״ש'**
+  String wxWind(int speed);
+
+  /// No description provided for @wxUpdated.
+  ///
+  /// In he, this message translates to:
+  /// **'עודכן ב־{time}'**
+  String wxUpdated(String time);
+
+  /// No description provided for @wxForecast.
+  ///
+  /// In he, this message translates to:
+  /// **'מה מזג האוויר יהיה'**
+  String get wxForecast;
+
+  /// No description provided for @wxTomorrow.
+  ///
+  /// In he, this message translates to:
+  /// **'התחזית תגיע מחר'**
+  String get wxTomorrow;
+
+  /// No description provided for @wxArrives.
+  ///
+  /// In he, this message translates to:
+  /// **'התחזית תגיע ב־{date}'**
+  String wxArrives(String date);
+
+  /// No description provided for @wxOnwards.
+  ///
+  /// In he, this message translates to:
+  /// **'{day} ואילך'**
+  String wxOnwards(String day);
+
+  /// No description provided for @wxEstimate.
+  ///
+  /// In he, this message translates to:
+  /// **'יותר משבוע מראש זו הערכה. היא תתעדכן לבד.'**
+  String get wxEstimate;
+
+  /// No description provided for @wxMorning.
+  ///
+  /// In he, this message translates to:
+  /// **'בבוקר'**
+  String get wxMorning;
+
+  /// No description provided for @wxNoon.
+  ///
+  /// In he, this message translates to:
+  /// **'מהצהריים'**
+  String get wxNoon;
+
+  /// No description provided for @wxNoHours.
+  ///
+  /// In he, this message translates to:
+  /// **'אין עדיין תחזית לפי שעות ליום הזה.'**
+  String get wxNoHours;
+
+  /// No description provided for @wxMoreDays.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{ועוד יום אחד בלו״ז} other{ועוד {n} ימים בלו״ז}}'**
+  String wxMoreDays(int n);
 }
 
 class _AppLocalizationsDelegate

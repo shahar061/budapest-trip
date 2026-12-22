@@ -2,13 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../add/add_to_day_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../data/weather.dart';
+import '../home/trip_day.dart' show planDay;
 import '../theme.dart';
 import '../timeline/note_sheet.dart';
 import '../timeline/timeline_screen.dart' show clock;
 import '../trips/trips_screen.dart';
+import '../weather/weather_look.dart';
+import '../weather/weather_sheet.dart';
 import '../widgets/add_button.dart';
 import '../widgets/async_view.dart';
 import 'trip_hero.dart';
@@ -50,12 +55,23 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           final items = data.itemsOn(day);
           final isToday = sameDay(day, _now);
           final next = isToday ? _nextUp(items) : null;
+          final weather = ref.watch(tripWeatherProvider(widget.tripId));
+          final forecast = weather.on(day);
+          final anyForecast = days.any((d) => weather.day(d) != null);
+          // Just before midnight nothing has started, so this has every timed stop with its end.
+          final times = {for (final s in planDay(data, day, day.subtract(const Duration(minutes: 1))).queue) s.item.id: s};
+          StopWeather? weatherAt(ItineraryItem item) =>
+              _stateOf(item, next, isToday) == _StopState.done ? null : weather.during(data, item, times[item.id]?.start, times[item.id]?.end);
+          void openWeather() => showWeatherSheet(context, tripId: widget.tripId, day: day);
 
           return WithAddButton(
             label: 'הוספה ליום ${index + 1}',
             onPressed: () => showAddToDaySheet(context, tripId: widget.tripId, day: day),
             child: RefreshIndicator(
-            onRefresh: () => ref.refresh(tripDataProvider(widget.tripId).future),
+            onRefresh: () {
+              ref.invalidate(cityForecastProvider);
+              return ref.refresh(tripDataProvider(widget.tripId).future);
+            },
             child: ListView(
               padding: const EdgeInsets.only(bottom: WithAddButton.clearance),
               children: [
@@ -64,7 +80,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   title: 'יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}',
                   subtitle: 'יום ${_weekdays[day.weekday - 1]} · ${DateFormat('d.M').format(day)}',
                   now: _now,
-                  strip: _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d)),
+                  strip: _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d), weather: anyForecast ? weather : null),
+                  stripHeight: anyForecast ? weatherStripHeight : 68,
                 ),
                 const SizedBox(height: 16),
                 Padding(
@@ -72,6 +89,20 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (forecast.length > 1) ...[
+                        Row(
+                          children: [
+                            for (final (i, c) in forecast.indexed) ...[
+                              if (i > 0) const SizedBox(width: 12),
+                              Expanded(child: _CityWeather(name: c.city.name, day: c.weather, morning: i == 0, onTap: openWeather)),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                      ] else if (forecast.isNotEmpty) ...[
+                        DayWeatherBar(day: forecast.first.weather, hour: isToday ? _now.hour : 0, onTap: openWeather),
+                        const SizedBox(height: 12),
+                      ],
                       if (next != null) ...[
                         _NextUpCard(title: data.itemTitle(next), item: next, now: _now),
                         const SizedBox(height: 16),
@@ -88,6 +119,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                             _NoteTile(
                               note: item,
                               state: _stateOf(item, next, isToday),
+                              weather: weatherAt(item),
                               onTap: () => showNoteSheet(context, widget.tripId, day: item.day, note: item),
                             )
                           else
@@ -97,6 +129,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                               title: data.itemTitle(item),
                               subtitle: _subtitle(data, item),
                               state: _stateOf(item, next, isToday),
+                              weather: weatherAt(item),
                             ),
                         ],
                     ],
@@ -155,16 +188,19 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
 }
 
 class _DayStrip extends StatelessWidget {
-  const _DayStrip({required this.days, required this.selected, required this.onSelect});
+  const _DayStrip({required this.days, required this.selected, required this.onSelect, this.weather});
 
   final List<DateTime> days;
   final DateTime selected;
   final ValueChanged<DateTime> onSelect;
 
+  /// Adds each day's icon and high under its date.
+  final TripWeather? weather;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 68,
+      height: weather == null ? 68 : weatherStripHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: days.length,
@@ -172,6 +208,7 @@ class _DayStrip extends StatelessWidget {
         itemBuilder: (context, i) {
           final d = days[i];
           final on = sameDay(d, selected);
+          final w = weather?.day(d);
           return Semantics(
             selected: on,
             button: true,
@@ -184,12 +221,20 @@ class _DayStrip extends StatelessWidget {
                 onTap: () => onSelect(d),
                 child: SizedBox(
                   width: 60,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // Shrinks to fit when the phone's text is set large.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(_weekdays[d.weekday - 1], style: TextStyle(fontSize: 13, color: on ? Colors.white : Sunset.muted)),
                       Text('${d.day}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: on ? Colors.white : Sunset.ink)),
+                      if (w != null) ...[
+                        SkyIcon(w.sky, size: 20, cloud: on ? const Color(0xFFFFD9E0) : const Color(0xFFA99FC4)),
+                        Text(degrees(w.max), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? Colors.white : Sunset.ink)),
+                      ],
                     ],
+                  ),
                   ),
                 ),
               ),
@@ -256,12 +301,13 @@ String formatDuration(int minutes) => switch (minutes) {
 enum _StopState { done, next, upcoming }
 
 class _StopTile extends StatelessWidget {
-  const _StopTile({required this.number, required this.title, required this.subtitle, required this.state});
+  const _StopTile({required this.number, required this.title, required this.subtitle, required this.state, this.weather});
 
   final int number;
   final String title;
   final String subtitle;
   final _StopState state;
+  final StopWeather? weather;
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +324,9 @@ class _StopTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(Sunset.radius),
         border: state == _StopState.next ? Border.all(color: Sunset.violet, width: 2) : null,
       ),
-      child: Row(
+      child: _WithWeather(
+        weather: weather,
+        child: Row(
         children: [
           Container(
             width: 40,
@@ -307,7 +355,9 @@ class _StopTile extends StatelessWidget {
               ],
             ),
           ),
+          if (weather case final w?) StopTemp(w),
         ],
+      ),
       ),
     );
   }
@@ -315,11 +365,12 @@ class _StopTile extends StatelessWidget {
 
 /// A free-text note between the stops: yellow, with its hours and details. Tapping it edits it.
 class _NoteTile extends StatelessWidget {
-  const _NoteTile({required this.note, required this.state, required this.onTap});
+  const _NoteTile({required this.note, required this.state, required this.onTap, this.weather});
 
   final ItineraryItem note;
   final _StopState state;
   final VoidCallback onTap;
+  final StopWeather? weather;
 
   @override
   Widget build(BuildContext context) {
@@ -340,7 +391,9 @@ class _NoteTile extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
+          child: _WithWeather(
+            weather: weather,
+            child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
@@ -374,6 +427,74 @@ class _NoteTile extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              if (weather case final w?) SizedBox(height: 40, child: StopTemp(w)),
+            ],
+          ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A stop's row, with a line under it when rain or snow is likely while we are there.
+class _WithWeather extends StatelessWidget {
+  const _WithWeather({required this.weather, required this.child});
+
+  final StopWeather? weather;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => weather?.wet == null
+      ? child
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [child, const SizedBox(height: 10), WetLine(weather)],
+        );
+}
+
+/// One of the two cities on a day that moves on.
+class _CityWeather extends StatelessWidget {
+  const _CityWeather({required this.name, required this.day, required this.morning, required this.onTap});
+
+  final String name;
+  final DayWeather day;
+  final bool morning;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(Sunset.radius),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(morning ? l10n.wxMorning : l10n.wxNoon, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  SkyIcon(day.sky, size: 30, label: false),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${degrees(day.max)} / ${degrees(day.min)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                        Text(skyWords(l10n, day.sky), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

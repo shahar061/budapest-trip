@@ -17,6 +17,11 @@ abstract final class Sunset {
   static const mint = Color(0xFF0E8A5F);
   static const mintTint = Color(0xFFDFF7EC);
 
+  // Weather: a pale sky with dark blue text on it.
+  static const skyTint = Color(0xFFE2EFFD);
+  static const skyInk = Color(0xFF1A5796);
+  static const skyCloud = Color(0xFF7FA9D6);
+
   static const radius = 20.0;
 }
 
