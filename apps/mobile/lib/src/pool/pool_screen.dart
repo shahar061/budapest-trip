@@ -28,6 +28,13 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
   PlaceCategory? _filter;
   String _query = '';
 
+  /// Applies a new search or filter and shows its results from the top.
+  void _show(VoidCallback change) {
+    setState(change);
+    final scroll = PrimaryScrollController.maybeOf(context);
+    if (scroll != null && scroll.hasClients) scroll.jumpTo(0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(tripDataProvider(widget.tripId));
@@ -46,21 +53,29 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
               .where((p) => q.isEmpty || p.name.contains(q) || (p.address?.contains(q) ?? false))
               .toList();
 
-          return CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 0),
-                sliver: SliverList.list(
+          // A phone on its side has no room for the title once the keyboard is up.
+          final short = MediaQuery.sizeOf(context).height < 480;
+
+          // The header sits outside the scroll view, so the search bar never moves with the results.
+          return Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(child: Text('המאגר שלנו', style: Theme.of(context).textTheme.headlineLarge)),
-                        const AccountButton(),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
+                    if (!short) ...[
+                      Row(
+                        children: [
+                          Expanded(child: Text('המאגר שלנו', style: Theme.of(context).textTheme.headlineLarge)),
+                          const AccountButton(),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     TextField(
-                      onChanged: (v) => setState(() => _query = v),
+                      key: const ValueKey('pool-search'),
+                      onChanged: (v) => _show(() => _query = v),
                       decoration: InputDecoration(
                         hintText: 'חיפוש במאגר',
                         prefixIcon: const Icon(Icons.search_rounded),
@@ -83,7 +98,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                             child: PillChip(
                               label: 'הכל ${all.length}',
                               selected: _filter == null,
-                              onTap: () => setState(() => _filter = null),
+                              onTap: () => _show(() => _filter = null),
                             ),
                           ),
                           for (final c in categories)
@@ -92,40 +107,52 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                               child: PillChip(
                                 label: c.label,
                                 selected: _filter == c,
-                                onTap: () => setState(() => _filter = c),
+                                onTap: () => _show(() => _filter = c),
                               ),
                             ),
                         ],
                       ),
                     ),
-                    if (missing.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      _MissingBar(
-                        count: missing.length,
-                        onTap: () => locateMissing(context, tripId: widget.tripId, places: missing),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    _ImportHint(onTap: () => showImportSheet(context, widget.tripId)),
-                    const SizedBox(height: 14),
                   ],
                 ),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 130),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.92,
-                  ),
-                  itemCount: shown.length,
-                  itemBuilder: (context, i) => _PlaceCard(
-                    place: shown[i],
-                    onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: shown[i].id),
-                    onLongPress: (at) => _menu(context, shown[i], at),
-                  ),
+              Expanded(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      sliver: SliverList.list(
+                        children: [
+                          if (missing.isNotEmpty) ...[
+                            _MissingBar(
+                              count: missing.length,
+                              onTap: () => locateMissing(context, tripId: widget.tripId, places: missing),
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+                          _ImportHint(onTap: () => showImportSheet(context, widget.tripId)),
+                          const SizedBox(height: 14),
+                        ],
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 130),
+                      sliver: SliverGrid.builder(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.92,
+                        ),
+                        itemCount: shown.length,
+                        itemBuilder: (context, i) => _PlaceCard(
+                          place: shown[i],
+                          onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: shown[i].id),
+                          onLongPress: (at) => _menu(context, shown[i], at),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
