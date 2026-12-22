@@ -34,6 +34,7 @@ import '../weather/weather_sheet.dart';
 import '../widgets/onward_chevron.dart';
 import 'done_stops.dart';
 import 'home_cards.dart';
+import 'late_sheet.dart';
 import 'trip_day.dart';
 
 /// הטיול: the trip's home. Before the trip, the countdown and what is still missing; on a trip day,
@@ -447,7 +448,7 @@ class _During extends ConsumerWidget {
           : WeatherChip(day: sky, now: now, onTap: () => showWeatherSheet(context, tripId: trip.id, day: sky.day)),
       cards: [
         if (plan.current case final current?)
-          _nowCard(context, ref, current, weather)
+          _nowCard(context, ref, plan, current, weather)
         else if (next != null)
           _nextBig(context, plan, next, lastNight, leg, weather)
         else if (plan.isOver)
@@ -499,7 +500,7 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _nowCard(BuildContext context, WidgetRef ref, DayStop s, TripWeather weather) {
+  Widget _nowCard(BuildContext context, WidgetRef ref, DayPlan plan, DayStop s, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
     final planned = s.item.durationMinutes != null;
@@ -508,6 +509,7 @@ class _During extends ConsumerWidget {
       label: planned ? l10n.homeNowUntil(_clock(s.end!)) : l10n.homeNow,
       pill: planned ? l10n.homeLeft(_span(l10n, s.end!.difference(now))) : null,
       title: data.itemTitle(s.item),
+      onTap: _opener(context, s.item),
       subtitle: place?.address ?? s.item.notes,
       // What is still ahead of us here.
       footnote: WetLine(weather.during(data, s.item, now, s.end), onCard: true),
@@ -525,10 +527,13 @@ class _During extends ConsumerWidget {
               ),
             );
         }),
-        if (place != null) CardAction(l10n.homeDetails, Icons.info_outline_rounded, () => showPlaceSheet(context, tripId: data.trip.id, placeId: place.id)),
+        _late(context, plan),
       ],
     );
   }
+
+  CardAction _late(BuildContext context, DayPlan plan) =>
+      CardAction(AppLocalizations.of(context).homeLate, Icons.more_time_rounded, () => showLateSheet(context, data: data, plan: plan, day: day));
 
   Widget _nextBig(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
@@ -541,6 +546,7 @@ class _During extends ConsumerWidget {
           : l10n.homeNextAt(_clock(s.start!)),
       pill: s.start == null ? null : _leaveLabel(l10n, leg, s.start!) ?? l10n.homeIn(_span(l10n, s.start!.difference(now))),
       title: data.itemTitle(s.item),
+      onTap: _opener(context, s.item),
       subtitle: [_way(l10n, leg) ?? _leg(l10n, _origin(plan, lastNight), place), place?.address ?? s.item.notes].nonNulls.join(' · '),
       footnote: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -548,7 +554,9 @@ class _During extends ConsumerWidget {
       ),
       actions: [
         if (place != null && place.hasLocation) CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(_directions(place, leg))),
-        if (place != null)
+        if (s.start != null)
+          _late(context, plan)
+        else if (place != null)
           CardAction(l10n.homeDetails, Icons.info_outline_rounded, () => showPlaceSheet(context, tripId: data.trip.id, placeId: place.id))
         else
           CardAction(l10n.homeFullPlan, Icons.calendar_month_rounded, () => context.go('/t/${data.trip.id}/today')),

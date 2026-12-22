@@ -780,4 +780,85 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeLate => 'Running late';
+
+  @override
+  String get lateTitle => 'Running late? Let\'s move the day';
+
+  @override
+  String lateHowLong(String stop) {
+    return 'How much longer at \"$stop\"?';
+  }
+
+  @override
+  String get lateHowMuch => 'How late will you be?';
+
+  @override
+  String get lateHour => '1 hour';
+
+  @override
+  String lateWas(String time) {
+    return 'Was $time';
+  }
+
+  @override
+  String get lateBooked => 'Has a ticket or document, keeps its time';
+
+  @override
+  String get lateSame => 'No change';
+
+  @override
+  String lateRoom(int n, String stop) {
+    return 'You\'ll have $n min at \"$stop\".';
+  }
+
+  @override
+  String lateLeave(String stop, String time) {
+    return 'Leave for \"$stop\" at about $time.';
+  }
+
+  @override
+  String lateMissed(String stop) {
+    return 'You won\'t make it to \"$stop\" in time.';
+  }
+
+  @override
+  String get lateMidnight =>
+      'That pushes the day past midnight. Pick less time, or skip a stop.';
+
+  @override
+  String get lateNoDocs =>
+      'Couldn\'t check which stops have tickets, so the day can\'t move right now.';
+
+  @override
+  String lateMove(String time) {
+    return 'Move by $time';
+  }
+
+  @override
+  String lateStay(String time) {
+    return 'Stay $time longer';
+  }
+
+  @override
+  String lateSkip(String stop) {
+    return 'Skip \"$stop\"';
+  }
+
+  @override
+  String lateMoved(String time) {
+    return 'The day moved by $time';
+  }
+
+  @override
+  String lateStayed(String time) {
+    return 'Staying $time longer';
+  }
+
+  @override
+  String lateSkipped(String stop) {
+    return 'Skipped \"$stop\". It stays on the day without a time';
+  }
 }
