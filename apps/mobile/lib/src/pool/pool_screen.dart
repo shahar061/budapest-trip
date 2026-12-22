@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../add/add_to_pool_sheet.dart';
 import '../add/import_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
@@ -10,6 +12,7 @@ import '../place/place_actions.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
 import '../widgets/account_button.dart';
+import '../widgets/add_button.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
 import '../widgets/onward_chevron.dart';
@@ -57,7 +60,10 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
           final short = MediaQuery.sizeOf(context).height < 480;
 
           // The header sits outside the scroll view, so the search bar never moves with the results.
-          return Column(
+          return WithAddButton(
+            label: AppLocalizations.of(context).addToPool,
+            onPressed: () => showAddToPoolSheet(context, widget.tripId),
+            child: Column(
             children: [
               Padding(
                 padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 10),
@@ -136,7 +142,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                       ),
                     ),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 130),
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, WithAddButton.clearance),
                       sliver: SliverGrid.builder(
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
@@ -156,6 +162,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                 ),
               ),
             ],
+            ),
           );
         },
       ),

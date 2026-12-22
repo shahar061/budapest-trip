@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../add/add_to_day_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../timeline/timeline_screen.dart' show clock;
 import '../trips/trips_screen.dart';
+import '../widgets/add_button.dart';
 import '../widgets/async_view.dart';
 import 'trip_hero.dart';
 
@@ -47,10 +50,13 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           final isToday = sameDay(day, _now);
           final next = isToday ? _nextUp(items) : null;
 
-          return RefreshIndicator(
+          return WithAddButton(
+            label: 'הוספה ליום ${index + 1}',
+            onPressed: () => showAddToDaySheet(context, tripId: widget.tripId, day: day),
+            child: RefreshIndicator(
             onRefresh: () => ref.refresh(tripDataProvider(widget.tripId).future),
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 130),
+              padding: const EdgeInsets.only(bottom: WithAddButton.clearance),
               children: [
                 TripHero(
                   trip: data.trip,
@@ -73,6 +79,8 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                         const _EmptyDay()
                       else
                         for (final (i, item) in items.indexed) ...[
+                          if (_gapBefore(items, i, isToday: isToday) case final gap?)
+                            _GapButton(gap: gap, onTap: () => showAddToDaySheet(context, tripId: widget.tripId, day: day, gap: gap)),
                           if (i > 0 && item.travelMode != null) _Leg(mode: item.travelMode!),
                           if (i > 0 && item.travelMode == null) const SizedBox(height: 10),
                           _StopTile(
@@ -93,10 +101,17 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 ),
               ],
             ),
+            ),
           );
         },
       ),
     );
+  }
+
+  /// The free time before stop [i]; on today's date, what is left of it.
+  DayGap? _gapBefore(List<ItineraryItem> items, int i, {required bool isToday}) {
+    final gap = i == 0 ? null : gapBetween(items[i - 1], items[i]);
+    return isToday ? gap?.from(_now.hour * 60 + _now.minute) : gap;
   }
 
   String _subtitle(TripData data, ItineraryItem item) {
@@ -286,6 +301,46 @@ class _StopTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Free time between two stops, and a way to fill it.
+class _GapButton extends StatelessWidget {
+  const _GapButton({required this.gap, required this.onTap});
+
+  final DayGap gap;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Material(
+          color: Sunset.coralTint,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.add_rounded, color: Sunset.coralInk, size: 22),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'פנוי ${clock(gap.start)} עד ${clock(gap.end)}',
+                        style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const Text('הוספה כאן', style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _Leg extends StatelessWidget {
