@@ -161,7 +161,7 @@ export async function getExpensesData(
   const supabase = await createClient();
   const [expenses, members, claims] = await Promise.all([
     supabase.from("expenses").select(EXPENSE_COLUMNS).eq("trip_id", tripId).order("created_at"),
-    supabase.from("trip_members").select("user_id, display_name").eq("trip_id", tripId).order("created_at"),
+    supabase.from("trip_members").select("user_id, display_name").eq("trip_id", tripId).is("removed_at", null).order("created_at"),
     supabase.auth.getClaims(),
   ]);
   if (expenses.error) console.error("load expenses failed", { tripId, error: expenses.error.message });

@@ -18,7 +18,13 @@ class Ledger {
 
   final TripData data;
   final List<Expense> expenses;
+  /// Everyone who is or was on the trip: a former traveler's expenses keep their name.
   final List<Member> members;
+
+  List<Member> get active => [...members.where((m) => m.active)];
+
+  /// Those on the trip, then former ones.
+  List<Member> get activeFirst => [...active, ...members.where((m) => !m.active)];
   final String? me;
 
   String get home => data.trip.homeCurrency;
@@ -26,7 +32,7 @@ class Ledger {
   String nameOf(String userId) {
     final m = members.where((m) => m.userId == userId).firstOrNull;
     if (m?.displayName case final name? when name.trim().isNotEmpty) return name;
-    return userId == me ? 'אני' : 'השותף/ה';
+    return userId == me ? 'אני' : m?.name ?? 'השותף/ה';
   }
 
   int indexOf(String userId) => members.indexWhere((m) => m.userId == userId).clamp(0, 99);

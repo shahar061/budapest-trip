@@ -29,7 +29,7 @@ export async function isTripCompanion(email: string): Promise<boolean> {
       if (error) throw error;
       const user = data.users.find((u) => u.email?.toLowerCase() === email);
       if (user) {
-        const member = await admin.from("trip_members").select("trip_id").eq("user_id", user.id).limit(1);
+        const member = await admin.from("trip_members").select("trip_id").eq("user_id", user.id).is("removed_at", null).limit(1);
         if (member.error) throw member.error;
         return member.data.length > 0;
       }

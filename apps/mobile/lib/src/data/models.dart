@@ -415,17 +415,58 @@ String weekdayName(DateTime d) =>
 String isoDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Someone on the trip (`trip_members`).
+/// Someone who is, or was, on the trip (a row of `trip_travelers`).
 class Member {
-  const Member({required this.userId, this.displayName});
+  const Member({
+    required this.userId,
+    this.displayName,
+    this.accountName,
+    this.email,
+    this.organizer = false,
+    this.joinedAt,
+    this.removedAt,
+  });
 
-  factory Member.fromJson(Map<String, dynamic> j) =>
-      Member(userId: j['user_id'] as String, displayName: j['display_name'] as String?);
-
-  static const columns = 'user_id, display_name, created_at';
+  factory Member.fromJson(Map<String, dynamic> j) => Member(
+    userId: j['user_id'] as String,
+    displayName: j['display_name'] as String?,
+    accountName: j['account_name'] as String?,
+    email: j['email'] as String?,
+    organizer: j['is_organizer'] as bool? ?? false,
+    joinedAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
+    removedAt: DateTime.tryParse(j['removed_at'] as String? ?? ''),
+  );
 
   final String userId;
+
+  /// The name chosen for this trip, if any.
   final String? displayName;
+
+  /// The name on their Google or Apple account.
+  final String? accountName;
+  final String? email;
+
+  /// Runs the trip: removes travelers, and deletes the trip.
+  final bool organizer;
+  final DateTime? joinedAt;
+
+  /// Set once they left or were removed. They stay listed so past expenses keep a name.
+  final DateTime? removedAt;
+
+  bool get active => removedAt == null;
+
+  /// The trip name, else the account's, else the start of the email. Null when all are missing.
+  String? get name =>
+      [displayName, accountName, email?.split('@').first].nonNulls.map((s) => s.trim()).where((s) => s.isNotEmpty).firstOrNull;
+}
+
+/// An email invited to the trip whose owner has not signed in yet (`trip_invites`).
+class TripInvite {
+  const TripInvite({required this.email});
+
+  factory TripInvite.fromJson(Map<String, dynamic> j) => TripInvite(email: j['email'] as String);
+
+  final String email;
 }
 
 enum ExpenseCategory {

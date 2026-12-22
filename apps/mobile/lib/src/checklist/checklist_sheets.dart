@@ -63,7 +63,8 @@ class _ChecklistItemSheetState extends ConsumerState<ChecklistItemSheet> {
   late final _note = TextEditingController(text: _it?.note ?? '');
   late var _section = _it?.section ?? ChecklistSection.of(widget.kind).first;
   late int? _due = _it?.dueDaysBefore ?? (_pack ? null : 7);
-  late String? _assignee = _it?.assignee;
+  // A task of someone no longer on the trip is anyone's again.
+  late String? _assignee = widget.members.any((m) => m.userId == _it?.assignee) ? _it?.assignee : null;
   late var _perPerson = _it?.perPerson ?? _pack;
   var _busy = false;
   String? _error;

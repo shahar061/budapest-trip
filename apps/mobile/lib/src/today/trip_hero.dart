@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/cover.dart';
 import '../data/models.dart';
 import '../theme.dart';
+import '../travelers/traveler_faces.dart';
 import '../trips/trip_switcher.dart';
 import '../trips/trips_screen.dart';
 import '../widgets/account_button.dart';
@@ -195,11 +196,20 @@ class _TripHeroState extends ConsumerState<TripHero> {
                     ],
                   ),
                   if (widget.showDates) const SizedBox(height: 8),
-                  Text(
-                    widget.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: onPhoto, fontSize: 32, height: 1.1, fontWeight: FontWeight.w900),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: onPhoto, fontSize: 32, height: 1.1, fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                      // On הטיול only: לו״ז is about the day.
+                      if (widget.strip == null) TravelerFaces(tripId: widget.trip.id),
+                    ],
                   ),
                   const SizedBox(height: 6),
                   Row(

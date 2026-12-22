@@ -56,6 +56,30 @@ class TripActions {
   /// Takes the user out of a trip someone else created. The trip stays for everyone else.
   Future<void> leaveTrip(String tripId) => _db.rpc<void>('leave_trip', params: {'p_trip': tripId});
 
+  /// Invites an email. Someone who already has an account joins at once; anyone else joins at their
+  /// first sign-in. Nothing is emailed.
+  Future<void> invite(String tripId, String email) =>
+      _db.rpc<void>('invite_to_trip', params: {'p_trip': tripId, 'p_email': email});
+
+  Future<void> cancelInvite(String tripId, String email) =>
+      _db.from('trip_invites').delete().eq('trip_id', tripId).eq('email', email);
+
+  /// Ends someone's access. What they added stays. The database allows this only to the organizer.
+  Future<void> removeTraveler(String tripId, String userId) =>
+      _db.rpc<void>('remove_traveler', params: {'p_trip': tripId, 'p_user': userId});
+
+  /// Brings back someone who was removed or left.
+  Future<void> restoreTraveler(String tripId, String userId) =>
+      _db.rpc<void>('restore_traveler', params: {'p_trip': tripId, 'p_user': userId});
+
+  /// Changes a traveler's name on this trip; blank goes back to their account's name.
+  Future<void> renameTraveler(String tripId, String userId, String name) =>
+      _db.rpc<void>('rename_traveler', params: {'p_trip': tripId, 'p_user': userId, 'p_name': name});
+
+  /// Makes someone else the trip's organizer.
+  Future<void> transferTrip(String tripId, String userId) =>
+      _db.rpc<void>('transfer_trip', params: {'p_trip': tripId, 'p_user': userId});
+
   /// Saves a place to the pool and, when [day] is given, adds it as that day's last stop.
   Future<Place> addPlace({
     required String tripId,

@@ -1042,6 +1042,276 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'יום {day} · {date}'**
   String noteDayChip(int day, String date);
+
+  /// No description provided for @travelers.
+  ///
+  /// In he, this message translates to:
+  /// **'נוסעים'**
+  String get travelers;
+
+  /// No description provided for @travelersOnTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'בטיול ({n})'**
+  String travelersOnTrip(int n);
+
+  /// No description provided for @travelersInvited.
+  ///
+  /// In he, this message translates to:
+  /// **'מחכים להצטרפות'**
+  String get travelersInvited;
+
+  /// No description provided for @travelersFormer.
+  ///
+  /// In he, this message translates to:
+  /// **'היו בטיול'**
+  String get travelersFormer;
+
+  /// No description provided for @travelerMe.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} (אני)'**
+  String travelerMe(String name);
+
+  /// No description provided for @travelerNoName.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי שם'**
+  String get travelerNoName;
+
+  /// No description provided for @travelerOrganizer.
+  ///
+  /// In he, this message translates to:
+  /// **'ניהול הטיול'**
+  String get travelerOrganizer;
+
+  /// No description provided for @travelerCompanion.
+  ///
+  /// In he, this message translates to:
+  /// **'עריכה והזמנת נוסעים'**
+  String get travelerCompanion;
+
+  /// No description provided for @travelerInvitedByMail.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה במייל'**
+  String get travelerInvitedByMail;
+
+  /// No description provided for @travelerSince.
+  ///
+  /// In he, this message translates to:
+  /// **'בטיול מאז'**
+  String get travelerSince;
+
+  /// No description provided for @travelerPaid.
+  ///
+  /// In he, this message translates to:
+  /// **'הוצאות'**
+  String get travelerPaid;
+
+  /// No description provided for @travelerTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'משימות'**
+  String get travelerTasks;
+
+  /// No description provided for @travelerRename.
+  ///
+  /// In he, this message translates to:
+  /// **'שינוי השם בטיול'**
+  String get travelerRename;
+
+  /// No description provided for @travelerRenameTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'איזה שם להציג?'**
+  String get travelerRenameTitle;
+
+  /// No description provided for @travelerSave.
+  ///
+  /// In he, this message translates to:
+  /// **'שמירה'**
+  String get travelerSave;
+
+  /// No description provided for @travelerHandOver.
+  ///
+  /// In he, this message translates to:
+  /// **'העברת ניהול הטיול'**
+  String get travelerHandOver;
+
+  /// No description provided for @travelerHandOverTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'להעביר את ניהול הטיול ל{name}?'**
+  String travelerHandOverTitle(String name);
+
+  /// No description provided for @travelerHandOverBody.
+  ///
+  /// In he, this message translates to:
+  /// **'רק מי שמנהל את הטיול יכול להסיר נוסעים ולמחוק אותו. אחרי ההעברה לא תהיה לך אפשרות לבטל אותה לבד.'**
+  String get travelerHandOverBody;
+
+  /// No description provided for @travelerHandedOver.
+  ///
+  /// In he, this message translates to:
+  /// **'ניהול הטיול עבר ל{name}'**
+  String travelerHandedOver(String name);
+
+  /// No description provided for @travelerRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרה מהטיול'**
+  String get travelerRemove;
+
+  /// No description provided for @travelerRemoveTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'להסיר את {name} מהטיול?'**
+  String travelerRemoveTitle(String name);
+
+  /// No description provided for @travelerRemoveAccess.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול ייעלם מהטלפון של {name}, בלי התראה.'**
+  String travelerRemoveAccess(String name);
+
+  /// No description provided for @travelerRemoveKeeps.
+  ///
+  /// In he, this message translates to:
+  /// **'המקומות, המסמכים וההוצאות שנוספו יישארו בטיול.'**
+  String get travelerRemoveKeeps;
+
+  /// No description provided for @travelerRemoveTasks.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{משימה פתוחה אחת תחזור להיות של כולם.} other{{n} משימות פתוחות יחזרו להיות של כולם.}}'**
+  String travelerRemoveTasks(int n);
+
+  /// No description provided for @travelerOpenBalance.
+  ///
+  /// In he, this message translates to:
+  /// **'יש חשבון פתוח'**
+  String get travelerOpenBalance;
+
+  /// No description provided for @travelerOpenBalanceHint.
+  ///
+  /// In he, this message translates to:
+  /// **'יישאר בסיכום ההוצאות גם אחרי ההסרה.'**
+  String get travelerOpenBalanceHint;
+
+  /// No description provided for @travelerRemoved.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} כבר לא בטיול'**
+  String travelerRemoved(String name);
+
+  /// No description provided for @travelerBringBack.
+  ///
+  /// In he, this message translates to:
+  /// **'החזרה'**
+  String get travelerBringBack;
+
+  /// No description provided for @travelerFormerHint.
+  ///
+  /// In he, this message translates to:
+  /// **'ההוצאות והמקומות נשארו בטיול'**
+  String get travelerFormerHint;
+
+  /// No description provided for @travelerOnlyOrganizer.
+  ///
+  /// In he, this message translates to:
+  /// **'רק מי שמנהל את הטיול יכול להסיר נוסעים.'**
+  String get travelerOnlyOrganizer;
+
+  /// No description provided for @travelerOrganizerLeaves.
+  ///
+  /// In he, this message translates to:
+  /// **'כדי לעזוב את הטיול, צריך קודם להעביר את הניהול לנוסע אחר.'**
+  String get travelerOrganizerLeaves;
+
+  /// No description provided for @travelersAdd.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת נוסעים'**
+  String get travelersAdd;
+
+  /// No description provided for @travelersAddMail.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה לפי מייל'**
+  String get travelersAddMail;
+
+  /// No description provided for @travelersAddHint.
+  ///
+  /// In he, this message translates to:
+  /// **'המייל שאיתו נכנסים לאפליקציה. מי שכבר נרשם יצורף לטיול מיד, אחרת ההזמנה תחכה לכניסה הראשונה.'**
+  String get travelersAddHint;
+
+  /// No description provided for @travelersAddTell.
+  ///
+  /// In he, this message translates to:
+  /// **'האפליקציה לא שולחת מייל, אז כדאי לעדכן בעצמכם.'**
+  String get travelersAddTell;
+
+  /// No description provided for @travelersInvite.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה'**
+  String get travelersInvite;
+
+  /// No description provided for @travelersBadMail.
+  ///
+  /// In he, this message translates to:
+  /// **'זה לא נראה כמו כתובת מייל.'**
+  String get travelersBadMail;
+
+  /// No description provided for @travelersAlready.
+  ///
+  /// In he, this message translates to:
+  /// **'המייל הזה כבר בטיול.'**
+  String get travelersAlready;
+
+  /// No description provided for @travelersBlocked.
+  ///
+  /// In he, this message translates to:
+  /// **'מי שמנהל את הטיול הסיר את המייל הזה, ורק מי שמנהל יכול להחזיר אותו.'**
+  String get travelersBlocked;
+
+  /// No description provided for @travelersJoined.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} בטיול'**
+  String travelersJoined(String name);
+
+  /// No description provided for @travelersInviteSaved.
+  ///
+  /// In he, this message translates to:
+  /// **'ההזמנה נשמרה'**
+  String get travelersInviteSaved;
+
+  /// No description provided for @travelersInviteCanceled.
+  ///
+  /// In he, this message translates to:
+  /// **'ההזמנה בוטלה'**
+  String get travelersInviteCanceled;
+
+  /// No description provided for @travelersFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'זה לא נשמר. בדקו את החיבור ונסו שוב.'**
+  String get travelersFailed;
+
+  /// No description provided for @travelersSee.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{נוסע אחד, לרשימת הנוסעים} other{{n} נוסעים, לרשימת הנוסעים}}'**
+  String travelersSee(int n);
+
+  /// No description provided for @tripGone.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיול הזה כבר לא זמין לך'**
+  String get tripGone;
 }
 
 class _AppLocalizationsDelegate

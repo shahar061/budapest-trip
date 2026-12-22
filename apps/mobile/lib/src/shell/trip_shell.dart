@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/live_sync.dart';
 import '../data/offline_cache.dart';
+import '../data/providers.dart';
 import '../share/share_intake.dart';
 import '../theme.dart';
+import '../trips/trip_removal.dart' show tripsChanged;
 import '../trips/trips_screen.dart' show launchProvider;
 
 /// The bottom bar's height, without the phone's own inset under it.
@@ -32,6 +34,14 @@ class TripShell extends ConsumerWidget {
     ref.read(launchProvider).pending = false;
     // Partner's changes arrive live while any of the trip's screens is open.
     ref.watch(tripLiveProvider(tripId));
+    // Removed from the trip, or the trip was deleted, while it was open: back to the trips list.
+    ref.listen(tripDataProvider(tripId), (_, now) {
+      if (now.error is! TripGoneException) return;
+      final messenger = ScaffoldMessenger.of(context);
+      tripsChanged(ProviderScope.containerOf(context, listen: false));
+      GoRouter.of(context).go('/');
+      messenger.showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).tripGone)));
+    });
     final offline = ref.watch(offlineProvider);
     return Scaffold(
       body: Column(

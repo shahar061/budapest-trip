@@ -638,4 +638,177 @@ class AppLocalizationsHe extends AppLocalizations {
   String noteDayChip(int day, String date) {
     return 'יום $day · $date';
   }
+
+  @override
+  String get travelers => 'נוסעים';
+
+  @override
+  String travelersOnTrip(int n) {
+    return 'בטיול ($n)';
+  }
+
+  @override
+  String get travelersInvited => 'מחכים להצטרפות';
+
+  @override
+  String get travelersFormer => 'היו בטיול';
+
+  @override
+  String travelerMe(String name) {
+    return '$name (אני)';
+  }
+
+  @override
+  String get travelerNoName => 'בלי שם';
+
+  @override
+  String get travelerOrganizer => 'ניהול הטיול';
+
+  @override
+  String get travelerCompanion => 'עריכה והזמנת נוסעים';
+
+  @override
+  String get travelerInvitedByMail => 'הזמנה במייל';
+
+  @override
+  String get travelerSince => 'בטיול מאז';
+
+  @override
+  String get travelerPaid => 'הוצאות';
+
+  @override
+  String get travelerTasks => 'משימות';
+
+  @override
+  String get travelerRename => 'שינוי השם בטיול';
+
+  @override
+  String get travelerRenameTitle => 'איזה שם להציג?';
+
+  @override
+  String get travelerSave => 'שמירה';
+
+  @override
+  String get travelerHandOver => 'העברת ניהול הטיול';
+
+  @override
+  String travelerHandOverTitle(String name) {
+    return 'להעביר את ניהול הטיול ל$name?';
+  }
+
+  @override
+  String get travelerHandOverBody =>
+      'רק מי שמנהל את הטיול יכול להסיר נוסעים ולמחוק אותו. אחרי ההעברה לא תהיה לך אפשרות לבטל אותה לבד.';
+
+  @override
+  String travelerHandedOver(String name) {
+    return 'ניהול הטיול עבר ל$name';
+  }
+
+  @override
+  String get travelerRemove => 'הסרה מהטיול';
+
+  @override
+  String travelerRemoveTitle(String name) {
+    return 'להסיר את $name מהטיול?';
+  }
+
+  @override
+  String travelerRemoveAccess(String name) {
+    return 'הטיול ייעלם מהטלפון של $name, בלי התראה.';
+  }
+
+  @override
+  String get travelerRemoveKeeps =>
+      'המקומות, המסמכים וההוצאות שנוספו יישארו בטיול.';
+
+  @override
+  String travelerRemoveTasks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n משימות פתוחות יחזרו להיות של כולם.',
+      one: 'משימה פתוחה אחת תחזור להיות של כולם.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelerOpenBalance => 'יש חשבון פתוח';
+
+  @override
+  String get travelerOpenBalanceHint => 'יישאר בסיכום ההוצאות גם אחרי ההסרה.';
+
+  @override
+  String travelerRemoved(String name) {
+    return '$name כבר לא בטיול';
+  }
+
+  @override
+  String get travelerBringBack => 'החזרה';
+
+  @override
+  String get travelerFormerHint => 'ההוצאות והמקומות נשארו בטיול';
+
+  @override
+  String get travelerOnlyOrganizer => 'רק מי שמנהל את הטיול יכול להסיר נוסעים.';
+
+  @override
+  String get travelerOrganizerLeaves =>
+      'כדי לעזוב את הטיול, צריך קודם להעביר את הניהול לנוסע אחר.';
+
+  @override
+  String get travelersAdd => 'הוספת נוסעים';
+
+  @override
+  String get travelersAddMail => 'הזמנה לפי מייל';
+
+  @override
+  String get travelersAddHint =>
+      'המייל שאיתו נכנסים לאפליקציה. מי שכבר נרשם יצורף לטיול מיד, אחרת ההזמנה תחכה לכניסה הראשונה.';
+
+  @override
+  String get travelersAddTell =>
+      'האפליקציה לא שולחת מייל, אז כדאי לעדכן בעצמכם.';
+
+  @override
+  String get travelersInvite => 'הזמנה';
+
+  @override
+  String get travelersBadMail => 'זה לא נראה כמו כתובת מייל.';
+
+  @override
+  String get travelersAlready => 'המייל הזה כבר בטיול.';
+
+  @override
+  String get travelersBlocked =>
+      'מי שמנהל את הטיול הסיר את המייל הזה, ורק מי שמנהל יכול להחזיר אותו.';
+
+  @override
+  String travelersJoined(String name) {
+    return '$name בטיול';
+  }
+
+  @override
+  String get travelersInviteSaved => 'ההזמנה נשמרה';
+
+  @override
+  String get travelersInviteCanceled => 'ההזמנה בוטלה';
+
+  @override
+  String get travelersFailed => 'זה לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String travelersSee(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n נוסעים, לרשימת הנוסעים',
+      one: 'נוסע אחד, לרשימת הנוסעים',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripGone => 'הטיול הזה כבר לא זמין לך';
 }
