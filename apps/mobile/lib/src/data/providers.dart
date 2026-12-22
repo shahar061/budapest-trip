@@ -51,10 +51,15 @@ final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((re
     key: 'trip-$tripId',
     fetch: () async {
       final (trip, places, items) = await (
-        db.from('trips').select(Trip.columns).eq('id', tripId).single(),
+        db.from('trips').select(Trip.columns).eq('id', tripId).maybeSingle(),
         db.from('places').select(Place.columns).eq('trip_id', tripId).order('created_at', ascending: false),
         db.from('itinerary_items').select(ItineraryItem.columns).eq('trip_id', tripId).order('sort_order'),
       ).wait;
+      // Signed out also reads no row, and is not the same as losing the trip.
+      if (trip == null) {
+        if (db.auth.currentSession == null) throw const AuthException('signed out');
+        throw TripGoneException(tripId);
+      }
       return {'trip': trip, 'places': places, 'items': items};
     },
     parse: (json) {
@@ -66,7 +71,7 @@ final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((re
       );
     },
   );
-});
+}, retry: (count, error) => error is TripGoneException ? null : ProviderContainer.defaultRetry(count, error));
 
 final webApiProvider = Provider<WebApi>((ref) => WebApi(supabaseToken(ref.watch(supabaseProvider).auth)));
 

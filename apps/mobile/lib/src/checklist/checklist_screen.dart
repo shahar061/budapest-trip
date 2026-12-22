@@ -18,7 +18,10 @@ class ChecklistView {
 
   final Trip trip;
   final Checklist list;
+  /// Everyone who is or was on the trip, for names.
   final List<Member> members;
+
+  List<Member> get active => [...members.where((m) => m.active)];
 }
 
 final checklistViewProvider = FutureProvider.autoDispose.family<ChecklistView, String>((ref, tripId) async {
@@ -33,13 +36,17 @@ final checklistViewProvider = FutureProvider.autoDispose.family<ChecklistView, S
 /// A member's name, or "אני" for the signed-in user.
 String memberName(List<Member> members, String? userId, String? me) {
   if (userId != null && userId == me) return 'אני';
-  final name = members.where((m) => m.userId == userId).firstOrNull?.displayName?.trim();
-  return name == null || name.isEmpty ? 'מישהו מהטיול' : name.split(' ').first;
+  final name = members.where((m) => m.userId == userId).firstOrNull?.name;
+  return name == null ? 'מישהו מהטיול' : name.split(' ').first;
 }
 
+/// Who owns the task. Someone no longer on the trip owns nothing: their tasks are anyone's again.
+String? ownerOf(List<Member> members, ChecklistItem item) =>
+    members.any((m) => m.userId == item.assignee && !m.active) ? null : item.assignee;
+
 String initialOf(List<Member> members, String userId) {
-  final name = members.where((m) => m.userId == userId).firstOrNull?.displayName?.trim();
-  return name == null || name.isEmpty ? '?' : name.characters.first;
+  final name = members.where((m) => m.userId == userId).firstOrNull?.name;
+  return name == null ? '?' : name.characters.first;
 }
 
 /// "עוד 25 ימים", or what happens when the trip is here.
@@ -112,7 +119,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     tripId: widget.tripId,
     kind: item?.kind ?? _kind,
     item: item,
-    members: view.members,
+    members: view.active,
     nextSort: view.list.items.length,
   );
 
@@ -159,7 +166,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
           final tasks = list.progressOf(me, ChecklistKind.task);
           final packed = list.progressOf(me, ChecklistKind.pack);
           final total = tasks.total + packed.total;
-          final packer = _packer ?? me ?? v.members.firstOrNull?.userId;
+          final packer = _packer ?? me ?? v.active.firstOrNull?.userId;
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(checklistProvider(widget.tripId).future),
@@ -253,7 +260,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                     urgent: _urgent(v.trip, list, item, me),
                     who: item.perPerson
                         ? 'כולם'
-                        : item.assignee == null
+                        : ownerOf(v.members, item) == null
                             ? null
                             : initialOf(v.members, item.assignee!),
                     onToggle: (done) => _toggle(item, done),
@@ -288,11 +295,11 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     if (list.isAuto(item)) return 'סומן לבד: יש מלון בלינה';
     if (item.perPerson) {
       final n = list.tickedBy(item).length;
-      final total = math.max(v.members.length, n);
+      final total = math.max(v.active.length, n);
       return [if (!done) when, 'כל אחד בנפרד · $n מתוך $total'].nonNulls.join(' · ');
     }
     if (done) return 'בוצע · ${memberName(v.members, list.tickedBy(item).first, me)}';
-    final owner = item.assignee == null ? null : memberName(v.members, item.assignee, me);
+    final owner = ownerOf(v.members, item) == null ? null : memberName(v.members, item.assignee, me);
     return [when, owner].nonNulls.join(' · ').ifEmpty('בלי מועד');
   }
 
@@ -308,10 +315,10 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     }
     final mine = packer == me;
     return [
-      if (v.members.length > 1) ...[
+      if (v.active.length > 1) ...[
         Row(
           children: [
-            for (final (n, m) in v.members.indexed) ...[
+            for (final (n, m) in v.active.indexed) ...[
               if (n > 0) const SizedBox(width: 10),
               Expanded(
                 child: _PackerButton(

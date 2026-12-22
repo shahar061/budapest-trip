@@ -278,7 +278,7 @@ void main() {
         staysProvider.overrideWith((ref, id) async => stays),
         documentsProvider.overrideWith((ref, id) async => []),
         expensesProvider.overrideWith((ref, id) async => []),
-        membersProvider.overrideWith((ref, id) async => const []),
+        membersProvider.overrideWith((ref, id) async => const [Member(userId: 'u1', displayName: 'דנה'), Member(userId: 'u2', displayName: 'נועה')]),
         checklistProvider.overrideWith((ref, id) async => const Checklist(items: [], checks: [])),
         coverPhotoProvider.overrideWith((ref, id) async => null),
         meProvider.overrideWithValue('u1'),

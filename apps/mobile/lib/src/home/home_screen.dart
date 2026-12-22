@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../checklist/checklist_screen.dart' show memberName;
+import '../checklist/checklist_screen.dart' show memberName, ownerOf;
 import '../data/checklist.dart';
 import '../data/documents.dart';
 import '../data/expenses.dart';
@@ -124,7 +124,8 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = showDates ? 226.0 : 194.0;
+    // The weather sits under the travelers' faces and needs the taller photo too.
+    final height = showDates ? 226.0 : (trailing == null ? 194.0 : 210.0);
     final top = MediaQuery.paddingOf(context).top;
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -381,7 +382,7 @@ class _ChecklistCardState extends ConsumerState<_ChecklistCard> {
           : [
               l10n.homeNextTask,
               if (due != null) l10n.homeDue(dueDate(due)),
-              if (next.assignee != null) memberName(members, next.assignee, me),
+              if (ownerOf(members, next) case final owner?) memberName(members, owner, me),
             ].join(' · '),
       progress: p.total == 0 ? null : p.done / p.total,
       actions: [

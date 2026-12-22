@@ -25,6 +25,7 @@ import 'timeline/timeline_screen.dart';
 import 'shell/more_screen.dart';
 import 'shell/trip_shell.dart';
 import 'today/today_screen.dart';
+import 'travelers/travelers_screen.dart';
 import 'trips/new_trip_screen.dart';
 import 'trips/trip_removal.dart';
 import 'trips/trips_screen.dart';
@@ -103,6 +104,7 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
             builder: (context, state) => ChecklistScreen(tripId: trip(state), startOnPacking: state.uri.queryParameters['tab'] == 'pack'),
           ),
           GoRoute(path: 'stays', builder: (context, state) => StaysScreen(tripId: trip(state))),
+          GoRoute(path: 'travelers', builder: (context, state) => TravelersScreen(tripId: trip(state))),
           GoRoute(path: 'timeline', builder: (context, state) => TimelineScreen(tripId: trip(state))),
           GoRoute(path: 'notifications', builder: (context, state) => NotificationsScreen(tripId: trip(state))),
           GoRoute(path: 'documents', builder: (context, state) => DocumentsScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),

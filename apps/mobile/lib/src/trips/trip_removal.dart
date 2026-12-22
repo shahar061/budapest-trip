@@ -43,7 +43,7 @@ class TripRemovalRow extends ConsumerWidget {
 /// Asks, then moves the trip to "Recently deleted", goes to the trips list and offers Undo there.
 Future<void> deleteTrip(BuildContext context, WidgetRef ref, Trip trip) async {
   final l10n = AppLocalizations.of(context);
-  final ok = await _confirm(
+  final ok = await confirmSheet(
     context,
     icon: Icons.delete_outline_rounded,
     title: l10n.deleteTripTitle(trip.name),
@@ -62,7 +62,7 @@ Future<void> deleteTrip(BuildContext context, WidgetRef ref, Trip trip) async {
     return;
   }
   HapticFeedback.mediumImpact();
-  _tripsChanged(container);
+  tripsChanged(container);
   router.go('/');
   messenger.hideCurrentSnackBar();
   final reason = await messenger
@@ -79,7 +79,7 @@ Future<void> deleteTrip(BuildContext context, WidgetRef ref, Trip trip) async {
   if (reason != SnackBarClosedReason.action) return;
   try {
     await actions.restoreTrip(trip.id);
-    _tripsChanged(container);
+    tripsChanged(container);
     router.go('/t/${trip.id}');
   } catch (_) {
     messenger.showSnackBar(SnackBar(content: Text(l10n.tripRemoveFailed)));
@@ -89,7 +89,7 @@ Future<void> deleteTrip(BuildContext context, WidgetRef ref, Trip trip) async {
 /// Asks, then takes the user out of the trip and goes to the trips list.
 Future<void> leaveTrip(BuildContext context, WidgetRef ref, Trip trip) async {
   final l10n = AppLocalizations.of(context);
-  final ok = await _confirm(
+  final ok = await confirmSheet(
     context,
     icon: Icons.logout_rounded,
     title: l10n.leaveTripTitle(trip.name),
@@ -107,21 +107,21 @@ Future<void> leaveTrip(BuildContext context, WidgetRef ref, Trip trip) async {
     return;
   }
   HapticFeedback.mediumImpact();
-  _tripsChanged(container);
+  tripsChanged(container);
   router.go('/');
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(SnackBar(content: Text(l10n.tripLeft(trip.name))));
 }
 
 /// Fresh lists everywhere, and reminders that no longer count down to a trip that is gone.
-void _tripsChanged(ProviderContainer container) {
+void tripsChanged(ProviderContainer container) {
   container.invalidate(tripsProvider);
   container.invalidate(deletedTripsProvider);
   container.read(countdownSyncProvider).soon();
 }
 
 /// The confirm sheet: what happens, a red button that does it, and Cancel.
-Future<bool?> _confirm(
+Future<bool?> confirmSheet(
   BuildContext context, {
   required IconData icon,
   required String title,
@@ -267,7 +267,7 @@ class _DeletedRowState extends ConsumerState<_DeletedRow> {
       return;
     }
     HapticFeedback.mediumImpact();
-    _tripsChanged(container);
+    tripsChanged(container);
     router.go('/t/${trip.id}');
   }
 

@@ -25,16 +25,23 @@ final expensesProvider = FutureProvider.autoDispose.family<List<Expense>, String
   return [...saved, ...waiting.map((p) => p.toExpense(saved))];
 });
 
-/// Who is on the trip, in the order they joined (the web app colors payers by this order).
+/// Everyone who is or was on the trip, in the order they joined (payers are colored by this order).
+/// Former travelers have `active` false: list only active ones, but look names up in all.
 final membersProvider = FutureProvider.autoDispose.family<List<Member>, String>((ref, tripId) {
   final db = ref.watch(supabaseProvider);
   return readThrough(
     ref,
     user: userIdOf(db),
     key: 'members-$tripId',
-    fetch: () => db.from('trip_members').select(Member.columns).eq('trip_id', tripId).order('created_at'),
+    fetch: () => db.rpc<List<dynamic>>('trip_travelers', params: {'p_trip': tripId}),
     parse: (json) => rowsOf(json, Member.fromJson),
   );
+});
+
+/// Emails invited to the trip that have not joined yet, oldest first.
+final tripInvitesProvider = FutureProvider.autoDispose.family<List<TripInvite>, String>((ref, tripId) async {
+  final rows = await ref.watch(supabaseProvider).from('trip_invites').select('email').eq('trip_id', tripId).order('created_at');
+  return rowsOf(rows, TripInvite.fromJson);
 });
 
 /// The signed-in user's id.

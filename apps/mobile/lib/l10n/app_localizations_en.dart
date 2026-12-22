@@ -643,6 +643,182 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get travelers => 'Travelers';
+
+  @override
+  String travelersOnTrip(int n) {
+    return 'On the trip ($n)';
+  }
+
+  @override
+  String get travelersInvited => 'Waiting to join';
+
+  @override
+  String get travelersFormer => 'Used to be on the trip';
+
+  @override
+  String travelerMe(String name) {
+    return '$name (me)';
+  }
+
+  @override
+  String get travelerNoName => 'No name';
+
+  @override
+  String get travelerOrganizer => 'Trip organizer';
+
+  @override
+  String get travelerCompanion => 'Can edit and invite';
+
+  @override
+  String get travelerInvitedByMail => 'Invited by email';
+
+  @override
+  String get travelerSince => 'Joined';
+
+  @override
+  String get travelerPaid => 'Paid';
+
+  @override
+  String get travelerTasks => 'Tasks';
+
+  @override
+  String get travelerRename => 'Change name on this trip';
+
+  @override
+  String get travelerRenameTitle => 'Which name to show?';
+
+  @override
+  String get travelerSave => 'Save';
+
+  @override
+  String get travelerHandOver => 'Make trip organizer';
+
+  @override
+  String travelerHandOverTitle(String name) {
+    return 'Make $name the organizer?';
+  }
+
+  @override
+  String get travelerHandOverBody =>
+      'Only the organizer can remove travelers and delete the trip. You can\'t take the role back yourself.';
+
+  @override
+  String travelerHandedOver(String name) {
+    return '$name is now the organizer';
+  }
+
+  @override
+  String get travelerRemove => 'Remove from trip';
+
+  @override
+  String travelerRemoveTitle(String name) {
+    return 'Remove $name from the trip?';
+  }
+
+  @override
+  String travelerRemoveAccess(String name) {
+    return 'The trip disappears from $name\'s phone, with no notification.';
+  }
+
+  @override
+  String get travelerRemoveKeeps =>
+      'Places, documents and expenses they added stay on the trip.';
+
+  @override
+  String travelerRemoveTasks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n open tasks become anyone\'s again.',
+      one: 'One open task becomes anyone\'s again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelerOpenBalance => 'Open balance';
+
+  @override
+  String get travelerOpenBalanceHint =>
+      'It stays in the expenses summary after removing.';
+
+  @override
+  String travelerRemoved(String name) {
+    return '$name is no longer on the trip';
+  }
+
+  @override
+  String get travelerBringBack => 'Bring back';
+
+  @override
+  String get travelerFormerHint => 'Their expenses and places are still here';
+
+  @override
+  String get travelerOnlyOrganizer =>
+      'Only the trip\'s organizer can remove travelers.';
+
+  @override
+  String get travelerOrganizerLeaves =>
+      'To leave the trip, first make someone else the organizer.';
+
+  @override
+  String get travelersAdd => 'Add travelers';
+
+  @override
+  String get travelersAddMail => 'Invite by email';
+
+  @override
+  String get travelersAddHint =>
+      'The email they sign in with. Someone with an account joins at once; otherwise the invite waits for their first sign-in.';
+
+  @override
+  String get travelersAddTell =>
+      'The app doesn\'t send an email, so let them know yourself.';
+
+  @override
+  String get travelersInvite => 'Invite';
+
+  @override
+  String get travelersBadMail => 'That doesn\'t look like an email address.';
+
+  @override
+  String get travelersAlready => 'That email is already on the trip.';
+
+  @override
+  String get travelersBlocked =>
+      'The organizer removed this person, and only the organizer can bring them back.';
+
+  @override
+  String travelersJoined(String name) {
+    return '$name is on the trip';
+  }
+
+  @override
+  String get travelersInviteSaved => 'Invite saved';
+
+  @override
+  String get travelersInviteCanceled => 'Invite canceled';
+
+  @override
+  String get travelersFailed =>
+      'That wasn\'t saved. Check your connection and try again.';
+
+  @override
+  String travelersSee(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n travelers, open the list',
+      one: '1 traveler, open the list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tripGone => 'You no longer have access to this trip';
+
+  @override
   String homeLeaveAt(String time) {
     return 'Leave at $time';
   }

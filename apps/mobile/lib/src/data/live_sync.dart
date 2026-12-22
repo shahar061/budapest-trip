@@ -13,7 +13,7 @@ import 'providers.dart';
 import 'stays.dart';
 
 /// Live updates for one trip, while its screens are open: when a partner changes the schedule,
-/// pool, stays, expenses, documents, imports or checklist, Supabase Realtime tells the app and the screens
+/// pool, stays, expenses, documents, imports, checklist or travelers, Supabase Realtime tells the app and the screens
 /// read again. Missed changes (the phone slept or lost signal) are caught by reading everything
 /// again when the channel reconnects and when the app comes back to the front.
 final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId) {
@@ -26,6 +26,11 @@ final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId)
       ..invalidate(staysProvider(tripId))
       ..invalidate(checklistProvider(tripId)),
     'expenses': () => ref.invalidate(expensesProvider(tripId)),
+    // Handing the trip over also touches these rows, and being removed shows in the trip itself.
+    'trip_members': () => ref
+      ..invalidate(membersProvider(tripId))
+      ..invalidate(tripInvitesProvider(tripId))
+      ..invalidate(tripDataProvider(tripId)),
     'documents': () => ref.invalidate(documentsProvider(tripId)),
     'video_imports': () => ref.invalidate(importsProvider(tripId)),
     'checklist_items': () => ref.invalidate(checklistProvider(tripId)),
@@ -75,6 +80,8 @@ final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId)
           schema: 'public',
           table: table,
           callback: (p) {
+            // Memberships are marked, not deleted; a delete comes only with its trip or account.
+            if (table == 'trip_members') return;
             // A tick has no id of its own: it is known by its item.
             final id = p.oldRecord[table == 'checklist_checks' ? 'item_id' : 'id'];
             if (table == 'checklist_checks') {

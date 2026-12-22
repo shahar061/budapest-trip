@@ -43,7 +43,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   late final _note = TextEditingController(text: widget.expense?.description ?? '');
   late String _currency = widget.expense?.currency ?? widget.ledger.data.trip.localCurrency;
   late ExpenseCategory _category = widget.expense?.category ?? ExpenseCategory.food;
-  late String _payer = widget.expense?.paidBy ?? widget.ledger.me ?? widget.ledger.members.firstOrNull?.userId ?? '';
+  late String _payer = widget.expense?.paidBy ?? widget.ledger.me ?? widget.ledger.active.firstOrNull?.userId ?? '';
   late DateTime _day = widget.expense?.spentOn ?? defaultExpenseDay(widget.ledger.data.trip, widget.now);
   late bool _shared = widget.expense?.isShared ?? true;
   late String? _itemId = widget.expense?.itineraryItemId;
@@ -206,7 +206,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final m in ledger.members)
+                  for (final m in ledger.members.where((m) => m.active || m.userId == _payer))
                     PillChip(label: ledger.nameOf(m.userId), selected: _payer == m.userId, onTap: () => setState(() => _payer = m.userId)),
                 ],
               ),
@@ -360,7 +360,9 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
     final byCategory = [
       for (final c in ExpenseCategory.values) (c: c, sum: sumHome(l.expenses.where((e) => e.category == c))),
     ].where((x) => x.sum > 0).toList()..sort((a, b) => b.sum.compareTo(a.sum));
-    final pair = l.members.length >= 2 ? (l.members[0].userId, l.members[1].userId) : null;
+    // An open balance with someone who left stays.
+    final people = l.activeFirst;
+    final pair = people.length >= 2 ? (people[0].userId, people[1].userId) : null;
     final balance = pair == null ? null : settle(l.expenses, pair.$1, pair.$2);
     const label = TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Sunset.muted);
 
@@ -406,7 +408,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
             const SizedBox(height: 18),
             const Text('מי שילם', style: label),
             const SizedBox(height: 8),
-            for (final m in l.members)
+            for (final m in people.where((m) => m.active || l.expenses.any((e) => e.paidBy == m.userId)))
               Builder(
                 builder: (context) {
                   final mine = l.expenses.where((e) => e.paidBy == m.userId);

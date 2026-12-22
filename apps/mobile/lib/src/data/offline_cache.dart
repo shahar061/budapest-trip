@@ -44,6 +44,17 @@ class OfflineCache {
     }
   }
 
+  /// Removes one trip's copies, when the user is no longer on it.
+  Future<void> removeTrip(String user, String tripId) async {
+    try {
+      final dir = Directory('${(await _root()).path}/${_safe(user)}');
+      if (!await dir.exists()) return;
+      await for (final f in dir.list()) {
+        if (f is File && f.path.contains(_safe(tripId))) await f.delete();
+      }
+    } catch (_) {}
+  }
+
   /// Removes everything kept for [user], on sign-out.
   Future<void> clear(String user) async {
     try {
@@ -51,6 +62,17 @@ class OfflineCache {
       if (await dir.exists()) await dir.delete(recursive: true);
     } catch (_) {}
   }
+}
+
+/// The trip can't be read any more though the connection works: the user was removed from it, or it
+/// was deleted.
+class TripGoneException implements Exception {
+  const TripGoneException(this.tripId);
+
+  final String tripId;
+
+  @override
+  String toString() => 'הטיול כבר לא זמין';
 }
 
 final offlineCacheProvider = Provider<OfflineCache>((ref) => OfflineCache());
@@ -90,6 +112,11 @@ Future<T> readThrough<T>(
     if (user != null) unawaited(cache.write(user, key, json));
     mark(false);
     return value;
+  } on TripGoneException catch (gone) {
+    // The saved copy must not stand in for a trip the user may no longer see.
+    if (user != null) await cache.removeTrip(user, gone.tripId);
+    mark(false);
+    rethrow;
   } catch (error, stack) {
     final saved = user == null ? null : await cache.read(user, key);
     if (saved == null) Error.throwWithStackTrace(error, stack);
