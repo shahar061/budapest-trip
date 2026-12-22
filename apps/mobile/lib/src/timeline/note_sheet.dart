@@ -23,6 +23,8 @@ Future<bool?> showNoteSheet(
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
+  // Above the bottom bar, which would cover the sheet's lower edge.
+  useRootNavigator: true,
   backgroundColor: Sunset.ground,
   builder: (context) => NoteSheet(tripId: tripId, day: day, start: start, note: note),
 );
