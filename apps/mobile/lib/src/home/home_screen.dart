@@ -22,6 +22,7 @@ import '../expenses/expenses_screen.dart' show Ledger;
 import '../place/place_sheet.dart';
 import '../stays/stays_screen.dart' show cityName, stayMapsUri;
 import '../theme.dart';
+import '../timeline/note_sheet.dart';
 import '../timeline/timeline_screen.dart' show legBetween;
 import '../today/trip_hero.dart';
 import '../trips/trips_screen.dart' show countdown, openNewTrip;
@@ -396,7 +397,7 @@ class _During extends ConsumerWidget {
       label: planned ? l10n.homeNowUntil(_clock(s.end!)) : l10n.homeNow,
       pill: planned ? l10n.homeLeft(_span(l10n, s.end!.difference(now))) : null,
       title: data.itemTitle(s.item),
-      subtitle: place?.address,
+      subtitle: place?.address ?? s.item.notes,
       progress: planned && whole > 0 ? now.difference(s.start!).inSeconds / whole : null,
       actions: [
         CardAction(l10n.homeDone, Icons.check_rounded, () {
@@ -428,7 +429,7 @@ class _During extends ConsumerWidget {
           : l10n.homeNextAt(_clock(s.start!)),
       pill: s.start == null ? null : l10n.homeIn(_span(l10n, s.start!.difference(now))),
       title: data.itemTitle(s.item),
-      subtitle: [_leg(l10n, from, place), place?.address].nonNulls.join(' · '),
+      subtitle: [_leg(l10n, from, place), place?.address ?? s.item.notes].nonNulls.join(' · '),
       actions: [
         if (place != null && place.hasLocation) CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(directionsUri(place.lat!, place.lng!))),
         if (place != null)
@@ -452,8 +453,8 @@ class _During extends ConsumerWidget {
         InfoRow(
           badge: stopBadge(data, s.item),
           title: data.itemTitle(s.item),
-          subtitle: leg ?? place?.address,
-          onTap: place == null ? null : () => showPlaceSheet(context, tripId: data.trip.id, placeId: place.id),
+          subtitle: leg ?? place?.address ?? s.item.notes,
+          onTap: _opener(context, s.item),
           trailing: place == null || !place.hasLocation
               ? null
               : IconButton.filledTonal(
@@ -465,6 +466,13 @@ class _During extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// What tapping a stop opens: its place, or a note's own sheet.
+  VoidCallback? _opener(BuildContext context, ItineraryItem item) {
+    if (data.place(item.placeId) case final place?) return () => showPlaceSheet(context, tripId: data.trip.id, placeId: place.id);
+    if (item.kind == 'note') return () => showNoteSheet(context, data.trip.id, day: item.day, note: item);
+    return null;
   }
 
   Widget _overCard(BuildContext context, Stay? hotel) {
@@ -513,8 +521,8 @@ class _During extends ConsumerWidget {
       ),
       badge: stopBadge(data, s.item),
       title: data.itemTitle(s.item),
-      subtitle: s.start == null ? l10n.homeAnytime : place?.category.label,
-      onTap: place == null ? null : () => showPlaceSheet(context, tripId: data.trip.id, placeId: place.id),
+      subtitle: [if (s.start == null) l10n.homeAnytime, place?.category.label ?? s.item.notes].nonNulls.join(' · '),
+      onTap: _opener(context, s.item),
     );
   }
 

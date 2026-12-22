@@ -2,10 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../place/place_actions.dart';
 import '../theme.dart';
+import '../timeline/note_sheet.dart';
 import '../timeline/timeline_screen.dart' show clock, legBetween;
 import '../widgets/category.dart';
 import 'add_place_sheet.dart';
@@ -46,7 +48,7 @@ DayGap? gapBetween(ItineraryItem a, ItineraryItem b) {
   return end - start < _minGap ? null : DayGap(after: a, before: b, start: start, end: end);
 }
 
-/// Opens "add to day N": pick places from the pool, or make a new one. With a [gap] they go
+/// Opens "add to day N": pick places from the pool, make a new one, or write a note. With a [gap] they go
 /// between its two stops, else after the day's last one.
 Future<void> showAddToDaySheet(BuildContext context, {required String tripId, required DateTime day, DayGap? gap}) async {
   final messenger = ScaffoldMessenger.of(context);
@@ -72,6 +74,9 @@ Future<void> showAddToDaySheet(BuildContext context, {required String tripId, re
       sortOrder: gap == null ? null : _between(gap, 1).single,
       startTime: gap == null ? null : clock(gap.start),
     );
+  } else if (result == _newNote) {
+    if (!context.mounted) return;
+    await showNoteSheet(context, tripId, day: day, start: gap == null ? null : clock(gap.start));
   } else if (result is List<String>) {
     final to = dayLabel(data.trip, day).split(' · ').first;
     messenger.hideCurrentSnackBar();
@@ -100,6 +105,7 @@ Future<void> showAddToDaySheet(BuildContext context, {required String tripId, re
 }
 
 const _newPlace = 'new';
+const _newNote = 'note';
 
 /// [n] sort orders spread evenly between the gap's two stops.
 List<double> _between(DayGap gap, int n) {
@@ -108,7 +114,7 @@ List<double> _between(DayGap gap, int n) {
   return [for (var i = 1; i <= n; i++) from + step * i];
 }
 
-/// Pops the new stops' ids, or [_newPlace] when a new place was asked for.
+/// Pops the new stops' ids, or [_newPlace] or [_newNote] when one of those was asked for.
 class AddToDaySheet extends ConsumerStatefulWidget {
   const AddToDaySheet({super.key, required this.tripId, required this.day, this.gap});
 
@@ -212,15 +218,28 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                           style: const TextStyle(color: Sunset.muted),
                         ),
                         const SizedBox(height: 14),
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Sunset.ink,
-                            minimumSize: const Size.fromHeight(48),
-                          ),
-                          onPressed: _saving ? null : () => Navigator.pop(context, _newPlace),
-                          icon: const Icon(Icons.add_location_alt_outlined, color: Sunset.coralInk),
-                          label: const Text('מקום חדש'),
+                        Row(
+                          children: [
+                            for (final (icon, label, choice) in [
+                              (Icons.add_location_alt_outlined, 'מקום חדש', _newPlace),
+                              (Icons.sticky_note_2_outlined, AppLocalizations.of(context).noteFree, _newNote),
+                            ]) ...[
+                              if (choice == _newNote) const SizedBox(width: 10),
+                              Expanded(
+                                child: FilledButton.icon(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: Sunset.ink,
+                                    minimumSize: const Size.fromHeight(48),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  ),
+                                  onPressed: _saving ? null : () => Navigator.pop(context, choice),
+                                  icon: Icon(icon, color: Sunset.coralInk),
+                                  label: Text(label),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: 18),
                         Text('מהמאגר', style: text.titleMedium),

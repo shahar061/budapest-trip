@@ -224,6 +224,13 @@ void main() {
       expect(prefs.getStringList('done-stops'), isEmpty);
     });
 
+    testWidgets('tapping a note opens it for editing', (tester) async {
+      await show(tester, DateTime(2027, 3, 14, 11, 20));
+      await tester.tap(find.text('לקנות מגנט'));
+      await tester.pumpAndSettle();
+      expect(find.text('עריכת הערה'), findsOneWidget);
+    });
+
     testWidgets('in the morning: the first stop', (tester) async {
       await show(tester, DateTime(2027, 3, 14, 8, 40));
       expect(find.text('בוקר טוב!'), findsOneWidget);
