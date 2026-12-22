@@ -3,6 +3,8 @@ library;
 
 DateTime _date(String s) => DateTime.parse(s);
 
+typedef TripCity = ({String name, double lat, double lng});
+
 class Trip {
   const Trip({
     required this.id,
@@ -15,6 +17,7 @@ class Trip {
     this.localCurrency = 'EUR',
     this.homeCurrency = 'ILS',
     this.stops = const [],
+    this.stopSpots = const [],
     this.countryCodes = const [],
     this.createdBy,
   });
@@ -32,6 +35,11 @@ class Trip {
     stops: [
       for (final s in (j['stops'] as List?) ?? const [])
         if (s is Map && s['destination'] is String) s['destination'] as String,
+    ],
+    stopSpots: [
+      for (final s in (j['stops'] as List?) ?? const [])
+        if (s is Map && s['destination'] is String)
+          s['lat'] is num && s['lng'] is num ? (lat: (s['lat'] as num).toDouble(), lng: (s['lng'] as num).toDouble()) : null,
     ],
     countryCodes: {
       for (final s in (j['stops'] as List?) ?? const [])
@@ -58,6 +66,21 @@ class Trip {
 
   /// The route's cities in order (`trips.stops`); empty for trips from before cities existed.
   final List<String> stops;
+
+  /// Where each of [stops] is, when known.
+  final List<({double lat, double lng})?> stopSpots;
+
+  /// The route's cities with their locations, in the order of [stops] (a stay's stop index points
+  /// into it). One city, the destination, for trips from before cities existed. Empty when a
+  /// location is missing.
+  List<TripCity> get cities {
+    if (stops.isEmpty) return [if (lat != null && lng != null) (name: destination ?? name, lat: lat!, lng: lng!)];
+    final all = [
+      for (final (i, name) in stops.indexed)
+        if (stopSpots.elementAtOrNull(i) case final at?) (name: name, lat: at.lat, lng: at.lng),
+    ];
+    return all.length == stops.length ? all : const [];
+  }
 
   /// The route's countries, each once, in route order ("HU", "AT").
   final List<String> countryCodes;

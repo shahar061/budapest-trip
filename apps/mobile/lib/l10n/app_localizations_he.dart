@@ -840,4 +840,113 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wxClear => 'בהיר';
+
+  @override
+  String get wxPartly => 'מעונן חלקית';
+
+  @override
+  String get wxCloudy => 'מעונן';
+
+  @override
+  String get wxFog => 'ערפל';
+
+  @override
+  String get wxRain => 'גשם';
+
+  @override
+  String get wxSnow => 'שלג';
+
+  @override
+  String get wxStorm => 'סופת רעמים';
+
+  @override
+  String wxFrom(String sky, String time) {
+    return '$sky מ־$time';
+  }
+
+  @override
+  String wxUntil(String sky, String time) {
+    return '$sky עד $time';
+  }
+
+  @override
+  String wxBetween(String sky, String from, String to) {
+    return '$sky מ־$from עד $to';
+  }
+
+  @override
+  String wxAtStop(String sky, int chance) {
+    return '$sky בזמן הביקור, סיכוי $chance%';
+  }
+
+  @override
+  String wxDayNight(String max, String min) {
+    return '$max ביום, $min בלילה';
+  }
+
+  @override
+  String get wxHours => 'לפי שעות';
+
+  @override
+  String get wxTitle => 'מזג האוויר';
+
+  @override
+  String get wxPlanned => 'מה מתוכנן';
+
+  @override
+  String wxSunset(String time) {
+    return 'שקיעה $time';
+  }
+
+  @override
+  String wxWind(int speed) {
+    return 'רוח עד $speed קמ״ש';
+  }
+
+  @override
+  String wxUpdated(String time) {
+    return 'עודכן ב־$time';
+  }
+
+  @override
+  String get wxForecast => 'מה מזג האוויר יהיה';
+
+  @override
+  String get wxTomorrow => 'התחזית תגיע מחר';
+
+  @override
+  String wxArrives(String date) {
+    return 'התחזית תגיע ב־$date';
+  }
+
+  @override
+  String wxOnwards(String day) {
+    return '$day ואילך';
+  }
+
+  @override
+  String get wxEstimate => 'יותר משבוע מראש זו הערכה. היא תתעדכן לבד.';
+
+  @override
+  String get wxMorning => 'בבוקר';
+
+  @override
+  String get wxNoon => 'מהצהריים';
+
+  @override
+  String get wxNoHours => 'אין עדיין תחזית לפי שעות ליום הזה.';
+
+  @override
+  String wxMoreDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ועוד $n ימים בלו״ז',
+      one: 'ועוד יום אחד בלו״ז',
+    );
+    return '$_temp0';
+  }
 }

@@ -17,6 +17,9 @@ import 'today_screen.dart';
 const _stripOverhang = 38.0;
 const _stripHeight = 68.0;
 
+/// With each day's weather under its date.
+const weatherStripHeight = 100.0;
+
 /// How far הטיול's first card climbs over the photo.
 const tripHeroOverlap = 34.0;
 
@@ -31,6 +34,8 @@ class TripHero extends ConsumerStatefulWidget {
     required this.subtitle,
     required this.now,
     this.strip,
+    this.stripHeight = _stripHeight,
+    this.trailing,
     this.height = 270,
     this.showDates = true,
   });
@@ -47,6 +52,10 @@ class TripHero extends ConsumerStatefulWidget {
   /// The day strip, laid over the photo's lower edge.
   /// Null on הטיול, whose first card overlaps the photo's foot instead.
   final Widget? strip;
+  final double stripHeight;
+
+  /// Across from the title: the weather now.
+  final Widget? trailing;
 
   /// The photo's height below the status bar.
   final double height;
@@ -79,7 +88,7 @@ class _TripHeroState extends ConsumerState<TripHero> {
     final cover = ref.watch(coverPhotoProvider(widget.trip.id)).value;
     final top = MediaQuery.paddingOf(context).top;
     final photoHeight = top + widget.height;
-    final overhang = widget.strip == null ? 0.0 : _stripOverhang;
+    final overhang = widget.strip == null ? 0.0 : _stripOverhang + widget.stripHeight - _stripHeight;
     final upcoming = !widget.now.isAfter(widget.trip.endDate);
     const onPhoto = Colors.white;
 
@@ -169,57 +178,68 @@ class _TripHeroState extends ConsumerState<TripHero> {
             PositionedDirectional(
               start: 20,
               end: 20,
-              bottom: widget.strip == null ? tripHeroOverlap + 12 : _stripOverhang + _stripHeight - 30 + 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+              bottom: widget.strip == null ? tripHeroOverlap + 12 : overhang + _stripHeight - 30 + 14,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (widget.showDates) Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(12)),
-                        child: Text(
-                          tripDates(widget.trip),
-                          textDirection: TextDirection.ltr,
-                          style: const TextStyle(color: Sunset.ink, fontSize: 13, fontWeight: FontWeight.w800),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (widget.showDates) Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(12)),
+                              child: Text(
+                                tripDates(widget.trip),
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(color: Sunset.ink, fontSize: 13, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                            // הטיול counts down in the title itself.
+                            if (upcoming && widget.strip != null) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                countdown(l10n, widget.trip, widget.now),
+                                style: const TextStyle(color: onPhoto, fontSize: 14, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                      // הטיול counts down in the title itself.
-                      if (upcoming && widget.strip != null) ...[
-                        const SizedBox(width: 8),
+                        if (widget.showDates) const SizedBox(height: 8),
                         Text(
-                          countdown(l10n, widget.trip, widget.now),
-                          style: const TextStyle(color: onPhoto, fontSize: 14, fontWeight: FontWeight.w600),
-                        ),
-                      ],
-                    ],
-                  ),
-                  if (widget.showDates) const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Text(
                           widget.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: onPhoto, fontSize: 32, height: 1.1, fontWeight: FontWeight.w900),
                         ),
-                      ),
-                      // On הטיול only: לו״ז is about the day.
-                      if (widget.strip == null) TravelerFaces(tripId: widget.trip.id),
-                    ],
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(widget.subtitle, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 14)),
+                            ),
+                            if (cover != null) _Credit(cover: cover, label: l10n.photoCredit),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(widget.subtitle, style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 14)),
-                      ),
-                      if (cover != null) _Credit(cover: cover, label: l10n.photoCredit),
-                    ],
-                  ),
+                  if (widget.strip == null || widget.trailing != null) ...[
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        // On הטיול only: לו״ז is about the day.
+                        if (widget.strip == null) TravelerFaces(tripId: widget.trip.id),
+                        ?widget.trailing,
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -227,7 +247,7 @@ class _TripHeroState extends ConsumerState<TripHero> {
               start: 20,
               end: 0,
               bottom: _stripOverhang - 30,
-              height: _stripHeight,
+              height: widget.stripHeight,
               child: strip,
             ),
           ],
