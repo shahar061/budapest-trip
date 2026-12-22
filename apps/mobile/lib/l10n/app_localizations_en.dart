@@ -97,22 +97,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabMore => 'More';
 
   @override
-  String get addButton => 'Add';
-
-  @override
-  String get addSheetTitle => 'What are you adding?';
+  String get addToPool => 'Add to the pool';
 
   @override
   String get addLink => 'A TikTok, Instagram or article link';
 
   @override
-  String get addPlace => 'A place to the pool';
-
-  @override
-  String get addExpense => 'An expense';
-
-  @override
-  String get addDocument => 'A document';
+  String get addPlace => 'A new place';
 
   @override
   String get offlineBanner =>

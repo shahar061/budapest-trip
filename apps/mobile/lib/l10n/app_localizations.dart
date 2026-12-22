@@ -239,17 +239,11 @@ abstract class AppLocalizations {
   /// **'עוד'**
   String get tabMore;
 
-  /// No description provided for @addButton.
+  /// No description provided for @addToPool.
   ///
   /// In he, this message translates to:
-  /// **'הוספה'**
-  String get addButton;
-
-  /// No description provided for @addSheetTitle.
-  ///
-  /// In he, this message translates to:
-  /// **'מה מוסיפים?'**
-  String get addSheetTitle;
+  /// **'הוספה למאגר'**
+  String get addToPool;
 
   /// No description provided for @addLink.
   ///
@@ -260,20 +254,8 @@ abstract class AppLocalizations {
   /// No description provided for @addPlace.
   ///
   /// In he, this message translates to:
-  /// **'מקום למאגר'**
+  /// **'מקום חדש'**
   String get addPlace;
-
-  /// No description provided for @addExpense.
-  ///
-  /// In he, this message translates to:
-  /// **'הוצאה'**
-  String get addExpense;
-
-  /// No description provided for @addDocument.
-  ///
-  /// In he, this message translates to:
-  /// **'מסמך'**
-  String get addDocument;
 
   /// No description provided for @offlineBanner.
   ///

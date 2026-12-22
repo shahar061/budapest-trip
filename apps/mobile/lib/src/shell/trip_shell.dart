@@ -4,15 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../add/add_place_sheet.dart';
-import '../add/import_sheet.dart';
 import '../data/live_sync.dart';
 import '../data/offline_cache.dart';
 import '../share/share_intake.dart';
 import '../theme.dart';
-import '../widgets/onward_chevron.dart';
 
-/// The trip's tabs: לו״ז, מאגר, the add button, מפה, עוד. In RTL the first tab sits on the right.
+/// The bottom bar's height, without the phone's own inset under it.
+const navBarHeight = 68.0;
+
+/// The trip's tabs: לו״ז, מאגר, מפה, עוד. In RTL the first tab sits on the right.
 class TripShell extends ConsumerWidget {
   const TripShell({super.key, required this.tripId, required this.shell});
 
@@ -43,65 +43,16 @@ class TripShell extends ConsumerWidget {
         ],
       ),
       extendBody: true,
-      bottomNavigationBar: _NavBar(current: shell.currentIndex, onTab: _go, onAdd: () => _showAddSheet(context)),
-    );
-  }
-
-  void _showAddSheet(BuildContext context) {
-    HapticFeedback.mediumImpact();
-    final l10n = AppLocalizations.of(context);
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Sunset.ground,
-      builder: (sheet) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.addSheetTitle, style: Theme.of(sheet).textTheme.headlineMedium),
-              const SizedBox(height: 16),
-              for (final (icon, label, color, open) in [
-                (Icons.link_rounded, l10n.addLink, Sunset.sun, showImportSheet),
-                (Icons.place_rounded, l10n.addPlace, Sunset.coral, showAddPlaceSheet),
-                (Icons.receipt_long_rounded, l10n.addExpense, Sunset.violet, (BuildContext c, String id) => c.push('/t/$id/expenses?add=1')),
-                (Icons.description_rounded, l10n.addDocument, Sunset.ink, (BuildContext c, String id) => c.push('/t/$id/documents?add=1')),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: ListTile(
-                    tileColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    leading: CircleAvatar(
-                      backgroundColor: color,
-                      foregroundColor: color == Sunset.sun ? Sunset.ink : Colors.white,
-                      child: Icon(icon),
-                    ),
-                    title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    trailing: const OnwardChevron(),
-                    onTap: () {
-                      Navigator.pop(sheet);
-                      // The shell's context outlives the sheet; the next sheet or page opens from it.
-                      open(context, tripId);
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+      bottomNavigationBar: _NavBar(current: shell.currentIndex, onTab: _go),
     );
   }
 }
 
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.current, required this.onTab, required this.onAdd});
+  const _NavBar({required this.current, required this.onTab});
 
   final int current;
   final ValueChanged<int> onTab;
-  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -119,34 +70,12 @@ class _NavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 68,
+          height: navBarHeight,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               tab(0, Icons.calendar_month_rounded, l10n.tabToday),
               tab(1, Icons.star_rounded, l10n.tabPool),
-              Expanded(
-                child: Transform.translate(
-                  offset: const Offset(0, -22),
-                  child: Center(
-                    child: Semantics(
-                      button: true,
-                      label: l10n.addButton,
-                      child: Material(
-                        color: Sunset.coral,
-                        shape: const CircleBorder(side: BorderSide(color: Colors.white, width: 4)),
-                        elevation: 6,
-                        shadowColor: Sunset.coral,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: onAdd,
-                          child: const SizedBox.square(dimension: 64, child: Icon(Icons.add_rounded, color: Colors.white, size: 30)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
               tab(2, Icons.place_rounded, l10n.tabMap),
               tab(3, Icons.menu_rounded, l10n.tabMore),
             ],
