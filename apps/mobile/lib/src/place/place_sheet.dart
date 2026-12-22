@@ -16,6 +16,8 @@ import 'place_actions.dart';
 Future<void> showPlaceSheet(BuildContext context, {required String tripId, required String placeId}) =>
     showModalBottomSheet<void>(
       context: context,
+      // Over the bottom bar, not under it.
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,

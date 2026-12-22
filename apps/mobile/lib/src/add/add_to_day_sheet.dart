@@ -1,0 +1,376 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../data/models.dart';
+import '../data/providers.dart';
+import '../place/place_actions.dart';
+import '../theme.dart';
+import '../timeline/timeline_screen.dart' show clock, legBetween;
+import '../widgets/category.dart';
+import 'add_place_sheet.dart';
+
+/// Free time between two of a day's stops.
+class DayGap {
+  const DayGap({required this.after, required this.before, required this.start, required this.end});
+
+  final ItineraryItem after;
+  final ItineraryItem before;
+
+  /// Minutes since midnight.
+  final int start;
+  final int end;
+
+  /// What is left of it at [now], from the next quarter hour; null when that is too short.
+  DayGap? from(int now) {
+    if (now <= start) return this;
+    final next = (now / 15).ceil() * 15;
+    return end - next < _minGap ? null : DayGap(after: after, before: before, start: next, end: end);
+  }
+}
+
+/// Shorter breaks aren't worth a button.
+const _minGap = 45;
+
+int _minutes(String hhmm) {
+  final p = hhmm.split(':');
+  return int.parse(p[0]) * 60 + int.parse(p[1]);
+}
+
+/// The free time between two neighboring stops, or null when it is short or unknown: that takes
+/// the first one's start and duration and the second one's start.
+DayGap? gapBetween(ItineraryItem a, ItineraryItem b) {
+  if (a.startTime == null || a.durationMinutes == null || b.startTime == null) return null;
+  final start = _minutes(a.startTime!) + a.durationMinutes!;
+  final end = _minutes(b.startTime!);
+  return end - start < _minGap ? null : DayGap(after: a, before: b, start: start, end: end);
+}
+
+/// Opens "add to day N": pick places from the pool, or make a new one. With a [gap] they go
+/// between its two stops, else after the day's last one.
+Future<void> showAddToDaySheet(BuildContext context, {required String tripId, required DateTime day, DayGap? gap}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final result = await showModalBottomSheet<Object>(
+    context: context,
+    // Over the bottom bar, not under it.
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    useSafeArea: true,
+    backgroundColor: Sunset.ground,
+    builder: (_) => AddToDaySheet(tripId: tripId, day: day, gap: gap),
+  );
+  final data = container.read(tripDataProvider(tripId)).value;
+  if (data == null) return;
+  if (result == _newPlace) {
+    if (!context.mounted) return;
+    await showAddPlaceSheet(
+      context,
+      tripId,
+      day: day,
+      sortOrder: gap == null ? null : _between(gap, 1).single,
+      startTime: gap == null ? null : clock(gap.start),
+    );
+  } else if (result is List<String>) {
+    final to = dayLabel(data.trip, day).split(' · ').first;
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        // Above the add button, which stays in reach.
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 84),
+        persist: false,
+        duration: undoWindow,
+        content: Text(result.length == 1 ? 'מקום אחד נוסף ל$to' : '${result.length} מקומות נוספו ל$to'),
+        action: SnackBarAction(
+          label: 'ביטול',
+          textColor: Sunset.sun,
+          onPressed: () async {
+            try {
+              await container.read(tripActionsProvider).removeStops(result);
+              container.invalidate(tripDataProvider(tripId));
+            } catch (_) {
+              messenger.showSnackBar(const SnackBar(content: Text('הביטול נכשל. בדקו את החיבור ונסו שוב.')));
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+const _newPlace = 'new';
+
+/// [n] sort orders spread evenly between the gap's two stops.
+List<double> _between(DayGap gap, int n) {
+  final from = gap.after.sortOrder;
+  final step = (gap.before.sortOrder - from) / (n + 1);
+  return [for (var i = 1; i <= n; i++) from + step * i];
+}
+
+/// Pops the new stops' ids, or [_newPlace] when a new place was asked for.
+class AddToDaySheet extends ConsumerStatefulWidget {
+  const AddToDaySheet({super.key, required this.tripId, required this.day, this.gap});
+
+  final String tripId;
+  final DateTime day;
+  final DayGap? gap;
+
+  @override
+  ConsumerState<AddToDaySheet> createState() => _AddToDaySheetState();
+}
+
+class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
+  /// In the order they were tapped, which is the order they go on the day.
+  final _picked = <String>[];
+  String _query = '';
+  bool _saving = false;
+  String? _error;
+
+  Future<void> _save(TripData data) async {
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final gap = widget.gap;
+    final n = _picked.length;
+    final last = data.nextSortOrder(widget.day);
+    try {
+      final ids = await ref
+          .read(tripActionsProvider)
+          .addPlacesToDay(
+            tripId: widget.tripId,
+            placeIds: _picked,
+            day: widget.day,
+            sortOrders: gap == null ? [for (var i = 0; i < n; i++) last + 1000 * i] : _between(gap, n),
+            // Several places can't all start when the gap does.
+            startTime: gap != null && n == 1 ? clock(gap.start) : null,
+          );
+      ref.invalidate(tripDataProvider(widget.tripId));
+      HapticFeedback.mediumImpact();
+      if (mounted) Navigator.pop(context, ids);
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = 'השמירה נכשלה. בדקו את החיבור ונסו שוב.';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = ref.watch(tripDataProvider(widget.tripId)).value;
+    if (data == null) return const SizedBox(height: 200);
+    final hidden = ref.watch(hiddenPlacesProvider);
+    final text = Theme.of(context).textTheme;
+    final gap = widget.gap;
+    final n = _picked.length;
+
+    // The stop these places come after: the walk is measured from it.
+    final stops = data.itemsOn(widget.day);
+    final from = data.place(gap?.after.placeId ?? stops.lastOrNull?.placeId);
+    final q = _query.trim();
+    final pool = [
+      for (final p in data.places)
+        if (!hidden.contains(p.id) && (q.isEmpty || p.name.contains(q) || (p.address?.contains(q) ?? false)))
+          (place: p, stops: data.itemsFor(p.id), leg: legBetween(from, p)),
+    ];
+    // Places not on any day yet come first, and the nearest first among them.
+    int rank(({Place place, List<ItineraryItem> stops, ({bool walk, int meters, int minutes})? leg}) e) =>
+        (e.stops.isEmpty ? 0 : 1 << 30) + (e.leg?.meters ?? 1 << 29);
+    final order = {for (final (i, e) in pool.indexed) e.place.id: i};
+    pool.sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : order[a.place.id]!.compareTo(order[b.place.id]!);
+    });
+
+    final dayName = dayLabel(data.trip, widget.day).split(' · ');
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: FractionallySizedBox(
+        heightFactor: 0.9,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    sliver: SliverList.list(
+                      children: [
+                        Text('הוספה ל${dayName.first}', style: text.headlineMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          [
+                            weekdayName(widget.day),
+                            dayName.last,
+                            gap == null ? 'בסוף היום' : 'החל מ־${clock(gap.start)}',
+                          ].join(' · '),
+                          style: const TextStyle(color: Sunset.muted),
+                        ),
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: Sunset.ink,
+                            minimumSize: const Size.fromHeight(48),
+                          ),
+                          onPressed: _saving ? null : () => Navigator.pop(context, _newPlace),
+                          icon: const Icon(Icons.add_location_alt_outlined, color: Sunset.coralInk),
+                          label: const Text('מקום חדש'),
+                        ),
+                        const SizedBox(height: 18),
+                        Text('מהמאגר', style: text.titleMedium),
+                        const SizedBox(height: 8),
+                        TextField(
+                          onChanged: (v) => setState(() => _query = v),
+                          decoration: fieldDecoration('חיפוש במאגר', prefixIcon: const Icon(Icons.search_rounded)),
+                        ),
+                        const SizedBox(height: 10),
+                        if (pool.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: Text(
+                              q.isEmpty ? 'המאגר עוד ריק. אפשר להוסיף מקום חדש.' : 'אין במאגר מקום כזה.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Sunset.muted),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    sliver: SliverList.separated(
+                      itemCount: pool.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, i) {
+                        final (:place, :stops, :leg) = pool[i];
+                        final days = {for (final s in stops) dayLabel(data.trip, s.day).split(' · ').first};
+                        final on = _picked.contains(place.id);
+                        return _PlaceRow(
+                          place: place,
+                          picked: on,
+                          details: [
+                            place.category.label,
+                            if (days.isNotEmpty)
+                              'כבר ב${days.join(', ')}'
+                            else if (leg != null)
+                              'כ־${leg.minutes} דק׳ ${leg.walk ? 'הליכה' : 'בתחב״צ'}',
+                          ].join(' · '),
+                          onTap: _saving
+                              ? null
+                              : () {
+                                  HapticFeedback.selectionClick();
+                                  setState(() => on ? _picked.remove(place.id) : _picked.add(place.id));
+                                },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    FilledButton(
+                      onPressed: n == 0 || _saving ? null : () => _save(data),
+                      child: Text(
+                        _saving
+                            ? 'שומרים…'
+                            : switch (n) {
+                                0 => 'בחרו מקומות להוספה',
+                                1 => 'הוספת מקום אחד',
+                                _ => 'הוספת $n מקומות',
+                              },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlaceRow extends StatelessWidget {
+  const _PlaceRow({required this.place, required this.picked, required this.details, required this.onTap});
+
+  final Place place;
+  final bool picked;
+  final String details;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = categoryLook(place.category);
+    return Semantics(
+      selected: picked,
+      button: true,
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: picked ? Sunset.coralInk : Colors.transparent, width: 2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: look.bg, borderRadius: BorderRadius.circular(14)),
+                  child: Icon(look.icon, color: look.fg, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        place.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      ),
+                      Text(details, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  picked ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  color: picked ? Sunset.coralInk : Sunset.muted,
+                  size: 28,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

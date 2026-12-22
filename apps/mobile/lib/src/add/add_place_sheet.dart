@@ -10,22 +10,36 @@ import '../data/providers.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 
-/// Opens the "new place" sheet. Resolves to the saved place, or null if closed.
-Future<Place?> showAddPlaceSheet(BuildContext context, String tripId) => showModalBottomSheet<Place>(
+/// Opens the "new place" sheet. Resolves to the saved place, or null if closed. With a [day], the
+/// place starts out set for it, at [sortOrder] and [startTime] when given.
+Future<Place?> showAddPlaceSheet(
+  BuildContext context,
+  String tripId, {
+  DateTime? day,
+  double? sortOrder,
+  String? startTime,
+}) => showModalBottomSheet<Place>(
   context: context,
+  // Over the bottom bar, not under it.
+  useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
   backgroundColor: Sunset.ground,
-  builder: (context) => AddPlaceSheet(tripId: tripId),
+  builder: (context) => AddPlaceSheet(tripId: tripId, day: day, sortOrder: sortOrder, startTime: startTime),
 );
 
 /// Add a place: find it by name (the web app's place search) or a Google Maps link, pick a
 /// category, and optionally put it straight on a day.
 class AddPlaceSheet extends ConsumerStatefulWidget {
-  const AddPlaceSheet({super.key, required this.tripId});
+  const AddPlaceSheet({super.key, required this.tripId, this.day, this.sortOrder, this.startTime});
 
   final String tripId;
+  final DateTime? day;
+
+  /// Where on [day] it goes; the end of the day when null.
+  final double? sortOrder;
+  final String? startTime;
 
   @override
   ConsumerState<AddPlaceSheet> createState() => _AddPlaceSheetState();
@@ -35,7 +49,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
   final _name = TextEditingController();
   final _notes = TextEditingController();
   PlaceCategory _category = PlaceCategory.food;
-  DateTime? _day;
+  late DateTime? _day = widget.day;
 
   /// The picked search result or map link point.
   ({double lat, double lng, String? address})? _spot;
@@ -100,6 +114,8 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
       _saving = true;
       _error = null;
     });
+    // Another day picked in the sheet drops the slot it was opened for.
+    final slot = _day != null && widget.day != null && sameDay(_day!, widget.day!);
     try {
       final place = await ref
           .read(tripActionsProvider)
@@ -112,7 +128,8 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
             lng: _spot?.lng,
             notes: _notes.text,
             day: _day,
-            sortOrder: _day == null ? null : data?.nextSortOrder(_day!),
+            sortOrder: _day == null ? null : (slot ? widget.sortOrder : null) ?? data?.nextSortOrder(_day!),
+            startTime: slot ? widget.startTime : null,
           );
       ref.invalidate(tripDataProvider(widget.tripId));
       HapticFeedback.mediumImpact();

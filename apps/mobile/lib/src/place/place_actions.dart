@@ -88,6 +88,8 @@ Future<void> addPlaceToDay(BuildContext context, WidgetRef ref, {required String
   if (data == null) return;
   final day = await showModalBottomSheet<DateTime>(
     context: context,
+    // Over the bottom bar, not under it.
+    useRootNavigator: true,
     showDragHandle: true,
     backgroundColor: Sunset.ground,
     builder: (c) => SafeArea(
@@ -130,6 +132,8 @@ Future<void> addPlaceToDay(BuildContext context, WidgetRef ref, {required String
 Future<void> editPlace(BuildContext context, {required String tripId, required Place place}) =>
     showModalBottomSheet<void>(
       context: context,
+      // Over the bottom bar, not under it.
+      useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
       useSafeArea: true,
