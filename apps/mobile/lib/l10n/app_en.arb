@@ -202,5 +202,10 @@
   "travelersInviteCanceled": "Invite canceled",
   "travelersFailed": "That wasn't saved. Check your connection and try again.",
   "travelersSee": "{n, plural, =1{1 traveler, open the list} other{{n} travelers, open the list}}",
-  "tripGone": "You no longer have access to this trip"
+  "tripGone": "You no longer have access to this trip",
+  "homeLeaveAt": "Leave at {time}",
+  "homeLeaveNow": "Time to go",
+  "homeWalkExact": "{n} min on foot",
+  "homeDriveExact": "{n} min by car",
+  "homeLines": "{n, plural, =1{Line {lines}} other{Lines {lines}}}"
 }

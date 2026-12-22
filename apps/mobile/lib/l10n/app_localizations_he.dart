@@ -811,4 +811,33 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tripGone => 'הטיול הזה כבר לא זמין לך';
+
+  @override
+  String homeLeaveAt(String time) {
+    return 'לצאת ב־$time';
+  }
+
+  @override
+  String get homeLeaveNow => 'זמן לצאת';
+
+  @override
+  String homeWalkExact(int n) {
+    return '$n דק׳ הליכה';
+  }
+
+  @override
+  String homeDriveExact(int n) {
+    return '$n דק׳ נסיעה';
+  }
+
+  @override
+  String homeLines(int n, String lines) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'קווים $lines',
+      one: 'קו $lines',
+    );
+    return '$_temp0';
+  }
 }

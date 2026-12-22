@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide User;
@@ -9,10 +13,13 @@ import 'package:trips/src/data/checklist.dart';
 import 'package:trips/src/data/cover.dart';
 import 'package:trips/src/data/documents.dart';
 import 'package:trips/src/data/expenses.dart';
+import 'package:trips/src/data/legs.dart';
 import 'package:trips/src/data/live_sync.dart';
 import 'package:trips/src/data/models.dart';
+import 'package:trips/src/data/offline_cache.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/stays.dart';
+import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/home/home_screen.dart';
 import 'package:trips/src/home/trip_day.dart';
 import 'package:trips/src/notifications/countdown_service.dart';
@@ -159,7 +166,54 @@ void main() {
     });
   });
 
+  test('a walk leaves its length before the start, rounded up', () {
+    final leg = RouteLeg.fromJson({'mode': 'walk', 'durationSec': 481, 'departure': null, 'sections': []});
+    expect(leg.leaveBy(DateTime(2027, 3, 14, 13, 30)), DateTime(2027, 3, 14, 13, 21));
+  });
+
+  test('the route call: what is sent, a kept answer without signal, and nothing without either', () async {
+    var online = true;
+    final urls = <Uri>[];
+    final dir = await Directory.systemTemp.createTemp('legs');
+    addTearDown(() => dir.delete(recursive: true));
+    ProviderContainer container() {
+      final c = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWithValue('u1'),
+          offlineCacheProvider.overrideWithValue(OfflineCache(root: () async => dir)),
+          webApiProvider.overrideWithValue(
+            WebApi(
+              () async => 'token',
+              baseUrl: 'https://example.com',
+              client: MockClient((req) async {
+                urls.add(req.url);
+                if (!online) throw const SocketException('offline');
+                return http.Response('{"leg":{"mode":"walk","durationSec":480,"sections":[]}}', 200);
+              }),
+            ),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    const q = (tripId: 't1', fromLat: 47.5, fromLng: 19.0, toLat: 47.51, toLng: 19.01, mode: TravelMode.walk, arrive: null);
+    expect((await container().read(legProvider(q).future))?.minutes, 8);
+    expect(urls.single.path, '/api/trips/t1/route');
+    expect(urls.single.queryParameters, {'from': '47.500000,19.000000', 'to': '47.510000,19.010000', 'mode': 'walk'});
+
+    online = false;
+    expect((await container().read(legProvider(q).future))?.minutes, 8);
+    const other = (tripId: 't1', fromLat: 47.6, fromLng: 19.0, toLat: 47.51, toLng: 19.01, mode: TravelMode.walk, arrive: null);
+    expect(await container().read(legProvider(other).future), isNull);
+  });
+
   group('הטיול', () {
+    LegQuery? asked;
+    RouteLeg? route;
+    setUp(() => (asked, route) = (null, null));
+
     Widget app(DateTime now, {TripData? data, Locale locale = const Locale('he')}) => ProviderScope(
       overrides: [
         supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
@@ -172,6 +226,10 @@ void main() {
         checklistProvider.overrideWith((ref, id) async => _checklist),
         coverPhotoProvider.overrideWith((ref, id) async => null),
         meProvider.overrideWithValue('u1'),
+        legProvider.overrideWith((ref, q) async {
+          asked = q;
+          return route;
+        }),
       ],
       child: MaterialApp(
         theme: buildTheme(),
@@ -222,6 +280,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('עכשיו · עד 13:00'), findsOneWidget);
       expect(prefs.getStringList('done-stops'), isEmpty);
+    });
+
+    testWidgets('leave-by: from the hotel when only a note came before, by transit when it is far', (tester) async {
+      route = RouteLeg.fromJson({
+        'mode': 'transit',
+        'durationSec': 1090,
+        'departure': isoWithOffset(DateTime(2027, 3, 14, 13, 4)),
+        'sections': [
+          {'line': null},
+          {'line': {'name': '16'}},
+        ],
+        'attributions': [
+          {'text': 'BKK', 'href': 'https://bkk.hu'},
+        ],
+      });
+      await show(tester, DateTime(2027, 3, 14, 11, 20));
+      expect(asked?.fromLat, _hotel.lat);
+      expect(asked?.mode, TravelMode.transit);
+      expect(asked?.arrive, startsWith('2027-03-14T13:30:00'));
+      expect(find.text('לצאת ב־13:04 · קו 16 · 19 דק׳'), findsOneWidget);
+      expect(find.text('BKK'), findsOneWidget);
+      await expectLater(find.byType(HomeScreen), matchesGoldenFile('goldens/home_leave.png'));
+
+      // Between stops it moves to the big card's pill, and then says it is time.
+      await show(tester, DateTime(2027, 3, 14, 13, 2));
+      expect(find.text('לצאת ב־13:04'), findsOneWidget);
+      await show(tester, DateTime(2027, 3, 14, 13, 10));
+      expect(find.text('זמן לצאת'), findsOneWidget);
+    });
+
+    testWidgets('without a route it falls back to the estimate', (tester) async {
+      await show(tester, DateTime(2027, 3, 14, 13, 10));
+      expect(find.text('בעוד 20 דק׳'), findsOneWidget);
+      expect(find.textContaining('כ־'), findsOneWidget);
     });
 
     testWidgets('tapping a note opens it for editing', (tester) async {

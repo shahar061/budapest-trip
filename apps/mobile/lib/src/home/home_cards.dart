@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/models.dart';
 import '../theme.dart';
@@ -6,7 +7,7 @@ import '../widgets/category.dart';
 
 /// הטיול's main card: what is on now, or what to do next.
 class BigCard extends StatelessWidget {
-  const BigCard({super.key, required this.label, required this.title, this.pill, this.subtitle, this.progress, this.actions = const [], this.color = Sunset.violet});
+  const BigCard({super.key, required this.label, required this.title, this.pill, this.subtitle, this.progress, this.footnote, this.actions = const [], this.color = Sunset.violet});
 
   final String label;
   final String title;
@@ -17,6 +18,8 @@ class BigCard extends StatelessWidget {
 
   /// 0 to 1.
   final double? progress;
+  /// Small print under the subtitle: transit data credits.
+  final Widget? footnote;
   final List<CardAction> actions;
   final Color color;
 
@@ -49,6 +52,7 @@ class BigCard extends StatelessWidget {
           const SizedBox(height: 3),
           Text(subtitle!, style: const TextStyle(color: Color(0xEBFFFFFF), fontSize: 14, height: 1.4)),
         ],
+        ?footnote,
         if (progress != null) ...[
           const SizedBox(height: 12),
           ClipRRect(
@@ -99,6 +103,32 @@ class _BigButton extends StatelessWidget {
     onPressed: action.onTap,
     icon: Icon(action.icon, size: 20),
     label: Text(action.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
+}
+
+/// The credits the transit data's owners ask for, each linking to its page.
+class RouteCredits extends StatelessWidget {
+  const RouteCredits(this.credits, {super.key, required this.color});
+
+  final List<({String text, String? href})> credits;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Wrap(
+      spacing: 8,
+      children: [
+        for (final c in credits)
+          InkWell(
+            onTap: c.href == null ? null : () => launchUrl(Uri.parse(c.href!), mode: LaunchMode.externalApplication),
+            child: Text(
+              c.text,
+              style: TextStyle(fontSize: 11, color: color, decoration: c.href == null ? null : TextDecoration.underline, decorationColor: color),
+            ),
+          ),
+      ],
+    ),
   );
 }
 
@@ -180,11 +210,14 @@ class IconBadge extends StatelessWidget {
 
 /// A row of icon, two lines and something at the end.
 class InfoRow extends StatelessWidget {
-  const InfoRow({super.key, required this.badge, required this.title, this.subtitle, this.leading, this.trailing, this.onTap});
+  const InfoRow({super.key, required this.badge, required this.title, this.subtitle, this.strong = false, this.leading, this.trailing, this.onTap});
 
   final Widget badge;
   final String title;
   final String? subtitle;
+
+  /// Sets the subtitle in coral: a time to leave.
+  final bool strong;
 
   /// Before the icon: a stop's time.
   final Widget? leading;
@@ -208,7 +241,7 @@ class InfoRow extends StatelessWidget {
               children: [
                 Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                 if (subtitle != null && subtitle!.isNotEmpty)
-                  Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+                  Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: strong ? Sunset.coralInk : Sunset.muted, fontWeight: strong ? FontWeight.w600 : null)),
               ],
             ),
           ),

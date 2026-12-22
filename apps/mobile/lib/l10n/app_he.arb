@@ -250,5 +250,14 @@
   "travelersFailed": "זה לא נשמר. בדקו את החיבור ונסו שוב.",
   "travelersSee": "{n, plural, =1{נוסע אחד, לרשימת הנוסעים} other{{n} נוסעים, לרשימת הנוסעים}}",
   "@travelersSee": { "placeholders": { "n": { "type": "int" } } },
-  "tripGone": "הטיול הזה כבר לא זמין לך"
+  "tripGone": "הטיול הזה כבר לא זמין לך",
+  "homeLeaveAt": "לצאת ב־{time}",
+  "@homeLeaveAt": { "placeholders": { "time": { "type": "String" } } },
+  "homeLeaveNow": "זמן לצאת",
+  "homeWalkExact": "{n} דק׳ הליכה",
+  "@homeWalkExact": { "placeholders": { "n": { "type": "int" } } },
+  "homeDriveExact": "{n} דק׳ נסיעה",
+  "@homeDriveExact": { "placeholders": { "n": { "type": "int" } } },
+  "homeLines": "{n, plural, =1{קו {lines}} other{קווים {lines}}}",
+  "@homeLines": { "placeholders": { "n": { "type": "int" }, "lines": { "type": "String" } } }
 }

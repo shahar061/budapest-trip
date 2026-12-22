@@ -65,6 +65,12 @@ class WebApi {
     return body['cover'] as Map<String, dynamic>?;
   }
 
+  /// The route between two points ("lat,lng"), as raw JSON. Null when there is none.
+  Future<Map<String, dynamic>?> route(String tripId, {required String from, required String to, required String mode, String? arrive}) async {
+    final body = await _send((h) => _http.get(_url(tripId, 'route', {'from': from, 'to': to, 'mode': mode, 'arrive': ?arrive}), headers: h));
+    return body['leg'] as Map<String, dynamic>?;
+  }
+
   /// Places matching a name near the trip's cities.
   Future<List<PlaceMatch>> searchPlaces(String tripId, String query) async {
     final body = await _send((h) => _http.get(_url(tripId, 'places/search', {'q': query, 'by': 'name'}), headers: h));

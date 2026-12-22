@@ -12,6 +12,7 @@ import '../checklist/checklist_screen.dart' show memberName, ownerOf;
 import '../data/checklist.dart';
 import '../data/documents.dart';
 import '../data/expenses.dart';
+import '../data/legs.dart';
 import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/money.dart';
@@ -23,7 +24,7 @@ import '../place/place_sheet.dart';
 import '../stays/stays_screen.dart' show cityName, stayMapsUri;
 import '../theme.dart';
 import '../timeline/note_sheet.dart';
-import '../timeline/timeline_screen.dart' show legBetween;
+import '../timeline/timeline_screen.dart' show legBetween, straightMeters;
 import '../today/trip_hero.dart';
 import '../trips/trips_screen.dart' show countdown, openNewTrip;
 import '../widgets/async_view.dart';
@@ -73,6 +74,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(expensesProvider(id));
     ref.invalidate(membersProvider(id));
     ref.invalidate(checklistProvider(id));
+    ref.invalidate(legProvider);
     ref.invalidate(tripDataProvider(id));
     await ref.read(tripDataProvider(id).future);
   }
@@ -318,6 +320,8 @@ class _During extends ConsumerWidget {
 
     final next = plan.next;
     final today = documentsFor(data, docs, stays, day);
+    final query = _legQuery(plan, lastNight);
+    final leg = query == null ? null : ref.watch(legProvider(query)).value;
     // The next stop always has a card of its own.
     final later = plan.queue.skip(1).toList();
 
@@ -338,12 +342,12 @@ class _During extends ConsumerWidget {
         if (plan.current case final current?)
           _nowCard(context, ref, current)
         else if (next != null)
-          _nextBig(context, plan, next, lastNight)
+          _nextBig(context, plan, next, lastNight, leg)
         else if (plan.isOver)
           _overCard(context, night ? hotel : null)
         else
           _freeCard(context, ref),
-        if (plan.current != null && next != null) _nextSmall(context, plan.current!, next),
+        if (plan.current != null && next != null) _nextSmall(context, plan, next, lastNight, leg),
         if (later.isNotEmpty)
           PlainCard(
             title: l10n.homeLater,
@@ -417,21 +421,21 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _nextBig(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight) {
+  Widget _nextBig(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
-    final from = plan.previous == null ? _asPlace(lastNight) : data.place(plan.previous!.item.placeId);
     return BigCard(
       label: s.start == null
           ? l10n.homeNextAnytime
           : plan.previous == null
           ? l10n.homeFirstAt(_clock(s.start!))
           : l10n.homeNextAt(_clock(s.start!)),
-      pill: s.start == null ? null : l10n.homeIn(_span(l10n, s.start!.difference(now))),
+      pill: s.start == null ? null : _leaveLabel(l10n, leg, s.start!) ?? l10n.homeIn(_span(l10n, s.start!.difference(now))),
       title: data.itemTitle(s.item),
-      subtitle: [_leg(l10n, from, place), place?.address ?? s.item.notes].nonNulls.join(' · '),
+      subtitle: [_way(l10n, leg) ?? _leg(l10n, _origin(plan, lastNight), place), place?.address ?? s.item.notes].nonNulls.join(' · '),
+      footnote: _credits(leg, const Color(0xCCFFFFFF)),
       actions: [
-        if (place != null && place.hasLocation) CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(directionsUri(place.lat!, place.lng!))),
+        if (place != null && place.hasLocation) CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(_directions(place, leg))),
         if (place != null)
           CardAction(l10n.homeDetails, Icons.info_outline_rounded, () => showPlaceSheet(context, tripId: data.trip.id, placeId: place.id))
         else
@@ -440,10 +444,11 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _nextSmall(BuildContext context, DayStop current, DayStop s) {
+  Widget _nextSmall(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
-    final leg = _leg(l10n, data.place(current.item.placeId), place);
+    final leave = s.start == null ? null : _leaveLabel(l10n, leg, s.start!);
+    final way = _way(l10n, leg) ?? _leg(l10n, _origin(plan, lastNight), place);
     return PlainCard(
       children: [
         Text(
@@ -453,7 +458,8 @@ class _During extends ConsumerWidget {
         InfoRow(
           badge: stopBadge(data, s.item),
           title: data.itemTitle(s.item),
-          subtitle: leg ?? place?.address ?? s.item.notes,
+          subtitle: way == null ? place?.address ?? s.item.notes : [leave, way].nonNulls.join(' · '),
+          strong: leave != null,
           onTap: _opener(context, s.item),
           trailing: place == null || !place.hasLocation
               ? null
@@ -461,9 +467,10 @@ class _During extends ConsumerWidget {
                   tooltip: l10n.homeNavigateTo(place.name),
                   style: IconButton.styleFrom(backgroundColor: Sunset.violetTint, foregroundColor: Sunset.violet, fixedSize: const Size.square(48)),
                   icon: const Icon(Icons.directions_rounded),
-                  onPressed: () => _open(directionsUri(place.lat!, place.lng!)),
+                  onPressed: () => _open(_directions(place, leg)),
                 ),
         ),
+        ?_credits(leg, Sunset.muted),
       ],
     );
   }
@@ -566,6 +573,65 @@ class _During extends ConsumerWidget {
       ],
     );
   }
+
+  /// Where we set out from to the next stop: the stop that is on, else the last one left that has a
+  /// location (a note has none), else the hotel we woke up in.
+  Place? _origin(DayPlan plan, Stay? lastNight) {
+    for (final s in [?plan.current, ...plan.behind.reversed]) {
+      final place = data.place(s.item.placeId);
+      if (place != null && place.hasLocation) return place;
+    }
+    return _asPlace(lastNight);
+  }
+
+  /// The route to ask for: only the one to the next timed stop, to spare the free quota.
+  LegQuery? _legQuery(DayPlan plan, Stay? lastNight) {
+    final next = plan.next;
+    final from = _origin(plan, lastNight);
+    final to = data.place(next?.item.placeId);
+    if (next?.start == null || from == null || to == null || !to.hasLocation || from.id == to.id) return null;
+    final straight = straightMeters(from, to);
+    if (straight < 40) return null;
+    final mode = next!.item.travelMode ?? (straight <= walkSuggestMeters ? TravelMode.walk : TravelMode.transit);
+    return (
+      tripId: data.trip.id,
+      fromLat: from.lat!,
+      fromLng: from.lng!,
+      toLat: to.lat!,
+      toLng: to.lng!,
+      mode: mode,
+      arrive: mode == TravelMode.transit ? isoWithOffset(next.start!) : null,
+    );
+  }
+
+  /// "לצאת ב־13:20", or that it is time to go. Null without a route.
+  String? _leaveLabel(AppLocalizations l10n, RouteLeg? leg, DateTime start) {
+    if (leg == null) return null;
+    final leave = leg.leaveBy(start);
+    return leave.isAfter(now) ? l10n.homeLeaveAt(_clock(leave)) : l10n.homeLeaveNow;
+  }
+
+  /// "8 דק׳ הליכה", "קו 2 · 12 דק׳".
+  static String? _way(AppLocalizations l10n, RouteLeg? leg) => leg == null
+      ? null
+      : leg.lines.isNotEmpty
+      ? '${l10n.homeLines(leg.lines.length, leg.lines.join(', '))} · ${l10n.homeMinutes(leg.minutes)}'
+      : leg.mode == TravelMode.car
+      ? l10n.homeDriveExact(leg.minutes)
+      : l10n.homeWalkExact(leg.minutes);
+
+  static Widget? _credits(RouteLeg? leg, Color color) => leg == null || leg.credits.isEmpty ? null : RouteCredits(leg.credits, color: color);
+
+  static Uri _directions(Place to, RouteLeg? leg) => directionsUri(
+    to.lat!,
+    to.lng!,
+    travelMode: switch (leg?.mode) {
+      null => null,
+      TravelMode.walk => 'walking',
+      TravelMode.transit => 'transit',
+      TravelMode.car => 'driving',
+    },
+  );
 
   /// "כ־8 דק׳ הליכה", from the straight-line distance.
   static String? _leg(AppLocalizations l10n, Place? from, Place? to) {
