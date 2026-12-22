@@ -18,6 +18,7 @@ import '../data/models.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
 import '../data/stays.dart';
+import '../data/weather.dart';
 import '../documents/documents_screen.dart' show openDocument;
 import '../expenses/expenses_screen.dart' show Ledger;
 import '../place/place_sheet.dart';
@@ -28,6 +29,8 @@ import '../timeline/timeline_screen.dart' show legBetween, straightMeters;
 import '../today/trip_hero.dart';
 import '../trips/trips_screen.dart' show countdown, openNewTrip;
 import '../widgets/async_view.dart';
+import '../weather/weather_look.dart';
+import '../weather/weather_sheet.dart';
 import '../widgets/onward_chevron.dart';
 import 'done_stops.dart';
 import 'home_cards.dart';
@@ -75,6 +78,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(membersProvider(id));
     ref.invalidate(checklistProvider(id));
     ref.invalidate(legProvider);
+    ref.invalidate(cityForecastProvider);
     ref.invalidate(tripDataProvider(id));
     await ref.read(tripDataProvider(id).future);
   }
@@ -106,13 +110,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 /// The photo with the title, and the cards climbing over its foot.
 class _Page extends StatelessWidget {
-  const _Page({required this.trip, required this.title, required this.subtitle, required this.now, required this.cards, this.showDates = false});
+  const _Page({required this.trip, required this.title, required this.subtitle, required this.now, required this.cards, this.showDates = false, this.trailing});
 
   final Trip trip;
   final String title;
   final String subtitle;
   final DateTime now;
   final bool showDates;
+
+  /// Across from the title, on the photo.
+  final Widget? trailing;
   final List<Widget> cards;
 
   @override
@@ -123,7 +130,7 @@ class _Page extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       child: Stack(
         children: [
-          TripHero(trip: trip, title: title, subtitle: subtitle, now: now, height: height, showDates: showDates),
+          TripHero(trip: trip, title: title, subtitle: subtitle, now: now, height: height, showDates: showDates, trailing: trailing),
           Padding(
             padding: EdgeInsets.fromLTRB(20, top + height - tripHeroOverlap, 20, 130),
             child: Column(
@@ -184,6 +191,8 @@ class _Before extends ConsumerWidget {
       subtitle: trip.stops.length > 1 ? trip.stops.join(' · ') : trip.destination ?? trip.name,
       cards: [
         if (list != null) _ChecklistCard(trip: trip, list: list),
+        if (ref.watch(tripWeatherProvider(trip.id)) case final weather when trip.days.any((d) => weather.day(d) != null))
+          _ForecastCard(trip: trip, weather: weather, now: now),
         if (uncovered.isNotEmpty || empty.isNotEmpty)
           PlainCard(
             title: l10n.homeMissing,
@@ -226,6 +235,99 @@ class _Before extends ConsumerWidget {
 
   /// "14.3, 15.3, 16.3" and an ellipsis past four.
   static String _dates(List<DateTime> days) => [...days.take(4).map(_date), if (days.length > 4) '…'].join(', ');
+}
+
+/// The trip's days as far as the forecast reaches, and when the next one arrives.
+class _ForecastCard extends StatelessWidget {
+  const _ForecastCard({required this.trip, required this.weather, required this.now});
+
+  final Trip trip;
+  final TripWeather weather;
+  final DateTime now;
+
+  /// More than these are in לו״ז.
+  static const _shown = 7;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final known = [for (final d in trip.days) if (weather.on(d) case final all when all.isNotEmpty) (day: d, all: all)];
+    final missing = [for (final d in trip.days) if (daysBetween(now, d) > forecastReach) d];
+    const muted = TextStyle(fontSize: 14, color: Sunset.muted);
+    const line = BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFF6E5DE))));
+    final short = DateFormat('EEEEE d.M', Localizations.localeOf(context).languageCode);
+
+    Widget row(DateTime day, List<Widget> rest, {VoidCallback? onTap, bool onwards = false}) => InkWell(
+      onTap: onTap,
+      child: Container(
+        decoration: line,
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 66),
+              child: Text(onwards ? l10n.wxOnwards(short.format(day)) : short.format(day), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            ),
+            const SizedBox(width: 12),
+            ...rest,
+          ],
+        ),
+      ),
+    );
+
+    return PlainCard(
+      title: l10n.wxForecast,
+      children: [
+        for (final d in known.take(_shown))
+          row(
+            d.day,
+            [
+              SkyIcon(d.all.last.weather.sky, label: false),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  [if (trip.cities.length > 1) d.all.last.city.name, skyWords(l10n, d.all.last.weather.sky)].join(' · '),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: muted,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(degrees(d.all.last.weather.max), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 38),
+                child: Text(degrees(d.all.last.weather.min), textAlign: TextAlign.end, style: const TextStyle(fontSize: 15, color: Sunset.muted)),
+              ),
+            ],
+            onTap: () => showWeatherSheet(context, tripId: trip.id, day: d.day),
+          ),
+        if (known.length > _shown)
+          Container(
+            decoration: line,
+            alignment: AlignmentDirectional.centerStart,
+            child: CardLink(l10n.wxMoreDays(known.length - _shown), onTap: () => context.go('/t/${trip.id}/today')),
+          )
+        else if (missing.isNotEmpty)
+          row(missing.first, onwards: missing.length > 1, [
+            Expanded(
+              child: Text(
+                daysBetween(now, missing.first) == forecastReach + 1
+                    ? l10n.wxTomorrow
+                    : l10n.wxArrives(_date(DateTime(missing.first.year, missing.first.month, missing.first.day - forecastReach))),
+                style: muted,
+              ),
+            ),
+          ]),
+        if (known.any((d) => daysBetween(now, d.day) > forecastSolid))
+          Container(
+            decoration: line,
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(l10n.wxEstimate, style: const TextStyle(fontSize: 13, height: 1.35, color: Sunset.muted)),
+          ),
+        const Align(alignment: AlignmentDirectional.centerStart, child: WeatherCredit()),
+      ],
+    );
+  }
 }
 
 /// The checklist's progress and its next task, which can be ticked right here.
@@ -322,6 +424,8 @@ class _During extends ConsumerWidget {
     final today = documentsFor(data, docs, stays, day);
     final query = _legQuery(plan, lastNight);
     final leg = query == null ? null : ref.watch(legProvider(query)).value;
+    final weather = ref.watch(tripWeatherProvider(trip.id));
+    final sky = weather.at(now);
     // The next stop always has a card of its own.
     final later = plan.queue.skip(1).toList();
 
@@ -338,22 +442,25 @@ class _During extends ConsumerWidget {
           ? weekday
           : l10n.homeDayIn(weekday, city),
       subtitle: [l10n.homeDayOf(n, trip.days.length), if (evening || plan.notStarted) weekday, _date(day)].join(' · '),
+      trailing: sky == null || sky.hours.isEmpty
+          ? null
+          : WeatherChip(day: sky, now: now, onTap: () => showWeatherSheet(context, tripId: trip.id, day: sky.day)),
       cards: [
         if (plan.current case final current?)
-          _nowCard(context, ref, current)
+          _nowCard(context, ref, current, weather)
         else if (next != null)
-          _nextBig(context, plan, next, lastNight, leg)
+          _nextBig(context, plan, next, lastNight, leg, weather)
         else if (plan.isOver)
           _overCard(context, night ? hotel : null)
         else
           _freeCard(context, ref),
-        if (plan.current != null && next != null) _nextSmall(context, plan, next, lastNight, leg),
+        if (plan.current != null && next != null) _nextSmall(context, plan, next, lastNight, leg, weather),
         if (later.isNotEmpty)
           PlainCard(
             title: l10n.homeLater,
             trailing: CardLink(l10n.homeFullPlan, onTap: () => context.go('$base/today')),
             children: [
-              for (final s in later.take(4)) _stopRow(context, s),
+              for (final s in later.take(4)) ..._stopRow(context, s, weather),
               if (later.length > 4)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
@@ -387,12 +494,12 @@ class _During extends ConsumerWidget {
             onTap: () => context.push('$base/stays'),
           ),
         ),
-        if (evening && !sameDay(day, trip.endDate)) _tomorrow(context),
+        if (evening && !sameDay(day, trip.endDate)) _tomorrow(context, weather),
       ],
     );
   }
 
-  Widget _nowCard(BuildContext context, WidgetRef ref, DayStop s) {
+  Widget _nowCard(BuildContext context, WidgetRef ref, DayStop s, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
     final planned = s.item.durationMinutes != null;
@@ -402,6 +509,8 @@ class _During extends ConsumerWidget {
       pill: planned ? l10n.homeLeft(_span(l10n, s.end!.difference(now))) : null,
       title: data.itemTitle(s.item),
       subtitle: place?.address ?? s.item.notes,
+      // What is still ahead of us here.
+      footnote: WetLine(weather.during(data, s.item, now, s.end), onCard: true),
       progress: planned && whole > 0 ? now.difference(s.start!).inSeconds / whole : null,
       actions: [
         CardAction(l10n.homeDone, Icons.check_rounded, () {
@@ -421,7 +530,7 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _nextBig(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg) {
+  Widget _nextBig(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
     return BigCard(
@@ -433,7 +542,10 @@ class _During extends ConsumerWidget {
       pill: s.start == null ? null : _leaveLabel(l10n, leg, s.start!) ?? l10n.homeIn(_span(l10n, s.start!.difference(now))),
       title: data.itemTitle(s.item),
       subtitle: [_way(l10n, leg) ?? _leg(l10n, _origin(plan, lastNight), place), place?.address ?? s.item.notes].nonNulls.join(' · '),
-      footnote: _credits(leg, const Color(0xCCFFFFFF)),
+      footnote: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [WetLine(weather.during(data, s.item, s.start, s.end), onCard: true), ?_credits(leg, const Color(0xCCFFFFFF))],
+      ),
       actions: [
         if (place != null && place.hasLocation) CardAction(l10n.homeNavigate, Icons.directions_rounded, () => _open(_directions(place, leg))),
         if (place != null)
@@ -444,7 +556,7 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _nextSmall(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg) {
+  Widget _nextSmall(BuildContext context, DayPlan plan, DayStop s, Stay? lastNight, RouteLeg? leg, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
     final leave = s.start == null ? null : _leaveLabel(l10n, leg, s.start!);
@@ -470,6 +582,7 @@ class _During extends ConsumerWidget {
                   onPressed: () => _open(_directions(place, leg)),
                 ),
         ),
+        WetLine(weather.during(data, s.item, s.start, s.end)),
         ?_credits(leg, Sunset.muted),
       ],
     );
@@ -518,19 +631,25 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _stopRow(BuildContext context, DayStop s) {
+  /// A stop with its weather, and a line under it when it will be wet.
+  List<Widget> _stopRow(BuildContext context, DayStop s, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
     final place = data.place(s.item.placeId);
-    return InfoRow(
-      leading: SizedBox(
-        width: 46,
-        child: Text(s.start == null ? '–' : _clock(s.start!), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+    final wx = weather.during(data, s.item, s.start, s.end);
+    return [
+      InfoRow(
+        leading: SizedBox(
+          width: 46,
+          child: Text(s.start == null ? '–' : _clock(s.start!), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        ),
+        badge: stopBadge(data, s.item),
+        title: data.itemTitle(s.item),
+        subtitle: [if (s.start == null) l10n.homeAnytime, place?.category.label ?? s.item.notes].nonNulls.join(' · '),
+        onTap: _opener(context, s.item),
+        trailing: wx == null ? null : StopTemp(wx),
       ),
-      badge: stopBadge(data, s.item),
-      title: data.itemTitle(s.item),
-      subtitle: [if (s.start == null) l10n.homeAnytime, place?.category.label ?? s.item.notes].nonNulls.join(' · '),
-      onTap: _opener(context, s.item),
-    );
+      if (wx?.wet != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: WetLine(wx)),
+    ];
   }
 
   Widget _spentTile(BuildContext context, List<Expense>? all) {
@@ -553,7 +672,7 @@ class _During extends ConsumerWidget {
     );
   }
 
-  Widget _tomorrow(BuildContext context) {
+  Widget _tomorrow(BuildContext context, TripWeather weather) {
     final l10n = AppLocalizations.of(context);
     final tomorrow = DateTime(day.year, day.month, day.day + 1);
     // Midnight: nothing of tomorrow has started, so its whole plan is ahead.
@@ -564,7 +683,12 @@ class _During extends ConsumerWidget {
       title: stops.isEmpty ? l10n.homeTomorrowFree : l10n.homeTomorrow(_weekday(context, tomorrow)),
       trailing: CardLink(l10n.homeFullPlan, onTap: () => context.go('/t/${data.trip.id}/today')),
       children: [
-        for (final s in stops.take(3)) _stopRow(context, s),
+        if (weather.day(tomorrow) case final w?)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 4),
+            child: DayWeatherBar(day: w, onTap: () => showWeatherSheet(context, tripId: data.trip.id, day: tomorrow)),
+          ),
+        for (final s in stops.take(3)) ..._stopRow(context, s, weather),
         if (stops.length > 3)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),

@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,6 +12,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../data/weather.dart';
 import '../theme.dart';
 import 'countdown.dart';
 
@@ -192,10 +191,10 @@ final countdownNotificationsProvider = Provider<CountdownNotifications>((ref) =>
 
 /// Reads what the reminders talk about. Each fact is best-effort: a failure leaves it out.
 class CountdownFactsReader {
-  CountdownFactsReader(this._db, [http.Client? client]) : _http = client ?? http.Client();
+  CountdownFactsReader(this._db, this._forecasts);
 
   final SupabaseClient _db;
-  final http.Client _http;
+  final Forecasts _forecasts;
 
   static const _wait = Duration(seconds: 8);
 
@@ -272,28 +271,16 @@ class CountdownFactsReader {
   }
 
   Future<Weather?> _weather(Trip trip) async {
-    if (trip.lat == null || trip.lng == null) return null;
-    final day = _day(trip.startDate);
-    final res = await _http.get(
-      Uri.https('api.open-meteo.com', '/v1/forecast', {
-        'latitude': '${trip.lat}',
-        'longitude': '${trip.lng}',
-        'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
-        'timezone': 'auto',
-        'start_date': day,
-        'end_date': day,
-      }),
-    );
-    if (res.statusCode != 200) return null;
-    final daily = (jsonDecode(res.body) as Map)['daily'] as Map;
-    num first(String k) => (daily[k] as List).first as num;
-    return Weather(maxC: first('temperature_2m_max').round(), minC: first('temperature_2m_min').round(), code: first('weather_code').toInt());
+    final city = trip.cities.firstOrNull;
+    if (city == null) return null;
+    final day = (await _forecasts.read(city.lat, city.lng, user: _db.auth.currentUser?.id))?.on(trip.startDate);
+    return day == null ? null : Weather(maxC: day.max, minC: day.min, code: day.code);
   }
 
   static String _day(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
-final countdownFactsProvider = Provider<CountdownFactsReader>((ref) => CountdownFactsReader(ref.watch(supabaseProvider)));
+final countdownFactsProvider = Provider<CountdownFactsReader>((ref) => CountdownFactsReader(ref.watch(supabaseProvider), ref.watch(forecastsProvider)));
 
 /// Keeps the phone's reminders in step with the trips: when the app starts, signs in, comes back
 /// to the front and when a setting changes. Offline, the last schedule stays as it was.

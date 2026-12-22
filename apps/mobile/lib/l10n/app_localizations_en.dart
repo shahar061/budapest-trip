@@ -670,4 +670,114 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get wxClear => 'Clear';
+
+  @override
+  String get wxPartly => 'Partly cloudy';
+
+  @override
+  String get wxCloudy => 'Cloudy';
+
+  @override
+  String get wxFog => 'Fog';
+
+  @override
+  String get wxRain => 'Rain';
+
+  @override
+  String get wxSnow => 'Snow';
+
+  @override
+  String get wxStorm => 'Thunderstorm';
+
+  @override
+  String wxFrom(String sky, String time) {
+    return '$sky from $time';
+  }
+
+  @override
+  String wxUntil(String sky, String time) {
+    return '$sky until $time';
+  }
+
+  @override
+  String wxBetween(String sky, String from, String to) {
+    return '$sky from $from to $to';
+  }
+
+  @override
+  String wxAtStop(String sky, int chance) {
+    return '$sky during your visit, $chance% chance';
+  }
+
+  @override
+  String wxDayNight(String max, String min) {
+    return '$max by day, $min at night';
+  }
+
+  @override
+  String get wxHours => 'By the hour';
+
+  @override
+  String get wxTitle => 'Weather';
+
+  @override
+  String get wxPlanned => 'Your plan';
+
+  @override
+  String wxSunset(String time) {
+    return 'Sunset $time';
+  }
+
+  @override
+  String wxWind(int speed) {
+    return 'Wind up to $speed km/h';
+  }
+
+  @override
+  String wxUpdated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get wxForecast => 'The forecast';
+
+  @override
+  String get wxTomorrow => 'The forecast arrives tomorrow';
+
+  @override
+  String wxArrives(String date) {
+    return 'The forecast arrives on $date';
+  }
+
+  @override
+  String wxOnwards(String day) {
+    return '$day onwards';
+  }
+
+  @override
+  String get wxEstimate =>
+      'More than a week ahead this is an estimate. It updates by itself.';
+
+  @override
+  String get wxMorning => 'In the morning';
+
+  @override
+  String get wxNoon => 'From noon';
+
+  @override
+  String get wxNoHours => 'There is no hourly forecast for this day yet.';
+
+  @override
+  String wxMoreDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n more days in the plan',
+      one: '1 more day in the plan',
+    );
+    return '$_temp0';
+  }
 }
