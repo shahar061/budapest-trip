@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/maps_link.dart';
 import '../data/models.dart';
@@ -300,7 +301,14 @@ class _Results extends StatelessWidget {
                 child: Icon(Icons.place_rounded),
               ),
               title: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: m.address == null ? null : Text(m.address!, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: m.address == null ? null : Text(m.address!, maxLines: 2, overflow: TextOverflow.ellipsis),
+              contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+              // Similar results are told apart by where they are, so look before picking.
+              trailing: IconButton(
+                tooltip: 'פתיחה בגוגל מפות',
+                icon: const Icon(Icons.map_rounded, color: Sunset.violet),
+                onPressed: () => launchUrl(mapsPinUri(m.lat, m.lng), mode: LaunchMode.externalApplication),
+              ),
               onTap: () => onPick(m),
             ),
           ],
