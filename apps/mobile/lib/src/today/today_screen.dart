@@ -3,7 +3,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../add/add_to_day_sheet.dart';
-import '../checklist/before_trip_card.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
@@ -73,7 +72,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      BeforeTripCard(trip: data.trip, now: _now),
                       if (next != null) ...[
                         _NextUpCard(title: data.itemTitle(next), item: next, now: _now),
                         const SizedBox(height: 16),

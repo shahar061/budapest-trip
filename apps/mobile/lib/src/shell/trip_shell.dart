@@ -8,11 +8,12 @@ import '../data/live_sync.dart';
 import '../data/offline_cache.dart';
 import '../share/share_intake.dart';
 import '../theme.dart';
+import '../trips/trips_screen.dart' show launchProvider;
 
 /// The bottom bar's height, without the phone's own inset under it.
 const navBarHeight = 68.0;
 
-/// The trip's tabs: לו״ז, מאגר, מפה, עוד. In RTL the first tab sits on the right.
+/// The trip's tabs: הטיול, לו״ז, מאגר, מפה, עוד. In RTL the first tab sits on the right.
 class TripShell extends ConsumerWidget {
   const TripShell({super.key, required this.tripId, required this.shell});
 
@@ -28,6 +29,7 @@ class TripShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     lastTripId = tripId;
+    ref.read(launchProvider).pending = false;
     // Partner's changes arrive live while any of the trip's screens is open.
     ref.watch(tripLiveProvider(tripId));
     final offline = ref.watch(offlineProvider);
@@ -74,10 +76,11 @@ class _NavBar extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              tab(0, Icons.calendar_month_rounded, l10n.tabToday),
-              tab(1, Icons.star_rounded, l10n.tabPool),
-              tab(2, Icons.place_rounded, l10n.tabMap),
-              tab(3, Icons.menu_rounded, l10n.tabMore),
+              tab(0, Icons.luggage_rounded, l10n.tabHome),
+              tab(1, Icons.calendar_month_rounded, l10n.tabToday),
+              tab(2, Icons.star_rounded, l10n.tabPool),
+              tab(3, Icons.place_rounded, l10n.tabMap),
+              tab(4, Icons.menu_rounded, l10n.tabMore),
             ],
           ),
         ),

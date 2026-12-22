@@ -245,6 +245,337 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get tabHome => 'הטיול';
+
+  @override
+  String get homeMorning => 'בוקר טוב!';
+
+  @override
+  String get homeEvening => 'ערב טוב';
+
+  @override
+  String get homeSetOff => 'יוצאים לדרך!';
+
+  @override
+  String homeDayIn(String day, String city) {
+    return '$day ב$city';
+  }
+
+  @override
+  String homeDayOf(int n, int total) {
+    return 'יום $n מתוך $total';
+  }
+
+  @override
+  String homeNowUntil(String time) {
+    return 'עכשיו · עד $time';
+  }
+
+  @override
+  String get homeNow => 'עכשיו';
+
+  @override
+  String homeNextAt(String time) {
+    return 'הבא בתור · $time';
+  }
+
+  @override
+  String homeFirstAt(String time) {
+    return 'התחנה הראשונה · $time';
+  }
+
+  @override
+  String get homeNextAnytime => 'הבא ברשימה';
+
+  @override
+  String get homeAnytime => 'מתי שנוח';
+
+  @override
+  String homeMinutes(int n) {
+    return '$n דק׳';
+  }
+
+  @override
+  String homeHours(String time) {
+    return '$time שע׳';
+  }
+
+  @override
+  String homeLeft(String time) {
+    return 'עוד $time';
+  }
+
+  @override
+  String homeIn(String time) {
+    return 'בעוד $time';
+  }
+
+  @override
+  String homeWalk(int n) {
+    return 'כ־$n דק׳ הליכה';
+  }
+
+  @override
+  String homeRide(int n) {
+    return 'כ־$n דק׳ בתחב״צ';
+  }
+
+  @override
+  String get homeNavigate => 'ניווט';
+
+  @override
+  String homeNavigateTo(String place) {
+    return 'ניווט אל $place';
+  }
+
+  @override
+  String get homeDone => 'סיימנו';
+
+  @override
+  String homeMarkedDone(String stop) {
+    return '״$stop״ סומן כהושלם';
+  }
+
+  @override
+  String get homeDetails => 'פרטים';
+
+  @override
+  String get homeLater => 'אחר כך היום';
+
+  @override
+  String get homeFullPlan => 'כל הלו״ז';
+
+  @override
+  String homeMoreStops(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ועוד $n תחנות',
+      one: 'ועוד תחנה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeDocsToday => 'מסמכים להיום';
+
+  @override
+  String get homeAllDocs => 'כל המסמכים';
+
+  @override
+  String get homeSpentToday => 'הוצאות היום';
+
+  @override
+  String get homeAddExpense => 'הוספת הוצאה';
+
+  @override
+  String homeAbout(String amount) {
+    return 'בערך $amount';
+  }
+
+  @override
+  String get homeTonight => 'הלילה';
+
+  @override
+  String get homeNoHotel => 'אין לינה';
+
+  @override
+  String get homeAddHotel => 'הוספת מלון';
+
+  @override
+  String get homeBackToHotel => 'חזרה למלון';
+
+  @override
+  String get homeCall => 'התקשרות';
+
+  @override
+  String get homeDayDone => 'סיימתם את היום';
+
+  @override
+  String get homeDayDoneHint => 'כל התחנות של היום מאחוריכם';
+
+  @override
+  String get homeFreeDay => 'היום פנוי';
+
+  @override
+  String homeFreeDayHint(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מקומות מחכים במאגר',
+      one: 'מקום אחד מחכה במאגר',
+      zero: 'אפשר להוסיף מקומות ללו״ז',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeOpenPool => 'למאגר';
+
+  @override
+  String homeTomorrow(String day) {
+    return 'מחר, $day';
+  }
+
+  @override
+  String get homeTomorrowFree => 'מחר עוד פנוי';
+
+  @override
+  String get homeBefore => 'לפני הטיול';
+
+  @override
+  String get homeMissing => 'מה עוד חסר';
+
+  @override
+  String homeNoBed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n לילות בלי לינה',
+      one: 'לילה אחד בלי לינה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeEmptyDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ימים עוד ריקים',
+      one: 'יום אחד עוד ריק',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAdd => 'הוספה';
+
+  @override
+  String get homePlan => 'לתכנון';
+
+  @override
+  String get homePlannedDays => 'ימים מתוכננים';
+
+  @override
+  String homeOf(int n, int total) {
+    return '$n מתוך $total';
+  }
+
+  @override
+  String get homeToPlan => 'ללו״ז';
+
+  @override
+  String get homeDocs => 'מסמכים';
+
+  @override
+  String homeDocsSaved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n שמורים',
+      one: 'אחד שמור',
+      zero: 'אין עדיין',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeOffline(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n זמינים בלי אינטרנט',
+      zero: 'לא זמינים בלי אינטרנט',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeAfterTitle => 'איזה טיול!';
+
+  @override
+  String homeDaysCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ימים',
+      two: 'יומיים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeStops => 'תחנות';
+
+  @override
+  String get homeDays => 'ימים';
+
+  @override
+  String get homeExpenses => 'הוצאות';
+
+  @override
+  String get homeSettle => 'לסגור חשבון';
+
+  @override
+  String homeOwes(String from, String to) {
+    return '$from מעביר/ה ל־$to';
+  }
+
+  @override
+  String get homeEven => 'אתם מאוזנים, אף אחד לא חייב';
+
+  @override
+  String get homeSpentTotal => 'סך הכול הוצאתם';
+
+  @override
+  String get homeAllExpenses => 'לכל ההוצאות';
+
+  @override
+  String get homeMissed => 'לא הספקתם';
+
+  @override
+  String homeMissedHint(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מקומות נשארו במאגר, לפעם הבאה',
+      one: 'מקום אחד נשאר במאגר, לפעם הבאה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get homeWhereNext => 'לאן נוסעים עכשיו?';
+
+  @override
+  String get homeStartList => 'להכין רשימה לפני הטיול';
+
+  @override
+  String get homeAllTasksDone => 'כל המשימות בוצעו';
+
+  @override
+  String get homeNextTask => 'המשימה הבאה';
+
+  @override
+  String homeDue(String date) {
+    return 'עד $date';
+  }
+
+  @override
+  String get homeTaskDone => 'בוצע';
+
+  @override
+  String get homeStart => 'להתחיל';
+
+  @override
+  String get homeWholeList => 'כל הרשימה';
+
+  @override
+  String get homeSaveFailed => 'זה לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
   String get noteFree => 'הערה חופשית';
 
   @override

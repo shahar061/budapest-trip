@@ -14,9 +14,22 @@ import '../widgets/async_view.dart';
 import '../widgets/onward_chevron.dart';
 import 'trip_removal.dart';
 
+/// Whether the app was just opened and hasn't settled on a screen yet.
+class Launch {
+  bool pending = true;
+}
+
+final launchProvider = Provider<Launch>((ref) => Launch());
+
+/// The trip that is on today, if any.
+Trip? tripOn(List<Trip> trips, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  return trips.where((t) => !today.isBefore(t.startDate) && !today.isAfter(t.endDate)).firstOrNull;
+}
+
 /// The first screen after sign-in: the user's trips, coming ones first, or a welcome with a
 /// button to create the first one. Only members see a trip, so someone waiting for an invite
-/// sees the welcome until it arrives.
+/// sees the welcome until it arrives. During a trip, opening the app goes straight to it.
 class TripsScreen extends ConsumerWidget {
   const TripsScreen({super.key, this.now});
 
@@ -26,6 +39,15 @@ class TripsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final trips = ref.watch(tripsProvider);
+    final launch = ref.read(launchProvider);
+    if (launch.pending && trips.value != null) {
+      launch.pending = false;
+      if (tripOn(trips.value!, now ?? DateTime.now()) case final trip?) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) context.go('/t/${trip.id}');
+        });
+      }
+    }
     final hasTrips = trips.value?.isNotEmpty ?? false;
     return Scaffold(
       body: SafeArea(

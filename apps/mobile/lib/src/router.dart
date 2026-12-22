@@ -10,6 +10,7 @@ import 'checklist/checklist_screen.dart';
 import 'data/providers.dart';
 import 'documents/documents_screen.dart';
 import 'expenses/expenses_screen.dart';
+import 'home/home_screen.dart';
 import 'imports/imports_screen.dart';
 import 'map/map_screen.dart';
 import 'notifications/countdown.dart';
@@ -50,10 +51,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   return buildRouter(signedIn: () => auth.currentSession != null, refresh: changes);
 });
 
-/// Opens the screen a countdown reminder points to, over the trip's לו״ז.
+/// Opens the screen a countdown reminder points to, over the trip's הטיול tab.
 void openCountdownTap(GoRouter router, CountdownTap tap) {
   final base = '/t/${tap.tripId}';
-  router.go('$base/today');
+  router.go('$base/home');
   final page = tap.action == 'mute'
       ? 'notifications'
       : switch (tap.target) {
@@ -66,7 +67,7 @@ void openCountdownTap(GoRouter router, CountdownTap tap) {
   if (page != null) router.push('$base/$page');
 }
 
-/// The app's routes. A trip's tabs live under `/t/:tripId` as `today`, `pool`, `map` and `more`,
+/// The app's routes. A trip's tabs live under `/t/:tripId` as `home`, `today`, `pool`, `map` and `more`,
 /// because go_router can't use a parameterized route as a tab's first location; the shell fills
 /// `tripId` in from the current trip when switching tabs. The checklist, imports, expenses, documents, stays, the timeline and reminder settings open over the tabs; `/share` takes links shared from other apps.
 GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, String initialLocation = '/'}) {
@@ -92,8 +93,8 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
       GoRoute(path: '/trash', builder: (context, state) => const TrashScreen()),
       GoRoute(
         path: '/t/:tripId',
-        // The trip itself opens on its לו״ז tab.
-        redirect: (context, state) => state.uri.path == '/t/${trip(state)}' ? '/t/${trip(state)}/today' : null,
+        // The trip itself opens on its הטיול tab.
+        redirect: (context, state) => state.uri.path == '/t/${trip(state)}' ? '/t/${trip(state)}/home' : null,
         routes: [
           // Full-screen pages over the tabs.
           GoRoute(path: 'expenses', builder: (context, state) => ExpensesScreen(tripId: trip(state), openAdd: state.uri.queryParameters['add'] == '1')),
@@ -118,6 +119,14 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
           StatefulShellRoute.indexedStack(
             builder: (context, state, shell) => TripShell(tripId: trip(state), shell: shell),
             branches: [
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: 'home',
+                    builder: (context, state) => HomeScreen(tripId: trip(state)),
+                  ),
+                ],
+              ),
               StatefulShellBranch(
                 routes: [
                   GoRoute(

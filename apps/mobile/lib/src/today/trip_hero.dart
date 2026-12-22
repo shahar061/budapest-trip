@@ -16,6 +16,9 @@ import 'today_screen.dart';
 const _stripOverhang = 38.0;
 const _stripHeight = 68.0;
 
+/// How far הטיול's first card climbs over the photo.
+const tripHeroOverlap = 34.0;
+
 /// "Postcard" header of לו״ז: the trip's city photo, edge to edge with rounded bottom corners, with
 /// the trip switcher, a new-photo button and the account button on top, the day's title, dates and
 /// countdown at its foot, and the day strip resting on its lower edge. Plain violet without a photo.
@@ -26,7 +29,9 @@ class TripHero extends ConsumerStatefulWidget {
     required this.title,
     required this.subtitle,
     required this.now,
-    required this.strip,
+    this.strip,
+    this.height = 270,
+    this.showDates = true,
   });
 
   final Trip trip;
@@ -39,7 +44,14 @@ class TripHero extends ConsumerStatefulWidget {
   final DateTime now;
 
   /// The day strip, laid over the photo's lower edge.
-  final Widget strip;
+  /// Null on הטיול, whose first card overlaps the photo's foot instead.
+  final Widget? strip;
+
+  /// The photo's height below the status bar.
+  final double height;
+
+  /// The dates and countdown over the title.
+  final bool showDates;
 
   @override
   ConsumerState<TripHero> createState() => _TripHeroState();
@@ -65,14 +77,15 @@ class _TripHeroState extends ConsumerState<TripHero> {
     final l10n = AppLocalizations.of(context);
     final cover = ref.watch(coverPhotoProvider(widget.trip.id)).value;
     final top = MediaQuery.paddingOf(context).top;
-    final photoHeight = top + 270.0;
+    final photoHeight = top + widget.height;
+    final overhang = widget.strip == null ? 0.0 : _stripOverhang;
     final upcoming = !widget.now.isAfter(widget.trip.endDate);
     const onPhoto = Colors.white;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: SizedBox(
-        height: photoHeight + _stripOverhang,
+        height: photoHeight + overhang,
         child: Stack(
           children: [
             Positioned(
@@ -155,12 +168,12 @@ class _TripHeroState extends ConsumerState<TripHero> {
             PositionedDirectional(
               start: 20,
               end: 20,
-              bottom: _stripOverhang + _stripHeight - 30 + 14,
+              bottom: widget.strip == null ? tripHeroOverlap + 12 : _stripOverhang + _stripHeight - 30 + 14,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
+                  if (widget.showDates) Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -171,7 +184,8 @@ class _TripHeroState extends ConsumerState<TripHero> {
                           style: const TextStyle(color: Sunset.ink, fontSize: 13, fontWeight: FontWeight.w800),
                         ),
                       ),
-                      if (upcoming) ...[
+                      // הטיול counts down in the title itself.
+                      if (upcoming && widget.strip != null) ...[
                         const SizedBox(width: 8),
                         Text(
                           countdown(l10n, widget.trip, widget.now),
@@ -180,7 +194,7 @@ class _TripHeroState extends ConsumerState<TripHero> {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  if (widget.showDates) const SizedBox(height: 8),
                   Text(
                     widget.title,
                     maxLines: 2,
@@ -199,12 +213,12 @@ class _TripHeroState extends ConsumerState<TripHero> {
                 ],
               ),
             ),
-            PositionedDirectional(
+            if (widget.strip case final strip?) PositionedDirectional(
               start: 20,
               end: 0,
               bottom: _stripOverhang - 30,
               height: _stripHeight,
-              child: widget.strip,
+              child: strip,
             ),
           ],
         ),

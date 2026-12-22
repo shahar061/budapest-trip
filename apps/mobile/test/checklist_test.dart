@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/l10n/app_localizations.dart';
-import 'package:trips/src/checklist/before_trip_card.dart';
 import 'package:trips/src/checklist/checklist_screen.dart';
 import 'package:trips/src/checklist/checklist_sheets.dart';
 import 'package:trips/src/data/checklist.dart';
@@ -208,18 +207,6 @@ void main() {
       expect(find.text('עריכת משימה'), findsOneWidget);
       expect(find.text('מחיקה מהרשימה'), findsOneWidget);
       await expectLater(find.byType(ChecklistItemSheet), matchesGoldenFile('goldens/checklist_item_sheet.png'));
-    });
-
-    testWidgets('the card on לו״ז until the trip starts', (tester) async {
-      await phone(tester);
-      await tester.pumpWidget(_app(Scaffold(body: BeforeTripCard(trip: _trip, now: DateTime(2026, 12, 21)))));
-      await tester.pumpAndSettle();
-      expect(find.text('3 מתוך 7'), findsOneWidget);
-      expect(find.text('הבא בתור: ביטוח נסיעות · עד 8.1 · נועה'), findsOneWidget);
-
-      await tester.pumpWidget(_app(Scaffold(body: BeforeTripCard(trip: _trip, now: DateTime(2027, 1, 16)))));
-      await tester.pumpAndSettle();
-      expect(find.text('לפני הטיול'), findsNothing);
     });
   });
 }
