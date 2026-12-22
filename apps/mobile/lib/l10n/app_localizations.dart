@@ -1504,6 +1504,120 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{n, plural, =1{ועוד יום אחד בלו״ז} other{ועוד {n} ימים בלו״ז}}'**
   String wxMoreDays(int n);
+
+  /// No description provided for @homeLate.
+  ///
+  /// In he, this message translates to:
+  /// **'מתעכבים'**
+  String get homeLate;
+
+  /// No description provided for @lateTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מתעכבים? נזיז את היום'**
+  String get lateTitle;
+
+  /// No description provided for @lateHowLong.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה עוד זמן ב״{stop}״?'**
+  String lateHowLong(String stop);
+
+  /// No description provided for @lateHowMuch.
+  ///
+  /// In he, this message translates to:
+  /// **'בכמה נאחר?'**
+  String get lateHowMuch;
+
+  /// No description provided for @lateHour.
+  ///
+  /// In he, this message translates to:
+  /// **'שעה'**
+  String get lateHour;
+
+  /// No description provided for @lateWas.
+  ///
+  /// In he, this message translates to:
+  /// **'היה {time}'**
+  String lateWas(String time);
+
+  /// No description provided for @lateBooked.
+  ///
+  /// In he, this message translates to:
+  /// **'יש כרטיס או מסמך, נשאר בשעה שלו'**
+  String get lateBooked;
+
+  /// No description provided for @lateSame.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי שינוי'**
+  String get lateSame;
+
+  /// No description provided for @lateRoom.
+  ///
+  /// In he, this message translates to:
+  /// **'יישארו {n} דק׳ ב״{stop}״.'**
+  String lateRoom(int n, String stop);
+
+  /// No description provided for @lateLeave.
+  ///
+  /// In he, this message translates to:
+  /// **'ל״{stop}״ צריך לצאת בערך ב־{time}.'**
+  String lateLeave(String stop, String time);
+
+  /// No description provided for @lateMissed.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נספיק להגיע ל״{stop}״ בזמן.'**
+  String lateMissed(String stop);
+
+  /// No description provided for @lateMidnight.
+  ///
+  /// In he, this message translates to:
+  /// **'ככה היום גולש אחרי חצות. אפשר לבחור פחות זמן או לדלג.'**
+  String get lateMidnight;
+
+  /// No description provided for @lateNoDocs.
+  ///
+  /// In he, this message translates to:
+  /// **'לא הצלחנו לבדוק לאילו עצירות יש כרטיסים, אז אי אפשר להזיז עכשיו.'**
+  String get lateNoDocs;
+
+  /// No description provided for @lateMove.
+  ///
+  /// In he, this message translates to:
+  /// **'הזזה ב־{time}'**
+  String lateMove(String time);
+
+  /// No description provided for @lateStay.
+  ///
+  /// In he, this message translates to:
+  /// **'להישאר עוד {time}'**
+  String lateStay(String time);
+
+  /// No description provided for @lateSkip.
+  ///
+  /// In he, this message translates to:
+  /// **'לדלג על ״{stop}״'**
+  String lateSkip(String stop);
+
+  /// No description provided for @lateMoved.
+  ///
+  /// In he, this message translates to:
+  /// **'היום זז ב־{time}'**
+  String lateMoved(String time);
+
+  /// No description provided for @lateStayed.
+  ///
+  /// In he, this message translates to:
+  /// **'נשארים עוד {time}'**
+  String lateStayed(String time);
+
+  /// No description provided for @lateSkipped.
+  ///
+  /// In he, this message translates to:
+  /// **'דילגנו על ״{stop}״. העצירה נשארה ביום, בלי שעה'**
+  String lateSkipped(String stop);
 }
 
 class _AppLocalizationsDelegate

@@ -180,6 +180,26 @@ class TripActions {
     return [for (final r in rows) r['id'] as String];
   }
 
+  /// Sets new times on several stops. If one of them fails, the ones already changed get their old
+  /// times back, so a day never stays half moved.
+  Future<void> retimeStops(List<({String id, Map<String, Object?> to, Map<String, Object?> from})> changes) async {
+    final items = _db.from('itinerary_items');
+    var tried = 0;
+    try {
+      for (final c in changes) {
+        tried++;
+        await items.update(c.to).eq('id', c.id);
+      }
+    } catch (_) {
+      for (final c in changes.take(tried)) {
+        try {
+          await items.update(c.from).eq('id', c.id);
+        } catch (_) {} // No connection: the first error is the one to report.
+      }
+      rethrow;
+    }
+  }
+
   /// Takes stops off the schedule. Their places stay in the pool.
   Future<void> removeStops(List<String> ids) => _db.from('itinerary_items').delete().inFilter('id', ids);
 

@@ -20,7 +20,9 @@ import 'package:trips/src/data/offline_cache.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/stays.dart';
 import 'package:trips/src/data/web_api.dart';
+import 'package:trips/src/data/trip_actions.dart';
 import 'package:trips/src/home/home_screen.dart';
+import 'package:trips/src/home/late.dart';
 import 'package:trips/src/home/trip_day.dart';
 import 'package:trips/src/notifications/countdown_service.dart';
 import 'package:trips/src/router.dart';
@@ -30,6 +32,19 @@ import 'package:trips/src/trips/trips_screen.dart';
 import 'helpers.dart';
 
 final _day = DateTime(2027, 3, 14);
+
+class _Actions extends TripActions {
+  _Actions() : super(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false)));
+
+  final saved = <List<StopChange>>[];
+  bool fail = false;
+
+  @override
+  Future<void> retimeStops(List<StopChange> changes) async {
+    if (fail) throw Exception('offline');
+    saved.add(changes);
+  }
+}
 
 ItineraryItem _item(String id, {String? start, int? minutes, String? title, String? place, DateTime? day, double sort = 1}) => ItineraryItem(
   id: id,
@@ -209,8 +224,75 @@ void main() {
     expect(await container().read(legProvider(other).future), isNull);
   });
 
+  group('running late', () {
+    DelayPlan late(DateTime now, int minutes, {List<TripDocument>? docs, TripData? data}) =>
+        DelayPlan(data ?? _data, planDay(data ?? _data, _day, now), _day, Duration(minutes: minutes), docs ?? _docs);
+    final now = DateTime(2027, 3, 14, 12, 50);
+
+    test('stays longer, moves up to the booked stop, and leaves the rest', () {
+      final l = late(now, 30);
+      expect(l.shift, hasLength(2));
+      expect(l.shift[0].id, 'a');
+      expect(l.shift[0].to, {'duration_minutes': 210});
+      expect(l.shift[1].id, 'b');
+      expect(l.shift[1].to, {'start_time': '14:00'});
+      expect(l.shift[1].from, {'start_time': '13:30'});
+      expect(l.booked?.item.id, 'c');
+      expect([for (final s in l.rest) s.item.id], ['d']);
+      expect(l.possible, isTrue);
+    });
+
+    test('without tickets the whole day moves, but not past midnight', () {
+      expect([for (final c in late(now, 30, docs: []).shift) c.id], ['a', 'b', 'c', 'd']);
+      final night = TripData(trip: trip, places: places, items: [_item('x', start: '20:00', minutes: 60, title: 'x'), _item('y', start: '23:30', title: 'y')]);
+      expect(late(DateTime(2027, 3, 14, 20, 10), 15, data: night).possible, isTrue);
+      final l = late(DateTime(2027, 3, 14, 20, 10), 30, data: night);
+      expect((l.pastMidnight, l.possible), (true, false));
+    });
+
+    test('warns when it gets tight, and never moves a stop past the booked one', () {
+      TripData at(String start) => TripData(
+        trip: trip,
+        places: places,
+        items: [_item('a', start: '10:00', minutes: 180, title: 'a'), _item('b', start: '13:30', minutes: 60, title: 'b'), _item('c', start: start, title: 'c')],
+      );
+      expect(late(now, 15, data: at('15:30')).tight, isFalse);
+      final tight = late(now, 60, data: at('15:00'));
+      expect((tight.tight, tight.missed, tight.possible, tight.room), (true, false, true, const Duration(minutes: 30)));
+      final gone = late(now, 60, data: at('14:30'));
+      expect((gone.missed, gone.possible), (true, false));
+    });
+
+    test('a flight needs no document to keep its time', () {
+      final flight = ItineraryItem(id: 'f', day: _day, sortOrder: 1, kind: 'flight', title: 'f', startTime: '18:00');
+      expect(isBooked(flight, const []), isTrue);
+    });
+
+    test('a failed save puts back what already changed', () async {
+      final sent = <String>[];
+      final db = SupabaseClient(
+        'http://localhost',
+        'test',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+        httpClient: MockClient((req) async {
+          sent.add('${req.url.queryParameters['id']} ${req.body}');
+          return http.Response('', sent.length == 2 ? 400 : 204, request: req);
+        }),
+      );
+      await expectLater(TripActions(db).retimeStops(late(now, 30).shift), throwsA(anything));
+      expect(sent, [
+        'eq.a {"duration_minutes":210}',
+        'eq.b {"start_time":"14:00"}',
+        'eq.a {"duration_minutes":180}',
+        'eq.b {"start_time":"13:30"}',
+      ]);
+    });
+  });
+
   group('הטיול', () {
     LegQuery? asked;
+    var actions = _Actions();
+    setUp(() => actions = _Actions());
     RouteLeg? route;
     setUp(() => (asked, route) = (null, null));
 
@@ -226,6 +308,7 @@ void main() {
         checklistProvider.overrideWith((ref, id) async => _checklist),
         coverPhotoProvider.overrideWith((ref, id) async => null),
         meProvider.overrideWithValue('u1'),
+        tripActionsProvider.overrideWithValue(actions),
         legProvider.overrideWith((ref, q) async {
           asked = q;
           return route;
@@ -314,6 +397,41 @@ void main() {
       await show(tester, DateTime(2027, 3, 14, 13, 10));
       expect(find.text('בעוד 20 דק׳'), findsOneWidget);
       expect(find.textContaining('כ־'), findsOneWidget);
+    });
+
+    testWidgets('running late: shows what moves, saves it, and can be undone', (tester) async {
+      await show(tester, DateTime(2027, 3, 14, 12, 50));
+      await tester.tap(find.text('מתעכבים'));
+      await tester.pumpAndSettle();
+      expect(find.text('היה 13:30'), findsOneWidget);
+      expect(find.text('14:00'), findsOneWidget);
+      expect(find.text('יש כרטיס או מסמך, נשאר בשעה שלו'), findsOneWidget);
+      await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/home_late.png'));
+      await tester.tap(find.text('15 דק׳'));
+      await tester.pumpAndSettle();
+      expect(find.text('13:45'), findsOneWidget);
+      await tester.tap(find.text('הזזה ב־15 דק׳'));
+      await tester.pumpAndSettle();
+      expect(actions.saved.single.last.to, {'start_time': '13:45'});
+      expect(find.text('היום זז ב־15 דק׳'), findsOneWidget);
+      await tester.tap(find.text('ביטול'));
+      await tester.pumpAndSettle();
+      expect(actions.saved.last.last.to, {'start_time': '13:30'});
+    });
+
+    testWidgets('running late: skipping takes the time off the next stop, and a failed save says so', (tester) async {
+      await show(tester, DateTime(2027, 3, 14, 12, 50));
+      await tester.tap(find.text('מתעכבים'));
+      await tester.pumpAndSettle();
+      actions.fail = true;
+      await tester.tap(find.textContaining('לדלג על'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('לא נשמר'), findsOneWidget);
+      actions.fail = false;
+      await tester.tap(find.textContaining('לדלג על'));
+      await tester.pumpAndSettle();
+      expect(actions.saved.single.last.to, {'start_time': null});
+      expect(find.textContaining('דילגנו על'), findsOneWidget);
     });
 
     testWidgets('tapping a note opens it for editing', (tester) async {

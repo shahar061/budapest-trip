@@ -6,7 +6,7 @@ class OnwardChevron extends StatelessWidget {
 
   final Color? color;
 
+  // The icon mirrors itself in Hebrew; picking the left one there would turn it back.
   @override
-  Widget build(BuildContext context) =>
-      Icon(Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: color);
+  Widget build(BuildContext context) => Icon(Icons.chevron_right_rounded, color: color);
 }

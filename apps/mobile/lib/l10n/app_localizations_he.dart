@@ -949,4 +949,85 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get homeLate => 'מתעכבים';
+
+  @override
+  String get lateTitle => 'מתעכבים? נזיז את היום';
+
+  @override
+  String lateHowLong(String stop) {
+    return 'כמה עוד זמן ב״$stop״?';
+  }
+
+  @override
+  String get lateHowMuch => 'בכמה נאחר?';
+
+  @override
+  String get lateHour => 'שעה';
+
+  @override
+  String lateWas(String time) {
+    return 'היה $time';
+  }
+
+  @override
+  String get lateBooked => 'יש כרטיס או מסמך, נשאר בשעה שלו';
+
+  @override
+  String get lateSame => 'בלי שינוי';
+
+  @override
+  String lateRoom(int n, String stop) {
+    return 'יישארו $n דק׳ ב״$stop״.';
+  }
+
+  @override
+  String lateLeave(String stop, String time) {
+    return 'ל״$stop״ צריך לצאת בערך ב־$time.';
+  }
+
+  @override
+  String lateMissed(String stop) {
+    return 'לא נספיק להגיע ל״$stop״ בזמן.';
+  }
+
+  @override
+  String get lateMidnight =>
+      'ככה היום גולש אחרי חצות. אפשר לבחור פחות זמן או לדלג.';
+
+  @override
+  String get lateNoDocs =>
+      'לא הצלחנו לבדוק לאילו עצירות יש כרטיסים, אז אי אפשר להזיז עכשיו.';
+
+  @override
+  String lateMove(String time) {
+    return 'הזזה ב־$time';
+  }
+
+  @override
+  String lateStay(String time) {
+    return 'להישאר עוד $time';
+  }
+
+  @override
+  String lateSkip(String stop) {
+    return 'לדלג על ״$stop״';
+  }
+
+  @override
+  String lateMoved(String time) {
+    return 'היום זז ב־$time';
+  }
+
+  @override
+  String lateStayed(String time) {
+    return 'נשארים עוד $time';
+  }
+
+  @override
+  String lateSkipped(String stop) {
+    return 'דילגנו על ״$stop״. העצירה נשארה ביום, בלי שעה';
+  }
 }

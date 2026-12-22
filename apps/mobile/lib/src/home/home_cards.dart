@@ -4,10 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/models.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
+import '../widgets/onward_chevron.dart';
 
 /// הטיול's main card: what is on now, or what to do next.
 class BigCard extends StatelessWidget {
-  const BigCard({super.key, required this.label, required this.title, this.pill, this.subtitle, this.progress, this.footnote, this.actions = const [], this.color = Sunset.violet});
+  const BigCard({super.key, required this.label, required this.title, this.pill, this.subtitle, this.progress, this.footnote, this.actions = const [], this.onTap, this.color = Sunset.violet});
 
   final String label;
   final String title;
@@ -21,6 +22,9 @@ class BigCard extends StatelessWidget {
   /// Small print under the subtitle: transit data credits.
   final Widget? footnote;
   final List<CardAction> actions;
+
+  /// Opens what the title names.
+  final VoidCallback? onTap;
   final Color color;
 
   @override
@@ -42,16 +46,32 @@ class BigCard extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(
-          title,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontSize: 25, height: 1.2, fontWeight: FontWeight.w800),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 25, height: 1.2, fontWeight: FontWeight.w800),
+                    ),
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(subtitle!, style: const TextStyle(color: Color(0xEBFFFFFF), fontSize: 14, height: 1.4)),
+                    ],
+                  ],
+                ),
+              ),
+              if (onTap != null) const Padding(padding: EdgeInsetsDirectional.only(start: 8), child: OnwardChevron(color: Colors.white)),
+            ],
+          ),
         ),
-        if (subtitle != null && subtitle!.isNotEmpty) ...[
-          const SizedBox(height: 3),
-          Text(subtitle!, style: const TextStyle(color: Color(0xEBFFFFFF), fontSize: 14, height: 1.4)),
-        ],
         ?footnote,
         if (progress != null) ...[
           const SizedBox(height: 12),
