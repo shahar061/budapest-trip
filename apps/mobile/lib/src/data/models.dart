@@ -142,6 +142,8 @@ class Place {
     this.notes,
     this.url,
     this.sourceVideoId,
+    this.addedBy,
+    this.addedAt,
   });
 
   factory Place.fromJson(Map<String, dynamic> j) => Place(
@@ -156,10 +158,12 @@ class Place {
     notes: j['notes'] as String?,
     url: j['url'] as String?,
     sourceVideoId: j['source_video_id'] as String?,
+    addedBy: j['created_by'] as String?,
+    addedAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
   );
 
   static const columns =
-      'id, name, category, address, source, price, lat, lng, notes, url, source_video_id, created_at';
+      'id, name, category, address, source, price, lat, lng, notes, url, source_video_id, created_by, created_at';
 
   final String id;
   final String name;
@@ -176,6 +180,10 @@ class Place {
 
   /// The import (video, article or pasted text) it came from.
   final String? sourceVideoId;
+
+  /// Who added it; null when it isn't known.
+  final String? addedBy;
+  final DateTime? addedAt;
 
   bool get hasLocation => lat != null && lng != null;
 }
@@ -354,6 +362,8 @@ class ItineraryItem {
     this.notes,
     this.travelMode,
     this.details = const {},
+    this.addedBy,
+    this.addedAt,
   });
 
   factory ItineraryItem.fromJson(Map<String, dynamic> j) => ItineraryItem(
@@ -369,9 +379,11 @@ class ItineraryItem {
     travelMode: TravelMode.parse(j['travel_mode'] as String?),
     // Missing from copies kept offline by an older version.
     details: Map<String, dynamic>.from(j['details'] as Map? ?? const {}),
+    addedBy: j['created_by'] as String?,
+    addedAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
   );
 
-  static const columns = 'id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, travel_mode, details';
+  static const columns = 'id, day, start_time, duration_minutes, sort_order, kind, place_id, title, notes, travel_mode, details, created_by, created_at';
 
   final String id;
   final DateTime day;
@@ -395,6 +407,10 @@ class ItineraryItem {
   /// Free-form extras.
   final Map<String, dynamic> details;
 
+  /// Who added it; null when it isn't known.
+  final String? addedBy;
+  final DateTime? addedAt;
+
   /// The part of the day a stop without a time was put in, if it was.
   DayPart? get dayPart => DayPart.values.asNameMap()[details['day_part']];
 
@@ -417,6 +433,8 @@ class ItineraryItem {
     notes: notes,
     travelMode: travelMode,
     details: dayPart == null ? details : {...details, 'day_part': dayPart.name},
+    addedBy: addedBy,
+    addedAt: addedAt,
   );
 }
 
@@ -651,6 +669,7 @@ class TripDocument {
     this.stayId,
     this.isSensitive = false,
     this.availableOffline = false,
+    this.uploadedBy,
   });
 
   factory TripDocument.fromJson(Map<String, dynamic> j) => TripDocument(
@@ -666,10 +685,11 @@ class TripDocument {
     stayId: j['stay_id'] as String?,
     isSensitive: j['is_sensitive'] as bool? ?? false,
     availableOffline: j['available_offline'] as bool? ?? false,
+    uploadedBy: j['uploaded_by'] as String?,
   );
 
   static const columns =
-      'id, kind, title, storage_path, mime_type, size_bytes, relevant_on, itinerary_item_id, stay_id, is_sensitive, available_offline, created_at';
+      'id, kind, title, storage_path, mime_type, size_bytes, relevant_on, itinerary_item_id, stay_id, is_sensitive, available_offline, uploaded_by, created_at';
 
   final String id;
   final DocumentKind kind;
@@ -688,6 +708,9 @@ class TripDocument {
   /// Shared flag: every phone on the trip keeps a copy for use without signal.
   final bool availableOffline;
 
+  /// Null when it isn't known.
+  final String? uploadedBy;
+
   bool get isImage => mimeType?.startsWith('image/') ?? false;
   bool get isPdf => mimeType == 'application/pdf' || storagePath.toLowerCase().endsWith('.pdf');
 
@@ -704,6 +727,7 @@ class TripDocument {
     stayId: stayId,
     isSensitive: isSensitive,
     availableOffline: availableOffline ?? this.availableOffline,
+    uploadedBy: uploadedBy,
   );
 }
 
@@ -751,6 +775,7 @@ class Stay {
     this.payment,
     this.freeCancelUntil,
     this.notes,
+    this.addedBy,
   });
 
   factory Stay.fromJson(Map<String, dynamic> j) => Stay(
@@ -774,11 +799,12 @@ class Stay {
     payment: StayPayment.parse(j['payment'] as String?),
     freeCancelUntil: j['free_cancel_until'] == null ? null : _date(j['free_cancel_until'] as String),
     notes: j['notes'] as String?,
+    addedBy: j['created_by'] as String?,
     createdAt: DateTime.parse(j['created_at'] as String),
   );
 
   static const columns =
-      'id, kind, name, stop_index, address, lat, lng, check_in, check_out, check_in_time, check_out_time, confirmation, provider, url, phone, price, currency, payment, free_cancel_until, notes, created_at';
+      'id, kind, name, stop_index, address, lat, lng, check_in, check_out, check_in_time, check_out_time, confirmation, provider, url, phone, price, currency, payment, free_cancel_until, notes, created_by, created_at';
 
   final String id;
 
@@ -808,6 +834,9 @@ class Stay {
   final StayPayment? payment;
   final DateTime? freeCancelUntil;
   final String? notes;
+
+  /// Null when it isn't known.
+  final String? addedBy;
   final DateTime createdAt;
 
   bool get isHotel => kind == 'hotel';

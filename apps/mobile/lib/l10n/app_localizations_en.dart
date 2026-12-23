@@ -1125,4 +1125,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String stopRemovedInPool(String stop) {
     return '$stop was removed from the day and stays in the pool';
   }
+
+  @override
+  String addedBy(String name) {
+    return 'Added by $name';
+  }
 }

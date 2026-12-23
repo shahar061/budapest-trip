@@ -13,6 +13,7 @@ import '../data/providers.dart';
 import '../data/stays.dart';
 import '../documents/upload_sheet.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
 import 'stay_sheet.dart';
 
@@ -484,7 +485,10 @@ class _StayCardState extends State<StayCard> {
     final city = cityName(widget.trip, s.stopIndex);
     String when(DateTime d, String? t) => t == null ? shortDay(d) : '${shortDay(d)} · $t';
 
-    return Container(
+    return AddedByMark(
+      tripId: widget.trip.id,
+      userId: s.addedBy,
+      child: Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
       child: Column(
@@ -592,6 +596,13 @@ class _StayCardState extends State<StayCard> {
                   const SizedBox(height: 10),
                   Text(notes, style: const TextStyle(color: Sunset.muted, fontSize: 14, height: 1.4)),
                 ],
+                AddedByLine(
+                  tripId: widget.trip.id,
+                  userId: s.addedBy,
+                  at: s.createdAt,
+                  padding: const EdgeInsets.only(top: 12),
+                  color: Sunset.ground,
+                ),
                 for (final d in widget.docs) ...[
                   const SizedBox(height: 8),
                   Material(
@@ -634,6 +645,7 @@ class _StayCardState extends State<StayCard> {
             ),
           ),
         ],
+      ),
       ),
     );
   }

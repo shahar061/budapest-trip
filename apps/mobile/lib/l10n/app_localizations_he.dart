@@ -1118,4 +1118,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String stopRemovedInPool(String stop) {
     return '$stop הוסר מהיום ונשאר במאגר';
   }
+
+  @override
+  String addedBy(String name) {
+    return 'הוסף על ידי $name';
+  }
 }

@@ -50,6 +50,8 @@ class ChecklistItem {
     this.perPerson = false,
     this.auto,
     this.sortOrder = 0,
+    this.addedBy,
+    this.addedAt,
   });
 
   factory ChecklistItem.fromJson(Map<String, dynamic> j) => ChecklistItem(
@@ -63,9 +65,11 @@ class ChecklistItem {
     perPerson: j['per_person'] as bool? ?? false,
     auto: j['auto'] as String?,
     sortOrder: j['sort_order'] as int? ?? 0,
+    addedBy: j['created_by'] as String?,
+    addedAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
   );
 
-  static const columns = 'id, kind, section, title, note, due_days_before, assignee, per_person, auto, sort_order, created_at';
+  static const columns = 'id, kind, section, title, note, due_days_before, assignee, per_person, auto, sort_order, created_by, created_at';
 
   final String id;
   final ChecklistKind kind;
@@ -85,6 +89,10 @@ class ChecklistItem {
   /// 'stays': done once the trip has a hotel.
   final String? auto;
   final int sortOrder;
+
+  /// Who added it; null when it isn't known.
+  final String? addedBy;
+  final DateTime? addedAt;
 
   DateTime? dueOn(Trip trip) => dueDaysBefore == null
       ? null

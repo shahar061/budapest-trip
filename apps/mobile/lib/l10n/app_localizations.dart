@@ -1774,6 +1774,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{stop} הוסר מהיום ונשאר במאגר'**
   String stopRemovedInPool(String stop);
+
+  /// No description provided for @addedBy.
+  ///
+  /// In he, this message translates to:
+  /// **'הוסף על ידי {name}'**
+  String addedBy(String name);
 }
 
 class _AppLocalizationsDelegate
