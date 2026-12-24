@@ -372,5 +372,7 @@
   "mapShowAll": "ניקוי",
   "mapNoneInCategories": "אין כאן מקומות בקטגוריות שבחרתם.",
   "mapNoResults": "לא מצאנו בטיול מקום כזה.",
-  "mapNoLocation": "בלי מיקום"
+  "mapNoLocation": "בלי מיקום",
+  "addedBy": "הוסף על ידי {name}",
+  "@addedBy": { "placeholders": { "name": { "type": "String" } } }
 }

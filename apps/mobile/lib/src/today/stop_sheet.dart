@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/category.dart';
 import 'day_edit.dart';
 import 'today_screen.dart' show formatDuration;
@@ -135,6 +136,12 @@ class _StopSheetState extends ConsumerState<StopSheet> {
                 child: Text(l10n.stopDetails),
               ),
             ),
+          AddedByLine(
+            tripId: widget.data.trip.id,
+            userId: widget.item.addedBy,
+            at: widget.item.addedAt,
+            padding: const EdgeInsets.only(top: 10),
+          ),
           label(l10n.stopPart),
           Row(
             children: [

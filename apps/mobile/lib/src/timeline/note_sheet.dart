@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/category.dart';
 
 /// Opens the sheet for a free-text note on [day], such as "shopping downtown, 10:00–13:00".
@@ -192,6 +193,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(_note == null ? l10n.noteNew : l10n.noteEdit, style: text.headlineMedium),
+            AddedByLine(tripId: widget.tripId, userId: _note?.addedBy, at: _note?.addedAt, padding: const EdgeInsets.only(top: 12)),
             const SizedBox(height: 14),
             Text(l10n.noteText, style: label),
             const SizedBox(height: 8),

@@ -7,6 +7,7 @@ import '../data/documents.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
 import '../widgets/onward_chevron.dart';
 import 'upload_sheet.dart';
@@ -177,15 +178,23 @@ class _WalletList extends StatelessWidget {
           ),
         if (next != null) ...[
           const _Heading('הבא בתור'),
-          _NextUp(doc: next, wallet: wallet, onDetails: () => open(next)),
+          AddedByMark(
+            tripId: tripId,
+            userId: next.uploadedBy,
+            child: _NextUp(doc: next, wallet: wallet, onDetails: () => open(next)),
+          ),
           const SizedBox(height: 8),
         ],
         for (final g in groups) ...[
           _Heading(g.kind.label),
           for (final d in g.docs)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _DocRow(doc: d, wallet: wallet, syncing: syncing, onTap: () => open(d)),
+              padding: const EdgeInsets.only(bottom: 12),
+              child: AddedByMark(
+                tripId: tripId,
+                userId: d.uploadedBy,
+                child: _DocRow(doc: d, wallet: wallet, syncing: syncing, onTap: () => open(d)),
+              ),
             ),
           const SizedBox(height: 4),
         ],
@@ -433,6 +442,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
               ),
             ],
           ),
+          AddedByLine(tripId: widget.tripId, userId: doc.uploadedBy, at: doc.createdAt, padding: const EdgeInsets.only(top: 14)),
           const SizedBox(height: 18),
           if (hidden)
             FilledButton.icon(

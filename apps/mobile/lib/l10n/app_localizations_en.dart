@@ -1165,4 +1165,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapNoLocation => 'No location';
+
+  @override
+  String addedBy(String name) {
+    return 'Added by $name';
+  }
 }

@@ -1157,4 +1157,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get mapNoLocation => 'בלי מיקום';
+
+  @override
+  String addedBy(String name) {
+    return 'הוסף על ידי $name';
+  }
 }

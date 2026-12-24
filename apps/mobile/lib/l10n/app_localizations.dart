@@ -1840,6 +1840,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'בלי מיקום'**
   String get mapNoLocation;
+
+  /// No description provided for @addedBy.
+  ///
+  /// In he, this message translates to:
+  /// **'הוסף על ידי {name}'**
+  String addedBy(String name);
 }
 
 class _AppLocalizationsDelegate
