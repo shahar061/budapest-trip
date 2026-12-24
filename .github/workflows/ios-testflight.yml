@@ -1,7 +1,8 @@
 # Builds the Flutter app for iOS and uploads it to TestFlight, so testers get
 # each new version on their iPhone without a Mac in the loop.
-#   main        -> upload to TestFlight (internal testers get it automatically)
-#   manual run  -> upload from the chosen branch
+# Runs only when started by hand (Actions > iOS TestFlight > Run workflow), to
+# save Actions minutes. It uploads the chosen branch, and internal testers get it
+# automatically.
 #
 # Secrets (Settings > Secrets and variables > Actions):
 #   SUPABASE_ANON_KEY             shared with the Android workflow
@@ -14,9 +15,6 @@
 name: iOS TestFlight
 
 on:
-  push:
-    branches: [main]
-    paths: ["apps/mobile/**", ".github/workflows/ios-testflight.yml"]
   workflow_dispatch:
 
 concurrency:

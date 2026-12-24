@@ -43,7 +43,7 @@ Without `env.json` the app opens on a sign-in screen that lists the missing sett
 
 ## Android test builds from a phone
 
-`.github/workflows/android-apk.yml` builds a release APK on every push to `main` that touches `apps/mobile`, on every pull request that does, and on demand (Actions > Android APK > Run workflow). Each build is attached to a GitHub pre-release: `android-latest` for `main`, `android-pr-<n>` for a pull request. Open the release on the phone (signed in to GitHub, since the repo is private), tap the `.apk` and install it. The workflow needs one repository secret, `SUPABASE_ANON_KEY`, the same anon key as the web app.
+`.github/workflows/android-apk.yml` builds a release APK when started by hand (Actions > Android APK > Run workflow, then pick the branch). Each build is attached to a GitHub pre-release: `android-latest` for `main`, `android-<branch>` for any other branch. Open the release on the phone (signed in to GitHub, since the repo is private), tap the `.apk` and install it. The workflow needs one repository secret, `SUPABASE_ANON_KEY`, the same anon key as the web app.
 - The existing *Web* client stays the `serverClientId` (`GOOGLE_WEB_CLIENT_ID`), because Supabase checks the token is for it.
 
 **Supabase** > Authentication > Sign In / Providers:
