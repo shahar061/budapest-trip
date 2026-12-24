@@ -15,6 +15,7 @@ import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/imports/imports_screen.dart';
 import 'package:trips/src/map/map_canvas.dart';
+import 'package:trips/src/map/map_focus.dart';
 import 'package:trips/src/map/map_screen.dart';
 import 'package:trips/src/place/mini_map.dart';
 import 'package:trips/src/place/place_sheet.dart';
@@ -59,6 +60,7 @@ Widget _fakeCanvas({
   required List<MapPin> pins,
   required bool route,
   required int? selected,
+  required MapFocus? focus,
   required ValueChanged<int> onPinTap,
 }) =>
     ColoredBox(
@@ -151,6 +153,17 @@ void main() {
     await tester.tap(find.text('כל המאגר'));
     await tester.pumpAndSettle();
     expect(_canvas(tester), 'pool:p1,p2,p3 sel:0'); // השוק הגדול has no location
+  });
+
+  test('a selected pin grows and keeps its color', () {
+    for (final route in [true, false]) {
+      for (final place in tripData.places.where((p) => p.hasLocation)) {
+        final idle = pinCircle(MapPin(place: place), route: route, selected: false);
+        final selected = pinCircle(MapPin(place: place), route: route, selected: true);
+        expect(selected.circleColor, idle.circleColor);
+        expect(selected.circleRadius, greaterThan(idle.circleRadius!));
+      }
+    }
   });
 
   testWidgets('tapping a map card opens the place\'s details with a Google Maps link', (tester) async {

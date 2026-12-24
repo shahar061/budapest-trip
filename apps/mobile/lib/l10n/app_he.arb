@@ -358,5 +358,7 @@
   "stopRemoved": "{stop} הוסר מהיום",
   "@stopRemoved": { "placeholders": { "stop": { "type": "String" } } },
   "stopRemovedInPool": "{stop} הוסר מהיום ונשאר במאגר",
-  "@stopRemovedInPool": { "placeholders": { "stop": { "type": "String" } } }
+  "@stopRemovedInPool": { "placeholders": { "stop": { "type": "String" } } },
+  "addedBy": "הוסף על ידי {name}",
+  "@addedBy": { "placeholders": { "name": { "type": "String" } } }
 }

@@ -11,6 +11,7 @@ import '../place/locate_sheet.dart';
 import '../place/place_actions.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/account_button.dart';
 import '../widgets/add_button.dart';
 import '../widgets/async_view.dart';
@@ -146,15 +147,19 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                       sliver: SliverGrid.builder(
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          mainAxisSpacing: 12,
+                          mainAxisSpacing: 18, // room for the face on each card's edge
                           crossAxisSpacing: 12,
                           childAspectRatio: 0.92,
                         ),
                         itemCount: shown.length,
-                        itemBuilder: (context, i) => _PlaceCard(
-                          place: shown[i],
-                          onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: shown[i].id),
-                          onLongPress: (at) => _menu(context, shown[i], at),
+                        itemBuilder: (context, i) => AddedByMark(
+                          tripId: widget.tripId,
+                          userId: shown[i].addedBy,
+                          child: _PlaceCard(
+                            place: shown[i],
+                            onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: shown[i].id),
+                            onLongPress: (at) => _menu(context, shown[i], at),
+                          ),
                         ),
                       ),
                     ),

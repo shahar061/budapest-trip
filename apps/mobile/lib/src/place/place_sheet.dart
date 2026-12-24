@@ -7,7 +7,9 @@ import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/place_sources.dart';
 import '../data/providers.dart';
+import '../map/map_focus.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/category.dart';
 import 'locate_sheet.dart';
 import 'mini_map.dart';
@@ -105,10 +107,15 @@ class PlaceSheet extends ConsumerWidget {
             ),
           ],
         ),
+        AddedByLine(tripId: tripId, userId: p.addedBy, at: p.addedAt, padding: const EdgeInsets.only(top: 14)),
         if (p.address case final address?) ...[const SizedBox(height: 14), _AddressRow(address: address)],
         const SizedBox(height: 14),
         if (p.hasLocation)
-          _MapPreview(place: p, trip: data.trip)
+          _MapPreview(
+            place: p,
+            trip: data.trip,
+            onShowOnMap: () => showOnAppMap(context, ref, tripId: tripId, placeId: p.id),
+          )
         else
           _NoLocation(
             onFind: () => locatePlace(context, tripId: tripId, place: p),
@@ -263,10 +270,13 @@ class _AddressRow extends StatelessWidget {
 }
 
 class _MapPreview extends ConsumerWidget {
-  const _MapPreview({required this.place, required this.trip});
+  const _MapPreview({required this.place, required this.trip, required this.onShowOnMap});
 
   final Place place;
   final Trip trip;
+
+  /// Opens the place on the app's own מפה tab.
+  final VoidCallback onShowOnMap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
@@ -284,18 +294,15 @@ class _MapPreview extends ConsumerWidget {
               const IgnorePointer(child: Center(child: CenterPin())),
               PositionedDirectional(
                 start: 10,
+                end: 10,
                 bottom: 10,
-                child: FilledButton.icon(
-                  onPressed: () => openInGoogleMaps(place, trip),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Sunset.ink,
-                    minimumSize: const Size(0, 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    elevation: 2,
-                  ),
-                  icon: const Icon(Icons.map_rounded, size: 18, color: Sunset.coral),
-                  label: const Text('פתיחה בגוגל מפות'),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    _MapButton(label: 'הצגה במפה', icon: Icons.place_rounded, onTap: onShowOnMap),
+                    _MapButton(label: 'פתיחה בגוגל מפות', icon: Icons.map_rounded, onTap: () => openInGoogleMaps(place, trip)),
+                  ],
                 ),
               ),
             ],
@@ -303,6 +310,29 @@ class _MapPreview extends ConsumerWidget {
         ),
       ),
     ),
+  );
+}
+
+/// A white button over the map preview.
+class _MapButton extends StatelessWidget {
+  const _MapButton({required this.label, required this.icon, required this.onTap});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: onTap,
+    style: FilledButton.styleFrom(
+      backgroundColor: Colors.white,
+      foregroundColor: Sunset.ink,
+      minimumSize: const Size(0, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      elevation: 2,
+    ),
+    icon: Icon(icon, size: 18, color: Sunset.coral),
+    label: Text(label),
   );
 }
 
