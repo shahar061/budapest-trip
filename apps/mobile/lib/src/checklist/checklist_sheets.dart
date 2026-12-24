@@ -7,6 +7,7 @@ import '../data/checklist_ideas.dart';
 import '../data/expenses.dart';
 import '../data/models.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/category.dart';
 import 'checklist_screen.dart';
 
@@ -136,6 +137,7 @@ class _ChecklistItemSheetState extends ConsumerState<ChecklistItemSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(heading, style: text.headlineMedium),
+            AddedByLine(tripId: widget.tripId, userId: _it?.addedBy, at: _it?.addedAt, padding: const EdgeInsets.only(top: 12)),
             const SizedBox(height: 14),
             TextField(
               controller: _title,

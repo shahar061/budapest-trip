@@ -279,5 +279,6 @@
   "stopOrdered": "The order was updated",
   "stopMovedDay": "{stop} moved to day {day}",
   "stopRemoved": "{stop} was removed from the day",
-  "stopRemovedInPool": "{stop} was removed from the day and stays in the pool"
+  "stopRemovedInPool": "{stop} was removed from the day and stays in the pool",
+  "addedBy": "Added by {name}"
 }

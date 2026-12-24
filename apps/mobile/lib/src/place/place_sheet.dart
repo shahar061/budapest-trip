@@ -7,6 +7,7 @@ import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/category.dart';
 import 'locate_sheet.dart';
 import 'mini_map.dart';
@@ -101,6 +102,7 @@ class PlaceSheet extends ConsumerWidget {
             ),
           ],
         ),
+        AddedByLine(tripId: tripId, userId: p.addedBy, at: p.addedAt, padding: const EdgeInsets.only(top: 14)),
         if (p.address case final address?) ...[const SizedBox(height: 14), _AddressRow(address: address)],
         const SizedBox(height: 14),
         if (p.hasLocation)

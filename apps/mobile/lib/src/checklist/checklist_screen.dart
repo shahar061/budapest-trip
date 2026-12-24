@@ -9,6 +9,7 @@ import '../data/expenses.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../theme.dart';
+import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
 import 'checklist_sheets.dart';
 
@@ -247,14 +248,24 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
           const SizedBox(height: 8),
           Material(
             color: Colors.white,
+            // Not clipped: the first row's face sits on the card's edge.
             borderRadius: BorderRadius.circular(20),
-            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 for (final (n, item) in visible.indexed) ...[
                   if (n > 0) const Divider(height: 1, thickness: 1, color: Color(0xFFF7E3DC)),
-                  _TaskRow(
+                  AddedByMark(
+                    tripId: v.trip.id,
+                    userId: item.addedBy,
+                    size: 24,
+                    // Clear of the circle that says who does the task.
+                    end: 52,
+                    child: _TaskRow(
                     item: item,
+                    corners: BorderRadius.vertical(
+                      top: n == 0 ? const Radius.circular(20) : Radius.zero,
+                      bottom: n == visible.length - 1 ? const Radius.circular(20) : Radius.zero,
+                    ),
                     done: list.isDoneFor(item, me),
                     meta: _meta(v, list, item, me),
                     urgent: _urgent(v.trip, list, item, me),
@@ -265,6 +276,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                             : initialOf(v.members, item.assignee!),
                     onToggle: (done) => _toggle(item, done),
                     onOpen: () => _openItem(v, item: item),
+                  ),
                   ),
                 ],
               ],
@@ -345,12 +357,16 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
               final w = (c.maxWidth - 8) / 2;
               return Wrap(
                 spacing: 8,
-                runSpacing: 8,
+                runSpacing: 14,
                 children: [
                   for (final item in items)
                     SizedBox(
                       width: w,
-                      child: _PackTile(
+                      child: AddedByMark(
+                        tripId: v.trip.id,
+                        userId: item.addedBy,
+                        size: 24,
+                        child: _PackTile(
                         title: item.title,
                         packed: list.isDoneFor(item, packer),
                         onTap: mine
@@ -359,6 +375,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                               ..hideCurrentSnackBar()
                               ..showSnackBar(const SnackBar(content: Text('כל אחד מסמן רק את מה שהוא ארז'))),
                         onLongPress: () => _openItem(v, item: item),
+                      ),
                       ),
                     ),
                 ],
@@ -497,6 +514,7 @@ class _SectionHeader extends StatelessWidget {
 class _TaskRow extends StatelessWidget {
   const _TaskRow({
     required this.item,
+    required this.corners,
     required this.done,
     required this.meta,
     required this.urgent,
@@ -506,6 +524,9 @@ class _TaskRow extends StatelessWidget {
   });
 
   final ChecklistItem item;
+
+  /// The card's corners this row touches.
+  final BorderRadius corners;
   final bool done;
   final String meta;
   final bool urgent;
@@ -515,6 +536,7 @@ class _TaskRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
+    borderRadius: corners,
     onTap: onOpen,
     child: Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 14, 4),

@@ -16,6 +16,7 @@ import '../place/place_actions.dart' show undoWindow;
 import '../theme.dart';
 import '../timeline/note_sheet.dart';
 import '../timeline/timeline_screen.dart' show clock;
+import '../travelers/added_by.dart';
 import '../trips/trips_screen.dart';
 import '../weather/weather_look.dart';
 import '../weather/weather_sheet.dart';
@@ -166,7 +167,10 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
             padding: EdgeInsets.only(top: close ? 0 : 10),
             child: ReorderableDelayedDragStartListener(
               index: i,
-              child: item.kind == 'note'
+              child: AddedByMark(
+                tripId: widget.tripId,
+                userId: item.addedBy,
+                child: item.kind == 'note'
                   ? _NoteTile(
                       note: item,
                       state: _stateOf(item, next, isToday),
@@ -184,6 +188,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                       onTap: () => _editStop(data, item, part),
                       handle: handle,
                     ),
+              ),
             ),
           );
       }
