@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { detectVideoPlatform, isWebLink, videoImportRequestSchema } from "@trip/core";
+import { mayImport } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
@@ -30,6 +31,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   const parsed = videoImportRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "בקשה לא תקינה.");
   const body = parsed.data;
+  if (!(await mayImport(trip.id))) return err(403, "ייבוא לא זמין בטיול הזה.");
 
   let videoId: string;
   if ("text" in body && body.retryId) {

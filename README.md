@@ -34,5 +34,6 @@ The mobile trip header shows a photo of the trip's first city from [Unsplash](ht
 
 - Sign-in is Google only (Supabase OAuth). After Google, `/auth/callback` lets the user in if their email is in `ALLOWED_EMAILS`, has a pending trip invite or is already on a trip (checked with the service-role key, so inviting a companion needs no redeploy). Anyone else is signed out and told to ask for an invite. A Google account with the same email as an existing user joins that user, so trips carry over.
 - Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
+- Imports spend paid credits, so they run only on trips whose organizer's email is in `ALLOWED_EMAILS`. Everyone on such a trip can use them.
 - Every table is scoped by `trip_id` and protected by RLS through `trip_members`.
 - **Google setup:** create an OAuth client (Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then enable the Google provider in Supabase (Authentication > Sign In / Providers) with its client ID and secret. Add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for dev) to Supabase's Redirect URLs.

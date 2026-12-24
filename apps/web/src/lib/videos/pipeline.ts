@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isTextImport, type VideoExtraction, type VideoPlatform, type VideoStatus } from "@trip/core";
+import { detectVideoPlatform, isTextImport, type VideoExtraction, type VideoPlatform, type VideoStatus } from "@trip/core";
 import { defaultMatcher, type PlaceMatcher } from "@/lib/places/matcher";
 import { HereMatcher, claimSearchAsService } from "@/lib/places/here-search";
 import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, fetchCaption, type DownloadedVideo } from "./download";
@@ -66,6 +66,16 @@ export async function runVideoImport(
   }
   log.tripId = row.trip_id;
   log.platform = row.platform;
+
+  // Members can edit their import rows directly, and this runs with the service role: never touch
+  // another trip's file, and never fetch a link that isn't on the platform it claims.
+  const foreignFile = row.storage_path && (!row.storage_path.startsWith(`${row.trip_id}/`) || row.storage_path.includes(".."));
+  const wrongLink = (row.platform === "tiktok" || row.platform === "instagram") && row.url && detectVideoPlatform(row.url) !== row.platform;
+  if (foreignFile || wrongLink) {
+    console.warn("video import refused", { ...log, foreignFile: !!foreignFile, wrongLink: !!wrongLink });
+    await setStatus("failed", { error: MSG_DOWNLOAD });
+    return;
+  }
 
   const { data: trip, error: tripError } = await admin
     .from("trips")

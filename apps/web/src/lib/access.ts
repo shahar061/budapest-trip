@@ -45,3 +45,23 @@ export async function isTripCompanion(email: string): Promise<boolean> {
 export async function maySignIn(email: string): Promise<boolean> {
   return allowedEmails().includes(email) || (await isTripCompanion(email));
 }
+
+/**
+ * Whether imports may run for this trip. They spend paid credits (OpenRouter, Apify), and anyone
+ * with a Google or Apple account can sign in natively and create a trip, so only trips organized
+ * by someone in ALLOWED_EMAILS get them. Everyone on such a trip can import. Fails closed.
+ */
+export async function mayImport(tripId: string): Promise<boolean> {
+  try {
+    const admin = createAdminClient();
+    const trip = await admin.from("trips").select("created_by").eq("id", tripId).single();
+    if (trip.error) throw trip.error;
+    const organizer = await admin.auth.admin.getUserById(trip.data.created_by);
+    if (organizer.error) throw organizer.error;
+    const { email, email_confirmed_at } = organizer.data.user;
+    return !!email && !!email_confirmed_at && allowedEmails().includes(email.toLowerCase());
+  } catch (error) {
+    console.error("import access check failed", { tripId, error: error instanceof Error ? error.message : error });
+    return false;
+  }
+}

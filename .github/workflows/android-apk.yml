@@ -59,6 +59,20 @@ jobs:
 
       - run: flutter pub get
 
+      # Stops here when the secrets are missing: an APK signed with another key
+      # would not install over the last one.
+      - name: Write the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Missing repository secret ANDROID_$v (see the README)."; exit 1; }
+          done
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/test-builds.jks
+          printf 'storeFile=test-builds.jks\nstorePassword=%s\nkeyAlias=testbuilds\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
+
       - name: Build APK
         run: flutter build apk --release --build-number=${{ github.run_number }} --dart-define-from-file=env.json
 
