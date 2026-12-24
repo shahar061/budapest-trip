@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/data/maps_link.dart';
 import 'package:trips/src/data/models.dart';
+import 'package:trips/src/data/place_sources.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/trip_actions.dart';
 import 'package:trips/src/place/mini_map.dart';
@@ -56,6 +57,7 @@ Widget _app(Widget child, {TripActions? actions}) => ProviderScope(
   overrides: [
     supabaseProvider.overrideWithValue(_db),
     tripDataProvider.overrideWith((ref, id) async => _data),
+    tripSourcesProvider.overrideWith((ref, id) async => const {}),
     sourceImportProvider.overrideWith(
       (ref, id) async => VideoImport(
         id: 'v1',

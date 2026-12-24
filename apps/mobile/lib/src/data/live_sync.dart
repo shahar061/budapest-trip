@@ -9,6 +9,7 @@ import 'documents.dart';
 import 'expenses.dart';
 import 'offline_cache.dart';
 import 'outbox.dart';
+import 'place_sources.dart';
 import 'providers.dart';
 import 'stays.dart';
 
@@ -33,6 +34,7 @@ final tripLiveProvider = Provider.autoDispose.family<void, String>((ref, tripId)
       ..invalidate(tripDataProvider(tripId)),
     'documents': () => ref.invalidate(documentsProvider(tripId)),
     'video_imports': () => ref.invalidate(importsProvider(tripId)),
+    'video_place_candidates': () => ref.invalidate(tripSourcesProvider(tripId)),
     'checklist_items': () => ref.invalidate(checklistProvider(tripId)),
     'checklist_checks': () => ref.invalidate(checklistProvider(tripId)),
   };

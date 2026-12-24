@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'destinations.dart';
 import 'models.dart';
+import 'place_sources.dart';
 
 /// Writes to the trip, with the user's own client: RLS allows them only on the user's trips.
 class TripActions {
@@ -229,35 +230,94 @@ class TripActions {
       .update({'lat': lat, 'lng': lng, if (_blank(address) != null) 'address': _blank(address)})
       .eq('id', placeId);
 
-  /// Adds the chosen places found in an import to the pool, as the web app's import screen does.
-  /// Returns how many were added.
-  Future<int> addCandidates({
+  /// Adds the chosen places found in an import to the pool. A find in [joins] (by its id) joins that
+  /// pool place as another source instead, and the place itself stays as it is.
+  Future<({int added, int joined})> addCandidates({
     required String tripId,
     required VideoImport from,
     required List<Candidate> candidates,
+    Map<String, String> joins = const {},
   }) async {
-    var added = 0;
+    var added = 0, joined = 0;
     for (final c in candidates.where((c) => !c.accepted)) {
-      final place = await _db
-          .from('places')
-          .insert({
-            'trip_id': tripId,
-            'name': c.displayName,
-            'category': c.category.name,
-            'address': c.address,
-            'lat': c.lat,
-            'lng': c.lng,
-            'notes': c.quote,
-            'url': from.url,
-            'source': from.isText ? 'article' : 'video',
-            'source_video_id': from.id,
-          })
-          .select('id')
-          .single();
-      await _db.from('video_place_candidates').update({'status': 'accepted', 'place_id': place['id']}).eq('id', c.id);
-      added++;
+      var placeId = joins[c.id];
+      if (placeId != null) {
+        joined++;
+      } else {
+        final place = await _db
+            .from('places')
+            .insert({
+              'trip_id': tripId,
+              'name': c.displayName,
+              'category': c.category.name,
+              'address': c.address,
+              'lat': c.lat,
+              'lng': c.lng,
+              'notes': c.quote,
+              'url': from.url,
+              'source': from.isText ? 'article' : 'video',
+              'source_video_id': from.id,
+            })
+            .select('id')
+            .single();
+        placeId = place['id'] as String;
+        added++;
+      }
+      await _db.from('video_place_candidates').update({'status': 'accepted', 'place_id': placeId}).eq('id', c.id);
     }
-    return added;
+    return (added: added, joined: joined);
+  }
+
+  /// Adds what the user knows about a place that is already in the pool: a [link] that mentions it
+  /// becomes one of its sources, and a [note] goes under its notes.
+  Future<void> addToPlace({required String tripId, required Place place, String? link, String? note}) async {
+    final url = _blank(link), text = _blank(note);
+    if (url != null) {
+      // A link that was imported before is the same source, not a second one.
+      final known = await _db
+          .from('video_imports')
+          .select('id')
+          .eq('trip_id', tripId)
+          .eq('url', url)
+          .order('created_at')
+          .limit(1)
+          .maybeSingle();
+      final import =
+          known ??
+          await _db
+              .from('video_imports')
+              .insert({
+                'trip_id': tripId,
+                'url': url,
+                'platform': platformOfLink(url),
+                // Nothing to read in it: the user already said which place it is about.
+                'status': 'ready',
+                'created_by': _db.auth.currentUser?.id,
+              })
+              .select('id')
+              .single();
+      final finds = _db.from('video_place_candidates');
+      final linked = await finds.select('id').eq('video_id', import['id'] as String).eq('place_id', place.id).limit(1);
+      if (linked.isEmpty) {
+        await _db.from('video_place_candidates').insert({
+          'video_id': import['id'],
+          'trip_id': tripId,
+          'name': place.name,
+          'category': place.category.name,
+          'address': place.address,
+          'lat': place.lat,
+          'lng': place.lng,
+          'status': 'accepted',
+          'place_id': place.id,
+        });
+      }
+    }
+    if (text != null) {
+      // Read again, so a note someone else just wrote is not lost.
+      final now = await _db.from('places').select('notes').eq('id', place.id).single();
+      final notes = [?_blank(now['notes'] as String?), text].join('\n');
+      await _db.from('places').update({'notes': notes}).eq('id', place.id);
+    }
   }
 
   static String? _blank(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
