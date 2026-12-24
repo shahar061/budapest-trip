@@ -14,6 +14,7 @@ class MapSearchBar extends StatelessWidget {
   const MapSearchBar({
     super.key,
     required this.controller,
+    required this.searching,
     required this.focusNode,
     required this.onChanged,
     required this.onClear,
@@ -23,8 +24,11 @@ class MapSearchBar extends StatelessWidget {
   });
 
   final TextEditingController controller;
+
+  /// Something is typed: the day button gives way to the clear button.
+  final bool searching;
   final FocusNode focusNode;
-  final VoidCallback onChanged;
+  final ValueChanged<String> onChanged;
   final VoidCallback onClear;
   final List<DateTime> days;
 
@@ -49,7 +53,7 @@ class MapSearchBar extends StatelessWidget {
                 key: const ValueKey('map-search'),
                 controller: controller,
                 focusNode: focusNode,
-                onChanged: (_) => onChanged(),
+                onChanged: onChanged,
                 textInputAction: TextInputAction.search,
                 textAlignVertical: TextAlignVertical.center,
                 decoration: InputDecoration(
@@ -59,7 +63,7 @@ class MapSearchBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (controller.text.isNotEmpty)
+            if (searching)
               IconButton(tooltip: l10n.mapClearSearch, icon: const Icon(Icons.close_rounded), onPressed: onClear)
             else
               _DayButton(days: days, day: day, onPick: onDay),

@@ -16,6 +16,7 @@ import '../widgets/async_view.dart';
 import '../widgets/category.dart';
 import '../widgets/onward_chevron.dart';
 import 'map_canvas.dart';
+import 'map_focus.dart';
 import 'map_search.dart';
 
 /// מפה: a day's stops in order, joined by a line, or every place in the pool. Cards along the
@@ -41,6 +42,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   DateTime? _day;
   bool _dayPicked = false;
   int _selected = 0;
+
+  /// The place asked for from its details, until another day is picked.
+  MapFocus? _focus;
   final _pages = PageController(viewportFraction: 0.86);
 
   /// The categories shown, or empty for all of them.
@@ -49,10 +53,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   final _searchFocus = FocusNode();
   final _chips = ScrollController();
 
-  /// A search result was just picked: the map goes to it instead of fitting every pin.
-  bool _goTo = false;
+  /// What's typed in the search. Kept apart from [_search], which can't change during a build.
+  String _query = '';
 
-  bool get _searching => _search.text.trim().isNotEmpty;
+  bool get _searching => _query.trim().isNotEmpty;
 
   @override
   void dispose() {
@@ -68,7 +72,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() {
       _day = day;
       _selected = 0;
-      _goTo = false;
+      _focus = null;
     });
     _syncCards();
   }
@@ -78,7 +82,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() {
       if (!_categories.remove(c)) _categories.add(c);
       _selected = 0;
-      _goTo = false;
     });
     _syncCards();
     // Picked categories move to the front of the row.
@@ -92,7 +95,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() {
       _categories.clear();
       _selected = 0;
-      _goTo = false;
     });
     _syncCards();
   }
@@ -100,31 +102,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void _clearSearch() {
     _search.clear();
     _searchFocus.unfocus();
-    setState(() => _goTo = false);
+    setState(() => _query = '');
     _syncCards();
   }
 
-  /// Leaves the search and shows [place] on the map, widening the day or the categories if they
-  /// don't include it. A place with no location opens its details, where one can be found.
+  /// Shows a search result on the map. A place with no location opens its details, where one can
+  /// be found.
   void _openResult(TripData data, Place place) {
     HapticFeedback.selectionClick();
     _searchFocus.unfocus();
-    if (!place.hasLocation) {
+    if (place.hasLocation) {
+      setState(() => _showFocus(MapFocus(place.id), data));
+    } else {
       showPlaceSheet(context, tripId: widget.tripId, placeId: place.id);
-      return;
     }
-    _search.clear();
-    setState(() {
-      if (_categories.isNotEmpty && !_categories.contains(place.category)) _categories.clear();
-      var i = _pins(data).indexWhere((p) => p.place.id == place.id);
-      if (i < 0) {
-        _day = null;
-        i = _pins(data).indexWhere((p) => p.place.id == place.id);
-      }
-      _selected = i < 0 ? 0 : i;
-      _goTo = i >= 0;
-    });
-    _syncCards();
   }
 
   /// Brings the cards to the selected pin once they're laid out: they leave the screen while
@@ -137,7 +128,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     if (i == _selected) return;
     setState(() {
       _selected = i;
-      _goTo = false;
     });
     if (fromPin && _pages.hasClients) {
       HapticFeedback.selectionClick();
@@ -166,10 +156,33 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     for (final p in _allPins(data)) if (_categories.isEmpty || _categories.contains(p.place.category)) p,
   ];
 
+  /// Selects the place asked for: on the day shown when it is there, else in the whole pool. Leaves
+  /// the search, and the categories too if they'd hide it.
+  void _showFocus(MapFocus focus, TripData data) {
+    final place = data.place(focus.placeId);
+    final found = place != null && place.hasLocation && !ref.read(hiddenPlacesProvider).contains(place.id);
+    if (found) {
+      _query = '';
+      if (!_categories.contains(place.category)) _categories.clear();
+      int at() => _pins(data).indexWhere((p) => p.place.id == place.id);
+      if (at() < 0) _day = null;
+      _selected = at();
+      _focus = focus;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(mapFocusProvider.notifier).done(focus);
+      if (!found) return;
+      _search.clear();
+      if (_pages.hasClients) _pages.jumpToPage(_selected);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(tripDataProvider(widget.tripId));
     final hidden = ref.watch(hiddenPlacesProvider);
+    final focus = ref.watch(mapFocusProvider);
     return Scaffold(
       body: AsyncView(
         value: data,
@@ -180,10 +193,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             _day = data.trip.days.where((d) => sameDay(d, now)).firstOrNull;
             _dayPicked = true;
           }
+          if (focus != null && !identical(focus, _focus)) _showFocus(focus, data);
           final all = _allPins(data);
           final searching = _searching;
           final results = searching
-              ? searchPlaces(data.places.where((p) => !hidden.contains(p.id)), _search.text)
+              ? searchPlaces(data.places.where((p) => !hidden.contains(p.id)), _query)
               : const <Place>[];
           final pins = searching
               ? [for (final p in results) if (p.hasLocation) MapPin(place: p)]
@@ -200,7 +214,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     pins: pins,
                     route: _day != null && !searching,
                     selected: selected,
-                    goTo: _goTo,
+                    focus: _focus,
                     onPinTap: (i) => searching ? _openResult(data, pins[i].place) : _select(i, fromPin: true),
                   ),
                 ),
@@ -249,8 +263,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: MapSearchBar(
                           controller: _search,
+                          searching: _query.isNotEmpty,
                           focusNode: _searchFocus,
-                          onChanged: () => setState(() => _goTo = false),
+                          onChanged: (v) => setState(() => _query = v),
                           onClear: _clearSearch,
                           days: data.trip.days,
                           day: _day,
@@ -264,7 +279,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                           child: MapSearchResults(
                             data: data,
                             results: results,
-                            query: _search.text,
+                            query: _query,
                             onPick: (p) => _openResult(data, p),
                           ),
                         )

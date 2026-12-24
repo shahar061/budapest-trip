@@ -16,6 +16,7 @@ import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/imports/imports_screen.dart';
 import 'package:trips/src/map/map_canvas.dart';
+import 'package:trips/src/map/map_focus.dart';
 import 'package:trips/src/map/map_screen.dart';
 import 'package:trips/src/place/mini_map.dart';
 import 'package:trips/src/place/place_sheet.dart';
@@ -60,14 +61,14 @@ Widget _fakeCanvas({
   required List<MapPin> pins,
   required bool route,
   required int? selected,
-  required bool goTo,
+  required MapFocus? focus,
   required ValueChanged<int> onPinTap,
 }) =>
     ColoredBox(
       color: const Color(0xFFE8EEF2),
       child: Center(
         child: Text(
-          '${route ? 'route' : 'pool'}:${pins.map((p) => p.number ?? p.place.id).join(',')} sel:$selected${goTo ? ' go' : ''}',
+          '${route ? 'route' : 'pool'}:${pins.map((p) => p.number ?? p.place.id).join(',')} sel:$selected${focus == null ? '' : ' focus:${focus.placeId}'}',
           key: const Key('canvas'),
           textDirection: TextDirection.ltr,
         ),
@@ -157,6 +158,17 @@ void main() {
     expect(_canvas(tester), 'pool:p1,p2,p3 sel:0'); // השוק הגדול has no location
   });
 
+  test('a selected pin grows and keeps its color', () {
+    for (final route in [true, false]) {
+      for (final place in tripData.places.where((p) => p.hasLocation)) {
+        final idle = pinCircle(MapPin(place: place), route: route, selected: false);
+        final selected = pinCircle(MapPin(place: place), route: route, selected: true);
+        expect(selected.circleColor, idle.circleColor);
+        expect(selected.circleRadius, greaterThan(idle.circleRadius!));
+      }
+    }
+  });
+
   testWidgets('tapping a map card opens the place\'s details with a Google Maps link', (tester) async {
     await phone(tester);
     await tester.pumpWidget(_app(
@@ -209,7 +221,7 @@ void main() {
     expect(_canvas(tester), 'pool:p3 sel:null');
     await tester.tap(find.text('סימפלה קרט'));
     await tester.pumpAndSettle();
-    expect(_canvas(tester), 'pool:p1,p2,p3 sel:2 go');
+    expect(_canvas(tester), 'pool:p1,p2,p3 sel:2 focus:p3');
     expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 2);
 
     // A stop of the day stays in the day.
@@ -222,7 +234,7 @@ void main() {
     await expectLater(find.byType(MapScreen), matchesGoldenFile('goldens/map_search.png'));
     await tester.tap(find.textContaining('סצ׳ני', findRichText: true));
     await tester.pumpAndSettle();
-    expect(_canvas(tester), 'route:1,2 sel:1 go');
+    expect(_canvas(tester), 'route:1,2 sel:1 focus:p2');
 
     // No location: its details open instead.
     await tester.enterText(find.byType(TextField), 'השוק');
