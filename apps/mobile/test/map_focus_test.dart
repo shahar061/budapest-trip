@@ -139,12 +139,42 @@ void main() {
     expect(identical(_drawn.focus, second), isTrue);
     expect(_selectedId, 'p3');
 
-    await tester.drag(find.text('כל המאגר'), const Offset(200, 0)); // RTL: later days are to the left
+    await tester.tap(find.text('כל המאגר')); // the day button in the search bar
     await tester.pumpAndSettle();
     await tester.tap(find.text('יום 2 · 14.3'));
     await tester.pumpAndSettle();
     expect(_drawn.focus, isNull);
     expect(_selectedId, 'p1');
+  });
+
+  testWidgets('a search or a category that hides the place is let go', (tester) async {
+    final router = await _open(tester, now: tripDay, at: 'map');
+    await tester.tap(find.byKey(const ValueKey('map-category-baths')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('map-search')), 'סצ');
+    await tester.pumpAndSettle();
+    expect(_drawn.pins.map((p) => p.place.id), ['p2']);
+
+    router.go('/t/t1/pool');
+    await tester.pumpAndSettle();
+    await _showOnMap(tester, 'סימפלה קרט');
+    expect(_drawn.route, isTrue);
+    expect(_drawn.pins.length, 3);
+    expect(_selectedId, 'p3');
+    expect(_drawn.focus?.placeId, 'p3');
+    expect(tester.widget<TextField>(find.byKey(const ValueKey('map-search'))).controller!.text, isEmpty);
+    expect(tester.getCenter(find.text('סימפלה קרט')).dx, inInclusiveRange(0, 390));
+  });
+
+  testWidgets('a category that has the place stays on', (tester) async {
+    final router = await _open(tester, now: tripDay, at: 'map');
+    await tester.tap(find.byKey(const ValueKey('map-category-baths')));
+    await tester.pumpAndSettle();
+    router.go('/t/t1/pool');
+    await tester.pumpAndSettle();
+    await _showOnMap(tester, 'מרחצאות סצ׳ני');
+    expect(_drawn.pins.map((p) => p.place.id), ['p2']);
+    expect(_selectedId, 'p2');
   });
 
   testWidgets('from a stop, both sheets close', (tester) async {
