@@ -7,6 +7,7 @@ import 'package:maplibre_gl/maplibre_gl.dart';
 import '../data/models.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
+import 'map_focus.dart';
 
 /// OpenFreeMap's free vector tiles, the same style as the web app's map. No key, no quota.
 const mapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
@@ -25,6 +26,7 @@ typedef MapCanvasBuilder = Widget Function({
   required List<MapPin> pins,
   required bool route,
   required int? selected,
+  required MapFocus? focus,
   required ValueChanged<int> onPinTap,
 });
 
@@ -47,6 +49,7 @@ class MapCanvas extends StatefulWidget {
     required this.pins,
     required this.route,
     required this.selected,
+    required this.focus,
     required this.onPinTap,
   });
 
@@ -56,6 +59,9 @@ class MapCanvas extends StatefulWidget {
   /// Join the pins in order with a line (a day's stops).
   final bool route;
   final int? selected;
+
+  /// The place to move in on, once for each new ask.
+  final MapFocus? focus;
   final ValueChanged<int> onPinTap;
 
   @override
@@ -67,6 +73,9 @@ class _MapCanvasState extends State<MapCanvas> {
   bool _styleReady = false;
   List<Circle> _circles = [];
 
+  /// The last ask the camera has moved to.
+  MapFocus? _focused;
+
   /// Serializes redraws, so a fast day switch can't interleave two.
   Future<void> _drawing = Future.value();
 
@@ -76,7 +85,7 @@ class _MapCanvasState extends State<MapCanvas> {
     if (!_styleReady) return;
     if (!identical(old.pins, widget.pins) && !_samePins(old.pins, widget.pins) || old.route != widget.route) {
       _queue(() => _draw(fit: true));
-    } else if (old.selected != widget.selected) {
+    } else if (old.selected != widget.selected || !identical(old.focus, widget.focus) && widget.focus != null) {
       _queue(_highlight);
     }
   }
@@ -151,7 +160,7 @@ class _MapCanvasState extends State<MapCanvas> {
         );
       }
     }
-    if (fit) await _fit();
+    if (!await _moveToFocus() && fit) await _fit();
   }
 
   Future<void> _highlight() async {
@@ -161,11 +170,23 @@ class _MapCanvasState extends State<MapCanvas> {
       if (i >= widget.pins.length) break;
       await map.updateCircle(c, _circle(widget.pins[i], i == widget.selected));
     }
+    if (await _moveToFocus()) return;
     final s = widget.selected;
     if (s != null && s < widget.pins.length) {
       final p = widget.pins[s].place;
       await map.animateCamera(CameraUpdate.newLatLng(LatLng(p.lat!, p.lng!)), duration: const Duration(milliseconds: 400));
     }
+  }
+
+  /// Moves in on the place asked for, unless the camera already went there.
+  Future<bool> _moveToFocus() async {
+    final focus = widget.focus;
+    if (focus == null || identical(focus, _focused)) return false;
+    final p = widget.pins.where((pin) => pin.place.id == focus.placeId).firstOrNull?.place;
+    if (p == null) return false;
+    _focused = focus;
+    await _map!.animateCamera(CameraUpdate.newLatLngZoom(LatLng(p.lat!, p.lng!), 15.5), duration: const Duration(milliseconds: 400));
+    return true;
   }
 
   Future<void> _fit() async {
