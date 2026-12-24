@@ -11,6 +11,7 @@ import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/add/add_place_sheet.dart';
 import 'package:trips/src/data/maps_link.dart';
 import 'package:trips/src/data/models.dart';
+import 'package:trips/src/data/place_search.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/imports/imports_screen.dart';
@@ -38,10 +39,10 @@ WebApi _api(Future<http.Response> Function(http.Request) handler) =>
 http.Response _json(Object body, [int status = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), status, headers: {'content-type': 'application/json'});
 
-Widget _app(Widget child, {List overrides = const []}) => ProviderScope(
+Widget _app(Widget child, {List overrides = const [], TripData? data}) => ProviderScope(
       overrides: [
         supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
-        tripDataProvider.overrideWith((ref, id) async => tripData),
+        tripDataProvider.overrideWith((ref, id) async => data ?? tripData),
         ...overrides,
       ],
       child: MaterialApp(
@@ -59,13 +60,14 @@ Widget _fakeCanvas({
   required List<MapPin> pins,
   required bool route,
   required int? selected,
+  required bool goTo,
   required ValueChanged<int> onPinTap,
 }) =>
     ColoredBox(
       color: const Color(0xFFE8EEF2),
       child: Center(
         child: Text(
-          '${route ? 'route' : 'pool'}:${pins.map((p) => p.number ?? p.place.id).join(',')} sel:$selected',
+          '${route ? 'route' : 'pool'}:${pins.map((p) => p.number ?? p.place.id).join(',')} sel:$selected${goTo ? ' go' : ''}',
           key: const Key('canvas'),
           textDirection: TextDirection.ltr,
         ),
@@ -148,7 +150,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(_canvas(tester), 'route:1,2,3 sel:1');
 
-    await tester.tap(find.text('כל המאגר'));
+    await tester.tap(find.text('יום 2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('כל המאגר').last);
     await tester.pumpAndSettle();
     expect(_canvas(tester), 'pool:p1,p2,p3 sel:0'); // השוק הגדול has no location
   });
@@ -165,6 +169,110 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PlaceSheet), findsOneWidget);
     expect(find.text('פתיחה בגוגל מפות'), findsOneWidget);
+  });
+
+  testWidgets('categories narrow the pins, and a day\'s stops keep their numbers', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(MapScreen(tripId: 't1', now: DateTime(2027, 3, 14, 10), canvas: _fakeCanvas)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('map-category-baths')));
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'route:2 sel:0');
+    await tester.tap(find.byKey(const ValueKey('map-category-sight')));
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'route:1,2 sel:0');
+    expect(find.text('2 מתוך 3 מקומות'), findsOneWidget);
+    await expectLater(find.byType(MapScreen), matchesGoldenFile('goldens/map_filtered.png'));
+
+    // A day with nothing located still offers the way back.
+    await tester.tap(find.text('ניקוי'));
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'route:1,2,3 sel:0');
+    expect(find.text('ניקוי'), findsNothing);
+  });
+
+  testWidgets('searching the map goes to the picked place, outside the day and the filter too', (tester) async {
+    await phone(tester);
+    final data = TripData(trip: trip, places: places, items: items.where((i) => i.placeId != 'p3').toList());
+    await tester.pumpWidget(_app(
+      MapScreen(tripId: 't1', now: DateTime(2027, 3, 14, 10), canvas: _fakeCanvas),
+      data: data,
+      overrides: [miniMapProvider.overrideWithValue((lat, lng) => Text('map $lat,$lng'))],
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('map-category-baths')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'KAZINCZY');
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'pool:p3 sel:null');
+    await tester.tap(find.text('סימפלה קרט'));
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'pool:p1,p2,p3 sel:2 go');
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 2);
+
+    // A stop of the day stays in the day.
+    await tester.tap(find.text('כל המאגר'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('יום 2 · 14.3'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), "סצ'");
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MapScreen), matchesGoldenFile('goldens/map_search.png'));
+    await tester.tap(find.textContaining('סצ׳ני', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'route:1,2 sel:1 go');
+
+    // No location: its details open instead.
+    await tester.enterText(find.byType(TextField), 'השוק');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('בלי מיקום'), findsOneWidget);
+    await tester.tap(find.textContaining('השוק הגדול', findRichText: true));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlaceSheet), findsOneWidget);
+  });
+
+  testWidgets('a search with no match says so, and clearing it brings the day back', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(MapScreen(tripId: 't1', now: DateTime(2027, 3, 14, 10), canvas: _fakeCanvas)));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(PageView), const Offset(300, 0));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'פיצה');
+    await tester.pumpAndSettle();
+    expect(find.text('לא מצאנו בטיול מקום כזה.'), findsOneWidget);
+    await tester.tap(find.byTooltip('ניקוי החיפוש'));
+    await tester.pumpAndSettle();
+    expect(_canvas(tester), 'route:1,2,3 sel:1');
+    expect(tester.widget<PageView>(find.byType(PageView)).controller!.page, 1);
+  });
+
+  testWidgets('picking a day from the search bar', (tester) async {
+    await phone(tester);
+    await tester.pumpWidget(_app(MapScreen(tripId: 't1', now: DateTime(2027, 3, 14, 10), canvas: _fakeCanvas)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('יום 2'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/map_days.png'));
+  });
+
+  test('a filtered-out stop breaks the day\'s line', () {
+    MapPin pin(int n) => MapPin(place: places.first, number: n);
+    List<List<int?>> runs(List<int> ns) =>
+        [for (final r in stopRuns([for (final n in ns) pin(n)])) [for (final p in r) p.number]];
+    expect(runs([1, 2, 3]), [[1, 2, 3]]);
+    expect(runs([1, 3, 4]), [[3, 4]]);
+    expect(runs([1, 3]), isEmpty);
+    expect(runs([]), isEmpty);
+  });
+
+  test('search ignores case and accents, and puts name matches first', () {
+    const bath = Place(id: 'a', name: 'Széchenyi', category: PlaceCategory.baths);
+    const cafe = Place(id: 'b', name: 'Café', category: PlaceCategory.food, address: 'Szechenyi ter 1');
+    expect(searchPlaces([cafe, bath], 'szechenyi').map((p) => p.id), ['a', 'b']);
+    expect(searchPlaces([cafe, bath], 'מרחצ').map((p) => p.id), ['a']);
+    expect(searchPlaces([cafe, bath], '  '), isEmpty);
   });
 
   testWidgets('a day without located stops says so', (tester) async {

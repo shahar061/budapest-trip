@@ -1125,4 +1125,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String stopRemovedInPool(String stop) {
     return '$stop was removed from the day and stays in the pool';
   }
+
+  @override
+  String get mapSearchHint => 'Search the map';
+
+  @override
+  String get mapClearSearch => 'Clear search';
+
+  @override
+  String get mapPickDay => 'Choose a day';
+
+  @override
+  String get mapWholePool => 'Whole pool';
+
+  @override
+  String mapDay(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String mapDayDate(int day, String date) {
+    return 'Day $day · $date';
+  }
+
+  @override
+  String mapShownCount(int shown, int total) {
+    return '$shown of $total places';
+  }
+
+  @override
+  String get mapShowAll => 'Clear';
+
+  @override
+  String get mapNoneInCategories =>
+      'No places here in the categories you picked.';
+
+  @override
+  String get mapNoResults => 'No place like that in this trip.';
+
+  @override
+  String get mapNoLocation => 'No location';
 }

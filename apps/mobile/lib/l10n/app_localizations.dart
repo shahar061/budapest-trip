@@ -1774,6 +1774,72 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'{stop} הוסר מהיום ונשאר במאגר'**
   String stopRemovedInPool(String stop);
+
+  /// No description provided for @mapSearchHint.
+  ///
+  /// In he, this message translates to:
+  /// **'חיפוש במפה'**
+  String get mapSearchHint;
+
+  /// No description provided for @mapClearSearch.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי החיפוש'**
+  String get mapClearSearch;
+
+  /// No description provided for @mapPickDay.
+  ///
+  /// In he, this message translates to:
+  /// **'בחירת יום'**
+  String get mapPickDay;
+
+  /// No description provided for @mapWholePool.
+  ///
+  /// In he, this message translates to:
+  /// **'כל המאגר'**
+  String get mapWholePool;
+
+  /// No description provided for @mapDay.
+  ///
+  /// In he, this message translates to:
+  /// **'יום {day}'**
+  String mapDay(int day);
+
+  /// No description provided for @mapDayDate.
+  ///
+  /// In he, this message translates to:
+  /// **'יום {day} · {date}'**
+  String mapDayDate(int day, String date);
+
+  /// No description provided for @mapShownCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{shown} מתוך {total} מקומות'**
+  String mapShownCount(int shown, int total);
+
+  /// No description provided for @mapShowAll.
+  ///
+  /// In he, this message translates to:
+  /// **'ניקוי'**
+  String get mapShowAll;
+
+  /// No description provided for @mapNoneInCategories.
+  ///
+  /// In he, this message translates to:
+  /// **'אין כאן מקומות בקטגוריות שבחרתם.'**
+  String get mapNoneInCategories;
+
+  /// No description provided for @mapNoResults.
+  ///
+  /// In he, this message translates to:
+  /// **'לא מצאנו בטיול מקום כזה.'**
+  String get mapNoResults;
+
+  /// No description provided for @mapNoLocation.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי מיקום'**
+  String get mapNoLocation;
 }
 
 class _AppLocalizationsDelegate

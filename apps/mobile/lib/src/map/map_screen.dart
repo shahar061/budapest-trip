@@ -1,11 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../data/maps_link.dart';
 import '../data/models.dart';
+import '../data/place_search.dart';
 import '../data/providers.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
@@ -13,10 +16,11 @@ import '../widgets/async_view.dart';
 import '../widgets/category.dart';
 import '../widgets/onward_chevron.dart';
 import 'map_canvas.dart';
+import 'map_search.dart';
 
 /// מפה: a day's stops in order, joined by a line, or every place in the pool. Cards along the
 /// bottom follow the pins; tapping one opens the place's details, and its button opens directions in
-/// Google Maps.
+/// Google Maps. The bar on top searches the whole pool; the categories under it narrow the pins.
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key, required this.tripId, this.now, this.canvas = MapCanvas.new});
 
@@ -39,9 +43,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   int _selected = 0;
   final _pages = PageController(viewportFraction: 0.86);
 
+  /// The categories shown, or empty for all of them.
+  final _categories = <PlaceCategory>{};
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  final _chips = ScrollController();
+
+  /// A search result was just picked: the map goes to it instead of fitting every pin.
+  bool _goTo = false;
+
+  bool get _searching => _search.text.trim().isNotEmpty;
+
   @override
   void dispose() {
     _pages.dispose();
+    _search.dispose();
+    _searchFocus.dispose();
+    _chips.dispose();
     super.dispose();
   }
 
@@ -50,35 +68,108 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() {
       _day = day;
       _selected = 0;
+      _goTo = false;
     });
-    if (_pages.hasClients) _pages.jumpToPage(0);
+    _syncCards();
   }
+
+  void _toggleCategory(PlaceCategory c) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (!_categories.remove(c)) _categories.add(c);
+      _selected = 0;
+      _goTo = false;
+    });
+    _syncCards();
+    // Picked categories move to the front of the row.
+    if (_chips.hasClients) {
+      _chips.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic);
+    }
+  }
+
+  void _clearCategories() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _categories.clear();
+      _selected = 0;
+      _goTo = false;
+    });
+    _syncCards();
+  }
+
+  void _clearSearch() {
+    _search.clear();
+    _searchFocus.unfocus();
+    setState(() => _goTo = false);
+    _syncCards();
+  }
+
+  /// Leaves the search and shows [place] on the map, widening the day or the categories if they
+  /// don't include it. A place with no location opens its details, where one can be found.
+  void _openResult(TripData data, Place place) {
+    HapticFeedback.selectionClick();
+    _searchFocus.unfocus();
+    if (!place.hasLocation) {
+      showPlaceSheet(context, tripId: widget.tripId, placeId: place.id);
+      return;
+    }
+    _search.clear();
+    setState(() {
+      if (_categories.isNotEmpty && !_categories.contains(place.category)) _categories.clear();
+      var i = _pins(data).indexWhere((p) => p.place.id == place.id);
+      if (i < 0) {
+        _day = null;
+        i = _pins(data).indexWhere((p) => p.place.id == place.id);
+      }
+      _selected = i < 0 ? 0 : i;
+      _goTo = i >= 0;
+    });
+    _syncCards();
+  }
+
+  /// Brings the cards to the selected pin once they're laid out: they leave the screen while
+  /// searching, and a new filter changes how many there are.
+  void _syncCards() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted && _pages.hasClients) _pages.jumpToPage(_selected);
+  });
 
   void _select(int i, {bool fromPin = false}) {
     if (i == _selected) return;
-    setState(() => _selected = i);
+    setState(() {
+      _selected = i;
+      _goTo = false;
+    });
     if (fromPin && _pages.hasClients) {
       HapticFeedback.selectionClick();
       _pages.animateToPage(i, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
     }
   }
 
-  /// What the map shows: the day's located stops in order, or every located place.
-  List<MapPin> _pins(TripData data) {
+  /// The day's located stops in order, or every located place, in all categories.
+  List<MapPin> _allPins(TripData data) {
+    final hidden = ref.read(hiddenPlacesProvider);
     if (_day == null) {
-      return [for (final p in data.places.where((p) => p.hasLocation)) MapPin(place: p)];
+      return [for (final p in data.places) if (p.hasLocation && !hidden.contains(p.id)) MapPin(place: p)];
     }
     final pins = <MapPin>[];
     for (final item in data.itemsOn(_day!)) {
       final p = data.place(item.placeId);
-      if (p != null && p.hasLocation) pins.add(MapPin(place: p, number: pins.length + 1, time: item.startTime));
+      if (p != null && p.hasLocation && !hidden.contains(p.id)) {
+        pins.add(MapPin(place: p, number: pins.length + 1, time: item.startTime));
+      }
     }
     return pins;
   }
 
+  /// [_allPins] in the picked categories. A day's stops keep their numbers.
+  List<MapPin> _pins(TripData data) => [
+    for (final p in _allPins(data)) if (_categories.isEmpty || _categories.contains(p.place.category)) p,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(tripDataProvider(widget.tripId));
+    final hidden = ref.watch(hiddenPlacesProvider);
     return Scaffold(
       body: AsyncView(
         value: data,
@@ -89,112 +180,113 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             _day = data.trip.days.where((d) => sameDay(d, now)).firstOrNull;
             _dayPicked = true;
           }
-          final pins = _pins(data);
-          final selected = pins.isEmpty ? null : _selected.clamp(0, pins.length - 1);
-          final top = MediaQuery.paddingOf(context).top;
+          final all = _allPins(data);
+          final searching = _searching;
+          final results = searching
+              ? searchPlaces(data.places.where((p) => !hidden.contains(p.id)), _search.text)
+              : const <Place>[];
+          final pins = searching
+              ? [for (final p in results) if (p.hasLocation) MapPin(place: p)]
+              : _pins(data);
+          final selected = searching || pins.isEmpty ? null : _selected.clamp(0, pins.length - 1);
+          final top = MediaQuery.paddingOf(context).top + 10;
 
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: widget.canvas(
-                  center: data.trip.lat == null ? null : (lat: data.trip.lat!, lng: data.trip.lng!),
-                  pins: pins,
-                  route: _day != null,
-                  selected: selected,
-                  onPinTap: (i) => _select(i, fromPin: true),
+          return LayoutBuilder(
+            builder: (context, box) => Stack(
+              children: [
+                Positioned.fill(
+                  child: widget.canvas(
+                    center: data.trip.lat == null ? null : (lat: data.trip.lat!, lng: data.trip.lng!),
+                    pins: pins,
+                    route: _day != null && !searching,
+                    selected: selected,
+                    goTo: _goTo,
+                    onPinTap: (i) => searching ? _openResult(data, pins[i].place) : _select(i, fromPin: true),
+                  ),
                 ),
-              ),
-              Positioned(
-                top: top + 10,
-                left: 0,
-                right: 0,
-                child: _DayBar(days: data.trip.days, day: _day, onPick: _pickDay),
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 100,
-                child: pins.isEmpty
-                    ? _Empty(day: _day != null)
-                    : SizedBox(
-                        height: 112,
-                        child: PageView.builder(
-                          controller: _pages,
-                          itemCount: pins.length,
-                          onPageChanged: _select,
-                          itemBuilder: (context, i) => _PinCard(
-                            pin: pins[i],
-                            selected: i == selected,
-                            onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: pins[i].place.id),
+                if (!searching)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 100,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_categories.isNotEmpty) ...[
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 28),
+                            child: MapFilterCount(shown: pins.length, total: all.length, onClear: _clearCategories),
                           ),
+                          const SizedBox(height: 10),
+                        ],
+                        if (pins.isEmpty)
+                          _Empty(day: _day != null, filtered: all.isNotEmpty)
+                        else
+                          SizedBox(
+                            height: 112,
+                            child: PageView.builder(
+                              controller: _pages,
+                              itemCount: pins.length,
+                              onPageChanged: _select,
+                              itemBuilder: (context, i) => _PinCard(
+                                pin: pins[i],
+                                selected: i == selected,
+                                onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: pins[i].place.id),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                Positioned(
+                  top: top,
+                  left: 0,
+                  right: 0,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: MapSearchBar(
+                          controller: _search,
+                          focusNode: _searchFocus,
+                          onChanged: () => setState(() => _goTo = false),
+                          onClear: _clearSearch,
+                          days: data.trip.days,
+                          day: _day,
+                          onDay: _pickDay,
                         ),
                       ),
-              ),
-            ],
+                      const SizedBox(height: 8),
+                      if (searching)
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: math.max(64, box.maxHeight - top - 76)),
+                          child: MapSearchResults(
+                            data: data,
+                            results: results,
+                            query: _search.text,
+                            onPick: (p) => _openResult(data, p),
+                          ),
+                        )
+                      else
+                        MapCategoryBar(
+                          controller: _chips,
+                          counts: {
+                            for (final c in PlaceCategory.values) c: all.where((p) => p.place.category == c).length,
+                          },
+                          picked: _categories,
+                          onToggle: _toggleCategory,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
     );
   }
-}
-
-class _DayBar extends StatelessWidget {
-  const _DayBar({required this.days, required this.day, required this.onPick});
-
-  final List<DateTime> days;
-  final DateTime? day;
-  final ValueChanged<DateTime?> onPick;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        _Pill(label: 'כל המאגר', icon: Icons.star_rounded, selected: day == null, onTap: () => onPick(null)),
-        for (final (i, d) in days.indexed)
-          _Pill(label: 'יום ${i + 1} · ${DateFormat('d.M').format(d)}', selected: day != null && sameDay(d, day!), onTap: () => onPick(d)),
-      ],
-    ),
-  );
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.selected, required this.onTap, this.icon});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: 8),
-    child: Material(
-      color: selected ? Sunset.coral : Colors.white,
-      shape: const StadiumBorder(),
-      elevation: 3,
-      shadowColor: const Color(0x331B1036),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[Icon(icon, size: 18, color: selected ? Colors.white : Sunset.sun), const SizedBox(width: 6)],
-              Text(
-                label,
-                style: TextStyle(fontWeight: FontWeight.w700, color: selected ? Colors.white : Sunset.ink),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _PinCard extends StatelessWidget {
@@ -297,9 +389,12 @@ class _PinCard extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.day});
+  const _Empty({required this.day, required this.filtered});
 
   final bool day;
+
+  /// There are places here, only not in the picked categories.
+  final bool filtered;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -312,7 +407,11 @@ class _Empty extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Text(
-            day ? 'אין ביום הזה מקומות עם מיקום. הוסיפו מקומות מהמאגר או בכפתור הפלוס.' : 'אין עדיין מקומות עם מיקום במאגר.',
+            filtered
+                ? AppLocalizations.of(context).mapNoneInCategories
+                : day
+                ? 'אין ביום הזה מקומות עם מיקום. הוסיפו מקומות מהמאגר או בכפתור הפלוס.'
+                : 'אין עדיין מקומות עם מיקום במאגר.',
             style: const TextStyle(height: 1.4),
           ),
         ),

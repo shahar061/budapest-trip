@@ -358,5 +358,19 @@
   "stopRemoved": "{stop} הוסר מהיום",
   "@stopRemoved": { "placeholders": { "stop": { "type": "String" } } },
   "stopRemovedInPool": "{stop} הוסר מהיום ונשאר במאגר",
-  "@stopRemovedInPool": { "placeholders": { "stop": { "type": "String" } } }
+  "@stopRemovedInPool": { "placeholders": { "stop": { "type": "String" } } },
+  "mapSearchHint": "חיפוש במפה",
+  "mapClearSearch": "ניקוי החיפוש",
+  "mapPickDay": "בחירת יום",
+  "mapWholePool": "כל המאגר",
+  "mapDay": "יום {day}",
+  "@mapDay": { "placeholders": { "day": { "type": "int" } } },
+  "mapDayDate": "יום {day} · {date}",
+  "@mapDayDate": { "placeholders": { "day": { "type": "int" }, "date": { "type": "String" } } },
+  "mapShownCount": "{shown} מתוך {total} מקומות",
+  "@mapShownCount": { "placeholders": { "shown": { "type": "int" }, "total": { "type": "int" } } },
+  "mapShowAll": "ניקוי",
+  "mapNoneInCategories": "אין כאן מקומות בקטגוריות שבחרתם.",
+  "mapNoResults": "לא מצאנו בטיול מקום כזה.",
+  "mapNoLocation": "בלי מיקום"
 }

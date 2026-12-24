@@ -25,10 +25,25 @@ typedef MapCanvasBuilder = Widget Function({
   required List<MapPin> pins,
   required bool route,
   required int? selected,
+  required bool goTo,
   required ValueChanged<int> onPinTap,
 });
 
 String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+/// The stops to join with lines: runs of two or more neighbors in the day's order. A filtered-out
+/// stop breaks the line, so it never suggests going straight from the 1st stop to the 3rd.
+List<List<MapPin>> stopRuns(List<MapPin> pins) {
+  final runs = <List<MapPin>>[];
+  for (final p in pins) {
+    if (runs.isNotEmpty && runs.last.last.number! + 1 == p.number) {
+      runs.last.add(p);
+    } else {
+      runs.add([p]);
+    }
+  }
+  return [for (final r in runs) if (r.length > 1) r];
+}
 
 /// The native MapLibre map with the pins, the day's line and the selected pin raised.
 class MapCanvas extends StatefulWidget {
@@ -38,15 +53,19 @@ class MapCanvas extends StatefulWidget {
     required this.pins,
     required this.route,
     required this.selected,
+    required this.goTo,
     required this.onPinTap,
   });
 
   final ({double lat, double lng})? center;
   final List<MapPin> pins;
 
-  /// Join the pins in order with a line (a day's stops).
+  /// Number the pins and join neighboring stops with a line (a day's stops).
   final bool route;
   final int? selected;
+
+  /// Go to the selected pin up close, instead of fitting every pin.
+  final bool goTo;
   final ValueChanged<int> onPinTap;
 
   @override
@@ -61,12 +80,15 @@ class _MapCanvasState extends State<MapCanvas> {
   /// Serializes redraws, so a fast day switch can't interleave two.
   Future<void> _drawing = Future.value();
 
+  /// Counts redraws asked for, so typing a search skips the ones already out of date.
+  int _wanted = 0;
+
   @override
   void didUpdateWidget(MapCanvas old) {
     super.didUpdateWidget(old);
     if (!_styleReady) return;
     if (!identical(old.pins, widget.pins) && !_samePins(old.pins, widget.pins) || old.route != widget.route) {
-      _queue(() => _draw(fit: true));
+      _redraw();
     } else if (old.selected != widget.selected) {
       _queue(_highlight);
     }
@@ -78,6 +100,13 @@ class _MapCanvasState extends State<MapCanvas> {
 
   void _queue(Future<void> Function() step) {
     _drawing = _drawing.then((_) => mounted ? step() : null).catchError((Object e) => debugPrint('map draw failed: $e'));
+  }
+
+  void _redraw() {
+    final id = ++_wanted;
+    _queue(() async {
+      if (id == _wanted) await _draw();
+    });
   }
 
   void _onCreated(MapLibreMapController map) {
@@ -96,7 +125,7 @@ class _MapCanvasState extends State<MapCanvas> {
 
   void _onStyleLoaded() {
     _styleReady = true;
-    _queue(() => _draw(fit: true));
+    _redraw();
   }
 
   @override
@@ -118,22 +147,24 @@ class _MapCanvasState extends State<MapCanvas> {
     );
   }
 
-  Future<void> _draw({required bool fit}) async {
+  Future<void> _draw() async {
     final map = _map;
     if (map == null) return;
     await map.clearLines();
     await map.clearSymbols();
     await map.clearCircles();
     final pins = widget.pins;
-    if (widget.route && pins.length > 1) {
-      await map.addLine(
-        LineOptions(
-          geometry: [for (final p in pins) LatLng(p.place.lat!, p.place.lng!)],
-          lineColor: _hex(Sunset.violet),
-          lineWidth: 4,
-          lineOpacity: 0.8,
-        ),
-      );
+    if (widget.route) {
+      for (final run in stopRuns(pins)) {
+        await map.addLine(
+          LineOptions(
+            geometry: [for (final p in run) LatLng(p.place.lat!, p.place.lng!)],
+            lineColor: _hex(Sunset.violet),
+            lineWidth: 4,
+            lineOpacity: 0.8,
+          ),
+        );
+      }
     }
     _circles = [
       for (final (i, p) in pins.indexed) await map.addCircle(_circle(p, i == widget.selected), {'i': i}),
@@ -152,7 +183,11 @@ class _MapCanvasState extends State<MapCanvas> {
         );
       }
     }
-    if (fit) await _fit();
+    if (widget.goTo && widget.selected != null) {
+      await _center(widget.selected!);
+    } else {
+      await _fit();
+    }
   }
 
   Future<void> _highlight() async {
@@ -163,10 +198,17 @@ class _MapCanvasState extends State<MapCanvas> {
       await map.updateCircle(c, _circle(widget.pins[i], i == widget.selected));
     }
     final s = widget.selected;
-    if (s != null && s < widget.pins.length) {
-      final p = widget.pins[s].place;
-      await map.animateCamera(CameraUpdate.newLatLng(LatLng(p.lat!, p.lng!)), duration: const Duration(milliseconds: 400));
-    }
+    if (s != null) await _center(s);
+  }
+
+  Future<void> _center(int i) async {
+    if (i >= widget.pins.length) return;
+    final p = widget.pins[i].place;
+    final at = LatLng(p.lat!, p.lng!);
+    await _map!.animateCamera(
+      widget.goTo ? CameraUpdate.newLatLngZoom(at, 15) : CameraUpdate.newLatLng(at),
+      duration: const Duration(milliseconds: 400),
+    );
   }
 
   Future<void> _fit() async {
@@ -190,8 +232,8 @@ class _MapCanvasState extends State<MapCanvas> {
         LatLngBounds(southwest: LatLng(minLat, minLng), northeast: LatLng(maxLat, maxLng)),
         left: 48,
         right: 48,
-        top: top + 80,
-        bottom: 260,
+        top: top + 132,
+        bottom: 280,
       ),
     );
   }
@@ -208,7 +250,7 @@ class _MapCanvasState extends State<MapCanvas> {
       rotateGesturesEnabled: false,
       tiltGesturesEnabled: false,
       attributionButtonPosition: AttributionButtonPosition.topLeft,
-      attributionButtonMargins: Point(12, MediaQuery.paddingOf(context).top + 64),
+      attributionButtonMargins: Point(12, MediaQuery.paddingOf(context).top + 122),
     );
   }
 }

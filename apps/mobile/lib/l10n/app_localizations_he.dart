@@ -1118,4 +1118,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String stopRemovedInPool(String stop) {
     return '$stop הוסר מהיום ונשאר במאגר';
   }
+
+  @override
+  String get mapSearchHint => 'חיפוש במפה';
+
+  @override
+  String get mapClearSearch => 'ניקוי החיפוש';
+
+  @override
+  String get mapPickDay => 'בחירת יום';
+
+  @override
+  String get mapWholePool => 'כל המאגר';
+
+  @override
+  String mapDay(int day) {
+    return 'יום $day';
+  }
+
+  @override
+  String mapDayDate(int day, String date) {
+    return 'יום $day · $date';
+  }
+
+  @override
+  String mapShownCount(int shown, int total) {
+    return '$shown מתוך $total מקומות';
+  }
+
+  @override
+  String get mapShowAll => 'ניקוי';
+
+  @override
+  String get mapNoneInCategories => 'אין כאן מקומות בקטגוריות שבחרתם.';
+
+  @override
+  String get mapNoResults => 'לא מצאנו בטיול מקום כזה.';
+
+  @override
+  String get mapNoLocation => 'בלי מיקום';
 }

@@ -279,5 +279,16 @@
   "stopOrdered": "The order was updated",
   "stopMovedDay": "{stop} moved to day {day}",
   "stopRemoved": "{stop} was removed from the day",
-  "stopRemovedInPool": "{stop} was removed from the day and stays in the pool"
+  "stopRemovedInPool": "{stop} was removed from the day and stays in the pool",
+  "mapSearchHint": "Search the map",
+  "mapClearSearch": "Clear search",
+  "mapPickDay": "Choose a day",
+  "mapWholePool": "Whole pool",
+  "mapDay": "Day {day}",
+  "mapDayDate": "Day {day} · {date}",
+  "mapShownCount": "{shown} of {total} places",
+  "mapShowAll": "Clear",
+  "mapNoneInCategories": "No places here in the categories you picked.",
+  "mapNoResults": "No place like that in this trip.",
+  "mapNoLocation": "No location"
 }
