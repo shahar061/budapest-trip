@@ -153,6 +153,17 @@ void main() {
     expect(_canvas(tester), 'pool:p1,p2,p3 sel:0'); // השוק הגדול has no location
   });
 
+  test('a selected pin grows and keeps its color', () {
+    for (final route in [true, false]) {
+      for (final place in tripData.places.where((p) => p.hasLocation)) {
+        final idle = pinCircle(MapPin(place: place), route: route, selected: false);
+        final selected = pinCircle(MapPin(place: place), route: route, selected: true);
+        expect(selected.circleColor, idle.circleColor);
+        expect(selected.circleRadius, greaterThan(idle.circleRadius!));
+      }
+    }
+  });
+
   testWidgets('tapping a map card opens the place\'s details with a Google Maps link', (tester) async {
     await phone(tester);
     await tester.pumpWidget(_app(

@@ -30,6 +30,15 @@ typedef MapCanvasBuilder = Widget Function({
 
 String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
+/// How a pin is drawn. Selecting one makes it bigger and keeps its color.
+CircleOptions pinCircle(MapPin pin, {required bool route, required bool selected}) => CircleOptions(
+  geometry: LatLng(pin.place.lat!, pin.place.lng!),
+  circleRadius: selected ? (route ? 18 : 16) : (route ? 13 : 9),
+  circleColor: _hex(route ? Sunset.coral : categoryLook(pin.place.category).bg),
+  circleStrokeColor: '#FFFFFF',
+  circleStrokeWidth: selected ? 4 : 3,
+);
+
 /// The native MapLibre map with the pins, the day's line and the selected pin raised.
 class MapCanvas extends StatefulWidget {
   const MapCanvas({
@@ -106,17 +115,7 @@ class _MapCanvasState extends State<MapCanvas> {
     super.dispose();
   }
 
-  CircleOptions _circle(MapPin pin, bool selected) {
-    final look = categoryLook(pin.place.category);
-    final color = widget.route ? Sunset.coral : look.bg;
-    return CircleOptions(
-      geometry: LatLng(pin.place.lat!, pin.place.lng!),
-      circleRadius: selected ? 16 : (widget.route ? 13 : 9),
-      circleColor: _hex(selected ? Sunset.violet : color),
-      circleStrokeColor: '#FFFFFF',
-      circleStrokeWidth: selected ? 4 : 3,
-    );
-  }
+  CircleOptions _circle(MapPin pin, bool selected) => pinCircle(pin, route: widget.route, selected: selected);
 
   Future<void> _draw({required bool fit}) async {
     final map = _map;
