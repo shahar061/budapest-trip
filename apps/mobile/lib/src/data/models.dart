@@ -281,6 +281,7 @@ class Candidate {
     this.address,
     this.lat,
     this.lng,
+    this.placeId,
   });
 
   factory Candidate.fromJson(Map<String, dynamic> j) => Candidate(
@@ -294,9 +295,10 @@ class Candidate {
     address: j['address'] as String?,
     lat: (j['lat'] as num?)?.toDouble(),
     lng: (j['lng'] as num?)?.toDouble(),
+    placeId: j['place_id'] as String?,
   );
 
-  static const columns = 'id, video_id, name, matched_name, category, quote, address, lat, lng, status, created_at';
+  static const columns = 'id, video_id, name, matched_name, category, quote, address, lat, lng, status, place_id, created_at';
 
   final String id;
   final String videoId;
@@ -310,6 +312,9 @@ class Candidate {
 
   /// pending, accepted or rejected.
   final String status;
+
+  /// The pool place it became or joined, once accepted.
+  final String? placeId;
 
   String get displayName => matchedName ?? name;
   bool get accepted => status == 'accepted';

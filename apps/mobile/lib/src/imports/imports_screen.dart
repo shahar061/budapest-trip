@@ -6,10 +6,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../add/import_sheet.dart';
 import '../data/models.dart';
+import '../data/place_match.dart';
+import '../data/place_sources.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
+import 'join_sheet.dart';
 
 /// Every import of the trip, newest first.
 class ImportsScreen extends ConsumerWidget {
@@ -54,7 +57,8 @@ class ImportsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
                   itemCount: list.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) => _ImportRow(import: list[i], onTap: () => context.push('/t/$tripId/imports/${list[i].id}')),
+                  itemBuilder: (context, i) =>
+                      _ImportRow(import: list[i], onTap: () => context.push('/t/$tripId/imports/${list[i].id}')),
                 ),
         ),
       ),
@@ -80,7 +84,11 @@ class _ImportRow extends StatelessWidget {
       tileColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      leading: CircleAvatar(backgroundColor: Sunset.sun, foregroundColor: Sunset.ink, child: Icon(_platformIcon(v.platform))),
+      leading: CircleAvatar(
+        backgroundColor: Sunset.sun,
+        foregroundColor: Sunset.ink,
+        child: Icon(_platformIcon(v.platform)),
+      ),
       title: Text(
         v.title ?? v.url ?? v.platformLabel,
         maxLines: 1,
@@ -124,22 +132,59 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Set<String>? _chosen;
   bool _busy = false;
 
-  Future<void> _add(ImportDetail d) async {
+  /// What the user answered about a find: the pool place it belongs to, or null for a new one.
+  /// Finds not in here follow the app's own guess.
+  final _answers = <String, String?>{};
+
+  /// The pool place a find will join, or null when it will be added as a new one.
+  Place? _joins(Candidate c, TripData? data) {
+    if (data == null) return null;
+    if (_answers.containsKey(c.id)) return data.place(_answers[c.id]);
+    return findCandidateInPool(c, data);
+  }
+
+  Future<void> _change(Candidate c, TripData data) async {
+    final answer = await showJoinSheet(context, candidate: c, pool: data.places, current: _joins(c, data));
+    if (answer == null || !mounted) return;
+    setState(() {
+      _answers[c.id] = answer.place?.id;
+      // Someone who just said where it goes wants it saved.
+      _chosen?.add(c.id);
+    });
+  }
+
+  Future<void> _add(ImportDetail d, Map<String, String> joins) async {
     final chosen = d.candidates.where((c) => _chosen!.contains(c.id) && !c.accepted).toList();
     if (chosen.isEmpty) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final n = await ref.read(tripActionsProvider).addCandidates(tripId: widget.tripId, from: d.import, candidates: chosen);
+      final n = await ref
+          .read(tripActionsProvider)
+          .addCandidates(tripId: widget.tripId, from: d.import, candidates: chosen, joins: joins);
       HapticFeedback.mediumImpact();
-      messenger.showSnackBar(SnackBar(content: Text(n == 1 ? 'מקום אחד נוסף למאגר' : '$n מקומות נוספו למאגר')));
+      messenger.showSnackBar(SnackBar(content: Text(_saved(n.added, n.joined))));
     } catch (_) {
       messenger.showSnackBar(const SnackBar(content: Text('השמירה נכשלה. בדקו את החיבור ונסו שוב.')));
     } finally {
       ref.invalidate(tripDataProvider(widget.tripId));
+      ref.invalidate(tripSourcesProvider(widget.tripId));
       ref.invalidate(importDetailProvider(widget.importId));
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  static String _saved(int added, int joined) {
+    if (joined == 0) return added == 1 ? 'מקום אחד נוסף למאגר' : '$added מקומות נוספו למאגר';
+    final updated = joined == 1 ? 'מקום אחד עודכן' : '$joined מקומות עודכנו';
+    if (added == 0) return updated;
+    return '$updated, ${added == 1 ? 'אחד נוסף' : '$added נוספו'}';
+  }
+
+  static String _saveLabel(int added, int joined) {
+    if (joined == 0) return 'הוספה למאגר ($added)';
+    final update = joined == 1 ? 'עדכון מקום אחד' : 'עדכון $joined מקומות';
+    return added == 0 ? update : '$update והוספת $added';
   }
 
   Future<void> _retry() async {
@@ -158,6 +203,17 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(importDetailProvider(widget.importId));
+    // The pool, to tell which finds are already in it.
+    final pool = ref.watch(tripDataProvider(widget.tripId));
+    final hidden = ref.watch(hiddenPlacesProvider);
+    final data = switch (pool.value) {
+      final p? => TripData(
+        trip: p.trip,
+        places: p.places.where((x) => !hidden.contains(x.id)).toList(),
+        items: p.items,
+      ),
+      null => null,
+    };
     // Keep the list fresh behind this screen.
     ref.listen(importDetailProvider(widget.importId), (prev, next) {
       if (prev?.value?.import.status != next.value?.import.status) ref.invalidate(importsProvider(widget.tripId));
@@ -174,7 +230,22 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           final v = d.import;
           final pending = d.candidates.where((c) => !c.accepted).toList();
           if (v.status == 'ready') _chosen ??= {for (final c in pending) c.id};
-          final chosenCount = pending.where((c) => _chosen?.contains(c.id) ?? false).length;
+          final chosen = pending.where((c) => _chosen?.contains(c.id) ?? false).toList();
+          final joins = {for (final c in pending) c.id: ?_joins(c, data)};
+          final known = pending.where((c) => joins.containsKey(c.id)).toList();
+          final fresh = pending.where((c) => !joins.containsKey(c.id)).toList();
+          final done = d.candidates.where((c) => c.accepted).toList();
+          final joinCount = chosen.where((c) => joins.containsKey(c.id)).length;
+          // Without the pool a place that is already in it would be added twice.
+          final ready = !pool.isLoading || data != null;
+
+          Widget tile(Candidate c) => _CandidateTile(
+            candidate: c,
+            chosen: _chosen?.contains(c.id) ?? false,
+            joins: c.accepted ? null : joins[c.id],
+            onJoin: c.accepted || data == null || data.places.isEmpty ? null : () => _change(c, data),
+            onChanged: (on) => setState(() => on ? _chosen!.add(c.id) : _chosen!.remove(c.id)),
+          );
 
           return Column(
             children: [
@@ -196,12 +267,26 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 10),
-                      for (final c in d.candidates)
-                        _CandidateTile(
-                          candidate: c,
-                          chosen: _chosen?.contains(c.id) ?? false,
-                          onChanged: (on) => setState(() => on ? _chosen!.add(c.id) : _chosen!.remove(c.id)),
-                        ),
+                      if (!ready)
+                        const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else ...[
+                        if (known.isNotEmpty) ...[
+                          _Group(title: 'כבר אצלכם במאגר', detail: '${known.length} · נוסיף להם את המקור'),
+                          ...known.map(tile),
+                        ],
+                        if (fresh.isNotEmpty) ...[
+                          if (known.isNotEmpty || done.isNotEmpty)
+                            _Group(title: 'מקומות חדשים', detail: '${fresh.length}'),
+                          ...fresh.map(tile),
+                        ],
+                        if (done.isNotEmpty) ...[
+                          if (pending.isNotEmpty) _Group(title: 'כבר הוספתם', detail: '${done.length}'),
+                          ...done.map(tile),
+                        ],
+                      ],
                     ],
                   ],
                 ),
@@ -212,8 +297,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                     child: FilledButton(
-                      onPressed: _busy || chosenCount == 0 ? null : () => _add(d),
-                      child: Text(_busy ? 'מוסיפים…' : 'הוספה למאגר ($chosenCount)'),
+                      onPressed: _busy || !ready || chosen.isEmpty
+                          ? null
+                          : () => _add(d, {for (final MapEntry(:key, :value) in joins.entries) key: value.id}),
+                      child: Text(_busy ? 'שומרים…' : _saveLabel(chosen.length - joinCount, joinCount)),
                     ),
                   ),
                 ),
@@ -236,7 +323,11 @@ class _Source extends StatelessWidget {
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
     child: Row(
       children: [
-        CircleAvatar(backgroundColor: Sunset.sun, foregroundColor: Sunset.ink, child: Icon(_platformIcon(import.platform))),
+        CircleAvatar(
+          backgroundColor: Sunset.sun,
+          foregroundColor: Sunset.ink,
+          child: Icon(_platformIcon(import.platform)),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -321,7 +412,10 @@ class _Failed extends StatelessWidget {
           'לא הצלחנו לקרוא את הקישור',
           style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w800, fontSize: 17),
         ),
-        if (import.error != null) ...[const SizedBox(height: 6), Text(import.error!, style: const TextStyle(color: Sunset.coralInk))],
+        if (import.error != null) ...[
+          const SizedBox(height: 6),
+          Text(import.error!, style: const TextStyle(color: Sunset.coralInk)),
+        ],
         const SizedBox(height: 14),
         FilledButton(onPressed: busy ? null : onRetry, child: Text(busy ? 'מנסים…' : 'לנסות שוב')),
       ],
@@ -329,11 +423,46 @@ class _Failed extends StatelessWidget {
   );
 }
 
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.detail});
+
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 6, bottom: 8),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(detail, style: const TextStyle(color: Sunset.muted, fontSize: 13)),
+        ),
+      ],
+    ),
+  );
+}
+
 class _CandidateTile extends StatelessWidget {
-  const _CandidateTile({required this.candidate, required this.chosen, required this.onChanged});
+  const _CandidateTile({
+    required this.candidate,
+    required this.chosen,
+    required this.onChanged,
+    this.joins,
+    this.onJoin,
+  });
 
   final Candidate candidate;
   final bool chosen;
+
+  /// The pool place it will join as another source; null when it is a new place.
+  final Place? joins;
+
+  /// Opens the choice of which pool place it is.
+  final VoidCallback? onJoin;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -344,55 +473,109 @@ class _CandidateTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: Colors.white,
+        clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: c.accepted ? null : () => onChanged(!chosen),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(backgroundColor: look.bg, foregroundColor: look.fg, child: Icon(look.icon)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(c.displayName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                      Text(
-                        [c.category.label, if (c.address != null) c.address!, if (c.lat == null) 'בלי מיקום'].join(' · '),
-                        style: const TextStyle(color: Sunset.muted, fontSize: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            InkWell(
+              onTap: c.accepted ? null : () => onChanged(!chosen),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(backgroundColor: look.bg, foregroundColor: look.fg, child: Icon(look.icon)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            joins == null ? c.displayName : c.name,
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                          ),
+                          Text(
+                            [
+                              c.category.label,
+                              if (c.address != null) c.address!,
+                              if (c.lat == null) 'בלי מיקום',
+                            ].join(' · '),
+                            style: const TextStyle(color: Sunset.muted, fontSize: 12),
+                          ),
+                          if (c.quote != null && c.quote!.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              '״${c.quote}״',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13, height: 1.4),
+                            ),
+                          ],
+                        ],
                       ),
-                      if (c.quote != null && c.quote!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          '״${c.quote}״',
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, height: 1.4),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    c.accepted
+                        ? const Chip(
+                            label: Text(
+                              'במאגר',
+                              style: TextStyle(color: Sunset.mint, fontWeight: FontWeight.w700),
+                            ),
+                            backgroundColor: Sunset.mintTint,
+                            side: BorderSide.none,
+                            shape: StadiumBorder(),
+                          )
+                        : Checkbox(value: chosen, onChanged: (v) => onChanged(v ?? false), activeColor: Sunset.coral),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                c.accepted
-                    ? const Chip(
-                        label: Text(
-                          'במאגר',
-                          style: TextStyle(color: Sunset.mint, fontWeight: FontWeight.w700),
-                        ),
-                        backgroundColor: Sunset.mintTint,
-                        side: BorderSide.none,
-                        shape: StadiumBorder(),
-                      )
-                    : Checkbox(value: chosen, onChanged: (v) => onChanged(v ?? false), activeColor: Sunset.coral),
-              ],
+              ),
             ),
-          ),
+            if (joins case final place?)
+              _JoinStrip(place: place, onChange: onJoin)
+            else if (onJoin != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(onPressed: onJoin, child: const Text('כבר יש לנו אותו?')),
+              ),
+          ],
         ),
       ),
     );
   }
+}
+
+/// "Joins ‹place›", under a find that is already in the pool.
+class _JoinStrip extends StatelessWidget {
+  const _JoinStrip({required this.place, required this.onChange});
+
+  final Place place;
+  final VoidCallback? onChange;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: Sunset.mintTint,
+    padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
+    child: Row(
+      children: [
+        const Icon(Icons.merge_rounded, size: 18, color: Sunset.mintInk),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: 'מצטרף אל ',
+              children: [
+                TextSpan(
+                  text: place.name,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+            style: const TextStyle(color: Sunset.mintInk, fontSize: 14),
+          ),
+        ),
+        TextButton(onPressed: onChange, child: const Text('שינוי')),
+      ],
+    ),
+  );
 }

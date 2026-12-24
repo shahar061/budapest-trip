@@ -15,6 +15,7 @@ abstract final class Sunset {
   static const surface = Colors.white;
   static const line = Color(0xFFF0C9BD);
   static const mint = Color(0xFF0E8A5F);
+  static const mintInk = Color(0xFF0B7450); // mint text on its tint (passes 4.5:1)
   static const mintTint = Color(0xFFDFF7EC);
 
   // Weather: a pale sky with dark blue text on it.

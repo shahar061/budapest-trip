@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/maps_link.dart';
 import '../data/models.dart';
+import '../data/place_sources.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
@@ -41,7 +42,8 @@ Future<void> openDirections(Place p, Trip? trip) => launchUrl(
 Uri placeMapsUri(Place p, Trip? trip) =>
     mapsPlaceUri(name: p.name, address: p.address, city: trip == null ? null : tripCityAt(trip, p.lat, p.lng));
 
-Future<void> openInGoogleMaps(Place p, Trip? trip) => launchUrl(placeMapsUri(p, trip), mode: LaunchMode.externalApplication);
+Future<void> openInGoogleMaps(Place p, Trip? trip) =>
+    launchUrl(placeMapsUri(p, trip), mode: LaunchMode.externalApplication);
 
 class PlaceSheet extends ConsumerWidget {
   const PlaceSheet({super.key, required this.tripId, required this.placeId, this.scroll});
@@ -61,6 +63,8 @@ class PlaceSheet extends ConsumerWidget {
     }
     final look = categoryLook(p.category);
     final stops = data.itemsFor(p.id);
+    final sources = _sourcesOf(p, ref);
+    final notes = sources == null ? null : ownNotes(p, sources);
     final text = Theme.of(context).textTheme;
 
     return ListView(
@@ -144,17 +148,15 @@ class PlaceSheet extends ConsumerWidget {
             ),
           ],
         ),
-        if (_fromImport(p)) ...[
+        if (notes != null) ...[const SizedBox(height: 14), _NotesCard(notes: notes)],
+        if (sources != null && sources.isNotEmpty) ...[
           const SizedBox(height: 14),
-          _SourceCard(
-            place: p,
+          _SourcesCard(
+            sources: sources,
             others: data.places
                 .where((o) => o.id != p.id && o.sourceVideoId != null && o.sourceVideoId == p.sourceVideoId)
                 .length,
           ),
-        ] else if (p.notes case final notes?) ...[
-          const SizedBox(height: 14),
-          _NotesCard(notes: notes),
         ],
         if (p.url case final url? when !_fromImport(p)) ...[const SizedBox(height: 10), _LinkRow(url: url)],
         const SizedBox(height: 16),
@@ -185,6 +187,32 @@ class PlaceSheet extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// Everything that mentioned the place, or null while it is being read. A place whose finds are
+  /// gone, or can't be read, still shows the import it was added from.
+  List<PlaceSource>? _sourcesOf(Place p, WidgetRef ref) {
+    final read = ref.watch(tripSourcesProvider(tripId));
+    if (!read.hasValue && !read.hasError) return null;
+    final sources = read.value?[p.id] ?? const <PlaceSource>[];
+    final id = p.sourceVideoId;
+    if (!_fromImport(p) || sources.any((s) => id == null || s.import.id == id)) return sources;
+    final import = id == null ? null : ref.watch(sourceImportProvider(id)).value;
+    return [
+      PlaceSource(
+        import:
+            import ??
+            VideoImport(
+              id: id ?? p.id,
+              status: 'ready',
+              createdAt: DateTime(2000),
+              url: p.url,
+              platform: p.source == 'article' ? 'article' : (p.url == null ? null : platformOfLink(p.url!)),
+            ),
+        quotes: [?p.notes],
+      ),
+      ...sources,
+    ];
   }
 }
 
@@ -311,21 +339,73 @@ class _NoLocation extends StatelessWidget {
   );
 }
 
-/// "Where we found it": the video, article or pasted text, what it said about this place, and a
-/// button that opens the original (TikTok and Instagram open in their apps when installed).
-class _SourceCard extends ConsumerWidget {
-  const _SourceCard({required this.place, required this.others});
+/// "Where we heard of it": each video, article or pasted text that mentioned the place, what it
+/// said, and a link to the original (TikTok and Instagram open in their apps when installed).
+class _SourcesCard extends StatelessWidget {
+  const _SourcesCard({required this.sources, required this.others});
 
-  final Place place;
+  final List<PlaceSource> sources;
+
+  /// Other places added from the same import as this one.
   final int others;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final id = place.sourceVideoId;
-    final imp = id == null ? null : ref.watch(sourceImportProvider(id)).value;
-    final url = imp?.url ?? place.url;
-    final platform = imp?.platform ?? _platformOf(url) ?? (place.source == 'article' ? 'article' : null);
-    final (kind, icon, open) = switch (platform) {
+  Widget build(BuildContext context) {
+    final only = sources.length == 1 ? sources.single : null;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text('איפה שמענו על זה', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+              if (only == null)
+                _Tag(label: '${sources.length} מקורות', bg: Sunset.violetTint, fg: const Color(0xFF5A17C9)),
+            ],
+          ),
+          for (final (i, s) in sources.indexed) ...[
+            if (i > 0) const Divider(height: 1, color: Sunset.violetTint),
+            _SourceRow(source: s),
+          ],
+          // One source has room to say more about itself.
+          if (only?.import.summary case final summary? when summary.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 6),
+              child: Text(
+                summary,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Sunset.muted, fontSize: 13, height: 1.4),
+              ),
+            ),
+          if (only != null && others > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                others == 1 ? 'עוד מקום אחד מאותו מקור' : 'עוד $others מקומות מאותו מקור',
+                style: const TextStyle(fontSize: 13, color: Sunset.muted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SourceRow extends StatelessWidget {
+  const _SourceRow({required this.source});
+
+  final PlaceSource source;
+
+  @override
+  Widget build(BuildContext context) {
+    final import = source.import;
+    final url = import.url;
+    final (kind, icon, open) = switch (import.platform) {
       'tiktok' => ('טיקטוק', Icons.music_note_rounded, 'לצפייה בטיקטוק'),
       'instagram' => ('אינסטגרם', Icons.camera_alt_rounded, 'לצפייה באינסטגרם'),
       'article' => ('כתבה', Icons.article_rounded, 'לקריאת הכתבה'),
@@ -333,93 +413,51 @@ class _SourceCard extends ConsumerWidget {
       'upload' => ('סרטון שהועלה', Icons.movie_rounded, null),
       _ => ('קישור', Icons.link_rounded, 'פתיחת הקישור'),
     };
-    final title = imp?.title;
-    final quote = place.notes;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final title = import.title ?? (import.platform == 'article' && url != null ? Uri.tryParse(url)?.host : null);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(color: Sunset.ink, borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, color: Colors.white, size: 20),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('איפה מצאנו את זה', style: TextStyle(fontSize: 12, color: Sunset.muted)),
-                    Text(
-                      title == null ? kind : '$kind · $title',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: Sunset.ink, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: Colors.white, size: 19),
           ),
-          if (quote != null && quote.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: Sunset.ground, borderRadius: BorderRadius.circular(14)),
-              child: Text('״$quote״', style: const TextStyle(fontSize: 14, height: 1.45)),
-            ),
-          ],
-          if (imp?.summary case final summary? when summary.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              summary,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Sunset.muted, fontSize: 13, height: 1.4),
-            ),
-          ],
-          if (others > 0 || (open != null && url != null)) ...[
-            const SizedBox(height: 10),
-            Row(
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: others > 0
-                      ? Text(
-                          others == 1 ? 'עוד מקום אחד מאותו מקור' : 'עוד $others מקומות מאותו מקור',
-                          style: const TextStyle(fontSize: 13, color: Sunset.muted),
-                        )
-                      : const SizedBox.shrink(),
+                Text(
+                  title == null ? kind : '$kind · $title',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Sunset.muted, fontSize: 13),
                 ),
+                for (final q in source.quotes)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: Text('״$q״', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, height: 1.4)),
+                  ),
                 if (open != null && url != null)
-                  FilledButton.icon(
+                  TextButton.icon(
                     onPressed: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Sunset.coral,
-                      minimumSize: const Size(0, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFF5A17C9),
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 44),
                     ),
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 17),
                     label: Text(open),
                   ),
               ],
             ),
-          ],
+          ),
         ],
       ),
     );
-  }
-
-  static String? _platformOf(String? url) {
-    final host = url == null ? '' : Uri.tryParse(url)?.host.toLowerCase() ?? '';
-    if (host.contains('tiktok.com')) return 'tiktok';
-    if (host.contains('instagram.com')) return 'instagram';
-    return null;
   }
 }
 

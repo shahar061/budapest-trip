@@ -178,7 +178,7 @@ void main() {
     await phone(tester);
     final api = _api((r) async => _json({
           'results': [
-            {'name': 'Szimpla Kert', 'address': 'Kazinczy u. 14, Budapest', 'lat': 47.497, 'lng': 19.063, 'ref': 'osm:node/1'},
+            {'name': 'Szimpla Kert', 'address': 'Kazinczy u. 14, Budapest', 'lat': 47.499, 'lng': 19.067, 'ref': 'osm:node/1'},
             {'name': 'Szimpla Farmers Market', 'address': null, 'lat': 47.4971, 'lng': 19.0634, 'ref': 'osm:node/2'},
           ],
         }));
@@ -259,13 +259,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('מצאנו 3 מקומות'), findsOneWidget);
-    expect(find.text('הוספה למאגר (2)'), findsOneWidget);
+    expect(find.text('עדכון מקום אחד והוספת 1'), findsOneWidget); // Szimpla is in the pool, in Hebrew
     expect(find.text('במאגר'), findsOneWidget);
     await expectLater(find.byType(ImportScreen), matchesGoldenFile('goldens/import.png'));
 
     await tester.tap(find.text('Kürtőskalács'));
     await tester.pumpAndSettle();
-    expect(find.text('הוספה למאגר (1)'), findsOneWidget);
+    expect(find.text('עדכון מקום אחד'), findsOneWidget);
   });
 
   testWidgets('a running import shows its step', (tester) async {
