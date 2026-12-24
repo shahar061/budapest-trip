@@ -15,6 +15,7 @@ import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/imports/imports_screen.dart';
 import 'package:trips/src/map/map_canvas.dart';
+import 'package:trips/src/map/map_focus.dart';
 import 'package:trips/src/map/map_screen.dart';
 import 'package:trips/src/place/mini_map.dart';
 import 'package:trips/src/place/place_sheet.dart';
@@ -59,6 +60,7 @@ Widget _fakeCanvas({
   required List<MapPin> pins,
   required bool route,
   required int? selected,
+  required MapFocus? focus,
   required ValueChanged<int> onPinTap,
 }) =>
     ColoredBox(

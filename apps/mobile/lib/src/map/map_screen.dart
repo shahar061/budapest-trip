@@ -13,6 +13,7 @@ import '../widgets/async_view.dart';
 import '../widgets/category.dart';
 import '../widgets/onward_chevron.dart';
 import 'map_canvas.dart';
+import 'map_focus.dart';
 
 /// מפה: a day's stops in order, joined by a line, or every place in the pool. Cards along the
 /// bottom follow the pins; tapping one opens the place's details, and its button opens directions in
@@ -37,6 +38,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   DateTime? _day;
   bool _dayPicked = false;
   int _selected = 0;
+
+  /// The place asked for from its details, until another day is picked.
+  MapFocus? _focus;
   final _pages = PageController(viewportFraction: 0.86);
 
   @override
@@ -50,6 +54,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     setState(() {
       _day = day;
       _selected = 0;
+      _focus = null;
     });
     if (_pages.hasClients) _pages.jumpToPage(0);
   }
@@ -76,9 +81,32 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return pins;
   }
 
+  /// Selects the place asked for: on the day shown when it is there, else in the whole pool.
+  void _showFocus(MapFocus focus, TripData data) {
+    int at() => _pins(data).indexWhere((p) => p.place.id == focus.placeId);
+    final day = _day;
+    var i = at();
+    if (i < 0) {
+      _day = null;
+      i = at();
+    }
+    if (i < 0) {
+      _day = day; // no longer in the pool, or without a location
+    } else {
+      _selected = i;
+      _focus = focus;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(mapFocusProvider.notifier).done(focus);
+      if (i >= 0 && _pages.hasClients) _pages.jumpToPage(i);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(tripDataProvider(widget.tripId));
+    final focus = ref.watch(mapFocusProvider);
     return Scaffold(
       body: AsyncView(
         value: data,
@@ -89,6 +117,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             _day = data.trip.days.where((d) => sameDay(d, now)).firstOrNull;
             _dayPicked = true;
           }
+          if (focus != null && !identical(focus, _focus)) _showFocus(focus, data);
           final pins = _pins(data);
           final selected = pins.isEmpty ? null : _selected.clamp(0, pins.length - 1);
           final top = MediaQuery.paddingOf(context).top;
@@ -101,6 +130,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   pins: pins,
                   route: _day != null,
                   selected: selected,
+                  focus: _focus,
                   onPinTap: (i) => _select(i, fromPin: true),
                 ),
               ),
