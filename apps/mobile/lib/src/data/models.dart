@@ -1,6 +1,8 @@
 /// Rows from the shared Supabase schema (supabase/migrations), as the mobile app reads them.
 library;
 
+import '../../l10n/app_localizations.dart';
+
 DateTime _date(String s) => DateTime.parse(s);
 
 typedef TripCity = ({String name, double lat, double lng});
@@ -115,16 +117,23 @@ class DeletedTrip {
 }
 
 enum PlaceCategory {
-  food('אוכל'),
-  baths('מרחצאות'),
-  sight('אטרקציות'),
-  market('שווקים'),
-  shopping('קניות'),
-  nightlife('ברים'),
-  other('אחר');
+  food,
+  baths,
+  sight,
+  market,
+  shopping,
+  nightlife,
+  other;
 
-  const PlaceCategory(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    food => l10n.catFood,
+    baths => l10n.catBaths,
+    sight => l10n.catSight,
+    market => l10n.catMarket,
+    shopping => l10n.catShopping,
+    nightlife => l10n.catNightlife,
+    other => l10n.other,
+  };
 
   static PlaceCategory parse(String? s) => values.firstWhere((c) => c.name == s, orElse: () => other);
 }
@@ -247,22 +256,22 @@ class VideoImport {
   bool get done => status == 'ready' || status == 'failed';
   bool get isText => platform == 'article' || platform == 'text';
 
-  String get platformLabel => switch (platform) {
-    'tiktok' => 'טיקטוק',
-    'instagram' => 'אינסטגרם',
-    'article' => 'כתבה',
-    'text' => 'טקסט',
-    'upload' => 'סרטון',
-    _ => 'קישור',
+  String platformLabel(AppLocalizations l10n) => switch (platform) {
+    'tiktok' => l10n.srcTiktok,
+    'instagram' => l10n.srcInstagram,
+    'article' => l10n.srcArticle,
+    'text' => l10n.srcText,
+    'upload' => l10n.srcVideo,
+    _ => l10n.srcLink,
   };
 
-  String get statusLabel => switch (status) {
-    'queued' => 'בתור',
-    'downloading' => isText ? 'קוראים את הכתבה' : 'מורידים את הסרטון',
-    'transcribing' => 'מקשיבים לסרטון',
-    'extracting' => 'מחפשים מקומות',
-    'ready' => 'מוכן',
-    'failed' => 'נכשל',
+  String statusLabel(AppLocalizations l10n) => switch (status) {
+    'queued' => l10n.importQueued,
+    'downloading' => isText ? l10n.importReadingArticle : l10n.importDownloading,
+    'transcribing' => l10n.importListening,
+    'extracting' => l10n.importFinding,
+    'ready' => l10n.importReady,
+    'failed' => l10n.importFailed,
     _ => status,
   };
 
@@ -329,12 +338,15 @@ class Candidate {
 }
 
 enum TravelMode {
-  walk('הליכה'),
-  transit('תחב״צ'),
-  car('רכב');
+  walk,
+  transit,
+  car;
 
-  const TravelMode(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    walk => l10n.modeWalk,
+    transit => l10n.modeTransit,
+    car => l10n.modeCar,
+  };
 
   static TravelMode? parse(String? s) => values.where((m) => m.name == s).firstOrNull;
 }
@@ -498,10 +510,6 @@ class TripData {
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 bool sameDay(DateTime a, DateTime b) => _sameDay(a, b);
 
-/// "יום שני" for a Monday.
-String weekdayName(DateTime d) =>
-    'יום ${const ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון'][d.weekday - 1]}';
-
 /// A date as Postgres `date` text.
 String isoDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -561,15 +569,21 @@ class TripInvite {
 }
 
 enum ExpenseCategory {
-  food('אוכל'),
-  attractions('אטרקציות'),
-  transport('תחבורה'),
-  shopping('שופינג'),
-  lodging('לינה'),
-  other('אחר');
+  food,
+  attractions,
+  transport,
+  shopping,
+  lodging,
+  other;
 
-  const ExpenseCategory(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    food => l10n.catFood,
+    attractions => l10n.expAttractions,
+    transport => l10n.expTransport,
+    shopping => l10n.expShopping,
+    lodging => l10n.expLodging,
+    other => l10n.other,
+  };
 
   static ExpenseCategory parse(String? s) => values.firstWhere((c) => c.name == s, orElse: () => other);
 }
@@ -641,20 +655,32 @@ class Expense {
 }
 
 enum DocumentKind {
-  flight('טיסות', 'טיסה'),
-  lodging('לינה', 'לינה'),
-  ticket('כרטיסים', 'כרטיס'),
-  insurance('ביטוח', 'ביטוח'),
-  passport('דרכונים', 'דרכון'),
-  other('אחר', 'מסמך');
-
-  const DocumentKind(this.label, this.one);
+  flight,
+  lodging,
+  ticket,
+  insurance,
+  passport,
+  other;
 
   /// The group's name, as the wallet shows it.
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    flight => l10n.docFlights,
+    lodging => l10n.docLodging,
+    ticket => l10n.docTickets,
+    insurance => l10n.docInsurance,
+    passport => l10n.docPassports,
+    other => l10n.other,
+  };
 
   /// One document of this kind.
-  final String one;
+  String one(AppLocalizations l10n) => switch (this) {
+    flight => l10n.docFlight,
+    lodging => l10n.docLodging,
+    ticket => l10n.docTicket,
+    insurance => l10n.docInsurance,
+    passport => l10n.docPassport,
+    other => l10n.docOne,
+  };
 
   static DocumentKind parse(String? s) => values.firstWhere((k) => k.name == s, orElse: () => other);
 }
@@ -737,11 +763,13 @@ class TripDocument {
 }
 
 enum StayPayment {
-  paid('שולם'),
-  atProperty('תשלום במקום');
+  paid,
+  atProperty;
 
-  const StayPayment(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    paid => l10n.payPaid,
+    atProperty => l10n.payAtProperty,
+  };
 
   String get db => this == paid ? 'paid' : 'at_property';
 
@@ -753,7 +781,7 @@ enum StayPayment {
 }
 
 /// Where people usually book; the form offers these and takes anything else (as the web app).
-const stayProviders = ['Booking.com', 'Airbnb', 'Expedia', 'Hotels.com', 'Agoda', 'ישירות'];
+List<String> stayProviders(AppLocalizations l10n) => ['Booking.com', 'Airbnb', 'Expedia', 'Hotels.com', 'Agoda', l10n.stayDirect];
 
 /// A row of `stays`: a booked hotel, or a night on the way ('transit'). It covers the nights from
 /// [checkIn] up to, not including, [checkOut].

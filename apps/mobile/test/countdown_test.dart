@@ -48,7 +48,7 @@ void main() {
 
   group('schedule', () {
     test('four reminders: a week, 3 days, the evening before and the morning of', () {
-      final r = plan(trip, const CountdownFacts(), now: now);
+      final r = plan(he, trip, const CountdownFacts(), now: now);
       expect(r.map((x) => x.kind), Countdown.values);
       expect(r.map((x) => x.at), [
         DateTime(2027, 3, 6, 9),
@@ -59,7 +59,7 @@ void main() {
     });
 
     test('reminders already past and kinds turned off are left out', () {
-      final r = plan(trip, const CountdownFacts(), now: DateTime(2027, 3, 11), off: {Countdown.tripDay});
+      final r = plan(he, trip, const CountdownFacts(), now: DateTime(2027, 3, 11), off: {Countdown.tripDay});
       expect(r.map((x) => x.kind), [Countdown.dayBefore]);
     });
 
@@ -83,7 +83,7 @@ void main() {
         dayOne: const [('10:40', 'טיסה לבודפשט'), ('20:00', 'סימפלה קרט')],
         weather: const Weather(maxC: 4, minC: -1, code: 61),
       );
-      final r = plan(trip, f, now: now);
+      final r = plan(he, trip, f, now: now);
       expect(r[0].title, 'עוד שבוע בבודפשט');
       expect(r[0].body, 'נשארו 6 משימות ברשימה לפני הטיול.');
       expect(r[0].target, CountdownTarget.checklist);
@@ -96,7 +96,7 @@ void main() {
     });
 
     test('with nothing known yet', () {
-      final r = plan(trip, const CountdownFacts(), now: now);
+      final r = plan(he, trip, const CountdownFacts(), now: now);
       expect(r[0].body, 'עוד אין לינה בטיול. זה הזמן לסגור מלון.');
       expect(r[0].target, CountdownTarget.stays);
       expect(r[1].body, 'זה הזמן להוציא את המזוודה.');
@@ -105,7 +105,7 @@ void main() {
     });
 
     test('one open task, everything packed', () {
-      final r = plan(trip, const CountdownFacts(openTasks: 1, packed: 9, toPack: 9), now: now);
+      final r = plan(he, trip, const CountdownFacts(openTasks: 1, packed: 9, toPack: 9), now: now);
       expect(r[0].body, 'נשארה משימה אחת ברשימה לפני הטיול.');
       expect(r[1].body, 'כל הרשימה שלך כבר ארוזה.');
     });
@@ -157,7 +157,7 @@ void main() {
       expect(find.text('12'), findsOneWidget);
       expect(find.text('ספירה לאחור לטיול הזה'), findsOneWidget);
       for (final k in Countdown.values) {
-        expect(find.text(k.label), findsOneWidget);
+        expect(find.text(k.label(he)), findsOneWidget);
       }
       expect(find.textContaining('09:00 · משימות פתוחות'), findsOneWidget);
       expect(find.text('שלחו לי התראת ניסיון'), findsOneWidget);

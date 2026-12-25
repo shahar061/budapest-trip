@@ -1,4 +1,10 @@
+import 'package:flutter/widgets.dart';
+import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/data/models.dart';
+
+/// The app's words, for code that takes them.
+final he = lookupAppLocalizations(const Locale('he'));
+final en = lookupAppLocalizations(const Locale('en'));
 
 final trip = Trip(
   id: 't1',

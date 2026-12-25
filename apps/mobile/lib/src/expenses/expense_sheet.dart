@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/expenses.dart';
 import '../data/models.dart';
 import '../data/money.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 import 'expense_look.dart';
@@ -63,7 +64,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   Future<void> _save() async {
     final amount = parseAmount(_amount.text);
     if (amount == null) {
-      setState(() => _error = 'כתבו סכום.');
+      setState(() => _error = context.l10n.expNeedsAmount);
       return;
     }
     final item = widget.ledger.data.items.where((i) => i.id == _itemId).firstOrNull;
@@ -84,6 +85,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     });
     final actions = ref.read(expenseActionsProvider);
     final home = widget.ledger.home;
+    final l10n = context.l10n;
     try {
       var saved = true;
       if (widget.expense case final before?) {
@@ -96,11 +98,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       if (!mounted) return;
       final messenger = ScaffoldMessenger.maybeOf(context);
       Navigator.pop(context);
-      if (!saved) messenger?.showSnackBar(const SnackBar(content: Text('אין חיבור. ההוצאה שמורה בטלפון ותישמר כשהחיבור יחזור.')));
+      if (!saved) messenger?.showSnackBar(SnackBar(content: Text(l10n.expOffline)));
     } on ExpenseException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.text(l10n));
     } catch (_) {
-      if (mounted) setState(() => _error = 'ההוצאה לא נשמרה. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.expSaveFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -116,7 +118,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'המחיקה נכשלה. בדקו את החיבור ונסו שוב.';
+          _error = context.l10n.expDeleteFailed;
         });
       }
     }
@@ -138,7 +140,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(editing == null ? 'הוצאה חדשה' : 'עריכת הוצאה', style: Theme.of(context).textTheme.headlineMedium),
+            Text(editing == null ? context.l10n.expNew : context.l10n.expEdit, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
@@ -172,7 +174,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        'שער שנשמר: 1 ${editing.currency} = ${NumberFormat('0.####').format(editing.rateToHome)} ${currencySymbol(ledger.home)}',
+                        context.l10n.expRate(editing.currency, NumberFormat('0.####').format(editing.rateToHome), currencySymbol(ledger.home)),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: Sunset.muted, fontSize: 12),
                       ),
@@ -181,14 +183,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('על מה', style: label),
+            Text(context.l10n.expWhat, style: label),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final c in ExpenseCategory.values)
-                  PillChip(label: c.label, icon: expenseLook(c).icon, selected: _category == c, onTap: () => setState(() => _category = c)),
+                  PillChip(label: c.label(context.l10n), icon: expenseLook(c).icon, selected: _category == c, onTap: () => setState(() => _category = c)),
               ],
             ),
             const SizedBox(height: 12),
@@ -196,23 +198,23 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               controller: _note,
               maxLength: 200,
               textInputAction: TextInputAction.done,
-              decoration: fieldDecoration('תיאור (לא חובה)', prefixIcon: const Icon(Icons.edit_note_rounded)).copyWith(counterText: ''),
+              decoration: fieldDecoration(context.l10n.expDescription, prefixIcon: const Icon(Icons.edit_note_rounded)).copyWith(counterText: ''),
             ),
             const SizedBox(height: 16),
             if (ledger.members.isNotEmpty) ...[
-              const Text('מי שילם', style: label),
+              Text(context.l10n.expWhoPaid, style: label),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final m in ledger.members.where((m) => m.active || m.userId == _payer))
-                    PillChip(label: ledger.nameOf(m.userId), selected: _payer == m.userId, onTap: () => setState(() => _payer = m.userId)),
+                    PillChip(label: ledger.nameOf(context.l10n, m.userId), selected: _payer == m.userId, onTap: () => setState(() => _payer = m.userId)),
                 ],
               ),
               const SizedBox(height: 16),
             ],
-            const Text('מתי', style: label),
+            Text(context.l10n.expWhen, style: label),
             const SizedBox(height: 8),
             SizedBox(
               height: 40,
@@ -223,7 +225,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: PillChip(
-                        label: trip.days.contains(d) ? 'יום ${i + 1} · ${DateFormat('d.M').format(d)}' : DateFormat('d.M').format(d),
+                        label: trip.days.contains(d) ? context.l10n.noteDayChip(i + 1, DateFormat('d.M').format(d)) : DateFormat('d.M').format(d),
                         selected: sameDay(d, _day),
                         onTap: () => setState(() {
                           _day = d;
@@ -241,7 +243,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 isExpanded: true,
                 decoration: fieldDecoration('', prefixIcon: const Icon(Icons.link_rounded)),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('בלי קישור ללו״ז')),
+                  DropdownMenuItem(value: null, child: Text(context.l10n.expNoLink)),
                   for (final item in dayItems)
                     DropdownMenuItem(value: item.id, child: Text(ledger.data.itemTitle(item), overflow: TextOverflow.ellipsis)),
                 ],
@@ -258,8 +260,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 activeThumbColor: Colors.white,
                 activeTrackColor: Sunset.violet,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                title: const Text('הוצאה משותפת', style: TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text(_shared ? 'מתחלקת חצי־חצי' : 'אישית: לא נכנסת לחשבון ביניכם'),
+                title: Text(context.l10n.expShared, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(_shared ? context.l10n.expSharedHint : context.l10n.expPersonalHint),
               ),
             ),
             if (_error != null) ...[
@@ -267,7 +269,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               Text(_error!, style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(height: 16),
-            FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'שומרים…' : (editing == null ? 'הוספה' : 'שמירה'))),
+            FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? context.l10n.saving : (editing == null ? context.l10n.add : context.l10n.save))),
             if (editing != null) ...[
               const SizedBox(height: 8),
               if (_confirmDelete)
@@ -277,7 +279,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                       child: FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: Sunset.coralInk),
                         onPressed: _busy ? null : _delete,
-                        child: const Text('כן, למחוק'),
+                        child: Text(context.l10n.expDeleteYes),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -285,7 +287,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                         onPressed: () => setState(() => _confirmDelete = false),
-                        child: const Text('ביטול'),
+                        child: Text(context.l10n.cancel),
                       ),
                     ),
                   ],
@@ -294,7 +296,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 TextButton(
                   onPressed: () => setState(() => _confirmDelete = true),
                   style: TextButton.styleFrom(foregroundColor: Sunset.coralInk, minimumSize: const Size.fromHeight(48)),
-                  child: const Text('מחיקת ההוצאה'),
+                  child: Text(context.l10n.expDelete),
                 ),
             ],
           ],
@@ -346,7 +348,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
       if (mounted) Navigator.pop(context);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('השם לא נשמר. בדקו את החיבור.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.expNameFailed)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -373,7 +375,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('סיכום', style: Theme.of(context).textTheme.headlineMedium),
+            Text(context.l10n.expSummary, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 14),
             Container(
               padding: const EdgeInsets.all(20),
@@ -381,15 +383,15 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('מי חייב למי', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+                  Text(context.l10n.expWhoOwes, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 6),
                   if (pair == null)
-                    const Text('צריך שני חברים בטיול כדי לחשב.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17))
+                    Text(context.l10n.expNeedTwo, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17))
                   else if (balance == null)
-                    const Text('אתם מאוזנים 🎉', style: TextStyle(color: Sunset.sun, fontWeight: FontWeight.w800, fontSize: 26))
+                    Text(context.l10n.expEven, style: const TextStyle(color: Sunset.sun, fontWeight: FontWeight.w800, fontSize: 26))
                   else ...[
                     Text(
-                      '${l.nameOf(balance.from)} מעביר/ה ל־${l.nameOf(balance.to)}',
+                      context.l10n.homeOwes(l.nameOf(context.l10n, balance.from), l.nameOf(context.l10n, balance.to)),
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                     Text(
@@ -398,15 +400,15 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                     ),
                   ],
                   const SizedBox(height: 6),
-                  const Text(
-                    'הוצאות משותפות מתחלקות חצי־חצי. הוצאות אישיות לא נספרות.',
-                    style: TextStyle(color: Colors.white60, fontSize: 12),
+                  Text(
+                    context.l10n.expSplitNote,
+                    style: const TextStyle(color: Colors.white60, fontSize: 12),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 18),
-            const Text('מי שילם', style: label),
+            Text(context.l10n.expWhoPaid, style: label),
             const SizedBox(height: 8),
             for (final m in people.where((m) => m.active || l.expenses.any((e) => e.paidBy == m.userId)))
               Builder(
@@ -417,15 +419,15 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Row(
                       children: [
-                        PayerDot(name: l.nameOf(m.userId), index: l.indexOf(m.userId)),
+                        PayerDot(name: l.nameOf(context.l10n, m.userId), index: l.indexOf(m.userId)),
                         const SizedBox(width: 10),
-                        Expanded(child: Text(l.nameOf(m.userId), style: const TextStyle(fontWeight: FontWeight.w600))),
+                        Expanded(child: Text(l.nameOf(context.l10n, m.userId), style: const TextStyle(fontWeight: FontWeight.w600))),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(formatWhole(sumHome(mine), l.home), style: const TextStyle(fontWeight: FontWeight.w800)),
                             if (personal > 0)
-                              Text('מזה אישי ${formatWhole(personal, l.home)}', style: const TextStyle(color: Sunset.muted, fontSize: 12)),
+                              Text(context.l10n.expPersonalPart(formatWhole(personal, l.home)), style: const TextStyle(color: Sunset.muted, fontSize: 12)),
                           ],
                         ),
                       ],
@@ -436,12 +438,12 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Expanded(child: Text('לפי קטגוריה', style: label)),
+                Expanded(child: Text(context.l10n.expByCategory, style: label)),
                 Text(formatWhole(total, l.home), style: label),
               ],
             ),
             const SizedBox(height: 8),
-            if (byCategory.isEmpty) const Text('אין עדיין הוצאות.', style: TextStyle(color: Sunset.muted)),
+            if (byCategory.isEmpty) Text(context.l10n.expNoneYet, style: const TextStyle(color: Sunset.muted)),
             for (final (:c, :sum) in byCategory)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -451,7 +453,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                       children: [
                         ExpenseBadge(category: c, size: 26),
                         const SizedBox(width: 8),
-                        Expanded(child: Text(c.label)),
+                        Expanded(child: Text(c.label(context.l10n))),
                         Text(formatWhole(sum, l.home), style: const TextStyle(fontWeight: FontWeight.w700)),
                       ],
                     ),
@@ -470,7 +472,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
               ),
             if (l.me != null) ...[
               const SizedBox(height: 12),
-              const Text('השם שלי ברשימה', style: label),
+              Text(context.l10n.expMyName, style: label),
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -479,14 +481,14 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                       controller: _name,
                       maxLength: 40,
                       onChanged: (_) => setState(() {}),
-                      decoration: fieldDecoration('למשל: שחר').copyWith(counterText: ''),
+                      decoration: fieldDecoration(context.l10n.expNameHint).copyWith(counterText: ''),
                     ),
                   ),
                   const SizedBox(width: 10),
                   FilledButton(
                     style: FilledButton.styleFrom(minimumSize: const Size(96, 52), backgroundColor: Sunset.violet),
                     onPressed: _saving || _name.text.trim() == _myName ? null : _saveName,
-                    child: const Text('שמירה'),
+                    child: Text(context.l10n.save),
                   ),
                 ],
               ),

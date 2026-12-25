@@ -38,6 +38,6 @@ void main() {
   });
 
   test('durations read naturally', () {
-    expect([45, 60, 90, 120, 150, 180].map(formatDuration), ['45 דק׳', 'שעה', 'שעה וחצי', 'שעתיים', '2.5 ש׳', '3 ש׳']);
+    expect([45, 60, 90, 120, 150, 180].map((m) => formatDuration(he, m)), ['45 דק׳', 'שעה', 'שעה וחצי', 'שעתיים', '2.5 ש׳', '3 ש׳']);
   });
 }

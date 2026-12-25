@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 import 'mini_map.dart';
@@ -82,7 +84,7 @@ class _LocateSheetState extends ConsumerState<_LocateSheet> {
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = errorText(e, context.l10n));
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -99,7 +101,7 @@ class _LocateSheetState extends ConsumerState<_LocateSheet> {
       HapticFeedback.mediumImpact();
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
-      if (mounted) setState(() => _error = 'השמירה נכשלה. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.saveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -129,29 +131,29 @@ class _LocateSheetState extends ConsumerState<_LocateSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('איפה ${widget.place.name}?', style: Theme.of(context).textTheme.headlineMedium),
+            Text(context.l10n.locateTitle(widget.place.name), style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 14),
             TextField(
               controller: _query,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _search(),
               decoration: fieldDecoration(
-                'שם המקום או קישור מגוגל מפות',
+                context.l10n.placeNameOrLink,
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _searching
                     ? const Padding(
                         padding: EdgeInsets.all(14),
                         child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
                       )
-                    : IconButton(tooltip: 'חיפוש', icon: const Icon(Icons.arrow_back_rounded), onPressed: _search),
+                    : IconButton(tooltip: context.l10n.search, icon: const Icon(Icons.arrow_forward_rounded), onPressed: _search),
               ),
             ),
             if (results != null) ...[
               const SizedBox(height: 12),
               if (results.isEmpty)
-                const Text(
-                  'לא מצאנו. נסו שם אחר, קישור מגוגל מפות, או סמנו על המפה.',
-                  style: TextStyle(color: Sunset.muted),
+                Text(
+                  context.l10n.locateNone,
+                  style: const TextStyle(color: Sunset.muted),
                 )
               else
                 Material(
@@ -212,13 +214,13 @@ class _LocateSheetState extends ConsumerState<_LocateSheet> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _saving || picked == null ? null : () => _save(picked.lat, picked.lng, picked.address),
-              child: Text(_saving ? 'שומרים…' : 'שמירת המיקום'),
+              child: Text(_saving ? context.l10n.saving : context.l10n.locateSave),
             ),
             const SizedBox(height: 8),
             TextButton.icon(
               onPressed: _saving ? null : _onMap,
               icon: const Icon(Icons.pin_drop_rounded),
-              label: const Text('לסמן בעצמי על המפה'),
+              label: Text(context.l10n.locateMark),
             ),
           ],
         ),
@@ -311,7 +313,7 @@ class _BatchSheetState extends ConsumerState<_BatchSheet> {
       if (mounted) Navigator.pop(context);
     } catch (_) {
       ref.invalidate(tripDataProvider(widget.tripId));
-      if (mounted) setState(() => _error = 'חלק לא נשמר. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.locatePartFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -329,11 +331,11 @@ class _BatchSheetState extends ConsumerState<_BatchSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            busy ? 'מחפשים מיקומים… $looked/$total' : 'מצאנו מיקום ל־$hits מתוך $total',
+            busy ? context.l10n.locateLooking(looked, total) : context.l10n.locateFound(hits, total),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
-          const Text('בדקו שזה המקום הנכון. אפשר לבטל סימון או לחפש ידנית.', style: TextStyle(color: Sunset.muted)),
+          Text(context.l10n.locateCheck, style: const TextStyle(color: Sunset.muted)),
           const SizedBox(height: 12),
           for (final p in widget.places) ...[
             _BatchRow(
@@ -359,10 +361,10 @@ class _BatchSheetState extends ConsumerState<_BatchSheet> {
             onPressed: _saving || _chosen.isEmpty ? null : _save,
             child: Text(
               _saving
-                  ? 'שומרים…'
+                  ? context.l10n.saving
                   : _chosen.isEmpty
-                  ? 'אין מה לשמור'
-                  : 'שמירת ${_chosen.length} מיקומים',
+                  ? context.l10n.locateNothing
+                  : context.l10n.locateSaveCount(_chosen.length),
             ),
           ),
         ],
@@ -398,13 +400,13 @@ class _BatchRow extends StatelessWidget {
     var subColor = Sunset.muted;
     if (done) {
       lead = const Icon(Icons.check_circle_rounded, color: Sunset.mint);
-      sub = 'נשמר';
+      sub = context.l10n.locateSaved;
     } else if (!lookedUp) {
       lead = const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5));
-      sub = 'מחפשים…';
+      sub = context.l10n.locateSearching;
     } else if (m == null) {
       lead = const Icon(Icons.location_off_rounded, color: Sunset.coralInk);
-      sub = 'לא נמצא';
+      sub = context.l10n.locateNotFound;
       subColor = Sunset.coralInk;
     } else {
       lead = Checkbox(value: chosen, onChanged: (_) => onToggle(), activeColor: Sunset.violet);
@@ -436,7 +438,7 @@ class _BatchRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (lookedUp && !done) TextButton(onPressed: onManual, child: Text(m == null ? 'חיפוש ידני' : 'אחר')),
+              if (lookedUp && !done) TextButton(onPressed: onManual, child: Text(m == null ? context.l10n.locateManual : context.l10n.other)),
             ],
           ),
         ),

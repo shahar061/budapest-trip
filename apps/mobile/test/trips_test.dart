@@ -12,6 +12,7 @@ import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/trip_actions.dart';
 import 'package:trips/src/router.dart';
 import 'package:trips/src/theme.dart';
+
 import 'package:trips/src/trips/new_trip_screen.dart';
 import 'package:trips/src/trips/trips_screen.dart';
 
@@ -39,7 +40,7 @@ const _vienna = Destination(
 
 class _FakeSearch extends DestinationSearch {
   @override
-  Future<List<Destination>> search(String query) async => query.startsWith('ב') ? [_budapest] : [_vienna];
+  Future<List<Destination>> search(String query, {required String language}) async => query.startsWith('ב') ? [_budapest] : [_vienna];
 }
 
 class _FakeActions extends TripActions {
@@ -53,6 +54,7 @@ class _FakeActions extends TripActions {
     required DateTime start,
     required DateTime end,
     required List<Destination> stops,
+    required String destination,
     required String localCurrency,
     String homeCurrency = 'ILS',
     List<String> invite = const [],
@@ -109,7 +111,7 @@ void main() {
     expect(found.single.localCurrency, 'HUF');
     expect(found.single.bbox, [18.804, 47.338, 19.277, 47.658]);
     expect(flagEmoji('HU'), '🇭🇺');
-    expect(joinNames(['לונדון', 'מנצ׳סטר', 'ליברפול']), 'לונדון, מנצ׳סטר וליברפול');
+    expect(joinNames(he, ['לונדון', 'מנצ׳סטר', 'ליברפול']), 'לונדון, מנצ׳סטר וליברפול');
     expect(unionBox([_budapest, _vienna]), [16.132, 47.338, 19.278, 48.369]);
   });
 

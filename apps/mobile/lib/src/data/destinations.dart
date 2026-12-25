@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
+import '../../l10n/app_localizations.dart';
+
 /// A city picked for a new trip, with what the trip row needs: where it is, and the timezone and
 /// money that the trip's settings start from.
 class Destination {
@@ -51,13 +53,14 @@ class DestinationSearch {
 
   final http.Client _http;
 
-  Future<List<Destination>> search(String query) async {
+  /// Names come back in [language].
+  Future<List<Destination>> search(String query, {required String language}) async {
     final q = query.trim();
     if (q.length < 2 || q.length > 80) return const [];
     final res = await _http
-        .get(Uri.https('geocoding-api.open-meteo.com', '/v1/search', {'name': q, 'count': '6', 'language': 'he', 'format': 'json'}))
+        .get(Uri.https('geocoding-api.open-meteo.com', '/v1/search', {'name': q, 'count': '6', 'language': language, 'format': 'json'}))
         .timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) throw Exception('חיפוש היעדים נכשל (${res.statusCode})');
+    if (res.statusCode != 200) throw Exception('Destination search failed (${res.statusCode})');
     return parseDestinations(jsonDecode(res.body));
   }
 }
@@ -113,9 +116,9 @@ List<double>? unionBox(List<Destination> stops) {
 }
 
 /// "לונדון", "לונדון ומנצ׳סטר", "לונדון, מנצ׳סטר וליברפול".
-String joinNames(List<String> names) {
+String joinNames(AppLocalizations l10n, List<String> names) {
   if (names.length <= 1) return names.isEmpty ? '' : names.first;
-  return '${names.sublist(0, names.length - 1).join(', ')} ו${names.last}';
+  return l10n.listAnd(names.sublist(0, names.length - 1).join(', '), names.last);
 }
 
 /// A country code ("HU") as its flag emoji, or '' for anything else.

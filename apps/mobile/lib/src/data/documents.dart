@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
+import 'errors.dart';
 import 'models.dart';
 import 'offline_cache.dart';
 import 'providers.dart';
@@ -36,11 +38,12 @@ final offlineDocsProvider = FutureProvider.autoDispose.family<Set<String>, Strin
   return ref.watch(docFilesProvider).sync(docs);
 });
 
-class DocumentException implements Exception {
-  const DocumentException(this.message);
-  final String message;
+class DocumentException extends AppException {
+  const DocumentException(this._text);
+  final String Function(AppLocalizations l10n) _text;
+
   @override
-  String toString() => message;
+  String text(AppLocalizations l10n) => _text(l10n);
 }
 
 /// The MIME type the web app would store for a file name.
@@ -120,7 +123,7 @@ class DocFiles {
       try {
         bytes = await _db.storage.from(_bucket).download(doc.storagePath);
       } catch (_) {
-        throw const DocumentException('המסמך לא שמור בטלפון ואין חיבור.');
+        throw DocumentException((l10n) => l10n.errDocOffline);
       }
       final tmp = Directory('${(await getTemporaryDirectory()).path}/documents');
       await tmp.create(recursive: true);
@@ -128,7 +131,7 @@ class DocFiles {
       await file.writeAsBytes(bytes, flush: true);
     }
     final opened = await _opener.invokeMethod<bool>('open', {'path': file.path, 'mime': doc.mimeType ?? mimeOf(doc.storagePath)});
-    if (opened != true) throw const DocumentException('אין בטלפון אפליקציה שפותחת את הקובץ הזה.');
+    if (opened != true) throw DocumentException((l10n) => l10n.errDocNoApp);
   }
 
   /// A readable file name for the viewer's title bar.
@@ -151,7 +154,7 @@ class DocFiles {
     String? stayId,
   }) async {
     final size = bytes.length;
-    if (size > documentMaxBytes) throw const DocumentException('הקובץ גדול מ־20MB.');
+    if (size > documentMaxBytes) throw DocumentException((l10n) => l10n.errDocTooBig);
     final id = _uuid();
     final path = '$tripId/$id${extOf(fileName)}';
     final mime = mimeOf(fileName);

@@ -3,16 +3,32 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../config.dart';
+import 'errors.dart';
 import 'maps_link.dart';
 import 'models.dart';
 
-/// A failed call, with the web app's Hebrew message when it sent one.
-class WebApiException implements Exception {
-  const WebApiException(this.message);
-  final String message;
+/// A failed call.
+class WebApiException extends AppException {
+  const WebApiException(this._text) : message = null;
+
+  /// The web app refused, with the [message] it sent, if any. Its messages are in Hebrew, so in
+  /// other languages the status decides what to say.
+  WebApiException.server(int status, this.message)
+    : _text = ((l10n) => switch (status) {
+        _ when message != null && l10n.localeName == 'he' => message,
+        401 => l10n.errSignIn,
+        422 => l10n.errMapsLink,
+        429 => l10n.errBusy,
+        _ => l10n.errServer(status),
+      });
+
+  final String? message;
+  final String Function(AppLocalizations l10n) _text;
+
   @override
-  String toString() => message;
+  String text(AppLocalizations l10n) => _text(l10n);
 }
 
 /// The web app's API routes (place search, map links, imports). They hold the server-side keys
@@ -30,7 +46,7 @@ class WebApi {
 
   Future<Map<String, String>> _headers() async {
     final token = await _token();
-    if (token == null) throw const WebApiException('צריך להתחבר מחדש.');
+    if (token == null) throw WebApiException((l10n) => l10n.errSignIn);
     return {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'};
   }
 
@@ -44,7 +60,7 @@ class WebApi {
     } on WebApiException {
       rethrow;
     } catch (_) {
-      throw const WebApiException('אין חיבור. בדקו את האינטרנט ונסו שוב.');
+      throw WebApiException((l10n) => l10n.errOffline);
     }
     Map<String, dynamic> body;
     try {
@@ -53,7 +69,7 @@ class WebApi {
       body = const {};
     }
     if (res.statusCode >= 400) {
-      throw WebApiException(body['error'] as String? ?? 'משהו השתבש (${res.statusCode}). נסו שוב.');
+      throw WebApiException.server(res.statusCode, body['error'] as String?);
     }
     return body;
   }
@@ -81,10 +97,10 @@ class WebApi {
   Future<MapsPoint> resolveMapsLink(String tripId, String link) async {
     final direct = parseMapsLink(link);
     if (direct != null) return direct;
-    if (!isShortMapsLink(link)) throw const WebApiException('לא מצאנו מיקום בקישור.');
+    if (!isShortMapsLink(link)) throw WebApiException((l10n) => l10n.errMapsLink);
     final body = await _send((h) => _http.get(_url(tripId, 'places/resolve', {'url': link.trim()}), headers: h));
     final p = body['point'] as Map<String, dynamic>?;
-    if (p == null) throw const WebApiException('לא מצאנו מיקום בקישור.');
+    if (p == null) throw WebApiException((l10n) => l10n.errMapsLink);
     return MapsPoint((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble(), p['name'] as String?);
   }
 

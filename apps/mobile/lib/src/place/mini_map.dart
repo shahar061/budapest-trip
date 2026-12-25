@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n.dart';
 import '../map/map_canvas.dart' show mapStyleUrl;
 import '../theme.dart';
 
@@ -99,7 +100,7 @@ class _PinPickerState extends State<_PinPicker> {
             child: Row(
               children: [
                 IconButton.filled(
-                  tooltip: 'סגירה',
+                  tooltip: context.l10n.close,
                   style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Sunset.ink),
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.pop(context),
@@ -109,9 +110,9 @@ class _PinPickerState extends State<_PinPicker> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                    child: const Text(
-                      'הזיזו את המפה עד שהסיכה על המקום',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    child: Text(
+                      context.l10n.locateDrag,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
                 ),
@@ -128,7 +129,7 @@ class _PinPickerState extends State<_PinPicker> {
                 Navigator.pop(context, target ?? LatLng(widget.lat, widget.lng));
               },
               style: FilledButton.styleFrom(backgroundColor: Sunset.ink, minimumSize: const Size.fromHeight(52)),
-              child: const Text('המקום כאן'),
+              child: Text(context.l10n.locateHere),
             ),
           ),
         ],

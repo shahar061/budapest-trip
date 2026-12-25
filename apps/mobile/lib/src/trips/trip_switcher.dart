@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/onward_chevron.dart';
 import 'trips_screen.dart';
@@ -48,7 +49,7 @@ class TripSwitcher extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('הטיולים שלך', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 22)),
+              Text(context.l10n.yourTrips, style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontSize: 22)),
               const SizedBox(height: 14),
               Flexible(
                 child: switch (trips) {
@@ -62,9 +63,9 @@ class TripSwitcher extends ConsumerWidget {
                         ),
                     ],
                   ),
-                  AsyncError() => const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('לא הצלחנו לטעון את הטיולים.', textAlign: TextAlign.center, style: TextStyle(color: Sunset.muted)),
+                  AsyncError() => Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(context.l10n.tripsLoadFailed, textAlign: TextAlign.center, style: const TextStyle(color: Sunset.muted)),
                   ),
                   _ => const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
                 },
@@ -74,7 +75,7 @@ class TripSwitcher extends ConsumerWidget {
               TextButton(
                 onPressed: () => go('/'),
                 style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: Sunset.violet),
-                child: const Text('לכל הטיולים', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                child: Text(context.l10n.allTrips, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
               ),
             ],
           ),
@@ -122,7 +123,7 @@ class _TripRow extends StatelessWidget {
                       Text(trip.name, style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 2),
                       Text(
-                        [tripDates(trip), if (tripFlags(trip).isNotEmpty) tripFlags(trip), if (selected) 'פתוח עכשיו'].join(' · '),
+                        [tripDates(trip), if (tripFlags(trip).isNotEmpty) tripFlags(trip), if (selected) context.l10n.tripOpenNow].join(' · '),
                         style: TextStyle(color: selected ? const Color(0xFFEDE3FF) : Sunset.muted, fontSize: 14),
                       ),
                     ],

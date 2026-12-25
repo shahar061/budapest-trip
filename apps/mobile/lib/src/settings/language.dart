@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../data/providers.dart';
 import '../notifications/countdown_service.dart' show prefsProvider;
 
@@ -98,3 +100,9 @@ class LanguageNotifier extends Notifier<LanguagePref> {
 }
 
 final languageProvider = NotifierProvider<LanguageNotifier, LanguagePref>(LanguageNotifier.new);
+
+/// The app's words outside the widget tree (reminders), in the language the app is showing.
+final l10nProvider = Provider<AppLocalizations>((ref) {
+  final chosen = ref.watch(languageProvider).locale;
+  return lookupAppLocalizations(chosen ?? resolveAppLocale(PlatformDispatcher.instance.locales));
+});

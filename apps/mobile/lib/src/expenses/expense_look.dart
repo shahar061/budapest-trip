@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// Each expense category's color and icon.
@@ -45,7 +46,7 @@ class PayerDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final tint = payerTints[index % payerTints.length];
     return Tooltip(
-      message: 'שילם/ה: $name',
+      message: context.l10n.expPaidBy(name),
       child: CircleAvatar(
         radius: size / 2,
         backgroundColor: tint.bg,

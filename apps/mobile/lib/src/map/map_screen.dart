@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/place_search.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
@@ -197,7 +197,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           final all = _allPins(data);
           final searching = _searching;
           final results = searching
-              ? searchPlaces(data.places.where((p) => !hidden.contains(p.id)), _query)
+              ? searchPlaces(data.places.where((p) => !hidden.contains(p.id)), _query, context.l10n)
               : const <Place>[];
           final pins = searching
               ? [for (final p in results) if (p.hasLocation) MapPin(place: p)]
@@ -372,7 +372,7 @@ class _PinCard extends StatelessWidget {
                         Text(
                           [
                             if (pin.time != null) pin.time!,
-                            p.category.label,
+                            p.category.label(context.l10n),
                             if (p.address != null) p.address!,
                           ].join(' · '),
                           maxLines: 2,
@@ -384,7 +384,7 @@ class _PinCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    tooltip: 'ניווט',
+                    tooltip: context.l10n.homeNavigate,
                     style: IconButton.styleFrom(
                       backgroundColor: Sunset.violet,
                       foregroundColor: Colors.white,
@@ -425,8 +425,8 @@ class _Empty extends StatelessWidget {
             filtered
                 ? AppLocalizations.of(context).mapNoneInCategories
                 : day
-                ? 'אין ביום הזה מקומות עם מיקום. הוסיפו מקומות מהמאגר או בכפתור הפלוס.'
-                : 'אין עדיין מקומות עם מיקום במאגר.',
+                ? context.l10n.mapDayEmpty
+                : context.l10n.mapPoolEmpty,
             style: const TextStyle(height: 1.4),
           ),
         ),

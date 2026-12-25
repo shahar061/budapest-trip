@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/place_match.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 
@@ -63,10 +64,10 @@ class _JoinSheetState extends State<JoinSheet> {
     final m = _meters(p);
     final far = switch (m) {
       null => p.address,
-      < 1000 => '${m.round()} מ׳ מהמקום שמצאנו',
-      _ => '${(m / 1000).toStringAsFixed(1)} ק״מ מהמקום שמצאנו',
+      < 1000 => context.l10n.joinMeters(m.round()),
+      _ => context.l10n.joinKm((m / 1000).toStringAsFixed(1)),
     };
-    return [p.category.label, ?far].join(' · ');
+    return [p.category.label(context.l10n), ?far].join(' · ');
   }
 
   @override
@@ -84,11 +85,11 @@ class _JoinSheetState extends State<JoinSheet> {
               shrinkWrap: true,
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               children: [
-                Text('לאיזה מקום זה שייך?', style: Theme.of(context).textTheme.headlineSmall),
+                Text(context.l10n.joinTitle, style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 6),
                 Text(
                   // The isolates keep an English name from reordering the Hebrew around it.
-                  ['\u2068${c.name}\u2069', if (c.quote case final quote? when quote.isNotEmpty) '״$quote״'].join(': '),
+                  ['\u2068${c.name}\u2069', if (c.quote case final quote? when quote.isNotEmpty) context.l10n.quoted(quote)].join(': '),
                   style: const TextStyle(color: Sunset.muted, height: 1.45),
                 ),
                 const SizedBox(height: 16),
@@ -104,19 +105,19 @@ class _JoinSheetState extends State<JoinSheet> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      _query.trim().isEmpty ? 'אין במאגר מקום קרוב. אפשר לחפש אותו בשם.' : 'לא מצאנו במאגר.',
+                      _query.trim().isEmpty ? context.l10n.joinNoneNear : context.l10n.joinNoResults,
                       style: const TextStyle(color: Sunset.muted),
                     ),
                   ),
                 TextField(
                   onChanged: (v) => setState(() => _query = v),
-                  decoration: fieldDecoration('מקום אחר מהמאגר', prefixIcon: const Icon(Icons.search_rounded)),
+                  decoration: fieldDecoration(context.l10n.joinSearch, prefixIcon: const Icon(Icons.search_rounded)),
                 ),
                 const Divider(height: 32, color: Sunset.line),
                 _Option(
                   look: categoryLook(PlaceCategory.other),
-                  title: 'אף אחד מהם',
-                  subtitle: 'להוסיף כמקום חדש',
+                  title: context.l10n.joinNone,
+                  subtitle: context.l10n.joinAsNew,
                   selected: _place == null,
                   onTap: () => setState(() => _place = null),
                 ),
@@ -130,7 +131,7 @@ class _JoinSheetState extends State<JoinSheet> {
               child: FilledButton(
                 onPressed: () => Navigator.pop(context, (place: _place)),
                 child: Text(
-                  _place == null ? 'להוסיף כמקום חדש' : 'לצרף אל ${_place!.name}',
+                  _place == null ? context.l10n.joinAsNew : context.l10n.joinTo(_place!.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

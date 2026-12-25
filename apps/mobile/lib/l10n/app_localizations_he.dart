@@ -1162,4 +1162,1984 @@ class AppLocalizationsHe extends AppLocalizations {
   String addedBy(String name) {
     return 'הוסף על ידי $name';
   }
+
+  @override
+  String get save => 'שמירה';
+
+  @override
+  String get saving => 'שומרים…';
+
+  @override
+  String get delete => 'מחיקה';
+
+  @override
+  String get edit => 'עריכה';
+
+  @override
+  String get close => 'סגירה';
+
+  @override
+  String get copy => 'העתקה';
+
+  @override
+  String get change => 'שינוי';
+
+  @override
+  String get back => 'חזרה';
+
+  @override
+  String get remove => 'הסרה';
+
+  @override
+  String get clear => 'ניקוי';
+
+  @override
+  String get search => 'חיפוש';
+
+  @override
+  String get sending => 'שולחים…';
+
+  @override
+  String get all => 'הכל';
+
+  @override
+  String get me => 'אני';
+
+  @override
+  String get other => 'אחר';
+
+  @override
+  String get tryAgain => 'לנסות שוב';
+
+  @override
+  String get loadFailed => 'לא הצלחנו לטעון';
+
+  @override
+  String get saveFailed => 'השמירה נכשלה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String listAnd(String items, String last) {
+    return '$items ו$last';
+  }
+
+  @override
+  String quoted(String text) {
+    return '״$text״';
+  }
+
+  @override
+  String dayInTrip(int day) {
+    return 'יום $day';
+  }
+
+  @override
+  String weekdayShort(String day) {
+    return 'יום $day';
+  }
+
+  @override
+  String dateRange(String from, String to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String get today => 'היום';
+
+  @override
+  String get notesLabel => 'הערות';
+
+  @override
+  String get notesOptional => 'הערות (לא חובה)';
+
+  @override
+  String get notALink => 'זה לא נראה כמו קישור.';
+
+  @override
+  String get noLocation => 'בלי מיקום';
+
+  @override
+  String get openInMaps => 'פתיחה בגוגל מפות';
+
+  @override
+  String get nights => 'לילות';
+
+  @override
+  String nightsCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n לילות',
+      one: 'לילה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ימים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catFood => 'אוכל';
+
+  @override
+  String get catBaths => 'מרחצאות';
+
+  @override
+  String get catSight => 'אטרקציות';
+
+  @override
+  String get catMarket => 'שווקים';
+
+  @override
+  String get catShopping => 'קניות';
+
+  @override
+  String get catNightlife => 'ברים';
+
+  @override
+  String get modeWalk => 'הליכה';
+
+  @override
+  String get modeTransit => 'תחב״צ';
+
+  @override
+  String get modeCar => 'רכב';
+
+  @override
+  String get expAttractions => 'אטרקציות';
+
+  @override
+  String get expTransport => 'תחבורה';
+
+  @override
+  String get expShopping => 'שופינג';
+
+  @override
+  String get expLodging => 'לינה';
+
+  @override
+  String get docFlights => 'טיסות';
+
+  @override
+  String get docFlight => 'טיסה';
+
+  @override
+  String get docLodging => 'לינה';
+
+  @override
+  String get docTickets => 'כרטיסים';
+
+  @override
+  String get docTicket => 'כרטיס';
+
+  @override
+  String get docInsurance => 'ביטוח';
+
+  @override
+  String get docPassports => 'דרכונים';
+
+  @override
+  String get docPassport => 'דרכון';
+
+  @override
+  String get docOne => 'מסמך';
+
+  @override
+  String get payPaid => 'שולם';
+
+  @override
+  String get payAtProperty => 'תשלום במקום';
+
+  @override
+  String get stayDirect => 'ישירות';
+
+  @override
+  String get srcTiktok => 'טיקטוק';
+
+  @override
+  String get srcInstagram => 'אינסטגרם';
+
+  @override
+  String get srcArticle => 'כתבה';
+
+  @override
+  String get srcText => 'טקסט';
+
+  @override
+  String get srcVideo => 'סרטון';
+
+  @override
+  String get srcLink => 'קישור';
+
+  @override
+  String get importQueued => 'בתור';
+
+  @override
+  String get importReadingArticle => 'קוראים את הכתבה';
+
+  @override
+  String get importDownloading => 'מורידים את הסרטון';
+
+  @override
+  String get importListening => 'מקשיבים לסרטון';
+
+  @override
+  String get importFinding => 'מחפשים מקומות';
+
+  @override
+  String get importReady => 'מוכן';
+
+  @override
+  String get importFailed => 'נכשל';
+
+  @override
+  String get kindFlight => 'טיסה';
+
+  @override
+  String get kindLodging => 'לינה';
+
+  @override
+  String get kindTransport => 'נסיעה';
+
+  @override
+  String get kindNote => 'הערה';
+
+  @override
+  String get errSignIn => 'צריך להתחבר מחדש.';
+
+  @override
+  String get errOffline => 'אין חיבור. בדקו את האינטרנט ונסו שוב.';
+
+  @override
+  String errServer(int code) {
+    return 'משהו השתבש ($code). נסו שוב.';
+  }
+
+  @override
+  String get errBusy => 'יותר מדי בקשות. נסו שוב עוד רגע.';
+
+  @override
+  String get errMapsLink => 'לא מצאנו מיקום בקישור.';
+
+  @override
+  String get errDocOffline => 'המסמך לא שמור בטלפון ואין חיבור.';
+
+  @override
+  String get errDocNoApp => 'אין בטלפון אפליקציה שפותחת את הקובץ הזה.';
+
+  @override
+  String get errDocTooBig => 'הקובץ גדול מ־20MB.';
+
+  @override
+  String get errStayNoRate =>
+      'המלון נשמר, אבל אין שער המרה, אז ההוצאה לא נוספה.';
+
+  @override
+  String get errRateRetry => 'אין שער המרה למטבע הזה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get errRate => 'אין שער המרה למטבע הזה.';
+
+  @override
+  String get errTripGone => 'הטיול כבר לא זמין';
+
+  @override
+  String get poolTitle => 'המאגר שלנו';
+
+  @override
+  String get poolSearch => 'חיפוש במאגר';
+
+  @override
+  String poolAll(int n) {
+    return 'הכל $n';
+  }
+
+  @override
+  String get poolPutOnDay => 'לשבץ ביום';
+
+  @override
+  String get poolFindLocation => 'מצאו מיקום';
+
+  @override
+  String get poolDelete => 'מחיקה מהמאגר';
+
+  @override
+  String poolMissing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מקומות בלי מיקום',
+      one: 'מקום אחד בלי מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get poolFindNow => 'מצאו עכשיו';
+
+  @override
+  String get poolHintTitle => 'ראיתם סרטון טוב?';
+
+  @override
+  String get poolHintBody =>
+      'הדביקו קישור מטיקטוק, מאינסטגרם או מכתבה ונמצא בו מקומות';
+
+  @override
+  String get poolFromVideo => 'מסרטון';
+
+  @override
+  String get poolFromArticle => 'מכתבה';
+
+  @override
+  String importTextShort(int n) {
+    return 'צריך לפחות $n תווים של טקסט.';
+  }
+
+  @override
+  String get importTextTitle => 'מדביקים טקסט';
+
+  @override
+  String get importLinkTitle => 'ייבוא מקישור';
+
+  @override
+  String get importTextIntro =>
+      'כתבה מאחורי חומת תשלום, או הודעה עם המלצות? הדביקו את הטקסט ונמצא בו מקומות.';
+
+  @override
+  String get importLinkIntro =>
+      'סרטון מטיקטוק או מאינסטגרם, או כתבה עם המלצות. נמצא את המקומות ונציע להוסיף אותם למאגר.';
+
+  @override
+  String get importTextHint => 'הדביקו כאן את הטקסט';
+
+  @override
+  String get importPaste => 'הדבקה';
+
+  @override
+  String get importHaveLink => 'יש לי קישור';
+
+  @override
+  String get importNoLink => 'אין קישור? הדביקו טקסט';
+
+  @override
+  String get importFind => 'חיפוש מקומות';
+
+  @override
+  String get importNewLink => 'קישור חדש';
+
+  @override
+  String get importEmpty =>
+      'עוד לא ייבאתם כלום.\nהדביקו קישור לסרטון או לכתבה, ונמצא בו מקומות.';
+
+  @override
+  String importAdded(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מקומות נוספו למאגר',
+      one: 'מקום אחד נוסף למאגר',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUpdated(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מקומות עודכנו',
+      one: 'מקום אחד עודכן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUpdatedAndAdded(String updated, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n נוספו',
+      one: 'אחד נוסף',
+    );
+    return '$updated, $_temp0';
+  }
+
+  @override
+  String importSaveAdd(int n) {
+    return 'הוספה למאגר ($n)';
+  }
+
+  @override
+  String importSaveUpdate(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'עדכון $n מקומות',
+      one: 'עדכון מקום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSaveBoth(String update, int n) {
+    return '$update והוספת $n';
+  }
+
+  @override
+  String get importNoneFound => 'לא מצאנו מקומות בקישור הזה.';
+
+  @override
+  String importFound(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'מצאנו $n מקומות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importKnown => 'כבר אצלכם במאגר';
+
+  @override
+  String importKnownHint(int n) {
+    return '$n · נוסיף להם את המקור';
+  }
+
+  @override
+  String get importFresh => 'מקומות חדשים';
+
+  @override
+  String get importDone => 'כבר הוספתם';
+
+  @override
+  String get importWait =>
+      'לוקח בערך דקה. אפשר לסגור, נמשיך ברקע ותמצאו את זה ב״עוד״ > ״ייבוא״.';
+
+  @override
+  String get importUnreadable => 'לא הצלחנו לקרוא את הקישור';
+
+  @override
+  String get importUnreadableHint =>
+      'ייתכן שהקישור פרטי, מאחורי חומת תשלום או לא זמין. אפשר לנסות שוב, או להעתיק את הטקסט ולהדביק אותו כייבוא חדש.';
+
+  @override
+  String get importRetrying => 'מנסים…';
+
+  @override
+  String get importInPool => 'במאגר';
+
+  @override
+  String get importHaveIt => 'כבר יש לנו אותו?';
+
+  @override
+  String get importJoins => 'מצטרף אל ';
+
+  @override
+  String get joinTitle => 'לאיזה מקום זה שייך?';
+
+  @override
+  String joinMeters(int n) {
+    return '$n מ׳ מהמקום שמצאנו';
+  }
+
+  @override
+  String joinKm(String n) {
+    return '$n ק״מ מהמקום שמצאנו';
+  }
+
+  @override
+  String get joinNoneNear => 'אין במאגר מקום קרוב. אפשר לחפש אותו בשם.';
+
+  @override
+  String get joinNoResults => 'לא מצאנו במאגר.';
+
+  @override
+  String get joinSearch => 'מקום אחר מהמאגר';
+
+  @override
+  String get joinNone => 'אף אחד מהם';
+
+  @override
+  String get joinAsNew => 'להוסיף כמקום חדש';
+
+  @override
+  String joinTo(String name) {
+    return 'לצרף אל $name';
+  }
+
+  @override
+  String placeDeleteTitle(String name) {
+    return 'למחוק את $name?';
+  }
+
+  @override
+  String placeDeleteBody(String days) {
+    return 'המקום משובץ ב$days. המחיקה תוריד אותו גם מהלו״ז.';
+  }
+
+  @override
+  String placeDeleted(String name) {
+    return '$name נמחק מהמאגר';
+  }
+
+  @override
+  String placeDeletedBoth(String name) {
+    return '$name נמחק מהמאגר ומהלו״ז';
+  }
+
+  @override
+  String placeDeleteFailed(String name) {
+    return 'לא הצלחנו למחוק את $name. בדקו את החיבור ונסו שוב.';
+  }
+
+  @override
+  String get placeWhichDay => 'לאיזה יום?';
+
+  @override
+  String placeAddedTo(String name, String day) {
+    return '$name נוסף ל$day';
+  }
+
+  @override
+  String get placeNeedsName => 'צריך שם למקום.';
+
+  @override
+  String get placeEdit => 'עריכת מקום';
+
+  @override
+  String get placeName => 'שם המקום';
+
+  @override
+  String get placeNameOrLink => 'שם המקום או קישור מגוגל מפות';
+
+  @override
+  String get placeNotInPool => 'המקום כבר לא במאגר.';
+
+  @override
+  String placeOnDay(String day) {
+    return 'משובץ ב$day';
+  }
+
+  @override
+  String get placeSearchMaps => 'חיפוש בגוגל מפות';
+
+  @override
+  String get placeFixLocation => 'תיקון מיקום';
+
+  @override
+  String get placeAddressCopied => 'הכתובת הועתקה';
+
+  @override
+  String get placeShowOnMap => 'הצגה במפה';
+
+  @override
+  String get placeNoLocationYet => 'אין עדיין מיקום, אז המקום לא מופיע במפה.';
+
+  @override
+  String get placeHeard => 'איפה שמענו על זה';
+
+  @override
+  String placeSources(int n) {
+    return '$n מקורות';
+  }
+
+  @override
+  String placeSameSource(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'עוד $n מקומות מאותו מקור',
+      one: 'עוד מקום אחד מאותו מקור',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get srcWatchTiktok => 'לצפייה בטיקטוק';
+
+  @override
+  String get srcWatchInstagram => 'לצפייה באינסטגרם';
+
+  @override
+  String get srcReadArticle => 'לקריאת הכתבה';
+
+  @override
+  String get srcPastedText => 'טקסט שהודבק';
+
+  @override
+  String get srcUploadedVideo => 'סרטון שהועלה';
+
+  @override
+  String get srcOpenLink => 'פתיחת הקישור';
+
+  @override
+  String locateTitle(String name) {
+    return 'איפה $name?';
+  }
+
+  @override
+  String get locateNone =>
+      'לא מצאנו. נסו שם אחר, קישור מגוגל מפות, או סמנו על המפה.';
+
+  @override
+  String get locateSave => 'שמירת המיקום';
+
+  @override
+  String get locateMark => 'לסמן בעצמי על המפה';
+
+  @override
+  String get locatePartFailed => 'חלק לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String locateLooking(int done, int total) {
+    return 'מחפשים מיקומים… $done/$total';
+  }
+
+  @override
+  String locateFound(int n, int total) {
+    return 'מצאנו מיקום ל־$n מתוך $total';
+  }
+
+  @override
+  String get locateCheck =>
+      'בדקו שזה המקום הנכון. אפשר לבטל סימון או לחפש ידנית.';
+
+  @override
+  String get locateNothing => 'אין מה לשמור';
+
+  @override
+  String locateSaveCount(int n) {
+    return 'שמירת $n מיקומים';
+  }
+
+  @override
+  String get locateSaved => 'נשמר';
+
+  @override
+  String get locateSearching => 'מחפשים…';
+
+  @override
+  String get locateNotFound => 'לא נמצא';
+
+  @override
+  String get locateManual => 'חיפוש ידני';
+
+  @override
+  String get locateDrag => 'הזיזו את המפה עד שהסיכה על המקום';
+
+  @override
+  String get locateHere => 'המקום כאן';
+
+  @override
+  String placeUpdated(String name) {
+    return '$name עודכן';
+  }
+
+  @override
+  String get placeCategory => 'קטגוריה';
+
+  @override
+  String get placePlanDay => 'לשבץ ביום?';
+
+  @override
+  String get placePoolOnly => 'רק למאגר';
+
+  @override
+  String get placeNoDay => 'בלי יום';
+
+  @override
+  String get placeWhatToAdd => 'מה להוסיף עליו?';
+
+  @override
+  String get placeLinkHint => 'קישור לכתבה, רילס או טיקטוק';
+
+  @override
+  String get placeUpdateExisting => 'עדכון המקום הקיים';
+
+  @override
+  String get placeIsOther => 'זה מקום אחר, להוסיף כחדש';
+
+  @override
+  String get placeAddToDay => 'הוספה ליום';
+
+  @override
+  String get placeAlready => 'המקום הזה כבר במאגר';
+
+  @override
+  String get placeLocated => 'המיקום נמצא, יופיע על המפה';
+
+  @override
+  String get placeNoResults =>
+      'לא מצאנו. אפשר לשמור בלי מיקום, או להדביק קישור מגוגל מפות.';
+
+  @override
+  String dayAdded(int n, String day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מקומות נוספו ל$day',
+      one: 'מקום אחד נוסף ל$day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayUndoFailed => 'הביטול נכשל. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String dayAddTo(String day) {
+    return 'הוספה ל$day';
+  }
+
+  @override
+  String dayFrom(String time) {
+    return 'החל מ־$time';
+  }
+
+  @override
+  String get dayAtEnd => 'בסוף היום';
+
+  @override
+  String get dayFromPool => 'מהמאגר';
+
+  @override
+  String get dayPoolEmpty => 'המאגר עוד ריק. אפשר להוסיף מקום חדש.';
+
+  @override
+  String get dayNoSuchPlace => 'אין במאגר מקום כזה.';
+
+  @override
+  String dayAlreadyOn(String days) {
+    return 'כבר ב$days';
+  }
+
+  @override
+  String dayPick(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'הוספת $n מקומות',
+      one: 'הוספת מקום אחד',
+      zero: 'בחרו מקומות להוספה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayTitleIn(int day, String city) {
+    return 'יום $day ב$city';
+  }
+
+  @override
+  String todayIn(int n) {
+    return 'בעוד $n דק׳';
+  }
+
+  @override
+  String todayInHours(int h, int n) {
+    return 'בעוד $h ש׳ $n דק׳';
+  }
+
+  @override
+  String get todayNext => 'הבא בתור';
+
+  @override
+  String get durHour => 'שעה';
+
+  @override
+  String get durHourHalf => 'שעה וחצי';
+
+  @override
+  String get durTwoHours => 'שעתיים';
+
+  @override
+  String durMinutes(int n) {
+    return '$n דק׳';
+  }
+
+  @override
+  String durHours(String n) {
+    return '$n ש׳';
+  }
+
+  @override
+  String get todayDone => 'הושלם';
+
+  @override
+  String todayFree(String from, String to) {
+    return 'פנוי $from עד $to';
+  }
+
+  @override
+  String get todayAddHere => 'הוספה כאן';
+
+  @override
+  String get todayEmpty => 'היום הזה עוד ריק. הוסיפו מקומות מהמאגר.';
+
+  @override
+  String get mapDayEmpty =>
+      'אין ביום הזה מקומות עם מיקום. הוסיפו מקומות מהמאגר או בכפתור הפלוס.';
+
+  @override
+  String get mapPoolEmpty => 'אין עדיין מקומות עם מיקום במאגר.';
+
+  @override
+  String get yourTrips => 'הטיולים שלך';
+
+  @override
+  String get tripsLoadFailed => 'לא הצלחנו לטעון את הטיולים.';
+
+  @override
+  String get allTrips => 'לכל הטיולים';
+
+  @override
+  String get tripOpenNow => 'פתוח עכשיו';
+
+  @override
+  String get secDocuments => 'מסמכים';
+
+  @override
+  String get secBookings => 'הזמנות';
+
+  @override
+  String get secMoney => 'כסף ותקשורת';
+
+  @override
+  String get secHome => 'בבית';
+
+  @override
+  String get secEssentials => 'חובה';
+
+  @override
+  String get secClothes => 'בגדים';
+
+  @override
+  String get secHealth => 'טיפוח ובריאות';
+
+  @override
+  String get secGear => 'ציוד';
+
+  @override
+  String get dueOnDay => 'ביום הטיסה';
+
+  @override
+  String dueDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n ימים לפני',
+      two: 'יומיים לפני',
+      one: 'יום לפני',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueWeek => 'שבוע לפני';
+
+  @override
+  String get dueTwoWeeks => 'שבועיים לפני';
+
+  @override
+  String get dueMonth => 'חודש לפני';
+
+  @override
+  String get dueTwoMonths => 'חודשיים לפני';
+
+  @override
+  String get ideaPassportValid => 'דרכון בתוקף לחצי שנה לפחות';
+
+  @override
+  String get ideaInsurance => 'ביטוח נסיעות';
+
+  @override
+  String get ideaCheckIn => 'צ׳ק-אין לטיסה';
+
+  @override
+  String get ideaFlights => 'טיסות הלוך וחזור';
+
+  @override
+  String get ideaHotel => 'מלון לכל הלילות';
+
+  @override
+  String get ideaTransfer => 'הסעה משדה התעופה';
+
+  @override
+  String ideaCash(String currency) {
+    return 'להזמין מזומן ($currency)';
+  }
+
+  @override
+  String get ideaCard => 'לבדוק שהאשראי עובד בחו״ל';
+
+  @override
+  String get ideaEsim => 'eSIM או חבילת גלישה';
+
+  @override
+  String get ideaMaps => 'להוריד מפות אופליין';
+
+  @override
+  String ideaMapsOf(String place) {
+    return 'להוריד מפות אופליין של $place';
+  }
+
+  @override
+  String get ideaPlants => 'מישהו שישקה את העציצים';
+
+  @override
+  String get ideaFridge => 'לרוקן את המקרר ולכבות את הדוד';
+
+  @override
+  String get ideaPassport => 'דרכון';
+
+  @override
+  String get ideaWallet => 'ארנק וכרטיס אשראי';
+
+  @override
+  String get ideaCharger => 'מטען וסוללה ניידת';
+
+  @override
+  String ideaAdapter(String plugs) {
+    return 'מתאם חשמל לשקע $plugs';
+  }
+
+  @override
+  String get ideaPlugOr => ' או ';
+
+  @override
+  String get ideaShoes => 'נעלי הליכה נוחות';
+
+  @override
+  String get ideaCoat => 'מעיל חם';
+
+  @override
+  String get ideaGloves => 'כפפות וכובע';
+
+  @override
+  String get ideaSunHat => 'כובע ומשקפי שמש';
+
+  @override
+  String get ideaSwimsuit => 'בגד ים וכפכפים למרחצאות';
+
+  @override
+  String get ideaMedicine => 'תרופות קבועות';
+
+  @override
+  String get ideaToiletries => 'תיק רחצה';
+
+  @override
+  String get ideaHeadphones => 'אוזניות';
+
+  @override
+  String get ideaLiquids => 'שקית שקופה לנוזלים לטיסה';
+
+  @override
+  String get checkWhatPack => 'מה לארוז?';
+
+  @override
+  String get checkWhatDo => 'מה צריך לעשות?';
+
+  @override
+  String get checkNotSaved => 'לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get checkNewItem => 'פריט חדש לאריזה';
+
+  @override
+  String get checkEditItem => 'עריכת פריט';
+
+  @override
+  String get checkNewTask => 'משימה חדשה';
+
+  @override
+  String get checkEditTask => 'עריכת משימה';
+
+  @override
+  String get checkPackHint => 'מה לארוז';
+
+  @override
+  String get checkTaskHint => 'מה צריך לעשות';
+
+  @override
+  String get checkGroup => 'קבוצה';
+
+  @override
+  String get checkTopic => 'נושא';
+
+  @override
+  String get checkByWhen => 'עד מתי';
+
+  @override
+  String get checkNoDate => 'בלי מועד';
+
+  @override
+  String get checkWho => 'מי';
+
+  @override
+  String get checkAnyone => 'מישהו מאיתנו';
+
+  @override
+  String get checkEachPerson => 'כל אחד בנפרד';
+
+  @override
+  String get checkNote => 'הערה (לא חובה)';
+
+  @override
+  String get checkAdd => 'הוספה לרשימה';
+
+  @override
+  String get checkNotDeleted => 'לא נמחק. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get checkDelete => 'מחיקה מהרשימה';
+
+  @override
+  String get checkNotAdded => 'לא נוסף. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get checkIdeasTitle => 'רעיונות לרשימה';
+
+  @override
+  String checkIdeasHint(String place) {
+    return 'לפי $place והתאריכים. אפשר להוריד סימון ממה שלא צריך.';
+  }
+
+  @override
+  String get checkIdeasNone => 'כל הרעיונות כבר ברשימה.';
+
+  @override
+  String get checkTasks => 'משימות';
+
+  @override
+  String get checkPacking => 'אריזה';
+
+  @override
+  String checkAddCount(int n) {
+    return 'הוספת $n לרשימה';
+  }
+
+  @override
+  String get checkSomeone => 'מישהו מהטיול';
+
+  @override
+  String checkDaysLeft(int n) {
+    return 'עוד $n ימים';
+  }
+
+  @override
+  String get checkFlyTomorrow => 'טסים מחר';
+
+  @override
+  String get checkFlyToday => 'טסים היום';
+
+  @override
+  String get checkStarted => 'הטיול התחיל';
+
+  @override
+  String get checkTickFailed => 'הסימון לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get checkTitle => 'לפני הטיול';
+
+  @override
+  String get checkIdeas => 'רעיונות';
+
+  @override
+  String get checkItem => 'פריט';
+
+  @override
+  String get checkTask => 'משימה';
+
+  @override
+  String checkProgress(int done, int total, int packed, int toPack) {
+    return 'משימות $done/$total · האריזה שלי $packed/$toPack';
+  }
+
+  @override
+  String checkTasksOf(int done, int total) {
+    return 'משימות $done/$total';
+  }
+
+  @override
+  String get checkNoTasks =>
+      'עוד אין משימות. אפשר להתחיל מרשימה מוכנה לפי היעד והתאריכים, ולמחוק מה שלא צריך.';
+
+  @override
+  String get checkMine => 'שלי';
+
+  @override
+  String get checkOpen => 'פתוחות';
+
+  @override
+  String get checkEveryone => 'כולם';
+
+  @override
+  String get checkAllDone => 'הכל בוצע, אפשר לטוס!';
+
+  @override
+  String checkLate(String date) {
+    return 'באיחור · היה עד $date';
+  }
+
+  @override
+  String checkDue(String date, String when) {
+    return 'עד $date · $when';
+  }
+
+  @override
+  String get checkAuto => 'סומן לבד: יש מלון בלינה';
+
+  @override
+  String checkEachOf(int n, int total) {
+    return 'כל אחד בנפרד · $n מתוך $total';
+  }
+
+  @override
+  String checkDoneBy(String name) {
+    return 'בוצע · $name';
+  }
+
+  @override
+  String get checkNoPacking =>
+      'רשימת האריזה ריקה. כל אחד מסמן את מה שהוא ארז, אז אותה רשימה עובדת לכולם.';
+
+  @override
+  String checkPackedOf(int n, int total) {
+    return 'ארוזים $n/$total';
+  }
+
+  @override
+  String get checkOwnOnly => 'כל אחד מסמן רק את מה שהוא ארז';
+
+  @override
+  String get checkLongPress => 'לחיצה ארוכה על פריט לעריכה או מחיקה';
+
+  @override
+  String get checkReady => 'מוכנים';
+
+  @override
+  String get checkReadyList => 'רשימה מוכנה';
+
+  @override
+  String get checkAddOwn => 'להוסיף לבד';
+
+  @override
+  String get shareTitle => 'שיתוף לטיול';
+
+  @override
+  String get shareNoTrips => 'עוד אין טיולים. צרו טיול באתר ונסו שוב.';
+
+  @override
+  String get shareWhichTrip => 'לאיזה טיול';
+
+  @override
+  String get shareNoLink =>
+      'לא מצאנו קישור בשיתוף. שתפו קישור לסרטון או לכתבה.';
+
+  @override
+  String get shareWillFind => 'נמצא בזה מקומות';
+
+  @override
+  String get newSearchFailed => 'החיפוש לא עבד. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String newNameTo(String places) {
+    return 'טיול ל$places';
+  }
+
+  @override
+  String get newMoney => 'מטבעות';
+
+  @override
+  String get newLocalMoney => 'מטבע מקומי';
+
+  @override
+  String get newHomeMoney => 'מטבע הבית';
+
+  @override
+  String newInviteFailed(String names) {
+    return 'הטיול נוצר, אבל לא הצלחנו להזמין את $names. אפשר לנסות שוב מתוך הטיול.';
+  }
+
+  @override
+  String get newFailed => 'לא הצלחנו ליצור את הטיול. נסו שוב.';
+
+  @override
+  String newStep(int n) {
+    return '$n מתוך 3';
+  }
+
+  @override
+  String get newWhere => 'לאן נוסעים?';
+
+  @override
+  String newRemove(String name) {
+    return 'הסרת $name';
+  }
+
+  @override
+  String get newCityHint => 'עיר, למשל רומא';
+
+  @override
+  String get newMoreCity => 'עוד עיר…';
+
+  @override
+  String get newName => 'שם הטיול';
+
+  @override
+  String get newSuggestion => 'הצעה';
+
+  @override
+  String get newPickMoney => 'באיזה מטבע משלמים שם? בחרו מטבע מקומי.';
+
+  @override
+  String newMoneyLine(String local, String home) {
+    return 'מטבע מקומי $local · מטבע הבית $home';
+  }
+
+  @override
+  String get newNextWhen => 'הבא: מתי?';
+
+  @override
+  String get newPickDay => 'בחרו יום';
+
+  @override
+  String get newWhen => 'מתי?';
+
+  @override
+  String get newLeave => 'יציאה';
+
+  @override
+  String get newReturn => 'חזרה';
+
+  @override
+  String newLength(String days, String nights) {
+    return '$days, $nights';
+  }
+
+  @override
+  String get newNextWho => 'הבא: מי מצטרף?';
+
+  @override
+  String get newWho => 'מי מצטרף?';
+
+  @override
+  String get newWhoHint =>
+      'הזינו את המייל שאיתו הם נכנסים לאפליקציה. הטיול יופיע אצלם מעצמו.';
+
+  @override
+  String newBadMail(String mail) {
+    return '״$mail״ לא נראה כמו מייל.';
+  }
+
+  @override
+  String get newSkip => 'אפשר גם לדלג ולהזמין אחר כך.';
+
+  @override
+  String get newPreview => 'ככה זה ייראה';
+
+  @override
+  String newWith(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'עם עוד $n',
+      one: 'עם עוד מישהו',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newCreating => 'יוצרים…';
+
+  @override
+  String get newGo => 'יוצאים לדרך';
+
+  @override
+  String get newPrevMonth => 'החודש הקודם';
+
+  @override
+  String get newNextMonth => 'החודש הבא';
+
+  @override
+  String get stayDates => 'צ׳ק-אין וצ׳ק-אאוט';
+
+  @override
+  String get stayNeedsName => 'צריך שם למלון.';
+
+  @override
+  String get stayBadPrice => 'המחיר לא נראה כמו מספר.';
+
+  @override
+  String get staySaveFailed => 'המלון לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get stayNew => 'מלון חדש';
+
+  @override
+  String get stayEdit => 'עריכת מלון';
+
+  @override
+  String get stayName => 'שם המלון או קישור מגוגל מפות';
+
+  @override
+  String get stayFind => 'חיפוש מיקום';
+
+  @override
+  String get stayAddress => 'כתובת (כמו באישור ההזמנה)';
+
+  @override
+  String get stayCity => 'עיר';
+
+  @override
+  String get stayDatesLabel => 'תאריכים';
+
+  @override
+  String get stayConfirmation => 'מספר אישור';
+
+  @override
+  String get stayProvider => 'הוזמן דרך (Booking, Airbnb…)';
+
+  @override
+  String get stayTotal => 'מחיר כולל';
+
+  @override
+  String get optional => 'לא חובה';
+
+  @override
+  String get stayPaidHint => 'מלון ששולם עם מחיר נכנס גם להוצאות.';
+
+  @override
+  String get stayMore => 'עוד פרטים: שעות, טלפון, ביטול, הערות';
+
+  @override
+  String get stayInFrom => 'צ׳ק-אין משעה';
+
+  @override
+  String get stayOutBy => 'צ׳ק-אאוט עד';
+
+  @override
+  String get stayCancelBy => 'ביטול חינם עד';
+
+  @override
+  String get phone => 'טלפון';
+
+  @override
+  String get stayLink => 'קישור להזמנה';
+
+  @override
+  String get stayNotes => 'הערות: קוד לכספת, ארוחת בוקר, חניה…';
+
+  @override
+  String get stayAdd => 'הוספת המלון';
+
+  @override
+  String get notEntered => 'לא הוזן';
+
+  @override
+  String get staysTitle => 'לינה';
+
+  @override
+  String get stayHotel => 'מלון';
+
+  @override
+  String get stayNoCity => 'ללא עיר';
+
+  @override
+  String stayDocTitle(String name) {
+    return 'אישור הזמנה · $name';
+  }
+
+  @override
+  String get stayTransitNights => 'לילות בדרך';
+
+  @override
+  String get stayTransitNight => 'לילה בדרך';
+
+  @override
+  String get stayDeleteBody => 'ההוצאה והמסמכים שלו יישארו.';
+
+  @override
+  String stayCovered(int n, int total) {
+    return '$n מתוך $total מכוסים';
+  }
+
+  @override
+  String stayMissing(String date) {
+    return 'חסרה לינה ללילה של $date';
+  }
+
+  @override
+  String get stayAddThisNight => '+ מלון ללילה הזה';
+
+  @override
+  String get stayThisTransit => 'הלילה בדרך';
+
+  @override
+  String stayDouble(String dates) {
+    return 'שני מלונות באותו לילה: $dates. כדאי לבדוק שזה לא כפל הזמנה.';
+  }
+
+  @override
+  String get stayNone => 'אין לינה';
+
+  @override
+  String stayNoneOn(String date) {
+    return '$date, אין לינה';
+  }
+
+  @override
+  String get stayOnWay => 'בדרך';
+
+  @override
+  String get stayEmpty => 'עוד לא הוזנו מלונות';
+
+  @override
+  String get stayEmptyHint =>
+      'הוסיפו כל מלון שהזמנתם: תאריכים, כתובת ומספר אישור. הוא יופיע בלו״ז, על המפה ובהוצאות.';
+
+  @override
+  String get stayFirst => '+ מלון ראשון';
+
+  @override
+  String get stayCheckIn => 'צ׳ק-אין';
+
+  @override
+  String get stayCheckOut => 'צ׳ק-אאוט';
+
+  @override
+  String get stayOpenMaps => 'פתיחה במפות';
+
+  @override
+  String get stayTapCopy => 'אישור · הקשה להעתקה';
+
+  @override
+  String get stayPrice => 'מחיר';
+
+  @override
+  String stayCancelUntil(String date) {
+    return 'ביטול חינם עד $date';
+  }
+
+  @override
+  String get stayPayThere => 'לתשלום במקום. אחרי התשלום זה ייכנס להוצאות.';
+
+  @override
+  String get stayUpload => 'העלאת אישור';
+
+  @override
+  String get stayBooking => 'להזמנה';
+
+  @override
+  String get stayInExpenses => 'בהוצאות ✓';
+
+  @override
+  String get expNeedsAmount => 'כתבו סכום.';
+
+  @override
+  String get expOffline =>
+      'אין חיבור. ההוצאה שמורה בטלפון ותישמר כשהחיבור יחזור.';
+
+  @override
+  String get expSaveFailed => 'ההוצאה לא נשמרה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get expDeleteFailed => 'המחיקה נכשלה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get expNew => 'הוצאה חדשה';
+
+  @override
+  String get expEdit => 'עריכת הוצאה';
+
+  @override
+  String expRate(String currency, String rate, String home) {
+    return 'שער שנשמר: 1 $currency = $rate $home';
+  }
+
+  @override
+  String get expWhat => 'על מה';
+
+  @override
+  String get expDescription => 'תיאור (לא חובה)';
+
+  @override
+  String get expWhoPaid => 'מי שילם';
+
+  @override
+  String get expWhen => 'מתי';
+
+  @override
+  String get expNoLink => 'בלי קישור ללו״ז';
+
+  @override
+  String get expShared => 'הוצאה משותפת';
+
+  @override
+  String get expSharedHint => 'מתחלקת חצי־חצי';
+
+  @override
+  String get expPersonalHint => 'אישית: לא נכנסת לחשבון ביניכם';
+
+  @override
+  String get add => 'הוספה';
+
+  @override
+  String get expDeleteYes => 'כן, למחוק';
+
+  @override
+  String get expDelete => 'מחיקת ההוצאה';
+
+  @override
+  String get expNameFailed => 'השם לא נשמר. בדקו את החיבור.';
+
+  @override
+  String get expSummary => 'סיכום';
+
+  @override
+  String get expWhoOwes => 'מי חייב למי';
+
+  @override
+  String get expNeedTwo => 'צריך שני חברים בטיול כדי לחשב.';
+
+  @override
+  String get expEven => 'אתם מאוזנים 🎉';
+
+  @override
+  String get expSplitNote =>
+      'הוצאות משותפות מתחלקות חצי־חצי. הוצאות אישיות לא נספרות.';
+
+  @override
+  String expPersonalPart(String amount) {
+    return 'מזה אישי $amount';
+  }
+
+  @override
+  String get expByCategory => 'לפי קטגוריה';
+
+  @override
+  String get expNoneYet => 'אין עדיין הוצאות.';
+
+  @override
+  String get expMyName => 'השם שלי ברשימה';
+
+  @override
+  String get expNameHint => 'למשל: שחר';
+
+  @override
+  String get expPartner => 'השותף/ה';
+
+  @override
+  String get expTitle => 'הוצאות';
+
+  @override
+  String get expSummaryButton => 'סיכום וחשבון';
+
+  @override
+  String get expOne => 'הוצאה';
+
+  @override
+  String get expEmpty =>
+      'עוד אין הוצאות.\nלחצו על ״הוצאה״ כדי להוסיף את הראשונה.';
+
+  @override
+  String expTodayOn(String date) {
+    return 'היום · $date';
+  }
+
+  @override
+  String expYesterdayOn(String date) {
+    return 'אתמול · $date';
+  }
+
+  @override
+  String get expTotal => 'סה״כ עד עכשיו';
+
+  @override
+  String expCount(int n) {
+    return '$n הוצאות';
+  }
+
+  @override
+  String get expPersonal => 'אישי';
+
+  @override
+  String get expWaiting => 'שמורה בטלפון, תישמר כשיחזור החיבור';
+
+  @override
+  String expPaidBy(String name) {
+    return 'שילם/ה: $name';
+  }
+
+  @override
+  String get notifTestSent => 'נשלחה! בדקו את הטלפון';
+
+  @override
+  String get notifTitle => 'התראות';
+
+  @override
+  String get notifTripFailed => 'לא הצלחנו לטעון את הטיול';
+
+  @override
+  String get notifThisTrip => 'ספירה לאחור לטיול הזה';
+
+  @override
+  String get notifPast => 'כבר עבר';
+
+  @override
+  String get notifHint =>
+      'ההתראות נקבעות לפי השעה בטלפון שלך, ומתעדכנות בכל פעם שפותחים את האפליקציה, גם אם תאריכי הטיול השתנו.';
+
+  @override
+  String get notifTest => 'שלחו לי התראת ניסיון';
+
+  @override
+  String get notifNextTrip => 'הטיול הבא';
+
+  @override
+  String get notifTrip => 'הטיול';
+
+  @override
+  String notifDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ימים',
+      one: 'יום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifBlocked => 'ההתראות של האפליקציה כבויות בטלפון.';
+
+  @override
+  String get notifTurnOn => 'להפעיל';
+
+  @override
+  String get notifChannel => 'ספירה לאחור';
+
+  @override
+  String get notifChannelHint =>
+      'תזכורות שבוע, 3 ימים ויום לפני הטיול, ובבוקר היציאה';
+
+  @override
+  String get notifMute => 'השתק את הטיול';
+
+  @override
+  String get remWeek => 'שבוע לפני';
+
+  @override
+  String get remThreeDays => '3 ימים לפני';
+
+  @override
+  String get remDayBefore => 'יום לפני';
+
+  @override
+  String get remTripDay => 'ביום הטיול';
+
+  @override
+  String get remWeekWhat => 'משימות פתוחות';
+
+  @override
+  String get remThreeDaysWhat => 'התקדמות באריזה';
+
+  @override
+  String get remDayBeforeWhat => 'מזג אוויר ומסמכים';
+
+  @override
+  String get remTripDayWhat => 'הלו״ז של היום';
+
+  @override
+  String get remSkyClear => 'שמיים בהירים';
+
+  @override
+  String get remSkyPartly => 'מעונן חלקית';
+
+  @override
+  String get remSkyCloudy => 'מעונן';
+
+  @override
+  String get remSkyFog => 'ערפל';
+
+  @override
+  String get remSkyDrizzle => 'טפטוף';
+
+  @override
+  String get remSkyLightRain => 'גשם קל';
+
+  @override
+  String get remSkyRain => 'גשם';
+
+  @override
+  String get remSkySnow => 'שלג';
+
+  @override
+  String get remSkyStorm => 'סופות רעמים';
+
+  @override
+  String get remSkyMixed => 'מזג אוויר משתנה';
+
+  @override
+  String get remOpenList => 'פתח רשימה';
+
+  @override
+  String get remOpenPacking => 'לאריזה';
+
+  @override
+  String get remOpenStays => 'ללינה';
+
+  @override
+  String get remOpenDocuments => 'למסמכים';
+
+  @override
+  String get remOpenToday => 'לו״ז היום';
+
+  @override
+  String remWeekTitle(String place) {
+    return 'עוד שבוע ב$place';
+  }
+
+  @override
+  String remWeekTasks(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'נשארו $n משימות ברשימה לפני הטיול.',
+      one: 'נשארה משימה אחת ברשימה לפני הטיול.',
+      zero: 'כל המשימות ברשימה סגורות. כל הכבוד!',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remWeekNoStay => 'עוד אין לינה בטיול. זה הזמן לסגור מלון.';
+
+  @override
+  String get remWeekOther => 'זה הזמן לסגור את מה שנשאר לפני הטיול.';
+
+  @override
+  String get remPackTitle => '3 ימים לטיסה, מתחילים לארוז';
+
+  @override
+  String get remPackAll => 'כל הרשימה שלך כבר ארוזה.';
+
+  @override
+  String remPackSome(int n, int total) {
+    return 'ארזת $n מתוך $total פריטים.';
+  }
+
+  @override
+  String get remPackOther => 'זה הזמן להוציא את המזוודה.';
+
+  @override
+  String get remFlyTitle => 'מחר טסים!';
+
+  @override
+  String remFlyWeather(String place, int min, int max, String sky) {
+    return 'ב$place מחר $min°–$max°, $sky.';
+  }
+
+  @override
+  String get remFlyCheckDocs => 'כדאי לוודא שהדרכונים וכרטיסי הטיסה זמינים.';
+
+  @override
+  String remFlyDocs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n מסמכים שמורים במסמכים, גם בלי קליטה.',
+      one: 'מסמך אחד שמור במסמכים, גם בלי קליטה.',
+      zero: 'כדאי לשמור את כרטיסי הטיסה והדרכונים במסמכים.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remDayTitle => 'היום זה קורה';
+
+  @override
+  String remDayFirst(String name, String time) {
+    return '$name ב־$time.';
+  }
+
+  @override
+  String remDayCheckIn(String name) {
+    return 'צ׳ק־אין ב$name.';
+  }
+
+  @override
+  String remDayCheckInFrom(String name, String time) {
+    return 'צ׳ק־אין ב$name מ־$time.';
+  }
+
+  @override
+  String remDayThen(String name, String time) {
+    return 'ואחר כך: $name ב־$time.';
+  }
+
+  @override
+  String get remDayOther => 'נסיעה טובה! הלו״ז של היום מחכה באפליקציה.';
+
+  @override
+  String distMeters(int n) {
+    return '$n מ׳';
+  }
+
+  @override
+  String distKm(String n) {
+    return '$n ק״מ';
+  }
+
+  @override
+  String get timelineTitle => 'ציר זמן';
+
+  @override
+  String get timelineEmpty =>
+      'עוד אין פריטים בלו״ז. מוסיפים ומסדרים בלשונית לו״ז.';
+
+  @override
+  String get timelineFreeDay => 'יום פנוי';
+
+  @override
+  String get timelineAnytime => 'בכל שעה';
+
+  @override
+  String timelineItems(int n) {
+    return '$n פריטים';
+  }
+
+  @override
+  String get timelineDeletedPlace => 'מקום שנמחק';
+
+  @override
+  String timelineWalk(int n, String distance) {
+    return 'כ־$n דק׳ הליכה · $distance';
+  }
+
+  @override
+  String timelineTransit(int n, String distance) {
+    return 'כ־$n דק׳ תחבורה ציבורית · $distance';
+  }
+
+  @override
+  String get timelineTight => ' · צפוף';
+
+  @override
+  String timelineFree(String time) {
+    return 'זמן פנוי: $time';
+  }
+
+  @override
+  String get docPickFile => 'בחרו קובץ.';
+
+  @override
+  String get docNeedsName => 'תנו למסמך שם.';
+
+  @override
+  String get docUploadFailed => 'ההעלאה נכשלה. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get docNew => 'מסמך חדש';
+
+  @override
+  String get docChoose => 'בחירת קובץ';
+
+  @override
+  String get docTypes => 'PDF או תמונה, עד 20MB';
+
+  @override
+  String get docReplace => 'להחלפה לחצו שוב';
+
+  @override
+  String get docName => 'שם המסמך, למשל: טיסה הלוך';
+
+  @override
+  String get docType => 'סוג';
+
+  @override
+  String get docWhichDay => 'לאיזה יום';
+
+  @override
+  String get docNoDate => 'בלי תאריך';
+
+  @override
+  String get docOnPhone => 'שמור בטלפון';
+
+  @override
+  String get docKeep => 'שמור בטלפון';
+
+  @override
+  String get docOnPhoneHint => 'נפתח גם בלי קליטה, בטלפונים של כולם';
+
+  @override
+  String get docSensitive => 'מסמך רגיש';
+
+  @override
+  String get docSensitiveHint => 'מוסתר עד שלוחצים ״הצגה״';
+
+  @override
+  String get docUploading => 'מעלים…';
+
+  @override
+  String get docUpload => 'העלאה';
+
+  @override
+  String get docsTitle => 'מסמכים';
+
+  @override
+  String get docsEmpty =>
+      'כרטיסי טיסה, אישורי הזמנה, ביטוח ודרכונים במקום אחד.\nאפשר לשמור כל מסמך בטלפון לשימוש בלי קליטה.';
+
+  @override
+  String get docOpenPass => 'פתיחת כרטיס העלייה';
+
+  @override
+  String get docOpenDoc => 'פתיחת המסמך';
+
+  @override
+  String docProtected(String title) {
+    return '$title · מוגן';
+  }
+
+  @override
+  String get docOpensAfter => 'נפתח אחרי אישור';
+
+  @override
+  String get docOpenFailed => 'לא הצלחנו לפתוח את המסמך. נסו שוב.';
+
+  @override
+  String get docChangeFailed => 'השינוי לא נשמר. בדקו את החיבור.';
+
+  @override
+  String get docDeleteFailed => 'המחיקה נכשלה. בדקו את החיבור.';
+
+  @override
+  String get docShowSensitive => 'מסמך רגיש · הצגה';
+
+  @override
+  String get open => 'פתיחה';
+
+  @override
+  String get docKept => 'נפתח גם בלי קליטה';
+
+  @override
+  String get docKeeping => 'נשמר בטלפונים של כולם…';
+
+  @override
+  String get docWillKeep => 'יישמר בטלפונים של כולם';
+
+  @override
+  String get docDeleteForever => 'מחיקה לצמיתות';
+
+  @override
+  String get docDelete => 'מחיקת המסמך';
 }

@@ -8,6 +8,7 @@ import '../data/checklist.dart';
 import '../data/expenses.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
@@ -35,10 +36,10 @@ final checklistViewProvider = FutureProvider.autoDispose.family<ChecklistView, S
 });
 
 /// A member's name, or "אני" for the signed-in user.
-String memberName(List<Member> members, String? userId, String? me) {
-  if (userId != null && userId == me) return 'אני';
+String memberName(AppLocalizations l10n, List<Member> members, String? userId, String? me) {
+  if (userId != null && userId == me) return l10n.me;
   final name = members.where((m) => m.userId == userId).firstOrNull?.name;
-  return name == null ? 'מישהו מהטיול' : name.split(' ').first;
+  return name == null ? l10n.checkSomeone : name.split(' ').first;
 }
 
 /// Who owns the task. Someone no longer on the trip owns nothing: their tasks are anyone's again.
@@ -51,12 +52,12 @@ String initialOf(List<Member> members, String userId) {
 }
 
 /// "עוד 25 ימים", or what happens when the trip is here.
-String countdown(Trip trip, DateTime now) {
+String countdown(AppLocalizations l10n, Trip trip, DateTime now) {
   final days = daysBetween(now, trip.startDate);
-  if (days > 1) return 'עוד $days ימים';
-  if (days == 1) return 'טסים מחר';
-  if (days == 0) return 'טסים היום';
-  return 'הטיול התחיל';
+  if (days > 1) return l10n.checkDaysLeft(days);
+  if (days == 1) return l10n.checkFlyTomorrow;
+  if (days == 0) return l10n.checkFlyToday;
+  return l10n.checkStarted;
 }
 
 /// לפני הטיול: the trip's shared tasks, by topic, and everyone's own packing.
@@ -104,12 +105,13 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     HapticFeedback.selectionClick();
     setState(() => _pending[item.id] = done);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       await ref.read(checklistActionsProvider).setDone(widget.tripId, item, done);
       ref.invalidate(checklistProvider(widget.tripId));
       await ref.read(checklistProvider(widget.tripId).future);
     } on Exception catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('הסימון לא נשמר. בדקו את החיבור ונסו שוב.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.checkTickFailed)));
     } finally {
       if (mounted) setState(() => _pending.remove(item.id));
     }
@@ -133,7 +135,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     final me = ref.watch(meProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('לפני הטיול', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.l10n.checkTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           if (view.value case final v?)
             Padding(
@@ -142,7 +144,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                 onPressed: () => _openIdeas(v),
                 style: TextButton.styleFrom(backgroundColor: Sunset.violetTint, foregroundColor: Sunset.violet),
                 icon: const Icon(Icons.lightbulb_rounded, size: 18),
-                label: const Text('רעיונות', style: TextStyle(fontWeight: FontWeight.w700)),
+                label: Text(context.l10n.checkIdeas, style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
         ],
@@ -157,7 +159,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
               backgroundColor: Sunset.violet,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.add_rounded),
-              label: Text(_kind == ChecklistKind.pack ? 'פריט' : 'משימה', style: const TextStyle(fontWeight: FontWeight.w700)),
+              label: Text(_kind == ChecklistKind.pack ? context.l10n.checkItem : context.l10n.checkTask, style: const TextStyle(fontWeight: FontWeight.w700)),
             ),
       body: AsyncView(
         value: view,
@@ -175,15 +177,15 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
               children: [
                 _Hero(
-                  title: countdown(v.trip, _now),
-                  place: [v.trip.destination ?? v.trip.name, '${dueDate(v.trip.startDate)} עד ${dueDate(v.trip.endDate)}'].join(' · '),
+                  title: countdown(context.l10n, v.trip, _now),
+                  place: [v.trip.destination ?? v.trip.name, context.l10n.dateRange(dueDate(v.trip.startDate), dueDate(v.trip.endDate))].join(' · '),
                   progress: total == 0 ? 0 : (tasks.done + packed.done) / total,
-                  line: 'משימות ${tasks.done}/${tasks.total} · האריזה שלי ${packed.done}/${packed.total}',
+                  line: context.l10n.checkProgress(tasks.done, tasks.total, packed.done, packed.total),
                 ),
                 const SizedBox(height: 12),
                 _Tabs(
                   kind: _kind,
-                  taskLabel: tasks.total == 0 ? 'משימות' : 'משימות ${tasks.done}/${tasks.total}',
+                  taskLabel: tasks.total == 0 ? context.l10n.checkTasks : context.l10n.checkTasksOf(tasks.done, tasks.total),
                   onPick: (k) => setState(() => _kind = k),
                 ),
                 const SizedBox(height: 12),
@@ -203,7 +205,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     if (list.tasks.isEmpty) {
       return [
         _Empty(
-          text: 'עוד אין משימות. אפשר להתחיל מרשימה מוכנה לפי היעד והתאריכים, ולמחוק מה שלא צריך.',
+          text: context.l10n.checkNoTasks,
           onIdeas: () => _openIdeas(v),
           onAdd: () => _openItem(v),
         ),
@@ -223,7 +225,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
       Wrap(
         spacing: 8,
         children: [
-          for (final (f, label) in [(_Filter.all, 'הכל'), (_Filter.mine, 'שלי'), (_Filter.open, 'פתוחות')])
+          for (final (f, label) in [(_Filter.all, context.l10n.all), (_Filter.mine, context.l10n.checkMine), (_Filter.open, context.l10n.checkOpen)])
             ChoiceChip(
               label: Text(label),
               selected: _filter == f,
@@ -270,7 +272,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                     meta: _meta(v, list, item, me),
                     urgent: _urgent(v.trip, list, item, me),
                     who: item.perPerson
-                        ? 'כולם'
+                        ? context.l10n.checkEveryone
                         : ownerOf(v.members, item) == null
                             ? null
                             : initialOf(v.members, item.assignee!),
@@ -284,9 +286,9 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
           ),
         ],
       if (_filter == _Filter.open && list.tasks.every((i) => list.isDoneFor(i, me)))
-        const Padding(
-          padding: EdgeInsets.only(top: 40),
-          child: Text('הכל בוצע, אפשר לטוס!', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        Padding(
+          padding: const EdgeInsets.only(top: 40),
+          child: Text(context.l10n.checkAllDone, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         ),
     ];
   }
@@ -302,24 +304,24 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
     final when = due == null
         ? null
         : daysBetween(_now, due) < 0
-            ? 'באיחור · היה עד ${dueDate(due)}'
-            : 'עד ${dueDate(due)} · ${dueLabel(item.dueDaysBefore!)}';
-    if (list.isAuto(item)) return 'סומן לבד: יש מלון בלינה';
+            ? context.l10n.checkLate(dueDate(due))
+            : context.l10n.checkDue(dueDate(due), dueLabel(context.l10n, item.dueDaysBefore!));
+    if (list.isAuto(item)) return context.l10n.checkAuto;
     if (item.perPerson) {
       final n = list.tickedBy(item).length;
       final total = math.max(v.active.length, n);
-      return [if (!done) when, 'כל אחד בנפרד · $n מתוך $total'].nonNulls.join(' · ');
+      return [if (!done) when, context.l10n.checkEachOf(n, total)].nonNulls.join(' · ');
     }
-    if (done) return 'בוצע · ${memberName(v.members, list.tickedBy(item).first, me)}';
-    final owner = ownerOf(v.members, item) == null ? null : memberName(v.members, item.assignee, me);
-    return [when, owner].nonNulls.join(' · ').ifEmpty('בלי מועד');
+    if (done) return context.l10n.checkDoneBy(memberName(context.l10n, v.members, list.tickedBy(item).first, me));
+    final owner = ownerOf(v.members, item) == null ? null : memberName(context.l10n, v.members, item.assignee, me);
+    return [when, owner].nonNulls.join(' · ').ifEmpty(context.l10n.checkNoDate);
   }
 
   List<Widget> _packList(ChecklistView v, Checklist list, String? me, String? packer) {
     if (list.packing.isEmpty) {
       return [
         _Empty(
-          text: 'רשימת האריזה ריקה. כל אחד מסמן את מה שהוא ארז, אז אותה רשימה עובדת לכולם.',
+          text: context.l10n.checkNoPacking,
           onIdeas: () => _openIdeas(v),
           onAdd: () => _openItem(v),
         ),
@@ -334,10 +336,10 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
               if (n > 0) const SizedBox(width: 10),
               Expanded(
                 child: _PackerButton(
-                  name: memberName(v.members, m.userId, me),
+                  name: memberName(context.l10n, v.members, m.userId, me),
                   initial: initialOf(v.members, m.userId),
                   color: n.isEven ? Sunset.violet : Sunset.coral,
-                  progress: 'ארוזים ${list.progressOf(m.userId, ChecklistKind.pack).done}/${list.packing.length}',
+                  progress: context.l10n.checkPackedOf(list.progressOf(m.userId, ChecklistKind.pack).done, list.packing.length),
                   selected: m.userId == packer,
                   onTap: () => setState(() => _packer = m.userId),
                 ),
@@ -350,7 +352,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
       for (final s in ChecklistSection.of(ChecklistKind.pack))
         if ([for (final i in list.packing) if (i.section == s) i] case final items when items.isNotEmpty) ...[
           const SizedBox(height: 12),
-          Text(s.label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Sunset.muted)),
+          Text(s.label(context.l10n), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Sunset.muted)),
           const SizedBox(height: 8),
           LayoutBuilder(
             builder: (context, c) {
@@ -373,7 +375,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
                             ? () => _toggle(item, !list.isDoneFor(item, me))
                             : () => ScaffoldMessenger.of(context)
                               ..hideCurrentSnackBar()
-                              ..showSnackBar(const SnackBar(content: Text('כל אחד מסמן רק את מה שהוא ארז'))),
+                              ..showSnackBar(SnackBar(content: Text(context.l10n.checkOwnOnly))),
                         onLongPress: () => _openItem(v, item: item),
                       ),
                       ),
@@ -384,7 +386,7 @@ class _ChecklistScreenState extends ConsumerState<ChecklistScreen> {
           ),
         ],
       const SizedBox(height: 14),
-      const Text('לחיצה ארוכה על פריט לעריכה או מחיקה', textAlign: TextAlign.center, style: TextStyle(color: Sunset.muted, fontSize: 13)),
+      Text(context.l10n.checkLongPress, textAlign: TextAlign.center, style: const TextStyle(color: Sunset.muted, fontSize: 13)),
     ];
   }
 }
@@ -426,7 +428,7 @@ class _Hero extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text('${(progress * 100).round()}%', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800, height: 1)),
-                  const Text('מוכנים', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                  Text(context.l10n.checkReady, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
                 ],
               ),
             ],
@@ -462,7 +464,7 @@ class _Tabs extends StatelessWidget {
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
     child: Row(
       children: [
-        for (final (k, label) in [(ChecklistKind.task, taskLabel), (ChecklistKind.pack, 'אריזה')])
+        for (final (k, label) in [(ChecklistKind.task, taskLabel), (ChecklistKind.pack, context.l10n.checkPacking)])
           Expanded(
             child: Semantics(
               selected: kind == k,
@@ -505,7 +507,7 @@ class _SectionHeader extends StatelessWidget {
     children: [
       Container(width: 10, height: 10, decoration: BoxDecoration(color: section.color, borderRadius: BorderRadius.circular(3))),
       const SizedBox(width: 8),
-      Expanded(child: Text(section.label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+      Expanded(child: Text(section.label(context.l10n), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
       Text(count, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Sunset.muted)),
     ],
   );
@@ -584,12 +586,12 @@ class _TaskRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 6),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: who == 'כולם' ? const Color(0xFFFFF1CC) : Sunset.violetTint,
+                color: item.perPerson ? const Color(0xFFFFF1CC) : Sunset.violetTint,
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Text(
                 who!,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: who == 'כולם' ? const Color(0xFF7A5200) : Sunset.violet),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: item.perPerson ? const Color(0xFF7A5200) : Sunset.violet),
               ),
             ),
           ],
@@ -745,9 +747,9 @@ class _Empty extends StatelessWidget {
         const SizedBox(height: 10),
         Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.4)),
         const SizedBox(height: 16),
-        FilledButton.icon(onPressed: onIdeas, icon: const Icon(Icons.lightbulb_rounded), label: const Text('רשימה מוכנה')),
+        FilledButton.icon(onPressed: onIdeas, icon: const Icon(Icons.lightbulb_rounded), label: Text(context.l10n.checkReadyList)),
         const SizedBox(height: 8),
-        TextButton(onPressed: onAdd, child: const Text('להוסיף לבד')),
+        TextButton(onPressed: onAdd, child: Text(context.l10n.checkAddOwn)),
       ],
     ),
   );

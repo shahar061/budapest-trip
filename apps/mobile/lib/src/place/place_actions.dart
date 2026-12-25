@@ -5,15 +5,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 
 /// How long the undo bar stays before a delete really happens.
 const undoWindow = Duration(seconds: 5);
 
-String dayLabel(Trip trip, DateTime day) {
+String dayLabel(AppLocalizations l10n, Trip trip, DateTime day) {
   final i = trip.days.indexWhere((d) => sameDay(d, day));
-  return '${i < 0 ? '' : 'יום ${i + 1} · '}${DateFormat('d.M').format(day)}';
+  return i < 0 ? DateFormat('d.M').format(day) : l10n.noteDayChip(i + 1, DateFormat('d.M').format(day));
 }
 
 /// Deletes a place, after asking when it is on the schedule. The place disappears at once and an
@@ -30,18 +31,18 @@ Future<void> deletePlace(
   final data = ref.read(tripDataProvider(tripId)).value;
   final stops = data?.itemsFor(place.id) ?? const <ItineraryItem>[];
   if (stops.isNotEmpty) {
-    final days = {for (final s in stops) dayLabel(data!.trip, s.day)}.join(', ');
+    final days = {for (final s in stops) dayLabel(context.l10n, data!.trip, s.day)}.join(', ');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('למחוק את ${place.name}?'),
-        content: Text('המקום משובץ ב$days. המחיקה תוריד אותו גם מהלו״ז.'),
+        title: Text(c.l10n.placeDeleteTitle(place.name)),
+        content: Text(c.l10n.placeDeleteBody(days)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('ביטול')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
             style: TextButton.styleFrom(foregroundColor: Sunset.coralInk),
-            child: const Text('מחיקה'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -51,6 +52,7 @@ Future<void> deletePlace(
 
   HapticFeedback.mediumImpact();
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final hidden = ref.read(hiddenPlacesProvider.notifier);
   final actions = ref.read(tripActionsProvider);
   final container = ProviderScope.containerOf(context, listen: false);
@@ -63,8 +65,8 @@ Future<void> deletePlace(
           duration: undoWindow,
           // A bar with an action stays until tapped unless told otherwise; this one must time out.
           persist: false,
-          content: Text(stops.isEmpty ? '${place.name} נמחק מהמאגר' : '${place.name} נמחק מהמאגר ומהלו״ז'),
-          action: SnackBarAction(label: 'ביטול', textColor: Sunset.sun, onPressed: () {}),
+          content: Text(stops.isEmpty ? l10n.placeDeleted(place.name) : l10n.placeDeletedBoth(place.name)),
+          action: SnackBarAction(label: l10n.undo, textColor: Sunset.sun, onPressed: () {}),
         ),
       )
       .closed;
@@ -76,7 +78,7 @@ Future<void> deletePlace(
     await actions.deletePlace(place.id);
     container.invalidate(tripDataProvider(tripId));
   } catch (_) {
-    messenger.showSnackBar(SnackBar(content: Text('לא הצלחנו למחוק את ${place.name}. בדקו את החיבור ונסו שוב.')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.placeDeleteFailed(place.name))));
   } finally {
     hidden.show(place.id);
   }
@@ -99,14 +101,14 @@ Future<void> addPlaceToDay(BuildContext context, WidgetRef ref, {required String
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('לאיזה יום?', style: Theme.of(c).textTheme.headlineSmall),
+            Text(context.l10n.placeWhichDay, style: Theme.of(c).textTheme.headlineSmall),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final d in data.trip.days)
-                  PillChip(label: dayLabel(data.trip, d), selected: false, onTap: () => Navigator.pop(c, d)),
+                  PillChip(label: dayLabel(context.l10n, data.trip, d), selected: false, onTap: () => Navigator.pop(c, d)),
               ],
             ),
           ],
@@ -116,15 +118,16 @@ Future<void> addPlaceToDay(BuildContext context, WidgetRef ref, {required String
   );
   if (day == null || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   try {
     await ref
         .read(tripActionsProvider)
         .addToDay(tripId: tripId, placeId: place.id, day: day, sortOrder: data.nextSortOrder(day));
     ref.invalidate(tripDataProvider(tripId));
     HapticFeedback.mediumImpact();
-    messenger.showSnackBar(SnackBar(content: Text('${place.name} נוסף ל${dayLabel(data.trip, day)}')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.placeAddedTo(place.name, dayLabel(l10n, data.trip, day)))));
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text('זה לא נשמר. בדקו את החיבור ונסו שוב.')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.homeSaveFailed)));
   }
 }
 
@@ -168,7 +171,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'צריך שם למקום.');
+      setState(() => _error = context.l10n.placeNeedsName);
       return;
     }
     setState(() {
@@ -182,7 +185,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       ref.invalidate(tripDataProvider(widget.tripId));
       if (mounted) Navigator.pop(context);
     } catch (_) {
-      if (mounted) setState(() => _error = 'השמירה נכשלה. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.saveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -196,11 +199,11 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('עריכת מקום', style: Theme.of(context).textTheme.headlineMedium),
+          Text(context.l10n.placeEdit, style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 14),
           TextField(
             controller: _name,
-            decoration: fieldDecoration('שם המקום', prefixIcon: const Icon(Icons.place_rounded)),
+            decoration: fieldDecoration(context.l10n.placeName, prefixIcon: const Icon(Icons.place_rounded)),
           ),
           const SizedBox(height: 14),
           Wrap(
@@ -209,7 +212,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
             children: [
               for (final c in PlaceCategory.values)
                 PillChip(
-                  label: c.label,
+                  label: c.label(context.l10n),
                   icon: categoryLook(c).icon,
                   selected: _category == c,
                   onTap: () => setState(() => _category = c),
@@ -223,7 +226,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
             maxLines: 6,
             maxLength: 2000,
             buildCounter: (context, {required currentLength, required isFocused, maxLength}) => null,
-            decoration: fieldDecoration('הערות', prefixIcon: const Icon(Icons.notes_rounded)),
+            decoration: fieldDecoration(context.l10n.notesLabel, prefixIcon: const Icon(Icons.notes_rounded)),
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -233,7 +236,7 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
             ),
           ],
           const SizedBox(height: 18),
-          FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'שומרים…' : 'שמירה')),
+          FilledButton(onPressed: _saving ? null : _save, child: Text(_saving ? context.l10n.saving : context.l10n.save)),
         ],
       ),
     ),

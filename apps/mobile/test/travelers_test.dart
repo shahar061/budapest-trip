@@ -350,7 +350,7 @@ void main() {
   test('former travelers keep their name on expenses and own no tasks', () {
     final members = [const Member(userId: 'sh', displayName: 'שחר'), Member(userId: 'no', accountName: 'נועה כהן', removedAt: DateTime(2026))];
     final ledger = Ledger(data: tripData, expenses: const [], members: members, me: 'sh');
-    expect(ledger.nameOf('no'), 'נועה כהן');
+    expect(ledger.nameOf(he, 'no'), 'נועה כהן');
     expect(ledger.active.map((m) => m.userId), ['sh']);
     expect(ownerOf(members, _checklist.items.first), isNull);
     expect(const Member(userId: 'x', displayName: ' ', email: 'dana@example.com').name, 'dana');

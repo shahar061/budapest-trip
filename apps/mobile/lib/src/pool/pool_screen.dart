@@ -2,11 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../add/add_to_pool_sheet.dart';
 import '../add/import_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../place/locate_sheet.dart';
 import '../place/place_actions.dart';
 import '../place/place_sheet.dart';
@@ -74,7 +74,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                     if (!short) ...[
                       Row(
                         children: [
-                          Expanded(child: Text('המאגר שלנו', style: Theme.of(context).textTheme.headlineLarge)),
+                          Expanded(child: Text(context.l10n.poolTitle, style: Theme.of(context).textTheme.headlineLarge)),
                           const AccountButton(),
                         ],
                       ),
@@ -84,7 +84,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                       key: const ValueKey('pool-search'),
                       onChanged: (v) => _show(() => _query = v),
                       decoration: InputDecoration(
-                        hintText: 'חיפוש במאגר',
+                        hintText: context.l10n.poolSearch,
                         prefixIcon: const Icon(Icons.search_rounded),
                         filled: true,
                         fillColor: Colors.white,
@@ -103,7 +103,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                           Padding(
                             padding: const EdgeInsetsDirectional.only(end: 8),
                             child: PillChip(
-                              label: 'הכל ${all.length}',
+                              label: context.l10n.poolAll(all.length),
                               selected: _filter == null,
                               onTap: () => _show(() => _filter = null),
                             ),
@@ -112,7 +112,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                             Padding(
                               padding: const EdgeInsetsDirectional.only(end: 8),
                               child: PillChip(
-                                label: c.label,
+                                label: c.label(context.l10n),
                                 selected: _filter == c,
                                 onTap: () => _show(() => _filter = c),
                               ),
@@ -184,31 +184,31 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
       color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       items: [
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'details',
-          child: _MenuRow(icon: Icons.info_outline_rounded, label: 'פרטים'),
+          child: _MenuRow(icon: Icons.info_outline_rounded, label: context.l10n.homeDetails),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'day',
-          child: _MenuRow(icon: Icons.event_rounded, label: 'לשבץ ביום'),
+          child: _MenuRow(icon: Icons.event_rounded, label: context.l10n.poolPutOnDay),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'go',
-          child: _MenuRow(icon: Icons.near_me_outlined, label: 'ניווט'),
+          child: _MenuRow(icon: Icons.near_me_outlined, label: context.l10n.homeNavigate),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'maps',
-          child: _MenuRow(icon: Icons.map_outlined, label: 'פתיחה בגוגל מפות'),
+          child: _MenuRow(icon: Icons.map_outlined, label: context.l10n.openInMaps),
         ),
         if (!place.hasLocation)
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'locate',
-            child: _MenuRow(icon: Icons.add_location_alt_outlined, label: 'מצאו מיקום'),
+            child: _MenuRow(icon: Icons.add_location_alt_outlined, label: context.l10n.poolFindLocation),
           ),
         const PopupMenuDivider(),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'delete',
-          child: _MenuRow(icon: Icons.delete_outline_rounded, label: 'מחיקה מהמאגר', color: Sunset.coralInk),
+          child: _MenuRow(icon: Icons.delete_outline_rounded, label: context.l10n.poolDelete, color: Sunset.coralInk),
         ),
       ],
     );
@@ -273,13 +273,13 @@ class _MissingBar extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                count == 1 ? 'מקום אחד בלי מיקום' : '$count מקומות בלי מיקום',
+                context.l10n.poolMissing(count),
                 style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700),
               ),
             ),
-            const Text(
-              'מצאו עכשיו',
-              style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700),
+            Text(
+              context.l10n.poolFindNow,
+              style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700),
             ),
             const OnwardChevron(color: Sunset.coralInk),
           ],
@@ -301,31 +301,31 @@ class _ImportHint extends StatelessWidget {
     child: InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: onTap,
-      child: const Padding(
-        padding: EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            CircleAvatar(
+            const CircleAvatar(
               backgroundColor: Sunset.ink,
               foregroundColor: Sunset.sun,
               child: Icon(Icons.auto_awesome_rounded),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: 'ראיתם סרטון טוב?\n',
-                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                      text: '${context.l10n.poolHintTitle}\n',
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                     ),
-                    TextSpan(text: 'הדביקו קישור מטיקטוק, מאינסטגרם או מכתבה ונמצא בו מקומות'),
+                    TextSpan(text: context.l10n.poolHintBody),
                   ],
                 ),
-                style: TextStyle(color: Sunset.ink, height: 1.4),
+                style: const TextStyle(color: Sunset.ink, height: 1.4),
               ),
             ),
-            OnwardChevron(color: Sunset.ink),
+            const OnwardChevron(color: Sunset.ink),
           ],
         ),
       ),
@@ -344,8 +344,8 @@ class _PlaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (:bg, :fg, :icon) = categoryLook(place.category);
     final badge = switch (place.source) {
-      'video' => 'מסרטון',
-      'article' => 'מכתבה',
+      'video' => context.l10n.poolFromVideo,
+      'article' => context.l10n.poolFromArticle,
       _ => null,
     };
     return GestureDetector(
@@ -394,7 +394,7 @@ class _PlaceCard extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                     Text(
-                      place.address ?? place.category.label,
+                      place.address ?? place.category.label(context.l10n),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12, color: Sunset.muted),

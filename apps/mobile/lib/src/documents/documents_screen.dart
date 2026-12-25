@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/documents.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
@@ -40,7 +41,7 @@ class KindTile extends StatelessWidget {
   }
 }
 
-String _dateText(DateTime d) => '${weekdayName(d)} ${DateFormat('d.M').format(d)}';
+String _dateText(AppLocalizations l10n, DateTime d) => '${weekdayName(l10n, d)} ${DateFormat('d.M').format(d)}';
 
 /// The trip's documents and which of them this phone keeps.
 class Wallet {
@@ -50,10 +51,10 @@ class Wallet {
   final Set<String> offline;
   final TripData data;
 
-  String subtitle(TripDocument doc) {
+  String subtitle(AppLocalizations l10n, TripDocument doc) {
     final item = data.items.where((i) => i.id == doc.itineraryItemId).firstOrNull;
     return [
-      if (doc.relevantOn case final d?) _dateText(d),
+      if (doc.relevantOn case final d?) _dateText(l10n, d),
       if (item != null) data.itemTitle(item),
       formatBytes(doc.sizeBytes),
     ].nonNulls.join(' · ');
@@ -108,7 +109,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
       });
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('מסמכים', style: TextStyle(fontWeight: FontWeight.w800))),
+      appBar: AppBar(title: Text(context.l10n.docsTitle, style: const TextStyle(fontWeight: FontWeight.w800))),
       floatingActionButton: wallet.value == null
           ? null
           : FloatingActionButton.extended(
@@ -120,7 +121,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
               foregroundColor: Colors.white,
               shape: const StadiumBorder(),
               icon: const Icon(Icons.upload_rounded),
-              label: const Text('העלאה', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              label: Text(context.l10n.docUpload, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             ),
       body: AsyncView(
         value: wallet,
@@ -162,22 +163,22 @@ class _WalletList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
       children: [
         if (docs.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 48),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 48),
             child: Column(
               children: [
-                KindTile(kind: DocumentKind.other, size: 72),
-                SizedBox(height: 14),
+                const KindTile(kind: DocumentKind.other, size: 72),
+                const SizedBox(height: 14),
                 Text(
-                  'כרטיסי טיסה, אישורי הזמנה, ביטוח ודרכונים במקום אחד.\nאפשר לשמור כל מסמך בטלפון לשימוש בלי קליטה.',
+                  context.l10n.docsEmpty,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Sunset.muted, height: 1.5),
+                  style: const TextStyle(color: Sunset.muted, height: 1.5),
                 ),
               ],
             ),
           ),
         if (next != null) ...[
-          const _Heading('הבא בתור'),
+          _Heading(context.l10n.todayNext),
           AddedByMark(
             tripId: tripId,
             userId: next.uploadedBy,
@@ -186,7 +187,7 @@ class _WalletList extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         for (final g in groups) ...[
-          _Heading(g.kind.label),
+          _Heading(g.kind.label(context.l10n)),
           for (final d in g.docs)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -222,12 +223,12 @@ class _OfflineBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(color: Sunset.mintTint, borderRadius: BorderRadius.circular(99)),
-    child: const Row(
+    child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.offline_pin_rounded, size: 15, color: Sunset.mint),
-        SizedBox(width: 4),
-        Text('שמור בטלפון', style: TextStyle(color: Sunset.mint, fontSize: 12, fontWeight: FontWeight.w700)),
+        const Icon(Icons.offline_pin_rounded, size: 15, color: Sunset.mint),
+        const SizedBox(width: 4),
+        Text(context.l10n.docOnPhone, style: const TextStyle(color: Sunset.mint, fontSize: 12, fontWeight: FontWeight.w700)),
       ],
     ),
   );
@@ -242,7 +243,7 @@ class _NextUp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sub = wallet.subtitle(doc);
+    final sub = wallet.subtitle(context.l10n, doc);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -259,7 +260,7 @@ class _NextUp extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  doc.kind.one,
+                  doc.kind.one(context.l10n),
                   style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -285,7 +286,7 @@ class _NextUp extends ConsumerWidget {
             style: FilledButton.styleFrom(backgroundColor: Sunset.sun, foregroundColor: Sunset.ink),
             onPressed: () => openDocument(context, ref, doc),
             icon: const Icon(Icons.open_in_new_rounded),
-            label: Text(doc.kind == DocumentKind.flight ? 'פתיחת כרטיס העלייה' : 'פתיחת המסמך'),
+            label: Text(doc.kind == DocumentKind.flight ? context.l10n.docOpenPass : context.l10n.docOpenDoc),
           ),
         ],
       ),
@@ -304,7 +305,7 @@ class _DocRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sensitive = doc.isSensitive;
-    final sub = wallet.subtitle(doc);
+    final sub = wallet.subtitle(context.l10n, doc);
     final kept = wallet.offline.contains(doc.id);
     return Material(
       color: sensitive ? const Color(0xFFFFF0C7) : Colors.white,
@@ -323,13 +324,13 @@ class _DocRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      sensitive ? '${doc.title} · מוגן' : doc.title,
+                      sensitive ? context.l10n.docProtected(doc.title) : doc.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                     Text(
-                      sub.isNotEmpty ? sub : (sensitive ? 'נפתח אחרי אישור' : doc.kind.one),
+                      sub.isNotEmpty ? sub : (sensitive ? context.l10n.docOpensAfter : doc.kind.one(context.l10n)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Sunset.muted, fontSize: 12),
@@ -338,7 +339,7 @@ class _DocRow extends StatelessWidget {
                 ),
               ),
               if (kept)
-                const Tooltip(message: 'שמור בטלפון', child: Icon(Icons.offline_pin_rounded, color: Sunset.mint))
+                Tooltip(message: context.l10n.docOnPhone, child: const Icon(Icons.offline_pin_rounded, color: Sunset.mint))
               else if (doc.availableOffline && syncing)
                 const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Sunset.mint))
               else
@@ -354,12 +355,13 @@ class _DocRow extends StatelessWidget {
 /// Opens [doc] in the phone's viewer, with a message when it can't.
 Future<void> openDocument(BuildContext context, WidgetRef ref, TripDocument doc) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   try {
     await ref.read(docFilesProvider).open(doc);
   } on DocumentException catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger.showSnackBar(SnackBar(content: Text(e.text(l10n))));
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(content: Text('לא הצלחנו לפתוח את המסמך. נסו שוב.')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.docOpenFailed)));
   }
 }
 
@@ -399,7 +401,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _offline = !on);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('השינוי לא נשמר. בדקו את החיבור.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.docChangeFailed)));
     }
   }
 
@@ -412,7 +414,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('המחיקה נכשלה. בדקו את החיבור.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.docDeleteFailed)));
     }
   }
 
@@ -421,7 +423,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
     final doc = widget.doc;
     final hidden = doc.isSensitive && !_revealed;
     final kept = widget.wallet.offline.contains(doc.id);
-    final sub = widget.wallet.subtitle(doc);
+    final sub = widget.wallet.subtitle(context.l10n, doc);
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Column(
@@ -436,7 +438,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(doc.title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                    Text([doc.kind.one, if (sub.isNotEmpty) sub].join(' · '), style: const TextStyle(color: Sunset.muted, fontSize: 13)),
+                    Text([doc.kind.one(context.l10n), if (sub.isNotEmpty) sub].join(' · '), style: const TextStyle(color: Sunset.muted, fontSize: 13)),
                   ],
                 ),
               ),
@@ -449,13 +451,13 @@ class _DocSheetState extends ConsumerState<DocSheet> {
               style: FilledButton.styleFrom(backgroundColor: const Color(0xFFFFF0C7), foregroundColor: const Color(0xFF8A5A00)),
               onPressed: () => setState(() => _revealed = true),
               icon: const Icon(Icons.visibility_rounded),
-              label: const Text('מסמך רגיש · הצגה'),
+              label: Text(context.l10n.docShowSensitive),
             )
           else
             FilledButton.icon(
               onPressed: () => openDocument(context, ref, doc),
               icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('פתיחה'),
+              label: Text(context.l10n.open),
             ),
           const SizedBox(height: 12),
           Material(
@@ -468,8 +470,8 @@ class _DocSheetState extends ConsumerState<DocSheet> {
               activeTrackColor: Sunset.mint,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               secondary: const Icon(Icons.offline_pin_rounded, color: Sunset.mint),
-              title: const Text('שמור בטלפון', style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(kept ? 'נפתח גם בלי קליטה' : (_offline ? 'נשמר בטלפונים של כולם…' : 'יישמר בטלפונים של כולם')),
+              title: Text(context.l10n.docOnPhone, style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(kept ? context.l10n.docKept : (_offline ? context.l10n.docKeeping : context.l10n.docWillKeep)),
             ),
           ),
           const SizedBox(height: 8),
@@ -480,7 +482,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
                   child: FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: Sunset.coralInk),
                     onPressed: _busy ? null : _delete,
-                    child: const Text('מחיקה לצמיתות'),
+                    child: Text(context.l10n.docDeleteForever),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -488,7 +490,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                     onPressed: () => setState(() => _confirmDelete = false),
-                    child: const Text('ביטול'),
+                    child: Text(context.l10n.cancel),
                   ),
                 ),
               ],
@@ -497,7 +499,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
             TextButton(
               style: TextButton.styleFrom(foregroundColor: Sunset.coralInk, minimumSize: const Size.fromHeight(48)),
               onPressed: () => setState(() => _confirmDelete = true),
-              child: const Text('מחיקת המסמך'),
+              child: Text(context.l10n.docDelete),
             ),
         ],
       ),

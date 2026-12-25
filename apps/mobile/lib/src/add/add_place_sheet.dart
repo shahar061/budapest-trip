@@ -9,6 +9,8 @@ import '../data/models.dart';
 import '../data/place_match.dart';
 import '../data/place_sources.dart';
 import '../data/providers.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 
@@ -98,7 +100,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
         setState(() => _results = results);
       }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = errorText(e, context.l10n));
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -132,7 +134,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
   Future<void> _update(TripData data, Place place) async {
     final link = _link.text.trim();
     if (link.isNotEmpty && !isWebLink(link)) {
-      setState(() => _error = 'זה לא נראה כמו קישור.');
+      setState(() => _error = context.l10n.notALink);
       return;
     }
     setState(() {
@@ -141,6 +143,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
     });
     final slot = _day != null && widget.day != null && sameDay(_day!, widget.day!);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     // Outlives the sheet, which can be closed while this is saving.
     final container = ProviderScope.containerOf(context, listen: false);
     try {
@@ -161,9 +164,9 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
       }
       HapticFeedback.mediumImpact();
       if (mounted) Navigator.pop(context, place);
-      messenger.showSnackBar(SnackBar(content: Text('${place.name} עודכן')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.placeUpdated(place.name))));
     } catch (_) {
-      if (mounted) setState(() => _error = 'השמירה נכשלה. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.saveFailed);
     } finally {
       container
         ..invalidate(tripDataProvider(widget.tripId))
@@ -176,7 +179,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
   Future<void> _save(TripData? data) async {
     final name = _name.text.trim();
     if (name.isEmpty || isWebLink(name)) {
-      setState(() => _error = 'צריך שם למקום.');
+      setState(() => _error = context.l10n.placeNeedsName);
       return;
     }
     setState(() {
@@ -205,7 +208,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
       HapticFeedback.mediumImpact();
       if (mounted) Navigator.pop(context, place);
     } catch (e) {
-      if (mounted) setState(() => _error = 'השמירה נכשלה. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.saveFailed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -225,7 +228,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('מקום חדש', style: text.headlineMedium),
+            Text(context.l10n.addPlace, style: text.headlineMedium),
             const SizedBox(height: 14),
             TextField(
               controller: _name,
@@ -236,14 +239,14 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
               // Rebuilds each time, to notice a place that is already in the pool.
               onChanged: (_) => setState(() => _results = null),
               decoration: fieldDecoration(
-                'שם המקום או קישור מגוגל מפות',
+                context.l10n.placeNameOrLink,
                 prefixIcon: const Icon(Icons.place_rounded),
                 suffixIcon: _searching
                     ? const Padding(
                         padding: EdgeInsets.all(14),
                         child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
                       )
-                    : IconButton(tooltip: 'חיפוש', icon: const Icon(Icons.search_rounded), onPressed: _search),
+                    : IconButton(tooltip: context.l10n.search, icon: const Icon(Icons.search_rounded), onPressed: _search),
               ),
             ),
             if (spot != null) ...[
@@ -258,7 +261,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
               _AlreadyThere(place: existing),
             ] else ...[
               const SizedBox(height: 18),
-              Text('קטגוריה', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.l10n.placeCategory, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -266,7 +269,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
                 children: [
                   for (final c in PlaceCategory.values)
                     PillChip(
-                      label: c.label,
+                      label: c.label(context.l10n),
                       icon: categoryLook(c).icon,
                       selected: _category == c,
                       onTap: () => setState(() => _category = c),
@@ -276,7 +279,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
             ],
             if (data != null) ...[
               const SizedBox(height: 18),
-              Text('לשבץ ביום?', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.l10n.placePlanDay, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               SizedBox(
                 height: 40,
@@ -286,7 +289,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: PillChip(
-                        label: existing == null ? 'רק למאגר' : 'בלי יום',
+                        label: existing == null ? context.l10n.placePoolOnly : context.l10n.placeNoDay,
                         selected: _day == null,
                         onTap: () => setState(() => _day = null),
                       ),
@@ -295,7 +298,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: PillChip(
-                          label: 'יום ${i + 1} · ${DateFormat('d.M').format(d)}',
+                          label: context.l10n.noteDayChip(i + 1, DateFormat('d.M').format(d)),
                           selected: _day != null && sameDay(_day!, d),
                           onTap: () => setState(() => _day = d),
                         ),
@@ -306,13 +309,13 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
             ],
             const SizedBox(height: 18),
             if (existing != null) ...[
-              Text('מה להוסיף עליו?', style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(context.l10n.placeWhatToAdd, style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               TextField(
                 controller: _link,
                 keyboardType: TextInputType.url,
                 textDirection: TextDirection.ltr,
-                decoration: fieldDecoration('קישור לכתבה, רילס או טיקטוק', prefixIcon: const Icon(Icons.link_rounded)),
+                decoration: fieldDecoration(context.l10n.placeLinkHint, prefixIcon: const Icon(Icons.link_rounded)),
               ),
               const SizedBox(height: 10),
             ],
@@ -322,7 +325,7 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
               maxLines: 3,
               maxLength: 2000,
               buildCounter: (context, {required currentLength, required isFocused, maxLength}) => null,
-              decoration: fieldDecoration('הערות (לא חובה)', prefixIcon: const Icon(Icons.notes_rounded)),
+              decoration: fieldDecoration(context.l10n.notesOptional, prefixIcon: const Icon(Icons.notes_rounded)),
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
@@ -339,24 +342,24 @@ class _AddPlaceSheetState extends ConsumerState<AddPlaceSheet> {
                   final nothing = _day == null && _link.text.trim().isEmpty && _notes.text.trim().isEmpty;
                   return FilledButton(
                     onPressed: _saving || nothing ? null : () => _update(data!, existing),
-                    child: Text(_saving ? 'שומרים…' : 'עדכון המקום הקיים'),
+                    child: Text(_saving ? context.l10n.saving : context.l10n.placeUpdateExisting),
                   );
                 },
               ),
               const SizedBox(height: 4),
               TextButton(
                 onPressed: _saving ? null : () => setState(() => _notThese.add(existing.id)),
-                child: const Text('זה מקום אחר, להוסיף כחדש'),
+                child: Text(context.l10n.placeIsOther),
               ),
             ] else
               FilledButton(
                 onPressed: _saving ? null : () => _save(data),
                 child: Text(
                   _saving
-                      ? 'שומרים…'
+                      ? context.l10n.saving
                       : _day == null
-                      ? 'הוספה למאגר'
-                      : 'הוספה ליום',
+                      ? context.l10n.addToPool
+                      : context.l10n.placeAddToDay,
                 ),
               ),
           ],
@@ -381,13 +384,13 @@ class _AlreadyThere extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.check_circle_rounded, size: 20, color: Sunset.mintInk),
-              SizedBox(width: 8),
+              const Icon(Icons.check_circle_rounded, size: 20, color: Sunset.mintInk),
+              const SizedBox(width: 8),
               Text(
-                'המקום הזה כבר במאגר',
-                style: TextStyle(color: Sunset.mintInk, fontWeight: FontWeight.w800),
+                context.l10n.placeAlready,
+                style: const TextStyle(color: Sunset.mintInk, fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -405,7 +408,7 @@ class _AlreadyThere extends StatelessWidget {
                     children: [
                       Text(place.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                       Text(
-                        [place.category.label, ?place.address].join(' · '),
+                        [place.category.label(context.l10n), ?place.address].join(' · '),
                         style: const TextStyle(color: Sunset.muted, fontSize: 13),
                       ),
                     ],
@@ -436,12 +439,12 @@ class _SpotBadge extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            address == null ? 'המיקום נמצא, יופיע על המפה' : address!,
+            address == null ? context.l10n.placeLocated : address!,
             style: const TextStyle(color: Sunset.mint, fontWeight: FontWeight.w600),
           ),
         ),
         IconButton(
-          tooltip: 'בלי מיקום',
+          tooltip: context.l10n.noLocation,
           icon: const Icon(Icons.close_rounded, color: Sunset.mint),
           onPressed: onClear,
         ),
@@ -460,11 +463,11 @@ class _Results extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (results.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          'לא מצאנו. אפשר לשמור בלי מיקום, או להדביק קישור מגוגל מפות.',
-          style: TextStyle(color: Sunset.muted),
+          context.l10n.placeNoResults,
+          style: const TextStyle(color: Sunset.muted),
         ),
       );
     }
@@ -487,7 +490,7 @@ class _Results extends StatelessWidget {
               contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 4),
               // Similar results are told apart by where they are, so look before picking.
               trailing: IconButton(
-                tooltip: 'פתיחה בגוגל מפות',
+                tooltip: context.l10n.openInMaps,
                 icon: const Icon(Icons.map_rounded, color: Sunset.violet),
                 onPressed: () => launchUrl(
                   mapsPlaceUri(

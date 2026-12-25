@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/documents.dart';
 import '../data/models.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 import 'documents_screen.dart';
@@ -69,7 +70,7 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
     setState(() {
       _file = file;
       _size = size;
-      _error = (size ?? 0) > documentMaxBytes ? 'הקובץ גדול מ־20MB.' : null;
+      _error = (size ?? 0) > documentMaxBytes ? context.l10n.errDocTooBig : null;
       if (_title.text.trim().isEmpty) {
         final dot = file.name.lastIndexOf('.');
         _title.text = dot > 0 ? file.name.substring(0, dot) : file.name;
@@ -80,11 +81,11 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
   Future<void> _upload() async {
     final file = _file;
     if (file == null) {
-      setState(() => _error = 'בחרו קובץ.');
+      setState(() => _error = context.l10n.docPickFile);
       return;
     }
     if (_title.text.trim().isEmpty) {
-      setState(() => _error = 'תנו למסמך שם.');
+      setState(() => _error = context.l10n.docNeedsName);
       return;
     }
     setState(() {
@@ -107,9 +108,9 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
       HapticFeedback.mediumImpact();
       if (mounted) Navigator.pop(context);
     } on DocumentException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.text(context.l10n));
     } catch (_) {
-      if (mounted) setState(() => _error = 'ההעלאה נכשלה. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.docUploadFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -126,7 +127,7 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('מסמך חדש', style: Theme.of(context).textTheme.headlineMedium),
+            Text(context.l10n.docNew, style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 14),
             Material(
               color: file == null ? Sunset.coralTint : Colors.white,
@@ -150,13 +151,13 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              file?.name ?? 'בחירת קובץ',
+                              file?.name ?? context.l10n.docChoose,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                             ),
                             Text(
-                              file == null ? 'PDF או תמונה, עד 20MB' : [formatBytes(_size), 'להחלפה לחצו שוב'].nonNulls.join(' · '),
+                              file == null ? context.l10n.docTypes : [formatBytes(_size), context.l10n.docReplace].nonNulls.join(' · '),
                               style: const TextStyle(color: Sunset.muted, fontSize: 13),
                             ),
                           ],
@@ -171,10 +172,10 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
             TextField(
               controller: _title,
               maxLength: 200,
-              decoration: fieldDecoration('שם המסמך, למשל: טיסה הלוך').copyWith(counterText: ''),
+              decoration: fieldDecoration(context.l10n.docName).copyWith(counterText: ''),
             ),
             const SizedBox(height: 14),
-            const Text('סוג', style: label),
+            Text(context.l10n.docType, style: label),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -182,7 +183,7 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
               children: [
                 for (final k in DocumentKind.values)
                   PillChip(
-                    label: k.one,
+                    label: k.one(context.l10n),
                     icon: docLook(k).icon,
                     selected: _kind == k,
                     onTap: () => setState(() {
@@ -193,7 +194,7 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
               ],
             ),
             const SizedBox(height: 14),
-            const Text('לאיזה יום', style: label),
+            Text(context.l10n.docWhichDay, style: label),
             const SizedBox(height: 8),
             SizedBox(
               height: 40,
@@ -202,13 +203,13 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: PillChip(label: 'בלי תאריך', selected: _day == null, onTap: () => setState(() => _day = null)),
+                    child: PillChip(label: context.l10n.docNoDate, selected: _day == null, onTap: () => setState(() => _day = null)),
                   ),
                   for (final (i, d) in widget.trip.days.indexed)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
                       child: PillChip(
-                        label: 'יום ${i + 1} · ${DateFormat('d.M').format(d)}',
+                        label: context.l10n.noteDayChip(i + 1, DateFormat('d.M').format(d)),
                         selected: _day != null && sameDay(d, _day!),
                         onTap: () => setState(() => _day = d),
                       ),
@@ -227,8 +228,8 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
                     onChanged: (v) => setState(() => _offline = v),
                     activeThumbColor: Colors.white,
                     activeTrackColor: Sunset.mint,
-                    title: const Text('שמור בטלפון', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('נפתח גם בלי קליטה, בטלפונים של כולם'),
+                    title: Text(context.l10n.docKeep, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(context.l10n.docOnPhoneHint),
                   ),
                   const Divider(height: 1, indent: 16, endIndent: 16, color: Color(0xFFF6E6E0)),
                   SwitchListTile(
@@ -236,8 +237,8 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
                     onChanged: (v) => setState(() => _sensitive = v),
                     activeThumbColor: Colors.white,
                     activeTrackColor: Sunset.violet,
-                    title: const Text('מסמך רגיש', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('מוסתר עד שלוחצים ״הצגה״'),
+                    title: Text(context.l10n.docSensitive, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(context.l10n.docSensitiveHint),
                   ),
                 ],
               ),
@@ -250,7 +251,7 @@ class _UploadSheetState extends ConsumerState<UploadSheet> {
             FilledButton.icon(
               onPressed: _busy || file == null ? null : _upload,
               icon: const Icon(Icons.upload_rounded),
-              label: Text(_busy ? 'מעלים…' : 'העלאה'),
+              label: Text(_busy ? context.l10n.docUploading : context.l10n.docUpload),
             ),
           ],
         ),

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
@@ -83,7 +85,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       context.go('/t/$tripId/today');
       context.push('/t/$tripId/imports/$id');
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = errorText(e, context.l10n));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -97,8 +99,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final trips = ref.watch(tripsProvider);
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(tooltip: 'סגירה', icon: const Icon(Icons.close_rounded), onPressed: _close),
-        title: const Text('שיתוף לטיול', style: TextStyle(fontWeight: FontWeight.w800)),
+        leading: IconButton(tooltip: context.l10n.close, icon: const Icon(Icons.close_rounded), onPressed: _close),
+        title: Text(context.l10n.shareTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: AsyncView(
         value: trips,
@@ -111,9 +113,9 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
               _SharedCard(text: text, link: link),
               const SizedBox(height: 22),
               if (chosen == null)
-                const Text('עוד אין טיולים. צרו טיול באתר ונסו שוב.', style: TextStyle(color: Sunset.muted))
+                Text(context.l10n.shareNoTrips, style: const TextStyle(color: Sunset.muted))
               else ...[
-                const Text('לאיזה טיול', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Sunset.muted)),
+                Text(context.l10n.shareWhichTrip, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Sunset.muted)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -129,11 +131,11 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                 ),
                 const SizedBox(height: 22),
                 if (!usable)
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
-                      'לא מצאנו קישור בשיתוף. שתפו קישור לסרטון או לכתבה.',
-                      style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+                      context.l10n.shareNoLink,
+                      style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
                     ),
                   ),
                 if (_error != null)
@@ -144,7 +146,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                 FilledButton.icon(
                   onPressed: _sending || !usable ? null : () => _send(chosen.id, text),
                   icon: const Icon(Icons.auto_awesome_rounded),
-                  label: Text(_sending ? 'שולחים…' : 'חיפוש מקומות'),
+                  label: Text(_sending ? context.l10n.sending : context.l10n.importFind),
                 ),
               ],
             ],
@@ -165,10 +167,10 @@ class _SharedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final host = link == null ? null : Uri.tryParse(link!)?.host.replaceFirst('www.', '');
     final (label, color) = switch (host) {
-      final h? when h.contains('tiktok') => ('טיקטוק', Sunset.ink),
-      final h? when h.contains('instagram') => ('אינסטגרם', Sunset.coral),
-      null => ('טקסט', Sunset.violet),
-      _ => ('כתבה', Sunset.violet),
+      final h? when h.contains('tiktok') => (context.l10n.srcTiktok, Sunset.ink),
+      final h? when h.contains('instagram') => (context.l10n.srcInstagram, Sunset.coral),
+      null => (context.l10n.srcText, Sunset.violet),
+      _ => (context.l10n.srcArticle, Sunset.violet),
     };
     final caption = link == null ? text : text.replaceFirst(link!, '').trim();
     return Container(
@@ -185,8 +187,8 @@ class _SharedCard extends StatelessWidget {
             children: [
               const CircleAvatar(backgroundColor: Sunset.ink, foregroundColor: Sunset.sun, child: Icon(Icons.auto_awesome_rounded)),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text('נמצא בזה מקומות', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Sunset.ink)),
+              Expanded(
+                child: Text(context.l10n.shareWillFind, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: Sunset.ink)),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

@@ -258,7 +258,7 @@ class NewTripTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _DashedBorder(color: Sunset.coral, radius: 22),
+    painter: const _DashedBorder(color: Sunset.coral, radius: 22),
     child: Material(
       type: MaterialType.transparency,
       child: InkWell(

@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../data/cover.dart';
 import '../data/models.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../travelers/traveler_faces.dart';
 import '../trips/trip_switcher.dart';
@@ -76,7 +77,7 @@ class _TripHeroState extends ConsumerState<TripHero> {
     try {
       await pickAnotherCover(ref, widget.trip.id);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, context.l10n))));
     } finally {
       if (mounted) setState(() => _shuffling = false);
     }

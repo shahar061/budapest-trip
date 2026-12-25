@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'expenses.dart';
 import 'models.dart';
 import 'offline_cache.dart';
@@ -121,23 +122,24 @@ class StayActions {
   final SupabaseClient _db;
   final Rates _rates;
 
-  /// Adds the stay, or updates [id]. A paid hotel with a price gets its lodging expense.
-  Future<Stay> save(String tripId, StayInput input, {String? id}) async {
+  /// Adds the stay, or updates [id]. A paid hotel with a price gets its lodging expense,
+  /// described in the language of [l10n].
+  Future<Stay> save(AppLocalizations l10n, String tripId, StayInput input, {String? id}) async {
     final row = input.toRow();
     final saved = Stay.fromJson(
       id == null
           ? await _db.from('stays').insert({'trip_id': tripId, ...row}).select(Stay.columns).single()
           : await _db.from('stays').update(row).eq('id', id).select(Stay.columns).single(),
     );
-    await _syncExpense(tripId, saved);
+    await _syncExpense(l10n, tripId, saved);
     return saved;
   }
 
   /// A night on a flight, train or bus: covers the night without being a hotel.
-  Future<void> addTransitNight(String tripId, DateTime night) => _db.from('stays').insert({
+  Future<void> addTransitNight(String tripId, DateTime night, {required String name}) => _db.from('stays').insert({
     'trip_id': tripId,
     'kind': 'transit',
-    'name': 'לילה בדרך',
+    'name': name,
     'check_in': isoDay(night),
     'check_out': isoDay(DateTime(night.year, night.month, night.day + 1)),
   });
@@ -148,7 +150,7 @@ class StayActions {
   /// Keeps one lodging expense per paid hotel, as the web app does: created when a hotel with a
   /// price is saved as paid, its amount kept in step when the price changes, never deleted.
   /// Runs only after a save on this phone, so two phones never both create it.
-  Future<void> _syncExpense(String tripId, Stay s) async {
+  Future<void> _syncExpense(AppLocalizations l10n, String tripId, Stay s) async {
     final me = _db.auth.currentUser?.id;
     final price = s.price;
     final currency = s.currency;
@@ -156,9 +158,9 @@ class StayActions {
     final trip = Trip.fromJson(await _db.from('trips').select(Trip.columns).eq('id', tripId).single());
     final existing = await _db.from('expenses').select(Expense.columns).eq('stay_id', s.id).maybeSingle();
     final rate = await _rates.rateToHome(currency, trip.homeCurrency, s.checkIn);
-    if (rate == null) throw const ExpenseException('המלון נשמר, אבל אין שער המרה, אז ההוצאה לא נוספה.');
+    if (rate == null) throw ExpenseException((l10n) => l10n.errStayNoRate);
     if (existing == null) {
-      final description = '${s.name} · ${s.nights} לילות';
+      final description = '${s.name} · ${l10n.nightsCount(s.nights)}';
       await _db.from('expenses').insert({
         'trip_id': tripId,
         'amount': price,
