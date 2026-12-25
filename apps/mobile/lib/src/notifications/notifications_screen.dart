@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
+import '../settings/language.dart';
 import '../theme.dart';
 import 'countdown.dart';
 import 'countdown_service.dart';
@@ -65,11 +67,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
     }
     final now = DateTime.now();
     final facts = await ref.read(countdownFactsProvider).read(trip, DateTime(now.year, now.month, now.day));
-    final next = plan(trip, facts, now: now).firstOrNull ?? write(trip, Countdown.week, facts);
-    await notes.showNow(next);
+    final l10n = ref.read(l10nProvider);
+    final next = plan(l10n, trip, facts, now: now).firstOrNull ?? write(l10n, trip, Countdown.week, facts);
+    await notes.showNow(l10n, next);
     if (mounted) {
       setState(() => _sending = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('נשלחה! בדקו את הטלפון')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.notifTestSent)));
     }
   }
 
@@ -79,12 +82,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
     final settings = ref.watch(countdownSettingsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('התראות', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.l10n.notifTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: switch (data) {
         AsyncData(value: final d) => _body(d.trip, settings),
-        AsyncError() => const Center(
-          child: Text('לא הצלחנו לטעון את הטיול', style: TextStyle(color: Sunset.muted)),
+        AsyncError() => Center(
+          child: Text(context.l10n.notifTripFailed, style: const TextStyle(color: Sunset.muted)),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -97,7 +100,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
     final daysLeft = trip.startDate.difference(today).inDays;
     final tripOn = !settings.muted.contains(trip.id);
     final notifier = ref.read(countdownSettingsProvider.notifier);
-    final dayFmt = DateFormat('EEEE d.M', 'he');
+    final dayFmt = DateFormat('EEEE d.M', context.l10n.localeName);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -109,7 +112,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
           child: SwitchListTile(
             value: tripOn,
             onChanged: (on) => notifier.setTrip(trip.id, on),
-            title: const Text('ספירה לאחור לטיול הזה', style: TextStyle(fontWeight: FontWeight.w600)),
+            title: Text(context.l10n.notifThisTrip, style: const TextStyle(fontWeight: FontWeight.w600)),
             activeThumbColor: Colors.white,
             activeTrackColor: Sunset.coral,
           ),
@@ -123,12 +126,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
                 SwitchListTile(
                   value: tripOn && !settings.off.contains(kind),
                   onChanged: tripOn ? (on) => notifier.setKind(kind, on) : null,
-                  title: Text(kind.label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(kind.label(context.l10n), style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
                     [
-                      if (kind.at(trip.startDate).isAfter(now)) dayFmt.format(kind.at(trip.startDate)) else 'כבר עבר',
+                      if (kind.at(trip.startDate).isAfter(now)) dayFmt.format(kind.at(trip.startDate)) else context.l10n.notifPast,
                       '${kind.hour.toString().padLeft(2, '0')}:00',
-                      kind.what,
+                      kind.what(context.l10n),
                     ].join(' · '),
                     style: const TextStyle(color: Sunset.muted, fontSize: 13),
                   ),
@@ -139,11 +142,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.fromLTRB(4, 12, 4, 24),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 24),
           child: Text(
-            'ההתראות נקבעות לפי השעה בטלפון שלך, ומתעדכנות בכל פעם שפותחים את האפליקציה, גם אם תאריכי הטיול השתנו.',
-            style: TextStyle(color: Sunset.muted, fontSize: 13, height: 1.45),
+            context.l10n.notifHint,
+            style: const TextStyle(color: Sunset.muted, fontSize: 13, height: 1.45),
           ),
         ),
         SizedBox(
@@ -151,7 +154,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> with 
           child: FilledButton(
             onPressed: _sending ? null : () => _test(trip),
             style: FilledButton.styleFrom(backgroundColor: Sunset.coral, shape: const StadiumBorder()),
-            child: Text(_sending ? 'שולחים...' : 'שלחו לי התראת ניסיון', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text(_sending ? context.l10n.sending : context.l10n.notifTest, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -167,7 +170,7 @@ class _TripCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final range = '${DateFormat('d.M').format(trip.startDate)} עד ${DateFormat('d.M').format(trip.endDate)}';
+    final range = context.l10n.dateRange(DateFormat('d.M').format(trip.startDate), DateFormat('d.M').format(trip.endDate));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(color: Sunset.violet, borderRadius: BorderRadius.circular(24)),
@@ -177,7 +180,7 @@ class _TripCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(daysLeft >= 0 ? 'הטיול הבא' : 'הטיול', style: const TextStyle(color: Colors.white, fontSize: 14)),
+                Text(daysLeft >= 0 ? context.l10n.notifNextTrip : context.l10n.notifTrip, style: const TextStyle(color: Colors.white, fontSize: 14)),
                 Text(
                   trip.stops.isNotEmpty ? trip.stops.first : trip.destination ?? trip.name,
                   style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700),
@@ -199,7 +202,7 @@ class _TripCard extends StatelessWidget {
                     style: const TextStyle(color: Sunset.ink, fontSize: 26, fontWeight: FontWeight.w800, height: 1),
                   ),
                   Text(
-                    daysLeft == 1 ? 'יום' : 'ימים',
+                    context.l10n.notifDays(daysLeft),
                     style: const TextStyle(color: Sunset.ink, fontSize: 12, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -224,13 +227,13 @@ class _Blocked extends StatelessWidget {
       children: [
         const Icon(Icons.notifications_off_rounded, color: Sunset.coralInk),
         const SizedBox(width: 12),
-        const Expanded(
+        Expanded(
           child: Text(
-            'ההתראות של האפליקציה כבויות בטלפון.',
-            style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+            context.l10n.notifBlocked,
+            style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
           ),
         ),
-        TextButton(onPressed: onAsk, child: const Text('להפעיל')),
+        TextButton(onPressed: onAsk, child: Text(context.l10n.notifTurnOn)),
       ],
     ),
   );

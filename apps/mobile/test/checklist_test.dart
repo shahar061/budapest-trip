@@ -118,8 +118,8 @@ void main() {
 
     test('deadlines move with the trip', () {
       expect(_items[1].dueOn(_trip), DateTime(2027, 1, 8));
-      expect(dueLabel(7), 'שבוע לפני');
-      expect(dueLabel(5), '5 ימים לפני');
+      expect(dueLabel(he, 7), 'שבוע לפני');
+      expect(dueLabel(he, 5), '5 ימים לפני');
     });
 
     test('rows read from the database', () {
@@ -139,7 +139,7 @@ void main() {
 
   group('ideas', () {
     test('fit Budapest in January', () {
-      final titles = checklistIdeas(_trip.copyForTest(countryCodes: ['HU'])).map((d) => d.title).toList();
+      final titles = checklistIdeas(he, _trip.copyForTest(countryCodes: ['HU'])).map((d) => d.title).toList();
       expect(titles, contains('להזמין מזומן (HUF)'));
       expect(titles, contains('מתאם חשמל לשקע C/F'));
       expect(titles, contains('מעיל חם'));
@@ -148,7 +148,7 @@ void main() {
     });
 
     test('a trip at home skips passports and adapters', () {
-      final titles = checklistIdeas(_trip.copyForTest(countryCodes: ['IL'], localCurrency: 'ILS')).map((d) => d.title).toList();
+      final titles = checklistIdeas(he, _trip.copyForTest(countryCodes: ['IL'], localCurrency: 'ILS')).map((d) => d.title).toList();
       expect(titles, isNot(contains('דרכון')));
       expect(titles.where((t) => t.startsWith('מתאם')), isEmpty);
       expect(titles.where((t) => t.startsWith('להזמין מזומן')), isEmpty);

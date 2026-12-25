@@ -7,7 +7,6 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../checklist/checklist_screen.dart' show memberName, ownerOf;
 import '../data/checklist.dart';
 import '../data/documents.dart';
@@ -21,6 +20,7 @@ import '../data/stays.dart';
 import '../data/weather.dart';
 import '../documents/documents_screen.dart' show openDocument;
 import '../expenses/expenses_screen.dart' show Ledger;
+import '../l10n.dart';
 import '../place/place_sheet.dart';
 import '../stays/stays_screen.dart' show cityName, stayMapsUri;
 import '../theme.dart';
@@ -383,7 +383,7 @@ class _ChecklistCardState extends ConsumerState<_ChecklistCard> {
           : [
               l10n.homeNextTask,
               if (due != null) l10n.homeDue(dueDate(due)),
-              if (ownerOf(members, next) case final owner?) memberName(members, owner, me),
+              if (ownerOf(members, next) case final owner?) memberName(context.l10n, members, owner, me),
             ].join(' · '),
       progress: p.total == 0 ? null : p.done / p.total,
       actions: [
@@ -479,7 +479,7 @@ class _During extends ConsumerWidget {
                 InfoRow(
                   badge: IconBadge(docIcon(d.kind)),
                   title: d.title,
-                  subtitle: d.kind.one,
+                  subtitle: d.kind.one(context.l10n),
                   trailing: const OnwardChevron(),
                   // Passports stay behind the wallet's own "tap to show".
                   onTap: () => d.isSensitive ? context.push('$base/documents') : openDocument(context, ref, d),
@@ -653,7 +653,7 @@ class _During extends ConsumerWidget {
         ),
         badge: stopBadge(data, s.item),
         title: data.itemTitle(s.item),
-        subtitle: [if (s.start == null) l10n.homeAnytime, place?.category.label ?? s.item.notes].nonNulls.join(' · '),
+        subtitle: [if (s.start == null) l10n.homeAnytime, place?.category.label(context.l10n) ?? s.item.notes].nonNulls.join(' · '),
         onTap: _opener(context, s.item),
         trailing: wx == null ? null : StopTemp(wx),
       ),
@@ -865,7 +865,7 @@ class _After extends ConsumerWidget {
       children: [
         if (pair)
           Text(
-            balance == null ? l10n.homeEven : l10n.homeOwes(ledger.nameOf(balance.from), ledger.nameOf(balance.to)),
+            balance == null ? l10n.homeEven : l10n.homeOwes(ledger.nameOf(context.l10n, balance.from), ledger.nameOf(context.l10n, balance.to)),
             style: const TextStyle(fontSize: 14, color: Sunset.muted),
           ),
         const SizedBox(height: 12),

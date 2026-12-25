@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../add/add_to_day_sheet.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../data/weather.dart';
 import '../home/late.dart' show StopChange;
 import '../home/trip_day.dart' show planDay;
+import '../l10n.dart';
 import '../place/place_actions.dart' show undoWindow;
 import '../theme.dart';
 import '../timeline/note_sheet.dart';
@@ -25,8 +25,6 @@ import '../widgets/async_view.dart';
 import 'day_edit.dart';
 import 'stop_sheet.dart';
 import 'trip_hero.dart';
-
-const _weekdays = ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳']; // DateTime.weekday 1 = Monday
 
 /// לו״ז: the day's plan, with a "next up" card on today's date.
 class TodayScreen extends ConsumerStatefulWidget {
@@ -87,7 +85,7 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
           void openWeather() => showWeatherSheet(context, tripId: widget.tripId, day: day);
 
           return WithAddButton(
-            label: 'הוספה ליום ${index + 1}',
+            label: context.l10n.noteAdd(index + 1),
             onPressed: () => showAddToDaySheet(context, tripId: widget.tripId, day: day),
             child: RefreshIndicator(
             onRefresh: () {
@@ -99,8 +97,11 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                 SliverToBoxAdapter(
                   child: TripHero(
                     trip: data.trip,
-                    title: 'יום ${index + 1}${data.trip.destination == null ? '' : ' ב${data.trip.destination}'}',
-                    subtitle: 'יום ${_weekdays[day.weekday - 1]} · ${DateFormat('d.M').format(day)}',
+                    title: switch (data.trip.destination) {
+                      final city? => context.l10n.todayTitleIn(index + 1, city),
+                      null => context.l10n.dayInTrip(index + 1),
+                    },
+                    subtitle: '${context.l10n.weekdayShort(shortWeekday(context.l10n, day))} · ${DateFormat('d.M').format(day)}',
                     now: _now,
                     strip: _DayStrip(days: days, selected: day, onSelect: (d) => setState(() => _selected = d), weather: anyForecast ? weather : null),
                     stripHeight: anyForecast ? weatherStripHeight : 68,
@@ -404,15 +405,21 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
   }
 
   String _subtitle(TripData data, ItineraryItem item) {
-    final category = data.place(item.placeId)?.category.label;
+    final category = data.place(item.placeId)?.category.label(context.l10n);
     return [
       ?item.startTime,
       ?(category ?? _kindLabel(item.kind)),
-      if (item.durationMinutes case final m?) formatDuration(m),
+      if (item.durationMinutes case final m?) formatDuration(context.l10n, m),
     ].join(' · ');
   }
 
-  static String? _kindLabel(String kind) => const {'flight': 'טיסה', 'lodging': 'לינה', 'transport': 'נסיעה', 'note': 'הערה'}[kind];
+  String? _kindLabel(String kind) => switch (kind) {
+    'flight' => context.l10n.kindFlight,
+    'lodging' => context.l10n.kindLodging,
+    'transport' => context.l10n.kindTransport,
+    'note' => context.l10n.kindNote,
+    _ => null,
+  };
 
   DateTime? _startOf(ItineraryItem item) {
     final t = item.startTime;
@@ -477,7 +484,7 @@ class _DayStrip extends StatelessWidget {
                     child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_weekdays[d.weekday - 1], style: TextStyle(fontSize: 13, color: on ? Colors.white : Sunset.muted)),
+                      Text(shortWeekday(context.l10n, d), style: TextStyle(fontSize: 13, color: on ? Colors.white : Sunset.muted)),
                       Text('${d.day}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: on ? Colors.white : Sunset.ink)),
                       if (w != null) ...[
                         SkyIcon(w.sky, size: 20, cloud: on ? const Color(0xFFFFD9E0) : const Color(0xFFA99FC4)),
@@ -508,8 +515,8 @@ class _NextUpCard extends StatelessWidget {
     final parts = item.startTime!.split(':');
     final start = DateTime(now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]));
     final minutes = start.difference(now).inMinutes;
-    final until = minutes < 60 ? 'בעוד $minutes דק׳' : 'בעוד ${(minutes / 60).floor()} ש׳ ${minutes % 60} דק׳';
-    final details = [item.startTime, if (item.durationMinutes != null) formatDuration(item.durationMinutes!)].join(' · ');
+    final until = minutes < 60 ? context.l10n.todayIn(minutes) : context.l10n.todayInHours(minutes ~/ 60, minutes % 60);
+    final details = [item.startTime, if (item.durationMinutes != null) formatDuration(context.l10n, item.durationMinutes!)].join(' · ');
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -519,7 +526,7 @@ class _NextUpCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text('הבא בתור', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              Text(context.l10n.todayNext, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -539,13 +546,13 @@ class _NextUpCard extends StatelessWidget {
 }
 
 /// 45 → "45 דק׳", 90 → "שעה וחצי", 120 → "שעתיים", 150 → "2.5 ש׳".
-String formatDuration(int minutes) => switch (minutes) {
-      60 => 'שעה',
-      90 => 'שעה וחצי',
-      120 => 'שעתיים',
-      < 60 => '$minutes דק׳',
-      _ when minutes % 60 == 0 => '${minutes ~/ 60} ש׳',
-      _ => '${(minutes / 60).toStringAsFixed(1)} ש׳',
+String formatDuration(AppLocalizations l10n, int minutes) => switch (minutes) {
+      60 => l10n.durHour,
+      90 => l10n.durHourHalf,
+      120 => l10n.durTwoHours,
+      < 60 => l10n.durMinutes(minutes),
+      _ when minutes % 60 == 0 => l10n.durHours('${minutes ~/ 60}'),
+      _ => l10n.durHours((minutes / 60).toStringAsFixed(1)),
     };
 
 /// A line of the day's list. Only [_ItemRow]s can be dragged.
@@ -770,7 +777,7 @@ class _StopTile extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(color: badgeBg, borderRadius: BorderRadius.circular(14)),
             child: done
-                ? Icon(Icons.check_rounded, color: badgeFg, semanticLabel: 'הושלם')
+                ? Icon(Icons.check_rounded, color: badgeFg, semanticLabel: context.l10n.todayDone)
                 : Text('$number', style: TextStyle(color: badgeFg, fontWeight: FontWeight.w800, fontSize: 16)),
           ),
           const SizedBox(width: 12),
@@ -818,7 +825,7 @@ class _NoteTile extends StatelessWidget {
     final minutes = note.durationMinutes;
     final when = [
       ?noteHours(note),
-      if (note.startTime != null && minutes != null) formatDuration(minutes),
+      if (note.startTime != null && minutes != null) formatDuration(context.l10n, minutes),
     ].join(' · ');
     return Material(
       color: Sunset.sunTint,
@@ -841,8 +848,8 @@ class _NoteTile extends StatelessWidget {
                 height: 40,
                 decoration: BoxDecoration(color: done ? Sunset.mintTint : Sunset.sun, borderRadius: BorderRadius.circular(14)),
                 child: done
-                    ? const Icon(Icons.check_rounded, color: Sunset.mint, semanticLabel: 'הושלם')
-                    : const Icon(Icons.sticky_note_2_rounded, color: Sunset.ink, size: 22, semanticLabel: 'הערה'),
+                    ? Icon(Icons.check_rounded, color: Sunset.mint, semanticLabel: context.l10n.todayDone)
+                    : Icon(Icons.sticky_note_2_rounded, color: Sunset.ink, size: 22, semanticLabel: context.l10n.kindNote),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -971,11 +978,11 @@ class _GapButton extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'פנוי ${clock(gap.start)} עד ${clock(gap.end)}',
+                        context.l10n.todayFree(clock(gap.start), clock(gap.end)),
                         style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const Text('הוספה כאן', style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700)),
+                    Text(context.l10n.todayAddHere, style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w700)),
                   ],
                 ),
               ),
@@ -997,7 +1004,7 @@ class _Leg extends StatelessWidget {
           children: [
             Container(width: 2, height: 20, color: Sunset.line),
             const SizedBox(width: 8),
-            Text(mode.label, style: const TextStyle(fontSize: 13, color: Sunset.muted)),
+            Text(mode.label(context.l10n), style: const TextStyle(fontSize: 13, color: Sunset.muted)),
           ],
         ),
       );
@@ -1010,10 +1017,10 @@ class _EmptyDay extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(Sunset.radius)),
-        child: const Text(
-          'היום הזה עוד ריק. הוסיפו מקומות מהמאגר.',
+        child: Text(
+          context.l10n.todayEmpty,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Sunset.muted, fontSize: 16),
+          style: const TextStyle(color: Sunset.muted, fontSize: 16),
         ),
       );
 }
@@ -1033,7 +1040,7 @@ class TripNameButton extends StatelessWidget {
     final flag = trip.countryCodes.isEmpty ? '' : tripFlags(trip).split(' ').first;
     return Semantics(
       button: true,
-      hint: 'החלפת טיול',
+      hint: context.l10n.moreSwitchTrip,
       child: Material(
         color: onPhoto ? const Color(0x38FFFFFF) : Colors.white,
         elevation: onPhoto ? 0 : 2,

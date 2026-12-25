@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
+import 'errors.dart';
 import 'models.dart';
 import 'money.dart';
 import 'outbox.dart';
@@ -76,11 +78,12 @@ class ExpenseInput {
   final String? placeId;
 }
 
-class ExpenseException implements Exception {
-  const ExpenseException(this.message);
-  final String message;
+class ExpenseException extends AppException {
+  const ExpenseException(this._text);
+  final String Function(AppLocalizations l10n) _text;
+
   @override
-  String toString() => message;
+  String text(AppLocalizations l10n) => _text(l10n);
 }
 
 /// Writes to `expenses` with the user's own client, as the web app's expenses store does.
@@ -93,7 +96,7 @@ class ExpenseActions {
 
   Future<double> _rate(ExpenseInput input, String home) async {
     final rate = await _rates.rateToHome(input.currency, home, input.spentOn);
-    if (rate == null) throw const ExpenseException('אין שער המרה למטבע הזה. בדקו את החיבור ונסו שוב.');
+    if (rate == null) throw ExpenseException((l10n) => l10n.errRateRetry);
     return rate;
   }
 
@@ -124,7 +127,7 @@ class ExpenseActions {
     if (rate == null) {
       // A currency the ECB knows with no rate means no connection; any other has no rate at all.
       if (rateCurrencies.contains(input.currency) && rateCurrencies.contains(home)) return later();
-      throw const ExpenseException('אין שער המרה למטבע הזה.');
+      throw ExpenseException((l10n) => l10n.errRate);
     }
     try {
       await _db.from('expenses').insert({'id': id, 'trip_id': tripId, ..._fields(input, rate)}).timeout(const Duration(seconds: 12));

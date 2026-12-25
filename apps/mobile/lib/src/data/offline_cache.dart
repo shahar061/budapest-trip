@@ -5,6 +5,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../l10n/app_localizations.dart';
+import 'errors.dart';
+
 /// The last rows each screen read, kept on the phone so the schedule, pool, stays, expenses and
 /// documents open without signal. Each signed-in user has their own folder.
 class OfflineCache {
@@ -66,13 +69,13 @@ class OfflineCache {
 
 /// The trip can't be read any more though the connection works: the user was removed from it, or it
 /// was deleted.
-class TripGoneException implements Exception {
+class TripGoneException extends AppException {
   const TripGoneException(this.tripId);
 
   final String tripId;
 
   @override
-  String toString() => 'הטיול כבר לא זמין';
+  String text(AppLocalizations l10n) => l10n.errTripGone;
 }
 
 final offlineCacheProvider = Provider<OfflineCache>((ref) => OfflineCache());

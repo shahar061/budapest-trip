@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../today/today_screen.dart' show formatDuration;
 import '../widgets/async_view.dart';
@@ -88,7 +89,8 @@ double straightMeters(Place a, Place b) {
   return (walk: false, meters: meters.round(), minutes: (10 + meters / 333).round());
 }
 
-String _distance(int m) => m < 1000 ? '${(m / 10).round() * 10} מ׳' : '${(m / 1000).toStringAsFixed(1)} ק״מ';
+String _distance(AppLocalizations l10n, int m) =>
+    m < 1000 ? l10n.distMeters((m / 10).round() * 10) : l10n.distKm((m / 1000).toStringAsFixed(1));
 
 /// One color per day, cycling.
 const _dayColors = [Sunset.coral, Sunset.violet, Sunset.mint, Color(0xFF2348E0), Color(0xFFB7791F), Color(0xFFB02E8A)];
@@ -111,7 +113,7 @@ class TimelineScreen extends ConsumerWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('ציר זמן', style: TextStyle(fontWeight: FontWeight.w800)),
+            Text(context.l10n.timelineTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
             if (data.value case final d?)
               Text(
                 '${d.trip.name} · ${DateFormat('d.M').format(d.trip.startDate)}–${DateFormat('d.M.yyyy').format(d.trip.endDate)}',
@@ -132,10 +134,10 @@ class TimelineScreen extends ConsumerWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 if (days.every((x) => x.isEmpty))
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(20, 4, 20, 8),
-                      child: Text('עוד אין פריטים בלו״ז. מוסיפים ומסדרים בלשונית לו״ז.', style: TextStyle(color: Sunset.muted)),
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                      child: Text(context.l10n.timelineEmpty, style: const TextStyle(color: Sunset.muted)),
                     ),
                   ),
                 for (final (i, day) in days.indexed)
@@ -157,7 +159,7 @@ class TimelineScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(Sunset.radius),
                                   border: Border.all(color: Sunset.line),
                                 ),
-                                child: const Text('יום פנוי', style: TextStyle(color: Sunset.muted)),
+                                child: Text(context.l10n.timelineFreeDay, style: const TextStyle(color: Sunset.muted)),
                               ),
                             for (final (j, e) in day.timed.indexed) ...[
                               _Row(tripId: tripId, entry: e, color: _dayColors[i % _dayColors.length], past: sameDay(day.day, now) && (e.end ?? e.start!) < minutesNow),
@@ -165,9 +167,9 @@ class TimelineScreen extends ConsumerWidget {
                             ],
                             if (day.anytime.isNotEmpty) ...[
                               if (day.timed.isNotEmpty) const SizedBox(height: 12),
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(4, 0, 4, 6),
-                                child: Text('בכל שעה', style: TextStyle(fontWeight: FontWeight.w700, color: Sunset.muted, fontSize: 13)),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+                                child: Text(context.l10n.timelineAnytime, style: const TextStyle(fontWeight: FontWeight.w700, color: Sunset.muted, fontSize: 13)),
                               ),
                               for (final e in day.anytime) ...[
                                 _Row(tripId: tripId, entry: e, color: _dayColors[i % _dayColors.length]),
@@ -214,11 +216,11 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(99)),
-            child: Text('יום ${index + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
+            child: Text(context.l10n.dayInTrip(index + 1), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
           ),
           const SizedBox(width: 10),
           Text(
-            '${weekdayName(day.day)} ${DateFormat('d.M').format(day.day)}',
+            '${weekdayName(context.l10n, day.day)} ${DateFormat('d.M').format(day.day)}',
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           ),
           if (isToday) ...[
@@ -226,11 +228,11 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(99)),
-              child: const Text('היום', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+              child: Text(context.l10n.today, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
             ),
           ],
           const Spacer(),
-          Text(count == 0 ? '' : '$count פריטים', style: const TextStyle(color: Sunset.muted, fontSize: 13)),
+          Text(count == 0 ? '' : context.l10n.timelineItems(count), style: const TextStyle(color: Sunset.muted, fontSize: 13)),
         ],
       ),
     );
@@ -240,16 +242,16 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_DayHeader old) => old.day != day || old.isToday != isToday || old.index != index;
 }
 
-({Color bg, Color fg, IconData icon, String label}) _look(TimelineEntry e) {
+({Color bg, Color fg, IconData icon, String label}) _look(BuildContext context, TimelineEntry e) {
   if (e.place case final p?) {
     final l = categoryLook(p.category);
-    return (bg: l.bg, fg: l.fg, icon: l.icon, label: p.category.label);
+    return (bg: l.bg, fg: l.fg, icon: l.icon, label: p.category.label(context.l10n));
   }
   return switch (e.item.kind) {
-    'flight' => (bg: Sunset.ink, fg: Colors.white, icon: Icons.flight_rounded, label: 'טיסה'),
-    'lodging' => (bg: Sunset.violetTint, fg: Sunset.violet, icon: Icons.hotel_rounded, label: 'לינה'),
-    'transport' => (bg: Sunset.sun, fg: Sunset.ink, icon: Icons.directions_bus_rounded, label: 'נסיעה'),
-    _ => (bg: Sunset.sun, fg: Sunset.ink, icon: Icons.sticky_note_2_rounded, label: 'הערה'),
+    'flight' => (bg: Sunset.ink, fg: Colors.white, icon: Icons.flight_rounded, label: context.l10n.kindFlight),
+    'lodging' => (bg: Sunset.violetTint, fg: Sunset.violet, icon: Icons.hotel_rounded, label: context.l10n.kindLodging),
+    'transport' => (bg: Sunset.sun, fg: Sunset.ink, icon: Icons.directions_bus_rounded, label: context.l10n.kindTransport),
+    _ => (bg: Sunset.sun, fg: Sunset.ink, icon: Icons.sticky_note_2_rounded, label: context.l10n.kindNote),
   };
 }
 
@@ -264,9 +266,9 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final note = entry.item.kind == 'note' ? entry.item : null;
-    final look = _look(entry);
-    final title = entry.place?.name ?? entry.item.title ?? 'מקום שנמחק';
-    final details = [look.label, if (entry.item.durationMinutes case final d?) formatDuration(d)].join(' · ');
+    final look = _look(context, entry);
+    final title = entry.place?.name ?? entry.item.title ?? context.l10n.timelineDeletedPlace;
+    final details = [look.label, if (entry.item.durationMinutes case final d?) formatDuration(context.l10n, d)].join(' · ');
     final row = Opacity(
       opacity: past ? 0.55 : 1,
       child: Container(
@@ -337,7 +339,7 @@ class _Gap extends StatelessWidget {
   Widget build(BuildContext context) {
     final leg = legBetween(prev.place, next.place);
     final free = prev.end == null ? null : next.start! - prev.end!;
-    final line = BorderDirectional(start: BorderSide(color: Sunset.line, width: 2));
+    final line = const BorderDirectional(start: BorderSide(color: Sunset.line, width: 2));
     if (leg == null && (free == null || free < 15)) {
       return Container(height: 10, margin: const EdgeInsetsDirectional.only(start: 24), decoration: BoxDecoration(border: line));
     }
@@ -355,13 +357,14 @@ class _Gap extends StatelessWidget {
                 Icon(leg.walk ? Icons.directions_walk_rounded : Icons.tram_rounded, size: 15, color: tight ? Sunset.coralInk : Sunset.muted),
                 const SizedBox(width: 4),
                 Text(
-                  'כ־${leg.minutes} דק׳ ${leg.walk ? 'הליכה' : 'תחבורה ציבורית'} · ${_distance(leg.meters)}${tight ? ' · צפוף' : ''}',
+                  '${leg.walk ? context.l10n.timelineWalk(leg.minutes, _distance(context.l10n, leg.meters)) : context.l10n.timelineTransit(leg.minutes, _distance(context.l10n, leg.meters))}'
+                  '${tight ? context.l10n.timelineTight : ''}',
                   style: TextStyle(fontSize: 12, color: tight ? Sunset.coralInk : Sunset.muted, fontWeight: tight ? FontWeight.w700 : null),
                 ),
               ],
             ),
           if (free != null && free >= 15)
-            Text('זמן פנוי: ${formatDuration(free)}', style: const TextStyle(fontSize: 12, color: Sunset.muted)),
+            Text(context.l10n.timelineFree(formatDuration(context.l10n, free)), style: const TextStyle(fontSize: 12, color: Sunset.muted)),
         ],
       ),
     );

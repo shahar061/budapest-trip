@@ -7,6 +7,7 @@ import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/place_sources.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../map/map_focus.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
@@ -59,8 +60,8 @@ class PlaceSheet extends ConsumerWidget {
     final data = ref.watch(tripDataProvider(tripId)).value;
     final p = data?.place(placeId);
     if (data == null || p == null) {
-      return const Center(
-        child: Padding(padding: EdgeInsets.all(32), child: Text('המקום כבר לא במאגר.')),
+      return Center(
+        child: Padding(padding: const EdgeInsets.all(32), child: Text(context.l10n.placeNotInPool)),
       );
     }
     final look = categoryLook(p.category);
@@ -92,10 +93,10 @@ class PlaceSheet extends ConsumerWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
-                      _Tag(label: p.category.label, bg: Sunset.coralTint, fg: Sunset.coralInk),
+                      _Tag(label: p.category.label(context.l10n), bg: Sunset.coralTint, fg: Sunset.coralInk),
                       for (final s in stops.take(3))
                         _Tag(
-                          label: 'משובץ ב${dayLabel(data.trip, s.day)}',
+                          label: context.l10n.placeOnDay(dayLabel(context.l10n, data.trip, s.day)),
                           bg: Sunset.violetTint,
                           fg: const Color(0xFF5A17C9),
                         ),
@@ -126,7 +127,7 @@ class PlaceSheet extends ConsumerWidget {
             child: TextButton.icon(
               onPressed: () => openInGoogleMaps(p, data.trip),
               icon: const Icon(Icons.map_rounded, size: 20),
-              label: const Text('חיפוש בגוגל מפות'),
+              label: Text(context.l10n.placeSearchMaps),
             ),
           ),
         const SizedBox(height: 14),
@@ -137,7 +138,7 @@ class PlaceSheet extends ConsumerWidget {
                 onPressed: () => openDirections(p, data.trip),
                 style: FilledButton.styleFrom(backgroundColor: Sunset.ink, minimumSize: const Size.fromHeight(48)),
                 icon: const Icon(Icons.near_me_rounded, color: Sunset.sun, size: 20),
-                label: const Text('ניווט'),
+                label: Text(context.l10n.homeNavigate),
               ),
             ),
             const SizedBox(width: 10),
@@ -150,7 +151,7 @@ class PlaceSheet extends ConsumerWidget {
                   minimumSize: const Size.fromHeight(48),
                 ),
                 icon: const Icon(Icons.event_rounded, size: 20),
-                label: const Text('לשבץ ביום'),
+                label: Text(context.l10n.poolPutOnDay),
               ),
             ),
           ],
@@ -172,18 +173,18 @@ class PlaceSheet extends ConsumerWidget {
           runSpacing: 8,
           children: [
             _Action(
-              label: 'עריכה',
+              label: context.l10n.edit,
               icon: Icons.edit_rounded,
               onTap: () => editPlace(context, tripId: tripId, place: p),
             ),
             if (p.hasLocation)
               _Action(
-                label: 'תיקון מיקום',
+                label: context.l10n.placeFixLocation,
                 icon: Icons.edit_location_alt_rounded,
                 onTap: () => locatePlace(context, tripId: tripId, place: p),
               ),
             _Action(
-              label: 'מחיקה',
+              label: context.l10n.delete,
               icon: Icons.delete_outline_rounded,
               danger: true,
               // The sheet closes once the delete is agreed, so the undo bar shows over the pool.
@@ -260,10 +261,10 @@ class _AddressRow extends StatelessWidget {
           await Clipboard.setData(ClipboardData(text: address));
           HapticFeedback.selectionClick();
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('הכתובת הועתקה')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.placeAddressCopied)));
           }
         },
-        child: const Text('העתקה'),
+        child: Text(context.l10n.copy),
       ),
     ],
   );
@@ -281,7 +282,7 @@ class _MapPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => Semantics(
     button: true,
-    label: 'פתיחה בגוגל מפות',
+    label: context.l10n.openInMaps,
     child: GestureDetector(
       onTap: () => openInGoogleMaps(place, trip),
       child: ClipRRect(
@@ -300,8 +301,8 @@ class _MapPreview extends ConsumerWidget {
                   spacing: 8,
                   runSpacing: 6,
                   children: [
-                    _MapButton(label: 'הצגה במפה', icon: Icons.place_rounded, onTap: onShowOnMap),
-                    _MapButton(label: 'פתיחה בגוגל מפות', icon: Icons.map_rounded, onTap: () => openInGoogleMaps(place, trip)),
+                    _MapButton(label: context.l10n.placeShowOnMap, icon: Icons.place_rounded, onTap: onShowOnMap),
+                    _MapButton(label: context.l10n.openInMaps, icon: Icons.map_rounded, onTap: () => openInGoogleMaps(place, trip)),
                   ],
                 ),
               ),
@@ -349,10 +350,10 @@ class _NoLocation extends StatelessWidget {
       children: [
         const Icon(Icons.location_off_rounded, color: Sunset.coralInk),
         const SizedBox(width: 10),
-        const Expanded(
+        Expanded(
           child: Text(
-            'אין עדיין מיקום, אז המקום לא מופיע במפה.',
-            style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
+            context.l10n.placeNoLocationYet,
+            style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
           ),
         ),
         FilledButton(
@@ -362,7 +363,7 @@ class _NoLocation extends StatelessWidget {
             minimumSize: const Size(0, 40),
             padding: const EdgeInsets.symmetric(horizontal: 14),
           ),
-          child: const Text('מצאו מיקום'),
+          child: Text(context.l10n.poolFindLocation),
         ),
       ],
     ),
@@ -390,11 +391,11 @@ class _SourcesCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
-                child: Text('איפה שמענו על זה', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Expanded(
+                child: Text(context.l10n.placeHeard, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               ),
               if (only == null)
-                _Tag(label: '${sources.length} מקורות', bg: Sunset.violetTint, fg: const Color(0xFF5A17C9)),
+                _Tag(label: context.l10n.placeSources(sources.length), bg: Sunset.violetTint, fg: const Color(0xFF5A17C9)),
             ],
           ),
           for (final (i, s) in sources.indexed) ...[
@@ -416,7 +417,7 @@ class _SourcesCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
-                others == 1 ? 'עוד מקום אחד מאותו מקור' : 'עוד $others מקומות מאותו מקור',
+                context.l10n.placeSameSource(others),
                 style: const TextStyle(fontSize: 13, color: Sunset.muted),
               ),
             ),
@@ -436,12 +437,12 @@ class _SourceRow extends StatelessWidget {
     final import = source.import;
     final url = import.url;
     final (kind, icon, open) = switch (import.platform) {
-      'tiktok' => ('טיקטוק', Icons.music_note_rounded, 'לצפייה בטיקטוק'),
-      'instagram' => ('אינסטגרם', Icons.camera_alt_rounded, 'לצפייה באינסטגרם'),
-      'article' => ('כתבה', Icons.article_rounded, 'לקריאת הכתבה'),
-      'text' => ('טקסט שהודבק', Icons.notes_rounded, null),
-      'upload' => ('סרטון שהועלה', Icons.movie_rounded, null),
-      _ => ('קישור', Icons.link_rounded, 'פתיחת הקישור'),
+      'tiktok' => (context.l10n.srcTiktok, Icons.music_note_rounded, context.l10n.srcWatchTiktok),
+      'instagram' => (context.l10n.srcInstagram, Icons.camera_alt_rounded, context.l10n.srcWatchInstagram),
+      'article' => (context.l10n.srcArticle, Icons.article_rounded, context.l10n.srcReadArticle),
+      'text' => (context.l10n.srcPastedText, Icons.notes_rounded, null),
+      'upload' => (context.l10n.srcUploadedVideo, Icons.movie_rounded, null),
+      _ => (context.l10n.srcLink, Icons.link_rounded, context.l10n.srcOpenLink),
     };
     final title = import.title ?? (import.platform == 'article' && url != null ? Uri.tryParse(url)?.host : null);
     return Padding(
@@ -469,7 +470,7 @@ class _SourceRow extends StatelessWidget {
                 for (final q in source.quotes)
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
-                    child: Text('״$q״', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, height: 1.4)),
+                    child: Text(context.l10n.quoted(q), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, height: 1.4)),
                   ),
                 if (open != null && url != null)
                   TextButton.icon(
@@ -503,7 +504,7 @@ class _NotesCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('הערות', style: TextStyle(fontSize: 12, color: Sunset.muted)),
+        Text(context.l10n.notesLabel, style: const TextStyle(fontSize: 12, color: Sunset.muted)),
         const SizedBox(height: 4),
         Text(notes, style: const TextStyle(fontSize: 15, height: 1.45)),
       ],

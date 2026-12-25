@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/destinations.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 
 /// A new trip in three short steps, one question each: where, when, who. Creates it with the
@@ -81,16 +82,18 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
       return;
     }
     _debounce = Timer(const Duration(milliseconds: 350), () async {
+      if (!mounted) return;
+      final language = context.l10n.localeName;
       setState(() => _searching = true);
       try {
-        final found = await ref.read(destinationSearchProvider).search(text);
+        final found = await ref.read(destinationSearchProvider).search(text, language: language);
         if (!mounted || _query.text != text) return;
         setState(() {
           _options = found;
           _searchError = null;
         });
       } catch (_) {
-        if (mounted) setState(() => _searchError = 'החיפוש לא עבד. בדקו את החיבור ונסו שוב.');
+        if (mounted) setState(() => _searchError = context.l10n.newSearchFailed);
       } finally {
         if (mounted) setState(() => _searching = false);
       }
@@ -103,7 +106,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
       change();
       final first = _stops.firstOrNull;
       if (first != null && (firstBefore == null || !first.samePlace(firstBefore))) _localCurrency = first.localCurrency;
-      if (!_nameTouched) _name.text = _stops.isEmpty ? '' : 'טיול ל${joinNames([for (final s in _stops) s.name])}';
+      if (!_nameTouched) _name.text = _stops.isEmpty ? '' : context.l10n.newNameTo(joinNames(context.l10n, [for (final s in _stops) s.name]));
     });
   }
 
@@ -131,11 +134,11 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('מטבעות', style: Theme.of(sheet).textTheme.headlineMedium?.copyWith(fontSize: 22)),
+                Text(context.l10n.newMoney, style: Theme.of(sheet).textTheme.headlineMedium?.copyWith(fontSize: 22)),
                 const SizedBox(height: 16),
                 for (final (label, value, set) in [
-                  ('מטבע מקומי', local, (String? v) => local = v),
-                  ('מטבע הבית', home as String?, (String? v) => home = v ?? home),
+                  (context.l10n.newLocalMoney, local, (String? v) => local = v),
+                  (context.l10n.newHomeMoney, home as String?, (String? v) => home = v ?? home),
                 ]) ...[
                   DropdownButtonFormField<String>(
                     initialValue: value,
@@ -146,7 +149,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                   const SizedBox(height: 12),
                 ],
                 const SizedBox(height: 4),
-                FilledButton(onPressed: () => Navigator.pop(sheet, true), child: const Text('שמירה')),
+                FilledButton(onPressed: () => Navigator.pop(sheet, true), child: Text(context.l10n.save)),
               ],
             ),
           ),
@@ -183,10 +186,12 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
     HapticFeedback.mediumImpact();
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final l10n = context.l10n;
     try {
       final (id, failed) = await ref
           .read(tripActionsProvider)
           .createTrip(
+            destination: joinNames(l10n, [for (final s in _stops) s.name]),
             name: _name.text,
             start: _start!,
             end: _end!,
@@ -198,12 +203,12 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
       ref.invalidate(tripsProvider);
       router.go('/t/$id');
       if (failed.isNotEmpty) {
-        messenger.showSnackBar(SnackBar(content: Text('הטיול נוצר, אבל לא הצלחנו להזמין את ${failed.join(', ')}. אפשר לנסות שוב מתוך הטיול.')));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.newInviteFailed(failed.join(', ')))));
       }
     } catch (_) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(const SnackBar(content: Text('לא הצלחנו ליצור את הטיול. נסו שוב.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.newFailed)));
     }
   }
 
@@ -226,7 +231,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: 'סגירה',
+                      tooltip: context.l10n.close,
                       style: IconButton.styleFrom(backgroundColor: Colors.white, fixedSize: const Size.square(44)),
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => context.pop(),
@@ -250,7 +255,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                     ),
                     const SizedBox(width: 14),
                     Text(
-                      '${_step + 1} מתוך 3',
+                      context.l10n.newStep(_step + 1),
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Sunset.muted),
                     ),
                   ],
@@ -293,7 +298,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
           child: TextButton(
             onPressed: () => _goTo(_step - 1),
             style: TextButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Sunset.ink, shape: const StadiumBorder()),
-            child: const Text('חזרה', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            child: Text(context.l10n.back, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           ),
         ),
         const SizedBox(width: 10),
@@ -325,7 +330,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
     final shown = _options.where((o) => !_stops.any(o.samePlace)).toList();
     final full = _stops.length >= maxTripStops;
     return _stepPage(
-      title: 'לאן נוסעים?',
+      title: context.l10n.newWhere,
       children: [
         Container(
           padding: const EdgeInsets.all(10),
@@ -342,7 +347,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                   backgroundColor: Sunset.violetTint,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
-                  deleteButtonTooltipMessage: 'הסרת ${s.name}',
+                  deleteButtonTooltipMessage: context.l10n.newRemove(s.name),
                   onDeleted: () => _changeStops(() => _stops.remove(s)),
                 ),
               if (!full)
@@ -357,7 +362,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                       onSubmitted: (_) => shown.isNotEmpty ? _pick(shown.first) : null,
                       style: const TextStyle(fontSize: 17),
                       decoration: InputDecoration(
-                        hintText: _stops.isEmpty ? 'עיר, למשל רומא' : 'עוד עיר…',
+                        hintText: _stops.isEmpty ? context.l10n.newCityHint : context.l10n.newMoreCity,
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -401,9 +406,9 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
           ),
         if (_stops.isNotEmpty) ...[
           const SizedBox(height: 22),
-          const Text(
-            'שם הטיול',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Sunset.muted),
+          Text(
+            context.l10n.newName,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Sunset.muted),
           ),
           const SizedBox(height: 6),
           TextField(
@@ -421,9 +426,9 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(color: const Color(0xFFFFF0C7), borderRadius: BorderRadius.circular(99)),
-                        child: const Text(
-                          'הצעה',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF6B4A00)),
+                        child: Text(
+                          context.l10n.newSuggestion,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF6B4A00)),
                         ),
                       ),
                     ),
@@ -434,24 +439,24 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
             children: [
               Expanded(
                 child: Text(
-                  _localCurrency.isEmpty ? 'באיזה מטבע משלמים שם? בחרו מטבע מקומי.' : 'מטבע מקומי $_localCurrency · מטבע הבית $_homeCurrency',
+                  _localCurrency.isEmpty ? context.l10n.newPickMoney : context.l10n.newMoneyLine(_localCurrency, _homeCurrency),
                   style: TextStyle(fontSize: 14, color: _localCurrency.isEmpty ? Sunset.coralInk : Sunset.muted),
                 ),
               ),
               TextButton(
                 onPressed: _editMoney,
-                child: const Text('שינוי', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: Text(context.l10n.change, style: const TextStyle(fontWeight: FontWeight.w700)),
               ),
             ],
           ),
         ],
       ],
-      buttons: _buttons(next: 'הבא: מתי?', back: false, onNext: _whereDone ? () => _goTo(1) : null),
+      buttons: _buttons(next: context.l10n.newNextWhen, back: false, onNext: _whereDone ? () => _goTo(1) : null),
     );
   }
 
   Widget _when() {
-    final fmt = DateFormat('EEEE d.M', 'he');
+    final fmt = DateFormat('EEEE d.M', context.l10n.localeName);
     final days = _whenDone ? _end!.difference(_start!).inDays + 1 : 0;
     Widget tile(String label, DateTime? day, bool active) => Expanded(
       child: Container(
@@ -466,7 +471,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
           children: [
             Text(label, style: TextStyle(fontSize: 13, color: active ? const Color(0xFFE8DBFF) : Sunset.muted)),
             Text(
-              day == null ? 'בחרו יום' : fmt.format(day),
+              day == null ? context.l10n.newPickDay : fmt.format(day),
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: active ? Colors.white : Sunset.ink),
             ),
           ],
@@ -474,9 +479,9 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
       ),
     );
     return _stepPage(
-      title: 'מתי?',
+      title: context.l10n.newWhen,
       children: [
-        Row(children: [tile('יציאה', _start, _end == null), const SizedBox(width: 10), tile('חזרה', _end, _end != null)]),
+        Row(children: [tile(context.l10n.newLeave, _start, _end == null), const SizedBox(width: 10), tile(context.l10n.newReturn, _end, _end != null)]),
         const SizedBox(height: 14),
         RangeCalendar(
           start: _start,
@@ -497,7 +502,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                 const Icon(Icons.wb_sunny_outlined, size: 20, color: Color(0xFF4A3300)),
                 const SizedBox(width: 10),
                 Text(
-                  days == 1 ? 'יום אחד' : '$days ימים, ${days - 1 == 1 ? 'לילה אחד' : '${days - 1} לילות'}',
+                  days == 1 ? context.l10n.daysCount(1) : context.l10n.newLength(context.l10n.daysCount(days), context.l10n.nightsCount(days - 1)),
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF4A3300)),
                 ),
               ],
@@ -505,7 +510,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
           ),
         ],
       ],
-      buttons: _buttons(next: 'הבא: מי מצטרף?', onNext: _whenDone ? () => _goTo(2) : null),
+      buttons: _buttons(next: context.l10n.newNextWho, onNext: _whenDone ? () => _goTo(2) : null),
     );
   }
 
@@ -513,8 +518,8 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
     final flags = {for (final s in _stops) flagEmoji(s.countryCode)}.join(' ');
     final days = _whenDone ? _end!.difference(_start!).inDays + 1 : 0;
     return _stepPage(
-      title: 'מי מצטרף?',
-      subtitle: 'הזינו את המייל שאיתו הם נכנסים לאפליקציה. הטיול יופיע אצלם מעצמו.',
+      title: context.l10n.newWho,
+      subtitle: context.l10n.newWhoHint,
       children: [
         Container(
           padding: const EdgeInsets.all(10),
@@ -534,7 +539,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                   backgroundColor: Sunset.coralTint,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
-                  deleteButtonTooltipMessage: 'הסרת $p',
+                  deleteButtonTooltipMessage: context.l10n.newRemove(p),
                   onDeleted: () => setState(() => _partners.remove(p)),
                 ),
               ConstrainedBox(
@@ -562,13 +567,13 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
         ),
         const SizedBox(height: 10),
         Text(
-          _mailBad ? '״${_mail.text.trim()}״ לא נראה כמו מייל.' : 'אפשר גם לדלג ולהזמין אחר כך.',
+          _mailBad ? context.l10n.newBadMail(_mail.text.trim()) : context.l10n.newSkip,
           style: TextStyle(fontSize: 14, color: _mailBad ? Sunset.coralInk : Sunset.muted),
         ),
         const SizedBox(height: 22),
-        const Text(
-          'ככה זה ייראה',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Sunset.muted),
+        Text(
+          context.l10n.newPreview,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Sunset.muted),
         ),
         const SizedBox(height: 10),
         Transform.rotate(
@@ -601,8 +606,8 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
                 Text(
                   [
                     if (flags.isNotEmpty) flags,
-                    if (days > 0) '$days ימים',
-                    if (_partners.isNotEmpty) 'עם עוד ${_partners.length == 1 ? 'מישהו' : '${_partners.length}'}',
+                    if (days > 0) context.l10n.daysCount(days),
+                    if (_partners.isNotEmpty) context.l10n.newWith(_partners.length),
                   ].join(' · '),
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.92), fontSize: 15),
                 ),
@@ -612,7 +617,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
         ),
       ],
       buttons: _buttons(
-        next: _saving ? 'יוצרים…' : 'יוצאים לדרך',
+        next: _saving ? context.l10n.newCreating : context.l10n.newGo,
         icon: _saving
             ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
             : const Icon(Icons.auto_awesome_rounded),
@@ -638,7 +643,6 @@ class RangeCalendar extends StatefulWidget {
 class _RangeCalendarState extends State<RangeCalendar> {
   late DateTime _month = DateTime(widget.initialMonth.year, widget.initialMonth.month);
 
-  static const _weekdays = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
 
   void _tap(DateTime d) {
     HapticFeedback.selectionClick();
@@ -664,27 +668,27 @@ class _RangeCalendarState extends State<RangeCalendar> {
           Row(
             children: [
               IconButton(
-                tooltip: 'החודש הקודם',
-                icon: const Icon(Icons.chevron_right_rounded),
+                tooltip: context.l10n.newPrevMonth,
+                icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
               ),
               Expanded(
                 child: Text(
-                  DateFormat('MMMM y', 'he').format(_month),
+                  DateFormat('MMMM y', context.l10n.localeName).format(_month),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                 ),
               ),
               IconButton(
-                tooltip: 'החודש הבא',
-                icon: const Icon(Icons.chevron_left_rounded),
+                tooltip: context.l10n.newNextMonth,
+                icon: const Icon(Icons.chevron_right_rounded),
                 onPressed: () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
               ),
             ],
           ),
           Row(
             children: [
-              for (final w in _weekdays)
+              for (final w in narrowWeekdays(context.l10n))
                 Expanded(
                   child: Text(
                     w,
@@ -724,7 +728,7 @@ class _RangeCalendarState extends State<RangeCalendar> {
     return Semantics(
       button: true,
       selected: edge,
-      label: DateFormat('EEEE d MMMM', 'he').format(d),
+      label: DateFormat('EEEE d MMMM', context.l10n.localeName).format(d),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

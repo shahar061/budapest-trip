@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'models.dart';
 import 'offline_cache.dart';
@@ -18,20 +19,31 @@ enum ChecklistKind {
 
 /// The checklist's groups: five for tasks, four for packing.
 enum ChecklistSection {
-  documents('מסמכים', ChecklistKind.task, Sunset.violet),
-  bookings('הזמנות', ChecklistKind.task, Sunset.coral),
-  money('כסף ותקשורת', ChecklistKind.task, Sunset.mint),
-  home('בבית', ChecklistKind.task, Sunset.muted),
-  other('אחר', ChecklistKind.task, Sunset.sun),
-  essentials('חובה', ChecklistKind.pack, Sunset.coral),
-  clothes('בגדים', ChecklistKind.pack, Sunset.violet),
-  health('טיפוח ובריאות', ChecklistKind.pack, Sunset.mint),
-  gear('ציוד', ChecklistKind.pack, Sunset.sun);
+  documents(ChecklistKind.task, Sunset.violet),
+  bookings(ChecklistKind.task, Sunset.coral),
+  money(ChecklistKind.task, Sunset.mint),
+  home(ChecklistKind.task, Sunset.muted),
+  other(ChecklistKind.task, Sunset.sun),
+  essentials(ChecklistKind.pack, Sunset.coral),
+  clothes(ChecklistKind.pack, Sunset.violet),
+  health(ChecklistKind.pack, Sunset.mint),
+  gear(ChecklistKind.pack, Sunset.sun);
 
-  const ChecklistSection(this.label, this.kind, this.color);
-  final String label;
+  const ChecklistSection(this.kind, this.color);
   final ChecklistKind kind;
   final Color color;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    documents => l10n.secDocuments,
+    bookings => l10n.secBookings,
+    money => l10n.secMoney,
+    home => l10n.secHome,
+    other => l10n.other,
+    essentials => l10n.secEssentials,
+    clothes => l10n.secClothes,
+    health => l10n.secHealth,
+    gear => l10n.secGear,
+  };
 
   static ChecklistSection parse(String? s) => values.firstWhere((v) => v.name == s, orElse: () => other);
   static List<ChecklistSection> of(ChecklistKind kind) => [for (final s in values) if (s.kind == kind) s];
@@ -247,15 +259,13 @@ class ChecklistActions {
 }
 
 /// "שבוע לפני", "יום לפני"…
-String dueLabel(int days) => switch (days) {
-  0 => 'ביום הטיסה',
-  1 => 'יום לפני',
-  2 => 'יומיים לפני',
-  7 => 'שבוע לפני',
-  14 => 'שבועיים לפני',
-  30 => 'חודש לפני',
-  60 => 'חודשיים לפני',
-  _ => '$days ימים לפני',
+String dueLabel(AppLocalizations l10n, int days) => switch (days) {
+  0 => l10n.dueOnDay,
+  7 => l10n.dueWeek,
+  14 => l10n.dueTwoWeeks,
+  30 => l10n.dueMonth,
+  60 => l10n.dueTwoMonths,
+  _ => l10n.dueDays(days),
 };
 
 String dueDate(DateTime d) => DateFormat('d.M').format(d);

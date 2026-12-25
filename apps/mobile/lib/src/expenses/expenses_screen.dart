@@ -7,6 +7,7 @@ import '../data/expenses.dart';
 import '../data/models.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import 'expense_look.dart';
@@ -29,10 +30,10 @@ class Ledger {
 
   String get home => data.trip.homeCurrency;
 
-  String nameOf(String userId) {
+  String nameOf(AppLocalizations l10n, String userId) {
     final m = members.where((m) => m.userId == userId).firstOrNull;
     if (m?.displayName case final name? when name.trim().isNotEmpty) return name;
-    return userId == me ? 'אני' : m?.name ?? 'השותף/ה';
+    return userId == me ? l10n.me : m?.name ?? l10n.expPartner;
   }
 
   int indexOf(String userId) => members.indexWhere((m) => m.userId == userId).clamp(0, 99);
@@ -102,7 +103,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('הוצאות', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.l10n.expTitle, style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           if (ledger.value case final l?)
             Padding(
@@ -110,7 +111,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
               child: TextButton.icon(
                 onPressed: () => showSummarySheet(context, tripId, l),
                 icon: const Icon(Icons.balance_rounded),
-                label: const Text('סיכום וחשבון'),
+                label: Text(context.l10n.expSummaryButton),
               ),
             ),
         ],
@@ -126,7 +127,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
               foregroundColor: Colors.white,
               shape: const StadiumBorder(),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('הוצאה', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              label: Text(context.l10n.expOne, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             ),
       body: AsyncView(
         value: ledger,
@@ -172,20 +173,20 @@ class _Ledger extends StatelessWidget {
           total: sumHome(ledger.expenses),
           home: ledger.home,
           count: ledger.expenses.length,
-          dayText: dayIndex >= 0 ? 'יום ${dayIndex + 1} מתוך ${trip.days.length}' : null,
+          dayText: dayIndex >= 0 ? context.l10n.homeDayOf(dayIndex + 1, trip.days.length) : null,
         ),
         const SizedBox(height: 18),
         if (days.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 40),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 40),
             child: Column(
               children: [
-                Icon(Icons.receipt_long_rounded, size: 56, color: Sunset.line),
-                SizedBox(height: 10),
+                const Icon(Icons.receipt_long_rounded, size: 56, color: Sunset.line),
+                const SizedBox(height: 10),
                 Text(
-                  'עוד אין הוצאות.\nלחצו על ״הוצאה״ כדי להוסיף את הראשונה.',
+                  context.l10n.expEmpty,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Sunset.muted, height: 1.5),
+                  style: const TextStyle(color: Sunset.muted, height: 1.5),
                 ),
               ],
             ),
@@ -197,7 +198,7 @@ class _Ledger extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    _dayTitle(day, today),
+                    _dayTitle(context.l10n, day, today),
                     style: const TextStyle(fontWeight: FontWeight.w700, color: Sunset.muted, fontSize: 13),
                   ),
                 ),
@@ -226,10 +227,10 @@ class _Ledger extends StatelessWidget {
     );
   }
 
-  static String _dayTitle(DateTime day, DateTime today) {
-    final date = '${weekdayName(day)} ${DateFormat('d.M').format(day)}';
-    if (sameDay(day, today)) return 'היום · $date';
-    if (sameDay(day, today.subtract(const Duration(days: 1)))) return 'אתמול · $date';
+  static String _dayTitle(AppLocalizations l10n, DateTime day, DateTime today) {
+    final date = '${weekdayName(l10n, day)} ${DateFormat('d.M').format(day)}';
+    if (sameDay(day, today)) return l10n.expTodayOn(date);
+    if (sameDay(day, today.subtract(const Duration(days: 1)))) return l10n.expYesterdayOn(date);
     return date;
   }
 }
@@ -261,7 +262,7 @@ class _TotalCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('סה״כ עד עכשיו', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
+              Text(context.l10n.expTotal, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               FittedBox(
                 alignment: AlignmentDirectional.centerStart,
@@ -277,7 +278,7 @@ class _TotalCard extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text('$count הוצאות', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+            Text(context.l10n.expCount(count), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
             if (dayText != null) Text(dayText!, style: const TextStyle(color: Colors.white70, fontSize: 13)),
           ],
         ),
@@ -296,7 +297,7 @@ class _ExpenseRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = expense;
-    final sub = [e.category.label, ledger.linkedName(e), if (!e.isShared) 'אישי'].nonNulls.join(' · ');
+    final sub = [e.category.label(context.l10n), ledger.linkedName(e), if (!e.isShared) context.l10n.expPersonal].nonNulls.join(' · ');
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -310,22 +311,22 @@ class _ExpenseRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    e.description ?? e.category.label,
+                    e.description ?? e.category.label(context.l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                   if (e.pending)
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.cloud_upload_outlined, size: 14, color: Sunset.violet),
-                        SizedBox(width: 4),
+                        const Icon(Icons.cloud_upload_outlined, size: 14, color: Sunset.violet),
+                        const SizedBox(width: 4),
                         Flexible(
                           child: Text(
-                            'שמורה בטלפון, תישמר כשיחזור החיבור',
+                            context.l10n.expWaiting,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Sunset.violet, fontSize: 12, fontWeight: FontWeight.w600),
+                            style: const TextStyle(color: Sunset.violet, fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -341,7 +342,7 @@ class _ExpenseRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            PayerDot(name: ledger.nameOf(e.paidBy), index: ledger.indexOf(e.paidBy)),
+            PayerDot(name: ledger.nameOf(context.l10n, e.paidBy), index: ledger.indexOf(e.paidBy)),
             const SizedBox(width: 10),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,

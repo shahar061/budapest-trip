@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/maps_link.dart';
 import '../data/providers.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 
@@ -60,7 +62,7 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
   Future<void> _send() async {
     final value = _input.text.trim();
     if (_asText ? value.length < _textMin : !isWebLink(value)) {
-      setState(() => _error = _asText ? 'צריך לפחות $_textMin תווים של טקסט.' : 'זה לא נראה כמו קישור.');
+      setState(() => _error = _asText ? context.l10n.importTextShort(_textMin) : context.l10n.notALink);
       return;
     }
     setState(() {
@@ -76,7 +78,7 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
       HapticFeedback.mediumImpact();
       if (mounted) Navigator.pop(context, id);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = errorText(e, context.l10n));
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -96,14 +98,14 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
               children: [
                 const CircleAvatar(backgroundColor: Sunset.sun, foregroundColor: Sunset.ink, child: Icon(Icons.auto_awesome_rounded)),
                 const SizedBox(width: 12),
-                Expanded(child: Text(_asText ? 'מדביקים טקסט' : 'ייבוא מקישור', style: text.headlineMedium)),
+                Expanded(child: Text(_asText ? context.l10n.importTextTitle : context.l10n.importLinkTitle, style: text.headlineMedium)),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               _asText
-                  ? 'כתבה מאחורי חומת תשלום, או הודעה עם המלצות? הדביקו את הטקסט ונמצא בו מקומות.'
-                  : 'סרטון מטיקטוק או מאינסטגרם, או כתבה עם המלצות. נמצא את המקומות ונציע להוסיף אותם למאגר.',
+                  ? context.l10n.importTextIntro
+                  : context.l10n.importLinkIntro,
               style: const TextStyle(color: Sunset.muted, height: 1.4),
             ),
             const SizedBox(height: 14),
@@ -117,9 +119,9 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
               textInputAction: _asText ? TextInputAction.newline : TextInputAction.go,
               onSubmitted: _asText ? null : (_) => _send(),
               decoration: fieldDecoration(
-                _asText ? 'הדביקו כאן את הטקסט' : 'https://',
+                _asText ? context.l10n.importTextHint : 'https://',
                 prefixIcon: _asText ? null : const Icon(Icons.link_rounded),
-                suffixIcon: IconButton(tooltip: 'הדבקה', icon: const Icon(Icons.content_paste_rounded), onPressed: _pasteFromClipboard),
+                suffixIcon: IconButton(tooltip: context.l10n.importPaste, icon: const Icon(Icons.content_paste_rounded), onPressed: _pasteFromClipboard),
               ),
             ),
             Align(
@@ -130,7 +132,7 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
                   _error = null;
                   _input.clear();
                 }),
-                child: Text(_asText ? 'יש לי קישור' : 'אין קישור? הדביקו טקסט'),
+                child: Text(_asText ? context.l10n.importHaveLink : context.l10n.importNoLink),
               ),
             ),
             if (_error != null) ...[
@@ -144,7 +146,7 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
             FilledButton.icon(
               onPressed: _sending ? null : _send,
               icon: const Icon(Icons.auto_awesome_rounded),
-              label: Text(_sending ? 'שולחים…' : 'חיפוש מקומות'),
+              label: Text(_sending ? context.l10n.sending : context.l10n.importFind),
             ),
           ],
         ),

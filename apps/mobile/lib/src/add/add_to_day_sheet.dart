@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../l10n.dart';
 import '../place/place_actions.dart';
 import '../theme.dart';
 import '../timeline/note_sheet.dart';
@@ -54,6 +54,7 @@ DayGap? gapBetween(ItineraryItem a, ItineraryItem b) {
 /// between its two stops, with a [part] into that empty part of the day, else after the day's last one.
 Future<void> showAddToDaySheet(BuildContext context, {required String tripId, required DateTime day, DayGap? gap, DayPart? part}) async {
   final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
   final container = ProviderScope.containerOf(context, listen: false);
   final result = await showModalBottomSheet<Object>(
     context: context,
@@ -85,7 +86,7 @@ Future<void> showAddToDaySheet(BuildContext context, {required String tripId, re
     if (!context.mounted) return;
     await showNoteSheet(context, tripId, day: day, start: gap != null ? clock(gap.start) : part == null ? null : clock(part.usual));
   } else if (result is List<String>) {
-    final to = dayLabel(data.trip, day).split(' · ').first;
+    final to = dayLabel(l10n, data.trip, day).split(' · ').first;
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
@@ -93,16 +94,16 @@ Future<void> showAddToDaySheet(BuildContext context, {required String tripId, re
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 84),
         persist: false,
         duration: undoWindow,
-        content: Text(result.length == 1 ? 'מקום אחד נוסף ל$to' : '${result.length} מקומות נוספו ל$to'),
+        content: Text(l10n.dayAdded(result.length, to)),
         action: SnackBarAction(
-          label: 'ביטול',
+          label: l10n.undo,
           textColor: Sunset.sun,
           onPressed: () async {
             try {
               await container.read(tripActionsProvider).removeStops(result);
               container.invalidate(tripDataProvider(tripId));
             } catch (_) {
-              messenger.showSnackBar(const SnackBar(content: Text('הביטול נכשל. בדקו את החיבור ונסו שוב.')));
+              messenger.showSnackBar(SnackBar(content: Text(l10n.dayUndoFailed)));
             }
           },
         ),
@@ -185,7 +186,7 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'השמירה נכשלה. בדקו את החיבור ונסו שוב.';
+          _error = context.l10n.saveFailed;
         });
       }
     }
@@ -218,7 +219,7 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
       return byRank != 0 ? byRank : order[a.place.id]!.compareTo(order[b.place.id]!);
     });
 
-    final dayName = dayLabel(data.trip, widget.day).split(' · ');
+    final dayName = dayLabel(context.l10n, data.trip, widget.day).split(' · ');
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: FractionallySizedBox(
@@ -233,16 +234,16 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     sliver: SliverList.list(
                       children: [
-                        Text('הוספה ל${dayName.first}', style: text.headlineMedium),
+                        Text(context.l10n.dayAddTo(dayName.first), style: text.headlineMedium),
                         const SizedBox(height: 2),
                         Text(
                           [
-                            weekdayName(widget.day),
+                            weekdayName(context.l10n, widget.day),
                             dayName.last,
                             gap != null
-                                ? 'החל מ־${clock(gap.start)}'
+                                ? context.l10n.dayFrom(clock(gap.start))
                                 : widget.part == null
-                                ? 'בסוף היום'
+                                ? context.l10n.dayAtEnd
                                 : partName(AppLocalizations.of(context), widget.part!),
                           ].join(' · '),
                           style: const TextStyle(color: Sunset.muted),
@@ -251,7 +252,7 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                         Row(
                           children: [
                             for (final (icon, label, choice) in [
-                              (Icons.add_location_alt_outlined, 'מקום חדש', _newPlace),
+                              (Icons.add_location_alt_outlined, context.l10n.addPlace, _newPlace),
                               (Icons.sticky_note_2_outlined, AppLocalizations.of(context).noteFree, _newNote),
                             ]) ...[
                               if (choice == _newNote) const SizedBox(width: 10),
@@ -272,18 +273,18 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                           ],
                         ),
                         const SizedBox(height: 18),
-                        Text('מהמאגר', style: text.titleMedium),
+                        Text(context.l10n.dayFromPool, style: text.titleMedium),
                         const SizedBox(height: 8),
                         TextField(
                           onChanged: (v) => setState(() => _query = v),
-                          decoration: fieldDecoration('חיפוש במאגר', prefixIcon: const Icon(Icons.search_rounded)),
+                          decoration: fieldDecoration(context.l10n.poolSearch, prefixIcon: const Icon(Icons.search_rounded)),
                         ),
                         const SizedBox(height: 10),
                         if (pool.isEmpty)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 24),
                             child: Text(
-                              q.isEmpty ? 'המאגר עוד ריק. אפשר להוסיף מקום חדש.' : 'אין במאגר מקום כזה.',
+                              q.isEmpty ? context.l10n.dayPoolEmpty : context.l10n.dayNoSuchPlace,
                               textAlign: TextAlign.center,
                               style: const TextStyle(color: Sunset.muted),
                             ),
@@ -298,17 +299,17 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, i) {
                         final (:place, :stops, :leg) = pool[i];
-                        final days = {for (final s in stops) dayLabel(data.trip, s.day).split(' · ').first};
+                        final days = {for (final s in stops) dayLabel(context.l10n, data.trip, s.day).split(' · ').first};
                         final on = _picked.contains(place.id);
                         return _PlaceRow(
                           place: place,
                           picked: on,
                           details: [
-                            place.category.label,
+                            place.category.label(context.l10n),
                             if (days.isNotEmpty)
-                              'כבר ב${days.join(', ')}'
+                              context.l10n.dayAlreadyOn(days.join(', '))
                             else if (leg != null)
-                              'כ־${leg.minutes} דק׳ ${leg.walk ? 'הליכה' : 'בתחב״צ'}',
+                              leg.walk ? context.l10n.homeWalk(leg.minutes) : context.l10n.homeRide(leg.minutes),
                           ].join(' · '),
                           onTap: _saving
                               ? null
@@ -342,12 +343,8 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                       onPressed: n == 0 || _saving ? null : () => _save(data),
                       child: Text(
                         _saving
-                            ? 'שומרים…'
-                            : switch (n) {
-                                0 => 'בחרו מקומות להוספה',
-                                1 => 'הוספת מקום אחד',
-                                _ => 'הוספת $n מקומות',
-                              },
+                            ? context.l10n.saving
+                            : context.l10n.dayPick(n),
                       ),
                     ),
                   ],

@@ -282,9 +282,9 @@ void main() {
   test('search ignores case and accents, and puts name matches first', () {
     const bath = Place(id: 'a', name: 'Széchenyi', category: PlaceCategory.baths);
     const cafe = Place(id: 'b', name: 'Café', category: PlaceCategory.food, address: 'Szechenyi ter 1');
-    expect(searchPlaces([cafe, bath], 'szechenyi').map((p) => p.id), ['a', 'b']);
-    expect(searchPlaces([cafe, bath], 'מרחצ').map((p) => p.id), ['a']);
-    expect(searchPlaces([cafe, bath], '  '), isEmpty);
+    expect(searchPlaces([cafe, bath], 'szechenyi', he).map((p) => p.id), ['a', 'b']);
+    expect(searchPlaces([cafe, bath], 'מרחצ', he).map((p) => p.id), ['a']);
+    expect(searchPlaces([cafe, bath], '  ', he), isEmpty);
   });
 
   testWidgets('a day without located stops says so', (tester) async {

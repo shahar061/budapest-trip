@@ -10,9 +10,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../data/weather.dart';
+import '../settings/language.dart';
 import '../theme.dart';
 import 'countdown.dart';
 
@@ -82,12 +84,17 @@ class CountdownNotifications {
   /// Taps that arrive while the app runs.
   final taps = StreamController<CountdownTap>.broadcast();
 
-  static const _channel = AndroidNotificationChannel(
+  static AndroidNotificationChannel _channel(AppLocalizations l10n) => AndroidNotificationChannel(
     'countdown',
-    'ספירה לאחור',
-    description: 'תזכורות שבוע, 3 ימים ויום לפני הטיול, ובבוקר היציאה',
+    l10n.notifChannel,
+    description: l10n.notifChannelHint,
     importance: Importance.high,
   );
+
+  /// Creates the channel, or renames it in the phone's settings after a language change.
+  Future<void> _saveChannel(AppLocalizations l10n) async => _plugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(_channel(l10n));
 
   /// Sets up the plugin and the phone's time zone. Returns the tap that opened the app, if any.
   Future<CountdownTap?> init() async {
@@ -110,7 +117,6 @@ class CountdownNotifications {
         if (tap != null) taps.add(tap);
       },
     );
-    await _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(_channel);
     _ready = true;
     final launch = await _plugin.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) {
@@ -140,33 +146,34 @@ class CountdownNotifications {
     return false;
   }
 
-  NotificationDetails _details(Reminder r) => NotificationDetails(
+  NotificationDetails _details(AppLocalizations l10n, Reminder r) => NotificationDetails(
     android: AndroidNotificationDetails(
-      _channel.id,
-      _channel.name,
-      channelDescription: _channel.description,
+      _channel(l10n).id,
+      _channel(l10n).name,
+      channelDescription: _channel(l10n).description,
       importance: Importance.high,
       priority: Priority.high,
       color: Sunset.coral,
       styleInformation: BigTextStyleInformation(r.body),
-      subText: r.kind.label,
+      subText: r.kind.label(l10n),
       actions: [
-        AndroidNotificationAction('open', r.action, showsUserInterface: true),
-        const AndroidNotificationAction('mute', 'השתק את הטיול', showsUserInterface: true),
+        AndroidNotificationAction('open', r.action(l10n), showsUserInterface: true),
+        AndroidNotificationAction('mute', l10n.notifMute, showsUserInterface: true),
       ],
     ),
-    iOS: DarwinNotificationDetails(threadIdentifier: 'trip-${r.tripId}', subtitle: r.kind.label),
+    iOS: DarwinNotificationDetails(threadIdentifier: 'trip-${r.tripId}', subtitle: r.kind.label(l10n)),
   );
 
   /// Replaces every scheduled reminder with [reminders].
-  Future<void> replaceAll(List<Reminder> reminders) async {
+  Future<void> replaceAll(AppLocalizations l10n, List<Reminder> reminders) async {
     if (!_ready) return;
+    await _saveChannel(l10n);
     await _plugin.cancelAllPendingNotifications();
     for (final r in reminders) {
       await _plugin.zonedSchedule(
         id: r.id,
         scheduledDate: tz.TZDateTime(tz.local, r.at.year, r.at.month, r.at.day, r.at.hour),
-        notificationDetails: _details(r),
+        notificationDetails: _details(l10n, r),
         // A few minutes late is fine for a countdown, and needs no exact-alarm permission.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         title: r.title,
@@ -177,9 +184,10 @@ class CountdownNotifications {
   }
 
   /// Shows [r] right away (the settings screen's test button).
-  Future<void> showNow(Reminder r) async {
+  Future<void> showNow(AppLocalizations l10n, Reminder r) async {
     if (!_ready) return;
-    await _plugin.show(id: 1, title: r.title, body: r.body, notificationDetails: _details(r), payload: r.payload);
+    await _saveChannel(l10n);
+    await _plugin.show(id: 1, title: r.title, body: r.body, notificationDetails: _details(l10n, r), payload: r.payload);
   }
 
   Future<void> clear() async {
@@ -292,6 +300,8 @@ final countdownSyncProvider = Provider<CountdownSync>((ref) {
     }
   });
   ref.listen(countdownSettingsProvider, (_, _) => sync.soon());
+  // The scheduled ones were written in the old language.
+  ref.listen(l10nProvider, (_, _) => sync.soon());
   final lifecycle = AppLifecycleListener(onResume: sync.soon);
   ref.onDispose(() {
     auth.cancel();
@@ -348,11 +358,12 @@ class CountdownSync {
     final today = DateTime(now.year, now.month, now.day);
     final reader = _ref.read(countdownFactsProvider);
     final settings = _ref.read(countdownSettingsProvider);
+    final l10n = _ref.read(l10nProvider);
     final trips = await reader.upcomingTrips(today);
     final reminders = <Reminder>[];
     for (final trip in trips.where((t) => !settings.muted.contains(t.id))) {
-      if (plan(trip, const CountdownFacts(), now: now, off: settings.off).isEmpty) continue;
-      reminders.addAll(plan(trip, await reader.read(trip, today), now: now, off: settings.off));
+      if (plan(l10n, trip, const CountdownFacts(), now: now, off: settings.off).isEmpty) continue;
+      reminders.addAll(plan(l10n, trip, await reader.read(trip, today), now: now, off: settings.off));
     }
     // iOS keeps at most 64 waiting notifications; the soonest matter most.
     reminders.sort((a, b) => a.at.compareTo(b.at));
@@ -363,6 +374,6 @@ class CountdownSync {
         await notes.ask();
       }
     }
-    await notes.replaceAll(reminders.take(60).toList());
+    await notes.replaceAll(l10n, reminders.take(60).toList());
   }
 }

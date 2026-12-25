@@ -12,6 +12,7 @@ import '../data/money.dart';
 import '../data/providers.dart';
 import '../data/stays.dart';
 import '../documents/upload_sheet.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
@@ -26,7 +27,7 @@ String? cityName(Trip trip, int? stopIndex) =>
     stopIndex != null && stopIndex >= 0 && stopIndex < trip.stops.length ? trip.stops[stopIndex] : null;
 
 /// "ש׳ 13.3"
-String shortDay(DateTime d) => '${const ['ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳', 'א׳'][d.weekday - 1]} ${DateFormat('d.M').format(d)}';
+String shortDay(AppLocalizations l10n, DateTime d) => '${shortWeekday(l10n, d)} ${DateFormat('d.M').format(d)}';
 
 /// A hotel's page in Google Maps.
 Uri stayMapsUri(Stay s, Trip trip) =>
@@ -68,7 +69,7 @@ class StaysScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(staysViewProvider(tripId));
     return Scaffold(
-      appBar: AppBar(title: const Text('לינה', style: TextStyle(fontWeight: FontWeight.w800))),
+      appBar: AppBar(title: Text(context.l10n.staysTitle, style: const TextStyle(fontWeight: FontWeight.w800))),
       floatingActionButton: view.value == null
           ? null
           : FloatingActionButton.extended(
@@ -80,7 +81,7 @@ class StaysScreen extends ConsumerWidget {
               foregroundColor: Colors.white,
               shape: const StadiumBorder(),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('מלון', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              label: Text(context.l10n.stayHotel, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             ),
       body: AsyncView(
         value: view,
@@ -142,7 +143,7 @@ class _StaysList extends ConsumerWidget {
               draft: StayDraft(checkIn: night, checkOut: DateTime(night.year, night.month, night.day + 1), stopIndex: cityBefore(night)),
             ),
             onTransit: (night) => _run(context, () async {
-              await ref.read(stayActionsProvider).addTransitNight(tripId, night);
+              await ref.read(stayActionsProvider).addTransitNight(tripId, night, name: context.l10n.stayTransitNight);
               ref.invalidate(staysProvider(tripId));
             }),
           ),
@@ -156,7 +157,7 @@ class _StaysList extends ConsumerWidget {
                 children: [
                   Container(width: 12, height: 12, decoration: BoxDecoration(color: cityColor(g.stop), shape: BoxShape.circle)),
                   const SizedBox(width: 8),
-                  Text(cityName(trip, g.stop) ?? 'ללא עיר', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+                  Text(cityName(trip, g.stop) ?? context.l10n.stayNoCity, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
                 ],
               ),
             ),
@@ -171,10 +172,10 @@ class _StaysList extends ConsumerWidget {
                 context,
                 tripId: tripId,
                 trip: trip,
-                preset: UploadPreset(stayId: s.id, title: 'אישור הזמנה · ${s.name}', day: s.checkIn),
+                preset: UploadPreset(stayId: s.id, title: context.l10n.stayDocTitle(s.name), day: s.checkIn),
               ),
               onPaid: () => _run(context, () async {
-                await ref.read(stayActionsProvider).save(tripId, StayInput.of(s, payment: StayPayment.paid), id: s.id);
+                await ref.read(stayActionsProvider).save(context.l10n, tripId, StayInput.of(s, payment: StayPayment.paid), id: s.id);
                 ref
                   ..invalidate(staysProvider(tripId))
                   ..invalidate(expensesProvider(tripId));
@@ -187,9 +188,9 @@ class _StaysList extends ConsumerWidget {
           const SizedBox(height: 8),
         ],
         if (transit.isNotEmpty) ...[
-          const Padding(
-            padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
-            child: Text('לילות בדרך', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+            child: Text(context.l10n.stayTransitNights, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
           ),
           Wrap(
             spacing: 8,
@@ -197,11 +198,11 @@ class _StaysList extends ConsumerWidget {
             children: [
               for (final t in transit)
                 InputChip(
-                  label: Text('${t.name} · ${shortDay(t.checkIn)}'),
+                  label: Text('${t.name} · ${shortDay(context.l10n, t.checkIn)}'),
                   backgroundColor: Colors.white,
                   side: BorderSide.none,
                   shape: const StadiumBorder(),
-                  deleteButtonTooltipMessage: 'הסרה',
+                  deleteButtonTooltipMessage: context.l10n.remove,
                   onDeleted: () => _run(context, () async {
                     await ref.read(stayActionsProvider).delete(t);
                     ref.invalidate(staysProvider(tripId));
@@ -218,14 +219,14 @@ class _StaysList extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: Text('למחוק את ${s.name}?'),
-        content: const Text('ההוצאה והמסמכים שלו יישארו.'),
+        title: Text(c.l10n.placeDeleteTitle(s.name)),
+        content: Text(context.l10n.stayDeleteBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('ביטול')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
             style: TextButton.styleFrom(foregroundColor: Sunset.coralInk),
-            child: const Text('מחיקה'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -241,14 +242,15 @@ class _StaysList extends ConsumerWidget {
 /// Runs a change and says so when it fails.
 Future<void> _run(BuildContext context, Future<void> Function() action) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final l10n = context.l10n;
   try {
     await action();
   } on ExpenseException catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger?.showSnackBar(SnackBar(content: Text(e.text(l10n))));
   } on DocumentException catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger?.showSnackBar(SnackBar(content: Text(e.text(l10n))));
   } catch (_) {
-    messenger?.showSnackBar(const SnackBar(content: Text('זה לא נשמר. בדקו את החיבור ונסו שוב.')));
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.homeSaveFailed)));
   }
 }
 
@@ -284,12 +286,12 @@ class _NightsCardState extends State<_NightsCard> {
         children: [
           Row(
             children: [
-              const Expanded(child: Text('לילות', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17))),
+              Expanded(child: Text(context.l10n.nights, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(color: all ? Sunset.mintTint : Sunset.coralTint, borderRadius: BorderRadius.circular(99)),
                 child: Text(
-                  '$covered מתוך ${cover.length} מכוסים',
+                  context.l10n.stayCovered(covered, cover.length),
                   style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: all ? Sunset.mint : Sunset.coralInk),
                 ),
               ),
@@ -311,7 +313,7 @@ class _NightsCardState extends State<_NightsCard> {
           ),
           if (gap != null) ...[
             const SizedBox(height: 12),
-            Text('חסרה לינה ללילה של ${shortDay(gap)}', style: const TextStyle(fontWeight: FontWeight.w700, color: Sunset.coralInk)),
+            Text(context.l10n.stayMissing(shortDay(context.l10n, gap)), style: const TextStyle(fontWeight: FontWeight.w700, color: Sunset.coralInk)),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -319,7 +321,7 @@ class _NightsCardState extends State<_NightsCard> {
                   child: FilledButton.tonal(
                     onPressed: () => widget.onAddHotel(gap),
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44), backgroundColor: Sunset.coralTint, foregroundColor: Sunset.coralInk),
-                    child: const Text('+ מלון ללילה הזה'),
+                    child: Text(context.l10n.stayAddThisNight),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -331,7 +333,7 @@ class _NightsCardState extends State<_NightsCard> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       foregroundColor: Sunset.ink,
                     ),
-                    child: const Text('הלילה בדרך'),
+                    child: Text(context.l10n.stayThisTransit),
                   ),
                 ),
               ],
@@ -340,7 +342,7 @@ class _NightsCardState extends State<_NightsCard> {
           if (doubles.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
-              'שני מלונות באותו לילה: ${doubles.map(shortDay).join(', ')}. כדאי לבדוק שזה לא כפל הזמנה.',
+              context.l10n.stayDouble(doubles.map((d) => shortDay(context.l10n, d)).join(', ')),
               style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF8A5A00), fontSize: 13),
             ),
           ],
@@ -359,12 +361,12 @@ class _Night extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = shortDay(cover.night);
+    final label = shortDay(context.l10n, cover.night);
     if (cover.stays.isEmpty) {
       return Semantics(
         button: true,
         selected: selected,
-        label: '$label, אין לינה',
+        label: context.l10n.stayNoneOn(label),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(14),
@@ -379,7 +381,7 @@ class _Night extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Sunset.coralInk)),
-                const Text('אין לינה', style: TextStyle(fontSize: 11, color: Sunset.coralInk)),
+                Text(context.l10n.stayNone, style: const TextStyle(fontSize: 11, color: Sunset.coralInk)),
               ],
             ),
           ),
@@ -398,7 +400,7 @@ class _Night extends StatelessWidget {
           children: [
             Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: Colors.white)),
             Text(
-              hotel?.name ?? 'בדרך',
+              hotel?.name ?? context.l10n.stayOnWay,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.9)),
@@ -423,15 +425,15 @@ class _Empty extends StatelessWidget {
       children: [
         const CircleAvatar(radius: 30, backgroundColor: Sunset.violetTint, child: Icon(Icons.hotel_rounded, color: Sunset.violet, size: 30)),
         const SizedBox(height: 12),
-        const Text('עוד לא הוזנו מלונות', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+        Text(context.l10n.stayEmpty, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
         const SizedBox(height: 6),
-        const Text(
-          'הוסיפו כל מלון שהזמנתם: תאריכים, כתובת ומספר אישור. הוא יופיע בלו״ז, על המפה ובהוצאות.',
+        Text(
+          context.l10n.stayEmptyHint,
           textAlign: TextAlign.center,
-          style: TextStyle(color: Sunset.muted, height: 1.4),
+          style: const TextStyle(color: Sunset.muted, height: 1.4),
         ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: onAdd, child: const Text('+ מלון ראשון')),
+        FilledButton(onPressed: onAdd, child: Text(context.l10n.stayFirst)),
       ],
     ),
   );
@@ -483,7 +485,7 @@ class _StayCardState extends State<StayCard> {
     final s = widget.stay;
     final color = cityColor(s.stopIndex);
     final city = cityName(widget.trip, s.stopIndex);
-    String when(DateTime d, String? t) => t == null ? shortDay(d) : '${shortDay(d)} · $t';
+    String when(DateTime d, String? t) => t == null ? shortDay(context.l10n, d) : '${shortDay(context.l10n, d)} · $t';
 
     return AddedByMark(
       tripId: widget.trip.id,
@@ -517,9 +519,9 @@ class _StayCardState extends State<StayCard> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(child: _Field(label: 'צ׳ק-אין', value: when(s.checkIn, s.checkInTime))),
-                    Expanded(child: _Field(label: 'צ׳ק-אאוט', value: when(s.checkOut, s.checkOutTime))),
-                    _Field(label: 'לילות', value: '${s.nights}'),
+                    Expanded(child: _Field(label: context.l10n.stayCheckIn, value: when(s.checkIn, s.checkInTime))),
+                    Expanded(child: _Field(label: context.l10n.stayCheckOut, value: when(s.checkOut, s.checkOutTime))),
+                    _Field(label: context.l10n.nights, value: '${s.nights}'),
                   ],
                 ),
                 if (s.address != null || s.hasLocation) ...[
@@ -535,7 +537,7 @@ class _StayCardState extends State<StayCard> {
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              s.address ?? 'פתיחה במפות',
+                              s.address ?? context.l10n.stayOpenMaps,
                               style: const TextStyle(decoration: TextDecoration.underline, decorationColor: Sunset.line),
                             ),
                           ),
@@ -553,25 +555,25 @@ class _StayCardState extends State<StayCard> {
                       if (s.confirmation case final c?)
                         InkWell(
                           onTap: () => _copy(c),
-                          child: _Field(label: 'אישור · הקשה להעתקה', value: _copied ? '$c ✓' : c, ltr: true),
+                          child: _Field(label: context.l10n.stayTapCopy, value: _copied ? '$c ✓' : c, ltr: true),
                         ),
                       if (s.price case final price? when s.currency != null)
                         _Field(
-                          label: 'מחיר',
-                          value: [formatMoney(price, s.currency!), s.payment?.label].nonNulls.join(' · '),
+                          label: context.l10n.stayPrice,
+                          value: [formatMoney(price, s.currency!), s.payment?.label(context.l10n)].nonNulls.join(' · '),
                           warn: s.payment == StayPayment.atProperty,
                         ),
                       if (s.phone case final phone?)
                         InkWell(
                           onTap: () => launchUrl(Uri(scheme: 'tel', path: phone)),
-                          child: _Field(label: 'טלפון', value: phone, ltr: true),
+                          child: _Field(label: context.l10n.phone, value: phone, ltr: true),
                         ),
                     ],
                   ),
                 ],
                 if (s.freeCancelUntil case final until?) ...[
                   const SizedBox(height: 10),
-                  _Note(text: 'ביטול חינם עד ${shortDay(until)}', bg: Sunset.mintTint, fg: Sunset.mint),
+                  _Note(text: context.l10n.stayCancelUntil(shortDay(context.l10n, until)), bg: Sunset.mintTint, fg: Sunset.mint),
                 ],
                 if (s.payment == StayPayment.atProperty && s.price != null) ...[
                   const SizedBox(height: 10),
@@ -580,13 +582,13 @@ class _StayCardState extends State<StayCard> {
                     decoration: BoxDecoration(color: const Color(0xFFFFF1CC), borderRadius: BorderRadius.circular(12)),
                     child: Row(
                       children: [
-                        const Expanded(
-                          child: Text('לתשלום במקום. אחרי התשלום זה ייכנס להוצאות.', style: TextStyle(fontSize: 13, color: Color(0xFF7A5200))),
+                        Expanded(
+                          child: Text(context.l10n.stayPayThere, style: const TextStyle(fontSize: 13, color: Color(0xFF7A5200))),
                         ),
                         FilledButton(
                           onPressed: widget.onPaid,
                           style: FilledButton.styleFrom(minimumSize: const Size(0, 36), backgroundColor: Sunset.ink, padding: const EdgeInsets.symmetric(horizontal: 14)),
-                          child: const Text('שולם', style: TextStyle(fontSize: 14)),
+                          child: Text(context.l10n.payPaid, style: const TextStyle(fontSize: 14)),
                         ),
                       ],
                     ),
@@ -635,12 +637,12 @@ class _StayCardState extends State<StayCard> {
               runSpacing: 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                _Chip(label: 'עריכה', icon: Icons.edit_rounded, onTap: widget.onEdit),
-                _Chip(label: 'העלאת אישור', icon: Icons.upload_file_rounded, onTap: widget.onUpload),
+                _Chip(label: context.l10n.edit, icon: Icons.edit_rounded, onTap: widget.onEdit),
+                _Chip(label: context.l10n.stayUpload, icon: Icons.upload_file_rounded, onTap: widget.onUpload),
                 if (s.url case final url?)
-                  _Chip(label: 'להזמנה', icon: Icons.open_in_new_rounded, onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
-                if (widget.inExpenses) const _Chip(label: 'בהוצאות ✓', icon: Icons.receipt_long_rounded),
-                _Chip(label: 'מחיקה', icon: Icons.delete_outline_rounded, onTap: widget.onDelete, danger: true),
+                  _Chip(label: context.l10n.stayBooking, icon: Icons.open_in_new_rounded, onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
+                if (widget.inExpenses) _Chip(label: context.l10n.stayInExpenses, icon: Icons.receipt_long_rounded),
+                _Chip(label: context.l10n.delete, icon: Icons.delete_outline_rounded, onTap: widget.onDelete, danger: true),
               ],
             ),
           ),

@@ -1,9 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../data/place_search.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 
@@ -218,7 +218,7 @@ class _CategoryChip extends StatelessWidget {
                 _CategoryDot(category, size: 26),
               const SizedBox(width: 7),
               Text(
-                category.label,
+                category.label(context.l10n),
                 style: TextStyle(fontWeight: FontWeight.w700, color: selected ? Colors.white : Sunset.ink),
               ),
               const SizedBox(width: 6),
@@ -358,7 +358,7 @@ class MapSearchResults extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    [p.address ?? p.category.label, if (!p.hasLocation) l10n.mapNoLocation].join(' · '),
+                    [p.address ?? p.category.label(l10n), if (!p.hasLocation) l10n.mapNoLocation].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: Sunset.muted, fontSize: 13),

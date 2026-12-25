@@ -9,6 +9,8 @@ import '../data/money.dart';
 import '../data/providers.dart';
 import '../data/stays.dart';
 import '../expenses/expense_sheet.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 import 'stays_screen.dart';
@@ -110,7 +112,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
         if (mounted) setState(() => _results = results);
       }
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted) setState(() => _error = errorText(e, context.l10n));
     } finally {
       if (mounted) setState(() => _searching = false);
     }
@@ -122,7 +124,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
       firstDate: _trip.startDate.subtract(const Duration(days: 30)),
       lastDate: _trip.endDate.add(const Duration(days: 30)),
       initialDateRange: DateTimeRange(start: _in, end: _out),
-      helpText: 'צ׳ק-אין וצ׳ק-אאוט',
+      helpText: context.l10n.stayDates,
     );
     if (range == null || !mounted) return;
     setState(() {
@@ -156,13 +158,13 @@ class _StaySheetState extends ConsumerState<StaySheet> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty || isWebLink(name)) {
-      setState(() => _error = 'צריך שם למלון.');
+      setState(() => _error = context.l10n.stayNeedsName);
       return;
     }
     final priceText = _price.text.trim();
     final price = priceText.isEmpty ? null : parseAmount(priceText);
     if (priceText.isNotEmpty && price == null) {
-      setState(() => _error = 'המחיר לא נראה כמו מספר.');
+      setState(() => _error = context.l10n.stayBadPrice);
       return;
     }
     final input = StayInput(
@@ -191,15 +193,16 @@ class _StaySheetState extends ConsumerState<StaySheet> {
       _error = null;
     });
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = context.l10n;
     try {
-      await ref.read(stayActionsProvider).save(widget.tripId, input, id: _s?.id);
+      await ref.read(stayActionsProvider).save(l10n, widget.tripId, input, id: _s?.id);
       _done();
     } on ExpenseException catch (e) {
       // The hotel itself was saved.
       _done();
-      messenger?.showSnackBar(SnackBar(content: Text(e.message)));
+      messenger?.showSnackBar(SnackBar(content: Text(e.text(l10n))));
     } on Exception catch (_) {
-      if (mounted) setState(() => _error = 'המלון לא נשמר. בדקו את החיבור ונסו שוב.');
+      if (mounted) setState(() => _error = context.l10n.staySaveFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -226,7 +229,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_s == null ? 'מלון חדש' : 'עריכת מלון', style: text.headlineMedium),
+            Text(_s == null ? context.l10n.stayNew : context.l10n.stayEdit, style: text.headlineMedium),
             const SizedBox(height: 14),
             TextField(
               controller: _name,
@@ -237,14 +240,14 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                 if (_results != null) setState(() => _results = null);
               },
               decoration: fieldDecoration(
-                'שם המלון או קישור מגוגל מפות',
+                context.l10n.stayName,
                 prefixIcon: const Icon(Icons.hotel_rounded),
                 suffixIcon: _searching
                     ? const Padding(
                         padding: EdgeInsets.all(14),
                         child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
                       )
-                    : IconButton(tooltip: 'חיפוש מיקום', icon: const Icon(Icons.search_rounded), onPressed: _search),
+                    : IconButton(tooltip: context.l10n.stayFind, icon: const Icon(Icons.search_rounded), onPressed: _search),
               ),
             ),
             if (_results case final results?) ...[
@@ -267,19 +270,19 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                 children: [
                   const Icon(Icons.check_circle_rounded, color: Sunset.mint, size: 18),
                   const SizedBox(width: 6),
-                  const Expanded(child: Text('המיקום נמצא, יופיע על המפה', style: TextStyle(color: Sunset.mint, fontWeight: FontWeight.w600))),
-                  TextButton(onPressed: () => setState(() => _spot = null), child: const Text('בלי מיקום')),
+                  Expanded(child: Text(context.l10n.placeLocated, style: const TextStyle(color: Sunset.mint, fontWeight: FontWeight.w600))),
+                  TextButton(onPressed: () => setState(() => _spot = null), child: Text(context.l10n.noLocation)),
                 ],
               ),
             ],
             const SizedBox(height: 10),
             TextField(
               controller: _address,
-              decoration: fieldDecoration('כתובת (כמו באישור ההזמנה)', prefixIcon: const Icon(Icons.place_rounded)),
+              decoration: fieldDecoration(context.l10n.stayAddress, prefixIcon: const Icon(Icons.place_rounded)),
             ),
             if (_trip.stops.length > 1) ...[
               const SizedBox(height: 18),
-              Text('עיר', style: label),
+              Text(context.l10n.stayCity, style: label),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -291,7 +294,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
               ),
             ],
             const SizedBox(height: 18),
-            Text('תאריכים', style: label),
+            Text(context.l10n.stayDatesLabel, style: label),
             const SizedBox(height: 8),
             Material(
               color: Colors.white,
@@ -306,9 +309,9 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                       const Icon(Icons.date_range_rounded, color: Sunset.violet),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text('${shortDay(_in)} – ${shortDay(_out)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                        child: Text('${shortDay(context.l10n, _in)} – ${shortDay(context.l10n, _out)}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                       ),
-                      Text(nights == 1 ? 'לילה אחד' : '$nights לילות', style: const TextStyle(color: Sunset.muted)),
+                      Text(context.l10n.nightsCount(nights), style: const TextStyle(color: Sunset.muted)),
                     ],
                   ),
                 ),
@@ -321,7 +324,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                   child: TextField(
                     controller: _confirmation,
                     textDirection: TextDirection.ltr,
-                    decoration: fieldDecoration('מספר אישור', prefixIcon: const Icon(Icons.confirmation_number_rounded)),
+                    decoration: fieldDecoration(context.l10n.stayConfirmation, prefixIcon: const Icon(Icons.confirmation_number_rounded)),
                   ),
                 ),
               ],
@@ -329,17 +332,17 @@ class _StaySheetState extends ConsumerState<StaySheet> {
             const SizedBox(height: 10),
             Autocomplete<String>(
               initialValue: TextEditingValue(text: _provider.text),
-              optionsBuilder: (v) => stayProviders.where((p) => p.toLowerCase().contains(v.text.toLowerCase())),
+              optionsBuilder: (v) => stayProviders(context.l10n).where((p) => p.toLowerCase().contains(v.text.toLowerCase())),
               onSelected: (v) => _provider.text = v,
               fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
                 controller: controller,
                 focusNode: focus,
                 onChanged: (v) => _provider.text = v,
-                decoration: fieldDecoration('הוזמן דרך (Booking, Airbnb…)', prefixIcon: const Icon(Icons.storefront_rounded)),
+                decoration: fieldDecoration(context.l10n.stayProvider, prefixIcon: const Icon(Icons.storefront_rounded)),
               ),
             ),
             const SizedBox(height: 18),
-            Text('מחיר כולל', style: label),
+            Text(context.l10n.stayTotal, style: label),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -347,7 +350,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                   child: TextField(
                     controller: _price,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: fieldDecoration('לא חובה', prefixIcon: const Icon(Icons.payments_rounded)),
+                    decoration: fieldDecoration(context.l10n.optional, prefixIcon: const Icon(Icons.payments_rounded)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -360,22 +363,22 @@ class _StaySheetState extends ConsumerState<StaySheet> {
             ),
             const SizedBox(height: 10),
             SegmentedButton<StayPayment>(
-              segments: [for (final p in StayPayment.values) ButtonSegment(value: p, label: Text(p.label))],
+              segments: [for (final p in StayPayment.values) ButtonSegment(value: p, label: Text(p.label(context.l10n)))],
               selected: {_payment},
               onSelectionChanged: (s) => setState(() => _payment = s.first),
               showSelectedIcon: false,
             ),
             if (_payment == StayPayment.paid && _s?.payment != StayPayment.paid)
-              const Padding(
-                padding: EdgeInsets.only(top: 6),
-                child: Text('מלון ששולם עם מחיר נכנס גם להוצאות.', style: TextStyle(color: Sunset.muted, fontSize: 13)),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(context.l10n.stayPaidHint, style: const TextStyle(color: Sunset.muted, fontSize: 13)),
               ),
             const SizedBox(height: 10),
             if (!_more)
               TextButton.icon(
                 onPressed: () => setState(() => _more = true),
                 icon: const Icon(Icons.expand_more_rounded),
-                label: const Text('עוד פרטים: שעות, טלפון, ביטול, הערות'),
+                label: Text(context.l10n.stayMore),
               )
             else ...[
               const SizedBox(height: 8),
@@ -383,7 +386,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                 children: [
                   Expanded(
                     child: _TimeButton(
-                      label: 'צ׳ק-אין משעה',
+                      label: context.l10n.stayInFrom,
                       value: _inTime,
                       onTap: () async {
                         final t = await _pickTime(_inTime, '15:00');
@@ -395,7 +398,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _TimeButton(
-                      label: 'צ׳ק-אאוט עד',
+                      label: context.l10n.stayOutBy,
                       value: _outTime,
                       onTap: () async {
                         final t = await _pickTime(_outTime, '11:00');
@@ -408,8 +411,8 @@ class _StaySheetState extends ConsumerState<StaySheet> {
               ),
               const SizedBox(height: 10),
               _TimeButton(
-                label: 'ביטול חינם עד',
-                value: _freeCancel == null ? null : shortDay(_freeCancel!),
+                label: context.l10n.stayCancelBy,
+                value: _freeCancel == null ? null : shortDay(context.l10n, _freeCancel!),
                 icon: Icons.event_available_rounded,
                 onTap: _pickCancel,
                 onClear: () => setState(() => _freeCancel = null),
@@ -419,14 +422,14 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                 controller: _phone,
                 keyboardType: TextInputType.phone,
                 textDirection: TextDirection.ltr,
-                decoration: fieldDecoration('טלפון', prefixIcon: const Icon(Icons.call_rounded)),
+                decoration: fieldDecoration(context.l10n.phone, prefixIcon: const Icon(Icons.call_rounded)),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: _url,
                 keyboardType: TextInputType.url,
                 textDirection: TextDirection.ltr,
-                decoration: fieldDecoration('קישור להזמנה', prefixIcon: const Icon(Icons.link_rounded)),
+                decoration: fieldDecoration(context.l10n.stayLink, prefixIcon: const Icon(Icons.link_rounded)),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -435,7 +438,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
                 maxLines: 4,
                 maxLength: 2000,
                 buildCounter: (context, {required currentLength, required isFocused, maxLength}) => null,
-                decoration: fieldDecoration('הערות: קוד לכספת, ארוחת בוקר, חניה…', prefixIcon: const Icon(Icons.notes_rounded)),
+                decoration: fieldDecoration(context.l10n.stayNotes, prefixIcon: const Icon(Icons.notes_rounded)),
               ),
             ],
             if (_error != null) ...[
@@ -445,7 +448,7 @@ class _StaySheetState extends ConsumerState<StaySheet> {
             const SizedBox(height: 18),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'שומרים…' : (_s == null ? 'הוספת המלון' : 'שמירה')),
+              child: Text(_busy ? context.l10n.saving : (_s == null ? context.l10n.stayAdd : context.l10n.save)),
             ),
           ],
         ),
@@ -481,12 +484,12 @@ class _TimeButton extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: const TextStyle(fontSize: 12, color: Sunset.muted)),
-                  Text(value ?? 'לא הוזן', style: TextStyle(fontWeight: FontWeight.w700, color: value == null ? Sunset.muted : Sunset.ink)),
+                  Text(value ?? context.l10n.notEntered, style: TextStyle(fontWeight: FontWeight.w700, color: value == null ? Sunset.muted : Sunset.ink)),
                 ],
               ),
             ),
             if (value != null)
-              IconButton(tooltip: 'ניקוי', icon: const Icon(Icons.close_rounded, size: 18), onPressed: onClear)
+              IconButton(tooltip: context.l10n.clear, icon: const Icon(Icons.close_rounded, size: 18), onPressed: onClear)
             else
               const SizedBox(height: 48),
           ],
@@ -505,7 +508,7 @@ class _Results extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (results.isEmpty) {
-      return const Text('לא מצאנו. אפשר לשמור בלי מיקום, או להדביק קישור מגוגל מפות.', style: TextStyle(color: Sunset.muted));
+      return Text(context.l10n.placeNoResults, style: const TextStyle(color: Sunset.muted));
     }
     return Material(
       color: Colors.white,

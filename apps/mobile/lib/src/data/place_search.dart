@@ -1,3 +1,4 @@
+import '../../l10n/app_localizations.dart';
 import 'models.dart';
 
 const _plain = {
@@ -19,7 +20,7 @@ int _foldUnit(int c) {
 }
 
 /// Places whose name, address or category contains [query], the ones matching by name first.
-List<Place> searchPlaces(Iterable<Place> places, String query) {
+List<Place> searchPlaces(Iterable<Place> places, String query, AppLocalizations l10n) {
   final q = foldText(query.trim());
   if (q.isEmpty) return const [];
   bool has(String? s) => s != null && foldText(s).contains(q);
@@ -27,7 +28,7 @@ List<Place> searchPlaces(Iterable<Place> places, String query) {
   for (final p in places) {
     if (has(p.name)) {
       byName.add(p);
-    } else if (has(p.address) || has(p.category.label)) {
+    } else if (has(p.address) || has(p.category.label(l10n))) {
       other.add(p);
     }
   }

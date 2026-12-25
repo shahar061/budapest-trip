@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
+import '../l10n.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
@@ -192,7 +192,7 @@ class _StopSheetState extends ConsumerState<StopSheet> {
           label(l10n.stopLength),
           _ChipRow(
             selected: _length == null ? null : lengths.indexOf(_length!),
-            labels: [for (final m in lengths) formatDuration(m)],
+            labels: [for (final m in lengths) formatDuration(context.l10n, m)],
             // Tapping the picked one again clears it.
             onTap: (i) => setState(() => _length = _length == lengths[i] ? null : lengths[i]),
           ),

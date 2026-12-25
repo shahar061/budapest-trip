@@ -9,6 +9,8 @@ import '../data/models.dart';
 import '../data/place_match.dart';
 import '../data/place_sources.dart';
 import '../data/providers.dart';
+import '../data/errors.dart';
+import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
@@ -25,14 +27,14 @@ class ImportsScreen extends ConsumerWidget {
     final imports = ref.watch(importsProvider(tripId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ייבוא', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.l10n.moreImports, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: Sunset.coral,
         foregroundColor: Colors.white,
         onPressed: () => showImportSheet(context, tripId),
         icon: const Icon(Icons.add_link_rounded),
-        label: const Text('קישור חדש', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(context.l10n.importNewLink, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: AsyncView(
         value: imports,
@@ -42,14 +44,14 @@ class ImportsScreen extends ConsumerWidget {
           child: list.isEmpty
               ? ListView(
                   padding: const EdgeInsets.all(32),
-                  children: const [
-                    SizedBox(height: 80),
-                    Icon(Icons.auto_awesome_rounded, size: 48, color: Sunset.sun),
-                    SizedBox(height: 12),
+                  children: [
+                    const SizedBox(height: 80),
+                    const Icon(Icons.auto_awesome_rounded, size: 48, color: Sunset.sun),
+                    const SizedBox(height: 12),
                     Text(
-                      'עוד לא ייבאתם כלום.\nהדביקו קישור לסרטון או לכתבה, ונמצא בו מקומות.',
+                      context.l10n.importEmpty,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Sunset.muted, height: 1.5),
+                      style: const TextStyle(color: Sunset.muted, height: 1.5),
                     ),
                   ],
                 )
@@ -90,17 +92,17 @@ class _ImportRow extends StatelessWidget {
         child: Icon(_platformIcon(v.platform)),
       ),
       title: Text(
-        v.title ?? v.url ?? v.platformLabel,
+        v.title ?? v.url ?? v.platformLabel(context.l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: Text('${v.platformLabel} · ${DateFormat('d.M HH:mm').format(v.createdAt.toLocal())}'),
+      subtitle: Text('${v.platformLabel(context.l10n)} · ${DateFormat('d.M HH:mm').format(v.createdAt.toLocal())}'),
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(99)),
         child: Text(
-          v.statusLabel,
+          v.statusLabel(context.l10n),
           style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 12),
         ),
       ),
@@ -158,14 +160,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (chosen.isEmpty) return;
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       final n = await ref
           .read(tripActionsProvider)
           .addCandidates(tripId: widget.tripId, from: d.import, candidates: chosen, joins: joins);
       HapticFeedback.mediumImpact();
-      messenger.showSnackBar(SnackBar(content: Text(_saved(n.added, n.joined))));
+      messenger.showSnackBar(SnackBar(content: Text(_saved(l10n, n.added, n.joined))));
     } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text('השמירה נכשלה. בדקו את החיבור ונסו שוב.')));
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
     } finally {
       ref.invalidate(tripDataProvider(widget.tripId));
       ref.invalidate(tripSourcesProvider(widget.tripId));
@@ -174,17 +177,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  static String _saved(int added, int joined) {
-    if (joined == 0) return added == 1 ? 'מקום אחד נוסף למאגר' : '$added מקומות נוספו למאגר';
-    final updated = joined == 1 ? 'מקום אחד עודכן' : '$joined מקומות עודכנו';
-    if (added == 0) return updated;
-    return '$updated, ${added == 1 ? 'אחד נוסף' : '$added נוספו'}';
+  static String _saved(AppLocalizations l10n, int added, int joined) {
+    if (joined == 0) return l10n.importAdded(added);
+    final updated = l10n.importUpdated(joined);
+    return added == 0 ? updated : l10n.importUpdatedAndAdded(updated, added);
   }
 
-  static String _saveLabel(int added, int joined) {
-    if (joined == 0) return 'הוספה למאגר ($added)';
-    final update = joined == 1 ? 'עדכון מקום אחד' : 'עדכון $joined מקומות';
-    return added == 0 ? update : '$update והוספת $added';
+  static String _saveLabel(AppLocalizations l10n, int added, int joined) {
+    if (joined == 0) return l10n.importSaveAdd(added);
+    final update = l10n.importSaveUpdate(joined);
+    return added == 0 ? update : l10n.importSaveBoth(update, added);
   }
 
   Future<void> _retry() async {
@@ -194,7 +196,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       ref.invalidate(importDetailProvider(widget.importId));
       ref.invalidate(importsProvider(widget.tripId));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, context.l10n))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -221,7 +223,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ייבוא', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(context.l10n.moreImports, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: AsyncView(
         value: detail,
@@ -263,7 +265,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         const SizedBox(height: 16),
                       ],
                       Text(
-                        d.candidates.isEmpty ? 'לא מצאנו מקומות בקישור הזה.' : 'מצאנו ${d.candidates.length} מקומות',
+                        d.candidates.isEmpty ? context.l10n.importNoneFound : context.l10n.importFound(d.candidates.length),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 10),
@@ -274,16 +276,16 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         )
                       else ...[
                         if (known.isNotEmpty) ...[
-                          _Group(title: 'כבר אצלכם במאגר', detail: '${known.length} · נוסיף להם את המקור'),
+                          _Group(title: context.l10n.importKnown, detail: context.l10n.importKnownHint(known.length)),
                           ...known.map(tile),
                         ],
                         if (fresh.isNotEmpty) ...[
                           if (known.isNotEmpty || done.isNotEmpty)
-                            _Group(title: 'מקומות חדשים', detail: '${fresh.length}'),
+                            _Group(title: context.l10n.importFresh, detail: '${fresh.length}'),
                           ...fresh.map(tile),
                         ],
                         if (done.isNotEmpty) ...[
-                          if (pending.isNotEmpty) _Group(title: 'כבר הוספתם', detail: '${done.length}'),
+                          if (pending.isNotEmpty) _Group(title: context.l10n.importDone, detail: '${done.length}'),
                           ...done.map(tile),
                         ],
                       ],
@@ -300,7 +302,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                       onPressed: _busy || !ready || chosen.isEmpty
                           ? null
                           : () => _add(d, {for (final MapEntry(:key, :value) in joins.entries) key: value.id}),
-                      child: Text(_busy ? 'שומרים…' : _saveLabel(chosen.length - joinCount, joinCount)),
+                      child: Text(_busy ? context.l10n.saving : _saveLabel(context.l10n, chosen.length - joinCount, joinCount)),
                     ),
                   ),
                 ),
@@ -334,7 +336,7 @@ class _Source extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                import.title ?? import.platformLabel,
+                import.title ?? import.platformLabel(context.l10n),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontWeight: FontWeight.w700),
@@ -371,7 +373,7 @@ class _Progress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${import.statusLabel}…',
+          '${import.statusLabel(context.l10n)}…',
           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
         ),
         const SizedBox(height: 12),
@@ -385,9 +387,9 @@ class _Progress extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'לוקח בערך דקה. אפשר לסגור, נמשיך ברקע ותמצאו את זה ב״עוד״ > ״ייבוא״.',
-          style: TextStyle(color: Colors.white, height: 1.4),
+        Text(
+          context.l10n.importWait,
+          style: const TextStyle(color: Colors.white, height: 1.4),
         ),
       ],
     ),
@@ -408,16 +410,16 @@ class _Failed extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'לא הצלחנו לקרוא את הקישור',
-          style: TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w800, fontSize: 17),
+        Text(
+          context.l10n.importUnreadable,
+          style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w800, fontSize: 17),
         ),
         if (import.error != null) ...[
           const SizedBox(height: 6),
-          Text(import.error!, style: const TextStyle(color: Sunset.coralInk)),
+          Text(context.l10n.localeName == 'he' ? import.error! : context.l10n.importUnreadableHint, style: const TextStyle(color: Sunset.coralInk)),
         ],
         const SizedBox(height: 14),
-        FilledButton(onPressed: busy ? null : onRetry, child: Text(busy ? 'מנסים…' : 'לנסות שוב')),
+        FilledButton(onPressed: busy ? null : onRetry, child: Text(busy ? context.l10n.importRetrying : context.l10n.tryAgain)),
       ],
     ),
   );
@@ -497,16 +499,16 @@ class _CandidateTile extends StatelessWidget {
                           ),
                           Text(
                             [
-                              c.category.label,
+                              c.category.label(context.l10n),
                               if (c.address != null) c.address!,
-                              if (c.lat == null) 'בלי מיקום',
+                              if (c.lat == null) context.l10n.noLocation,
                             ].join(' · '),
                             style: const TextStyle(color: Sunset.muted, fontSize: 12),
                           ),
                           if (c.quote != null && c.quote!.isNotEmpty) ...[
                             const SizedBox(height: 6),
                             Text(
-                              '״${c.quote}״',
+                              context.l10n.quoted(c.quote!),
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(fontSize: 13, height: 1.4),
@@ -517,14 +519,14 @@ class _CandidateTile extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     c.accepted
-                        ? const Chip(
+                        ? Chip(
                             label: Text(
-                              'במאגר',
-                              style: TextStyle(color: Sunset.mint, fontWeight: FontWeight.w700),
+                              context.l10n.importInPool,
+                              style: const TextStyle(color: Sunset.mint, fontWeight: FontWeight.w700),
                             ),
                             backgroundColor: Sunset.mintTint,
                             side: BorderSide.none,
-                            shape: StadiumBorder(),
+                            shape: const StadiumBorder(),
                           )
                         : Checkbox(value: chosen, onChanged: (v) => onChanged(v ?? false), activeColor: Sunset.coral),
                   ],
@@ -536,7 +538,7 @@ class _CandidateTile extends StatelessWidget {
             else if (onJoin != null)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(onPressed: onJoin, child: const Text('כבר יש לנו אותו?')),
+                child: TextButton(onPressed: onJoin, child: Text(context.l10n.importHaveIt)),
               ),
           ],
         ),
@@ -563,7 +565,7 @@ class _JoinStrip extends StatelessWidget {
         Expanded(
           child: Text.rich(
             TextSpan(
-              text: 'מצטרף אל ',
+              text: context.l10n.importJoins,
               children: [
                 TextSpan(
                   text: place.name,
@@ -574,7 +576,7 @@ class _JoinStrip extends StatelessWidget {
             style: const TextStyle(color: Sunset.mintInk, fontSize: 14),
           ),
         ),
-        TextButton(onPressed: onChange, child: const Text('שינוי')),
+        TextButton(onPressed: onChange, child: Text(context.l10n.change)),
       ],
     ),
   );
