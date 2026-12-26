@@ -42,10 +42,6 @@ Without `env.json` the app opens on a sign-in screen that lists the missing sett
 **Google Cloud** (project "Trips app", same as the web sign-in): APIs & Services > Credentials > Create OAuth client ID.
 - *iOS* client, bundle ID `com.shahar061.trips`. Its client ID goes in `env.json` as `GOOGLE_IOS_CLIENT_ID`, and its "iOS URL scheme" in `ios/Flutter/GoogleSignIn.xcconfig`.
 - *Android* client, package `com.shahar061.trips` and the SHA-1 of the test-build key (`keytool -list -v -keystore test-builds.jks`). That key is private: see "Android test builds" below. Add the Play signing key's SHA-1 when the app goes to the Play Store. Android needs no client ID in the app.
-
-## Android test builds from a phone
-
-`.github/workflows/android-apk.yml` builds a release APK on every push to `main` that touches `apps/mobile`, on every pull request that does, and on demand (Actions > Android APK > Run workflow). Each build is attached to a GitHub pre-release: `android-latest` for `main`, `android-pr-<n>` for a pull request. Open the release on the phone (signed in to GitHub, since the repo is private), tap the `.apk` and install it. The workflow needs the repository secret `SUPABASE_ANON_KEY`, the same anon key as the web app. Builds are signed with a private key from the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (key alias `testbuilds`), so new versions install over old ones. To sign the same way on a Mac, put the keystore and a `key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) in `apps/mobile/android/`; both are ignored by Git.
 - The existing *Web* client stays the `serverClientId` (`GOOGLE_WEB_CLIENT_ID`), because Supabase checks the token is for it.
 
 **Supabase** > Authentication > Sign In / Providers:
@@ -53,6 +49,24 @@ Without `env.json` the app opens on a sign-in screen that lists the missing sett
 - *Apple*: enable it and add `com.shahar061.trips` to "Client IDs". Native sign-in needs no secret key.
 
 **Apple Developer** (team `25SDULH784`, already set as the Runner target's signing team): the App ID `com.shahar061.trips` is registered with the "Sign in with Apple" capability, matching `ios/Runner/Runner.entitlements`. Xcode creates the development certificate and profile on first build if "Automatically manage signing" is on.
+
+## Android test builds from a phone
+
+`.github/workflows/android-apk.yml` builds a release APK on every push to `main` that touches `apps/mobile`, on every pull request that does, and on demand (Actions > Android APK > Run workflow). Each build is attached to a GitHub pre-release: `android-latest` for `main`, `android-pr-<n>` for a pull request. Open the release on the phone, tap the `.apk` and install it. The workflow needs the repository secret `SUPABASE_ANON_KEY`, the same anon key as the web app. Builds are signed with a private key from the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` (key alias `testbuilds`), so new versions install over old ones. To sign the same way on a Mac, put the keystore and a `key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) in `apps/mobile/android/`; both are ignored by Git.
+
+## Store builds
+
+The version people see is `version` in `pubspec.yaml`; raise it for each release. The scripts set the build number. Store builds call the web app at `https://tripalm.app`, because a published app keeps the address it was built with.
+
+**Google Play** takes an app bundle signed with the *upload key*. Google then signs what people download with its own key.
+1. Once, on your own computer: `tool/new-upload-key.sh`. The key and its password go to `~/.tripalm`, outside the repository; back that folder up. If it is lost, the Play Console can reset the upload key.
+2. `tool/build-bundle.sh` builds `build/app/outputs/bundle/release/app-release.aab` and uploads nothing. Without the upload key an app bundle doesn't build at all, so one signed with the test key can't reach Google Play.
+3. To build it on GitHub instead (Actions > Android app bundle > Run workflow), add two repository secrets: `ANDROID_UPLOAD_KEYSTORE_BASE64` (`base64 < ~/.tripalm/upload.jks`) and `ANDROID_UPLOAD_KEYSTORE_PASSWORD` (`storePassword` in `~/.tripalm/upload-key.properties`).
+4. After the first upload, copy the SHA-1 of the *app signing key* from the Play Console and add an Android OAuth client with it in Google Cloud. Until then Google sign-in fails in the version from Google Play.
+
+**App Store**: `.github/workflows/ios-testflight.yml` uploads every change on `main` to TestFlight, and a TestFlight build is what goes to review. The app is iPhone only. An update can add iPad later but could not take it away.
+
+**Reviewers** use "App store reviewer sign-in" on the sign-in screen, with an email and password: the stores' review forms ask for a sign-in without a second step. `supabase/review/sample-trip.sql` explains how to make the accounts and gives each a sample trip. The passwords go only in the review forms.
 
 ## Who can get in
 

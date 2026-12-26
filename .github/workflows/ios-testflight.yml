@@ -56,7 +56,7 @@ jobs:
             SUPABASE_ANON_KEY: $key,
             GOOGLE_WEB_CLIENT_ID: "511508451940-557s72pd186r3j4nkh8up6our39ngvq4.apps.googleusercontent.com",
             GOOGLE_IOS_CLIENT_ID: $ios,
-            WEB_APP_URL: "https://budapest-trip-three.vercel.app"
+            WEB_APP_URL: "https://tripalm.app"
           }' > env.json
           echo "GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}" > ios/Flutter/GoogleSignIn.xcconfig
 
