@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../imports/import_allowance.dart';
 import '../data/errors.dart';
 import '../l10n.dart';
 import '../theme.dart';
@@ -78,6 +79,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
           ? await api.importLink(tripId, link)
           : await api.importText(tripId, text.substring(0, text.length.clamp(0, _textMax)));
       ref.invalidate(importsProvider(tripId));
+      ref.invalidate(importAllowanceProvider(tripId));
       HapticFeedback.mediumImpact();
       shareInbox.value = null;
       lastTripId = tripId;

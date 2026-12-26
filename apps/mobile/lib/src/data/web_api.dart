@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../config.dart';
+import '../imports/import_allowance.dart';
 import 'errors.dart';
 import 'maps_link.dart';
 import 'models.dart';
@@ -15,8 +16,11 @@ class WebApiException extends AppException {
 
   /// The web app refused, with the [message] it sent, if any. Its messages are in Hebrew, so in
   /// other languages the status decides what to say.
-  WebApiException.server(int status, this.message)
+  /// A [code] the app knows is worded here, in any language.
+  WebApiException.server(int status, this.message, {String? code})
     : _text = ((l10n) => switch (status) {
+        _ when code == 'import_limit_trip' => l10n.importLimitTrip,
+        _ when code == 'import_limit_person' => l10n.importLimitPerson,
         _ when message != null && l10n.localeName == 'he' => message,
         401 => l10n.errSignIn,
         422 => l10n.errMapsLink,
@@ -69,7 +73,7 @@ class WebApi {
       body = const {};
     }
     if (res.statusCode >= 400) {
-      throw WebApiException.server(res.statusCode, body['error'] as String?);
+      throw WebApiException.server(res.statusCode, body['error'] as String?, code: body['code'] as String?);
     }
     return body;
   }
@@ -102,6 +106,12 @@ class WebApi {
     final p = body['point'] as Map<String, dynamic>?;
     if (p == null) throw WebApiException((l10n) => l10n.errMapsLink);
     return MapsPoint((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble(), p['name'] as String?);
+  }
+
+  /// The free imports left on this trip. Null when there is no limit to show.
+  Future<ImportAllowance?> importAllowance(String tripId) async {
+    final body = await _send((h) => _http.get(_url(tripId, 'videos'), headers: h));
+    return ImportAllowance.fromJson(body['allowance'] as Map<String, dynamic>?);
   }
 
   /// Starts reading a TikTok/Reels link or an article for places. Returns the import's id.

@@ -14,6 +14,7 @@ import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/async_view.dart';
 import '../widgets/category.dart';
+import 'import_allowance.dart';
 import 'join_sheet.dart';
 
 /// Every import of the trip, newest first.
@@ -36,33 +37,43 @@ class ImportsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_link_rounded),
         label: Text(context.l10n.importNewLink, style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
-      body: AsyncView(
-        value: imports,
-        onRetry: () => ref.invalidate(importsProvider(tripId)),
-        builder: (list) => RefreshIndicator(
-          onRefresh: () => ref.refresh(importsProvider(tripId).future),
-          child: list.isEmpty
-              ? ListView(
-                  padding: const EdgeInsets.all(32),
-                  children: [
-                    const SizedBox(height: 80),
-                    const Icon(Icons.auto_awesome_rounded, size: 48, color: Sunset.sun),
-                    const SizedBox(height: 12),
-                    Text(
-                      context.l10n.importEmpty,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Sunset.muted, height: 1.5),
-                    ),
-                  ],
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) =>
-                      _ImportRow(import: list[i], onTap: () => context.push('/t/$tripId/imports/${list[i].id}')),
-                ),
-        ),
+      body: Column(
+        children: [
+          ImportAllowanceBanner(tripId: tripId, padding: const EdgeInsets.fromLTRB(20, 8, 20, 6)),
+          Expanded(
+            child: AsyncView(
+              value: imports,
+              onRetry: () => ref.invalidate(importsProvider(tripId)),
+              builder: (list) => RefreshIndicator(
+                onRefresh: () {
+                  ref.invalidate(importAllowanceProvider(tripId));
+                  return ref.refresh(importsProvider(tripId).future);
+                },
+                child: list.isEmpty
+                    ? ListView(
+                        padding: const EdgeInsets.all(32),
+                        children: [
+                          const SizedBox(height: 80),
+                          const Icon(Icons.auto_awesome_rounded, size: 48, color: Sunset.sun),
+                          const SizedBox(height: 12),
+                          Text(
+                            context.l10n.importEmpty,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Sunset.muted, height: 1.5),
+                          ),
+                        ],
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                        itemCount: list.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder: (context, i) =>
+                            _ImportRow(import: list[i], onTap: () => context.push('/t/$tripId/imports/${list[i].id}')),
+                      ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -218,7 +229,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     };
     // Keep the list fresh behind this screen.
     ref.listen(importDetailProvider(widget.importId), (prev, next) {
-      if (prev?.value?.import.status != next.value?.import.status) ref.invalidate(importsProvider(widget.tripId));
+      if (prev?.value?.import.status != next.value?.import.status) {
+        ref.invalidate(importsProvider(widget.tripId));
+        // A failed import is given back.
+        ref.invalidate(importAllowanceProvider(widget.tripId));
+      }
     });
 
     return Scaffold(

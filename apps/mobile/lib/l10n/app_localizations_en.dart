@@ -1546,6 +1546,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importNewLink => 'New link';
 
   @override
+  String importLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n free imports left',
+      one: '1 free import left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importLimitTrip =>
+      'You\'ve used all the free imports on this trip. The places you found stay, and you can keep adding places by hand.';
+
+  @override
+  String get importLimitPerson =>
+      'You\'ve used all your free imports for this year. The places you found stay, and you can keep adding places by hand.';
+
+  @override
+  String get importByHand => 'Add a place by hand';
+
+  @override
   String get importEmpty =>
       'Nothing imported yet.\nPaste a link to a video or an article and we\'ll find the places in it.';
 
