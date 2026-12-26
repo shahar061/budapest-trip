@@ -1,4 +1,4 @@
-# הטיולים שלנו (Our trips)
+# Tripalm
 
 Trip planner for any destination, with several trips side by side: schedule, attraction pool, map, timeline + PDF, expenses, documents, and TikTok/Reels import.
 

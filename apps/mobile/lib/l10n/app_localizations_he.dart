@@ -10,7 +10,7 @@ class AppLocalizationsHe extends AppLocalizations {
   AppLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
-  String get appName => 'הטיולים שלנו';
+  String get appName => 'Tripalm';
 
   @override
   String get signInPitch =>

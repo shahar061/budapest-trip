@@ -4,7 +4,7 @@ import { findTrip } from "@/lib/trip";
 import { OfflineIndicator, ServiceWorker } from "@/components/pwa";
 import { NavRail, NavRailShell, TabBar, TabBarShell } from "./nav";
 
-/** Tab title "<trip name> · הטיולים שלנו" on every trip screen; findTrip is per-request cached. */
+/** Tab title "<trip name> · Tripalm" on every trip screen; findTrip is per-request cached. */
 export async function generateMetadata({ params }: LayoutProps<"/[locale]/t/[tripId]">): Promise<Metadata> {
   const trip = await findTrip((await params).tripId);
   return trip ? { title: trip.name } : {};

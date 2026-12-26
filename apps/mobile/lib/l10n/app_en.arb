@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Our Trips",
+  "appName": "Tripalm",
   "signInPitch": "Every plan, place and expense of your trip, in your pocket. Even without signal.",
   "signInMissingConfig": "Build settings missing: {names}",
   "signInApple": "Continue with Apple",
