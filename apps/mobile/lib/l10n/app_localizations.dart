@@ -2501,6 +2501,30 @@ abstract class AppLocalizations {
   /// **'קישור חדש'**
   String get importNewLink;
 
+  /// No description provided for @importLeft.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{נשאר ייבוא חינם אחד} other{נשארו {n} ייבואים חינם}}'**
+  String importLeft(int n);
+
+  /// No description provided for @importLimitTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'ניצלתם את כל הייבואים החינמיים בטיול הזה. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.'**
+  String get importLimitTrip;
+
+  /// No description provided for @importLimitPerson.
+  ///
+  /// In he, this message translates to:
+  /// **'ניצלתם את כל הייבואים החינמיים שלכם לשנה הזאת. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.'**
+  String get importLimitPerson;
+
+  /// No description provided for @importByHand.
+  ///
+  /// In he, this message translates to:
+  /// **'הוספת מקום ידנית'**
+  String get importByHand;
+
   /// No description provided for @importEmpty.
   ///
   /// In he, this message translates to:

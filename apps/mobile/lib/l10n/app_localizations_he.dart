@@ -1535,6 +1535,28 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importNewLink => 'קישור חדש';
 
   @override
+  String importLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'נשארו $n ייבואים חינם',
+      one: 'נשאר ייבוא חינם אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importLimitTrip =>
+      'ניצלתם את כל הייבואים החינמיים בטיול הזה. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.';
+
+  @override
+  String get importLimitPerson =>
+      'ניצלתם את כל הייבואים החינמיים שלכם לשנה הזאת. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.';
+
+  @override
+  String get importByHand => 'הוספת מקום ידנית';
+
+  @override
   String get importEmpty =>
       'עוד לא ייבאתם כלום.\nהדביקו קישור לסרטון או לכתבה, ונמצא בו מקומות.';
 

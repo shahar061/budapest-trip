@@ -39,15 +39,28 @@ type ImportRow = {
  * Runs one import end to end: download (or read the upload), send to the model, match places on
  * the map, store the result. Status changes reach the browser through Realtime. Uses the service
  * role client: the caller must already have checked that the user belongs to the import's trip.
- * Never throws; failures end in status "failed" with a Hebrew message.
+ * Never throws; failures end in status "failed" with a Hebrew message. Answers whether the import
+ * ended up ready.
  */
 export async function runVideoImport(
   admin: SupabaseClient,
   videoId: string,
   matcherOverride?: PlaceMatcher,
+): Promise<boolean> {
+  let ready = false;
+  await runPipeline(admin, videoId, matcherOverride, (status) => (ready = status === "ready"));
+  return ready;
+}
+
+async function runPipeline(
+  admin: SupabaseClient,
+  videoId: string,
+  matcherOverride: PlaceMatcher | undefined,
+  onStatus: (status: VideoStatus) => void,
 ): Promise<void> {
   const log = { videoId } as Record<string, unknown>;
   const setStatus: SetStatus = async (status, extra = {}) => {
+    onStatus(status);
     const { error } = await admin
       .from("video_imports")
       .update({ status, updated_at: new Date().toISOString(), ...extra })
