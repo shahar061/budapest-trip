@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:trips/l10n/app_localizations.dart';
+import 'package:trips/src/auth/auth_service.dart';
 import 'package:trips/src/auth/sign_in_screen.dart';
 import 'package:trips/src/data/cover.dart';
 import 'package:trips/src/data/live_sync.dart';
@@ -42,6 +43,16 @@ Widget _app(Widget child, {CoverPhoto? cover}) => ProviderScope(
         home: child,
       ),
     );
+
+class _FakeAuth extends Fake implements AuthService {
+  String? signedIn;
+
+  @override
+  Future<void> signInWithPassword(String email, String password) async {
+    if (password != 'right') throw const AuthException('Invalid login credentials');
+    signedIn = email;
+  }
+}
 
 void main() {
   setUpAll(_loadRubik);
@@ -124,6 +135,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('המשך עם Apple'), findsNothing);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('store reviewers sign in with an email and password', (tester) async {
+    await phone(tester);
+    final auth = _FakeAuth();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authServiceProvider.overrideWithValue(auth)],
+        child: MaterialApp(
+          theme: buildTheme(),
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const SignInScreen(missingConfig: []),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('App store reviewer sign-in'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextField, 'Email'), 'reviewer@example.com');
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'wrong');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign-in failed: Invalid login credentials'), findsOneWidget);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/sign_in_reviewer_en.png'));
+
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'right');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(auth.signedIn, 'reviewer@example.com');
+    expect(find.widgetWithText(TextField, 'Email'), findsNothing);
   });
 
   testWidgets('sign-in names missing build settings instead of failing later', (tester) async {

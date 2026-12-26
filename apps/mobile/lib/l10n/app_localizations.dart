@@ -125,6 +125,30 @@ abstract class AppLocalizations {
   /// **'המשך עם Google'**
   String get signInGoogle;
 
+  /// No description provided for @signInReviewer.
+  ///
+  /// In he, this message translates to:
+  /// **'כניסה לבודקי חנויות האפליקציות'**
+  String get signInReviewer;
+
+  /// No description provided for @signInEmail.
+  ///
+  /// In he, this message translates to:
+  /// **'אימייל'**
+  String get signInEmail;
+
+  /// No description provided for @signInPassword.
+  ///
+  /// In he, this message translates to:
+  /// **'סיסמה'**
+  String get signInPassword;
+
+  /// No description provided for @signInSubmit.
+  ///
+  /// In he, this message translates to:
+  /// **'כניסה'**
+  String get signInSubmit;
+
   /// No description provided for @signInInvitedOnly.
   ///
   /// In he, this message translates to:
