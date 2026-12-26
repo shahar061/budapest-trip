@@ -1,3 +1,4 @@
+import type { ImportCost } from "./cost";
 import { PLACE_CATEGORIES, videoExtractionJsonSchema, videoExtractionSchema, type VideoExtraction } from "@trip/core";
 
 /**
@@ -41,6 +42,7 @@ export async function extractFromVideo(input: {
   mimeType: string;
   caption: string | null;
   destination: string;
+  cost: ImportCost;
   logContext: Record<string, unknown>;
 }): Promise<VideoExtraction> {
   const userText = !input.bytes
@@ -53,7 +55,7 @@ export async function extractFromVideo(input: {
     const dataUrl = `data:${input.mimeType};base64,${Buffer.from(input.bytes).toString("base64")}`;
     content.push({ type: "video_url", video_url: { url: dataUrl } });
   }
-  return callModel(systemPrompt(input.destination), content, input.logContext);
+  return callModel(systemPrompt(input.destination), content, input.cost, input.logContext);
 }
 
 /** The instructions for an article or pasted text (a blog post, a friend's WhatsApp message). */
@@ -81,19 +83,21 @@ export async function extractFromText(input: {
   title: string | null;
   url: string | null;
   destination: string;
+  cost: ImportCost;
   logContext: Record<string, unknown>;
 }): Promise<VideoExtraction> {
   const head = [input.title && `Headline: ${input.title}`, input.url && `Source: ${input.url}`].filter(Boolean).join("\n");
   const userText = `${head ? `${head}\n\n` : ""}The text:\n"""${input.text}"""`;
-  return callModel(textSystemPrompt(input.destination), [{ type: "text", text: userText }], input.logContext);
+  return callModel(textSystemPrompt(input.destination), [{ type: "text", text: userText }], input.cost, input.logContext);
 }
 
 /** One structured-output call through OpenRouter, validated against the extraction schema. */
-async function callModel(system: string, content: unknown[], logContext: Record<string, unknown>): Promise<VideoExtraction> {
+async function callModel(system: string, content: unknown[], cost: ImportCost, logContext: Record<string, unknown>): Promise<VideoExtraction> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new ExtractionError("OPENROUTER_API_KEY is not set");
   const model = process.env.OPENROUTER_VIDEO_MODEL || DEFAULT_MODEL;
 
+  const paid = cost.start();
   const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -119,6 +123,8 @@ async function callModel(system: string, content: unknown[], logContext: Record<
   });
 
   const body = (await res.json().catch(() => ({}))) as ChatResponse;
+  // A refused request isn't charged; an answer that broke off may have been.
+  paid.settle(body.usage?.cost ?? (res.ok ? undefined : 0));
   if (!res.ok || body.error) {
     throw new ExtractionError(`openrouter ${res.status}: ${body.error?.message ?? "no body"}`);
   }

@@ -1565,6 +1565,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve used all your free imports for this year. The places you found stay, and you can keep adding places by hand.';
 
   @override
+  String get importLimitApp =>
+      'The app has used up its imports for this month. They start again on the 1st, and you can keep adding places by hand.';
+
+  @override
+  String get importCaptionOnly =>
+      'These places come from the post\'s caption, not from the video itself.';
+
+  @override
   String get importByHand => 'Add a place by hand';
 
   @override

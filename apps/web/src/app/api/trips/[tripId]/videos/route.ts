@@ -1,10 +1,10 @@
 import { after } from "next/server";
 import { detectVideoPlatform, isWebLink, videoImportRequestSchema, type VideoImportRequest } from "@trip/core";
-import { mayImport } from "@/lib/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
 import { REFUSAL_TEXT, claimImport, finishImport, importAllowance } from "@/lib/videos/allowance";
+import { ImportCost } from "@/lib/videos/cost";
 import { runVideoImport } from "@/lib/videos/pipeline";
 
 /** Download + model + map matching run after the response, inside this function's time budget. */
@@ -13,8 +13,8 @@ export const maxDuration = 300;
 const err = (status: number, message: string) => Response.json({ error: message }, { status });
 
 /**
- * How many free imports are left here, for the signed-in user. `allowance` is null when there is
- * nothing to show: imports are closed for this trip, or the count couldn't be read.
+ * How many free imports are left here, for the signed-in user. `allowance` is null when the
+ * count couldn't be read.
  */
 export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[tripId]/videos">) {
   const supabase = await createClient();
@@ -23,7 +23,6 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[trip
   if (!userId) return err(401, "צריך להתחבר מחדש.");
   const trip = await findTrip((await ctx.params).tripId);
   if (!trip) return err(404, "לא נמצא טיול.");
-  if (!(await mayImport(trip.id, userId))) return Response.json({ allowance: null });
   return Response.json({ allowance: await importAllowance(createAdminClient(), trip.id, userId) });
 }
 
@@ -35,7 +34,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[trip
  * proves trip membership before the service-role pipeline touches anything.
  *
  * Every run, retries included, takes one of the free imports first and gives it back if it fails.
- * With none left it answers 403 with `code` "import_limit_trip" or "import_limit_person".
+ * With none left it answers 403 with `code` "import_limit_trip" or "import_limit_person". Runs also
+ * share the app's monthly spending cap: past it the answer is 503 with "import_limit_app".
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/trips/[tripId]/videos">) {
   const supabase = await createClient();
@@ -50,7 +50,6 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   const parsed = videoImportRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "בקשה לא תקינה.");
   const body = parsed.data;
-  if (!(await mayImport(trip.id, userId))) return err(403, "ייבוא לא זמין בטיול הזה.");
 
   const admin = createAdminClient();
   let claim;
@@ -61,16 +60,20 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
     return err(500, "לא הצלחנו להתחיל את הייבוא. נסו שוב.");
   }
   if (claim.refused) {
-    return Response.json({ error: REFUSAL_TEXT[claim.refused], code: `import_limit_${claim.refused}` }, { status: 403 });
+    return Response.json({ error: REFUSAL_TEXT[claim.refused], code: `import_limit_${claim.refused}` }, { status: claim.refused === "app" ? 503 : 403 });
   }
 
   const videoId = await saveImport(supabase, trip.id, userId, body);
   if (videoId instanceof Response) {
-    await finishImport(admin, claim.useId, false);
+    await finishImport(admin, claim, false, 0);
     return videoId;
   }
 
-  after(async () => finishImport(admin, claim.useId, await runVideoImport(admin, videoId)));
+  after(async () => {
+    const cost = new ImportCost();
+    const ready = await runVideoImport(admin, videoId, { videoDownload: claim.videoDownload, cost });
+    await finishImport(admin, claim, ready, cost.usd);
+  });
   return Response.json({ id: videoId }, { status: 202 });
 }
 

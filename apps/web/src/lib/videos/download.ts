@@ -10,6 +10,8 @@
  * for a file upload.
  */
 
+import { APIFY_POST_USD, type ImportCost } from "./cost";
+
 export type DownloadedVideo = { bytes: Uint8Array; mimeType: string; caption: string | null };
 
 export class DownloadError extends Error {}
@@ -201,9 +203,10 @@ type ApifyPost = { type?: string; videoUrl?: string; caption?: string };
  * Apify's own Instagram scraper (apify/instagram-scraper), run synchronously for one post. Null
  * when APIFY_TOKEN isn't set.
  */
-async function apifyInstagram(code: string): Promise<{ videoUrl: string | null; caption: string | null } | null> {
+async function apifyInstagram(code: string, cost: ImportCost): Promise<{ videoUrl: string | null; caption: string | null } | null> {
   const token = process.env.APIFY_TOKEN;
   if (!token) return null;
+  const paid = cost.start(APIFY_POST_USD);
   const res = await fetch("https://api.apify.com/v2/acts/apify~instagram-scraper/run-sync-get-dataset-items?timeout=120", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
@@ -216,6 +219,7 @@ async function apifyInstagram(code: string): Promise<{ videoUrl: string | null; 
     signal: AbortSignal.timeout(150_000),
   });
   if (!res.ok) {
+    paid.settle(0);
     const text = await res.text().catch(() => "");
     throw new DownloadError(`apify: HTTP ${res.status} ${text.slice(0, 200)}`);
   }
@@ -224,7 +228,7 @@ async function apifyInstagram(code: string): Promise<{ videoUrl: string | null; 
   return { videoUrl: post?.videoUrl || null, caption: post?.caption?.trim() || null };
 }
 
-async function downloadInstagram(url: string): Promise<DownloadedVideo> {
+async function downloadInstagram(url: string, cost: ImportCost): Promise<DownloadedVideo> {
   const code = instagramShortcode(url);
   let videoUrl: string | null = null;
   let caption: string | null = null;
@@ -232,7 +236,7 @@ async function downloadInstagram(url: string): Promise<DownloadedVideo> {
 
   // 1) Apify, when configured. The only route that reliably works without a login.
   try {
-    const r = await apifyInstagram(code);
+    const r = await apifyInstagram(code, cost);
     if (r) ({ videoUrl, caption } = r);
   } catch (e) {
     apifyError = e instanceof Error ? e.message : String(e);
@@ -280,20 +284,30 @@ async function downloadInstagram(url: string): Promise<DownloadedVideo> {
 export async function fetchCaption(url: string, platform: "tiktok" | "instagram"): Promise<string | null> {
   try {
     if (platform === "instagram") return (await instagramEmbed(instagramShortcode(url))).caption;
-    const fromTikwm = await tikwm(url).then((r) => r.caption, () => null);
-    if (fromTikwm) return fromTikwm;
-    // TikTok's official oEmbed endpoint; its "title" is the caption.
-    const o = new URL("https://www.tiktok.com/oembed");
-    o.searchParams.set("url", url);
-    const res = await fetch(o, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) return null;
-    const body = (await res.json().catch(() => null)) as { title?: string } | null;
-    return body?.title?.trim() || null;
+    return (await tikwm(url)).caption;
   } catch {
     return null;
   }
 }
 
-export async function downloadFromLink(url: string, platform: "tiktok" | "instagram"): Promise<DownloadedVideo> {
-  return platform === "tiktok" ? downloadTikTok(url) : downloadInstagram(url);
+/**
+ * The post's caption when video downloads are switched off. Never fetches the video. TikTok's
+ * comes from tikwm.com, since TikTok's own oEmbed and embed pages stopped carrying captions
+ * (checked 2026-12-26); Instagram's from its public embed page, then Apify's record of the post.
+ * Never throws: null when nothing came back.
+ */
+export async function fetchCaptionOnly(url: string, platform: "tiktok" | "instagram", cost: ImportCost): Promise<string | null> {
+  try {
+    if (platform === "tiktok") return (await tikwm(url)).caption;
+    const code = instagramShortcode(url);
+    const embed = await instagramEmbed(code).catch(() => null);
+    return embed?.caption ?? (await apifyInstagram(code, cost))?.caption ?? null;
+  } catch (e) {
+    console.warn("caption fetch failed", { platform, error: e instanceof Error ? e.message : String(e) });
+    return null;
+  }
+}
+
+export async function downloadFromLink(url: string, platform: "tiktok" | "instagram", cost: ImportCost): Promise<DownloadedVideo> {
+  return platform === "tiktok" ? downloadTikTok(url) : downloadInstagram(url, cost);
 }

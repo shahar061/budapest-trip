@@ -2519,6 +2519,18 @@ abstract class AppLocalizations {
   /// **'ניצלתם את כל הייבואים החינמיים שלכם לשנה הזאת. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.'**
   String get importLimitPerson;
 
+  /// No description provided for @importLimitApp.
+  ///
+  /// In he, this message translates to:
+  /// **'הייבואים באפליקציה נגמרו לחודש הזה. הם יחזרו ב-1 בחודש הבא, ובינתיים אפשר להוסיף מקומות ידנית.'**
+  String get importLimitApp;
+
+  /// No description provided for @importCaptionOnly.
+  ///
+  /// In he, this message translates to:
+  /// **'המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.'**
+  String get importCaptionOnly;
+
   /// No description provided for @importByHand.
   ///
   /// In he, this message translates to:

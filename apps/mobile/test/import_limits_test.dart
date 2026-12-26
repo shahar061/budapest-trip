@@ -60,7 +60,11 @@ void main() {
   });
 
   test('a refusal is worded in the app\'s language', () async {
-    for (final (code, text) in [('import_limit_trip', en.importLimitTrip), ('import_limit_person', en.importLimitPerson)]) {
+    for (final (code, text) in [
+      ('import_limit_trip', en.importLimitTrip),
+      ('import_limit_person', en.importLimitPerson),
+      ('import_limit_app', en.importLimitApp),
+    ]) {
       final api = _api((r) async => _json({'error': 'בעברית', 'code': code}, 403));
       try {
         await api.importLink('t1', 'https://x.test');
