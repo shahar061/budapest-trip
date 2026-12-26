@@ -284,41 +284,21 @@ async function downloadInstagram(url: string, cost: ImportCost): Promise<Downloa
 export async function fetchCaption(url: string, platform: "tiktok" | "instagram"): Promise<string | null> {
   try {
     if (platform === "instagram") return (await instagramEmbed(instagramShortcode(url))).caption;
-    const fromTikwm = await tikwm(url).then((r) => r.caption, () => null);
-    if (fromTikwm) return fromTikwm;
-    return await tiktokOembed(url);
+    return (await tikwm(url)).caption;
   } catch {
     return null;
   }
 }
 
-/** TikTok's official oEmbed endpoint; its "title" is the caption. */
-async function tiktokOembed(url: string): Promise<string | null> {
-  const o = new URL("https://www.tiktok.com/oembed");
-  o.searchParams.set("url", url);
-  const res = await fetch(o, { headers: BROWSER_HEADERS, signal: AbortSignal.timeout(TIMEOUT_MS) });
-  if (!res.ok) return null;
-  const body = (await res.json().catch(() => null)) as { title?: string } | null;
-  return body?.title?.trim() || null;
-}
-
-/** The full post address behind a share link (vt.tiktok.com/…), or the link itself. */
-async function expandTikTokLink(url: string): Promise<string> {
-  if (/\/video\/\d+/.test(url)) return url;
-  const res = await fetch(url, { headers: BROWSER_HEADERS, redirect: "manual", signal: AbortSignal.timeout(TIMEOUT_MS) });
-  await res.body?.cancel();
-  const next = res.headers.get("location");
-  return next ? new URL(next, url).toString() : url;
-}
-
 /**
- * The post's caption when video downloads are switched off. Never asks for the video, and stays
- * away from tikwm.com: TikTok's own oEmbed, or Instagram's public embed page and then Apify's
- * record of the post. Never throws: null when nothing came back.
+ * The post's caption when video downloads are switched off. Never fetches the video. TikTok's
+ * comes from tikwm.com, since TikTok's own oEmbed and embed pages stopped carrying captions
+ * (checked 2026-12-26); Instagram's from its public embed page, then Apify's record of the post.
+ * Never throws: null when nothing came back.
  */
 export async function fetchCaptionOnly(url: string, platform: "tiktok" | "instagram", cost: ImportCost): Promise<string | null> {
   try {
-    if (platform === "tiktok") return await tiktokOembed(await expandTikTokLink(url));
+    if (platform === "tiktok") return (await tikwm(url)).caption;
     const code = instagramShortcode(url);
     const embed = await instagramEmbed(code).catch(() => null);
     return embed?.caption ?? (await apifyInstagram(code, cost))?.caption ?? null;
