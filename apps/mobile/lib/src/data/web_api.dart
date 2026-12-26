@@ -21,6 +21,7 @@ class WebApiException extends AppException {
     : _text = ((l10n) => switch (status) {
         _ when code == 'import_limit_trip' => l10n.importLimitTrip,
         _ when code == 'import_limit_person' => l10n.importLimitPerson,
+        _ when code == 'import_limit_app' => l10n.importLimitApp,
         _ when message != null && l10n.localeName == 'he' => message,
         401 => l10n.errSignIn,
         422 => l10n.errMapsLink,

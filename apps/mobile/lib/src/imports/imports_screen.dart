@@ -275,6 +275,11 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                     if (!v.done) _Progress(import: v),
                     if (v.status == 'failed') _Failed(import: v, busy: _busy, onRetry: _retry),
                     if (v.status == 'ready') ...[
+                      // A finished import's `error` is its caveat: only the caption could be read.
+                      if (v.error != null) ...[
+                        const _CaptionOnly(),
+                        const SizedBox(height: 14),
+                      ],
                       if (v.summary != null && v.summary!.isNotEmpty) ...[
                         Text(v.summary!, style: const TextStyle(height: 1.5)),
                         const SizedBox(height: 16),
@@ -408,6 +413,17 @@ class _Progress extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+class _CaptionOnly extends StatelessWidget {
+  const _CaptionOnly();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    decoration: BoxDecoration(color: Sunset.sunTint, borderRadius: BorderRadius.circular(18)),
+    child: Text(context.l10n.importCaptionOnly, style: const TextStyle(fontWeight: FontWeight.w600, height: 1.4)),
   );
 }
 

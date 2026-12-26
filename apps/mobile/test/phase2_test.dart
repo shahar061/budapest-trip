@@ -388,6 +388,17 @@ void main() {
     expect(find.text('עדכון מקום אחד'), findsOneWidget);
   });
 
+  testWidgets('an import read from the caption only says so', (tester) async {
+    await phone(tester);
+    final detail = ImportDetail(VideoImport(id: 'v1', createdAt: DateTime(2026, 12), status: 'ready', platform: 'tiktok', error: 'מהכיתוב'), const []);
+    await tester.pumpWidget(_app(
+      const ImportScreen(tripId: 't1', importId: 'v1'),
+      overrides: [importDetailProvider.overrideWith((ref, id) => Stream.value(detail))],
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.'), findsOneWidget);
+  });
+
   testWidgets('a running import shows its step', (tester) async {
     await phone(tester);
     final detail = ImportDetail(VideoImport(id: 'v2', status: 'extracting', createdAt: DateTime(2027, 3, 1), platform: 'article', url: 'https://example.com/budapest'), const []);

@@ -404,6 +404,8 @@
   "importLeft": "{n, plural, =1{1 free import left} other{{n} free imports left}}",
   "importLimitTrip": "You've used all the free imports on this trip. The places you found stay, and you can keep adding places by hand.",
   "importLimitPerson": "You've used all your free imports for this year. The places you found stay, and you can keep adding places by hand.",
+  "importLimitApp": "The app has used up its imports for this month. They start again on the 1st, and you can keep adding places by hand.",
+  "importCaptionOnly": "These places come from the post's caption, not from the video itself.",
   "importByHand": "Add a place by hand",
   "importEmpty": "Nothing imported yet.\nPaste a link to a video or an article and we'll find the places in it.",
   "importAdded": "{n, plural, =1{1 place added to the pool} other{{n} places added to the pool}}",
