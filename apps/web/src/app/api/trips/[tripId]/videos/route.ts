@@ -23,7 +23,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[trip
   if (!userId) return err(401, "צריך להתחבר מחדש.");
   const trip = await findTrip((await ctx.params).tripId);
   if (!trip) return err(404, "לא נמצא טיול.");
-  if (!(await mayImport(trip.id))) return Response.json({ allowance: null });
+  if (!(await mayImport(trip.id, userId))) return Response.json({ allowance: null });
   return Response.json({ allowance: await importAllowance(createAdminClient(), trip.id, userId) });
 }
 
@@ -50,7 +50,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   const parsed = videoImportRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "בקשה לא תקינה.");
   const body = parsed.data;
-  if (!(await mayImport(trip.id))) return err(403, "ייבוא לא זמין בטיול הזה.");
+  if (!(await mayImport(trip.id, userId))) return err(403, "ייבוא לא זמין בטיול הזה.");
 
   const admin = createAdminClient();
   let claim;
