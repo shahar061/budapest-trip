@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "הטיולים שלנו",
-    "shortName": "טיולים",
+    "name": "Tripalm",
+    "shortName": "Tripalm",
     "description": "לו״ז, מאגר מקומות, מפה, מסמכים והוצאות לטיול",
     "loading": "טוען…",
     "offline": "אין חיבור. נסו שוב מאוחר יותר."

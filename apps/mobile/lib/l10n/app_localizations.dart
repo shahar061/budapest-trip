@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In he, this message translates to:
-  /// **'הטיולים שלנו'**
+  /// **'Tripalm'**
   String get appName;
 
   /// No description provided for @signInPitch.

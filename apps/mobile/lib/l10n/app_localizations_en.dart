@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Our Trips';
+  String get appName => 'Tripalm';
 
   @override
   String get signInPitch =>
