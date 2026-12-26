@@ -4,7 +4,7 @@
  * comes from messages/*.json ("app.name") and must match the store listing.
  */
 export const DEVELOPER_NAME: string | null = null;
-export const CONTACT_EMAIL: string | null = null;
+export const CONTACT_EMAIL: string | null = "tripalm.app@gmail.com";
 
 /** When the policy's text last changed. Update it with every change to the text. */
 export const POLICY_DATE = "2026-12-26";
