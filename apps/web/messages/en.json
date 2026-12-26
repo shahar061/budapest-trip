@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "Our Trips",
-    "shortName": "Trips",
+    "name": "Tripalm",
+    "shortName": "Tripalm",
     "description": "Schedule, places, map, documents and expenses for your trip",
     "loading": "Loading…",
     "offline": "You're offline. Try again later."

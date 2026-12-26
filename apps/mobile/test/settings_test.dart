@@ -99,7 +99,7 @@ void main() {
 
     router.go('/');
     await tester.pumpAndSettle();
-    expect(find.text('Our Trips'), findsOneWidget);
+    expect(find.text('Tripalm'), findsOneWidget);
     expect(find.text('11 days to go'), findsOneWidget);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/trips_en.png'));
   });

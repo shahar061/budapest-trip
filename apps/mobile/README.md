@@ -1,4 +1,4 @@
-# הטיולים שלנו: mobile app
+# Tripalm: mobile app
 
 Flutter app for iOS and Android on the same Supabase project as `apps/web`: same users, trips and data, protected by the same RLS. Hebrew (RTL) and English, "Sunset Pop" look (Rubik; coral `#FF4D6D`, violet `#7B2FF7`, sun `#FFC233`, ink `#1B1036`).
 

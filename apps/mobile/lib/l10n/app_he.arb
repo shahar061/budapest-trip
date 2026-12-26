@@ -1,6 +1,6 @@
 {
   "@@locale": "he",
-  "appName": "הטיולים שלנו",
+  "appName": "Tripalm",
   "signInPitch": "כל התוכניות, המקומות וההוצאות של הטיול, אצלכם בכיס. גם בלי קליטה.",
   "signInMissingConfig": "חסרות הגדרות בבנייה: {names}",
   "@signInMissingConfig": { "placeholders": { "names": { "type": "String" } } },
