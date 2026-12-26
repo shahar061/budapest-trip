@@ -524,6 +524,7 @@ class Member {
     this.organizer = false,
     this.joinedAt,
     this.removedAt,
+    this.accountDeleted = false,
   });
 
   factory Member.fromJson(Map<String, dynamic> j) => Member(
@@ -534,6 +535,7 @@ class Member {
     organizer: j['is_organizer'] as bool? ?? false,
     joinedAt: DateTime.tryParse(j['created_at'] as String? ?? ''),
     removedAt: DateTime.tryParse(j['removed_at'] as String? ?? ''),
+    accountDeleted: j['account_deleted'] as bool? ?? false,
   );
 
   final String userId;
@@ -552,11 +554,17 @@ class Member {
   /// Set once they left or were removed. They stay listed so past expenses keep a name.
   final DateTime? removedAt;
 
+  /// They deleted their account, so nothing says who they were.
+  final bool accountDeleted;
+
   bool get active => removedAt == null;
 
   /// The trip name, else the account's, else the start of the email. Null when all are missing.
   String? get name =>
       [displayName, accountName, email?.split('@').first].nonNulls.map((s) => s.trim()).where((s) => s.isNotEmpty).firstOrNull;
+
+  /// [name], or what to call someone without one.
+  String label(AppLocalizations l10n) => name ?? (accountDeleted ? l10n.travelerDeleted : l10n.travelerNoName);
 }
 
 /// An email invited to the trip whose owner has not signed in yet (`trip_invites`).

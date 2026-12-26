@@ -3207,4 +3207,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get docDelete => 'Delete document';
+
+  @override
+  String get settingsPrivacy => 'Privacy and account';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyPolicyHint => 'What is kept, and who gets it';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountHint => 'Your account, trips and documents';
+
+  @override
+  String get deleteAccountShared => 'Shared trips you organize';
+
+  @override
+  String deleteAccountPeople(int count) {
+    return '$count travelers';
+  }
+
+  @override
+  String get deleteAccountKeepTrip => 'Goes on without me';
+
+  @override
+  String get deleteAccountDropTrip => 'Delete for everyone';
+
+  @override
+  String get deleteAccountDropHint =>
+      'The other travelers lose it too, for good';
+
+  @override
+  String deleteAccountHeir(String name) {
+    return '$name will organize it';
+  }
+
+  @override
+  String get deleteAccountChange => 'Change';
+
+  @override
+  String deleteAccountPickHeir(String trip) {
+    return 'Who will organize $trip?';
+  }
+
+  @override
+  String get deleteAccountGone => 'Deleted for good';
+
+  @override
+  String get deleteAccountGoneAccount => 'Your account';
+
+  @override
+  String deleteAccountGoneTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips that are only yours',
+      one: '1 trip that is only yours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountGoneDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documents you uploaded',
+      one: '1 document you uploaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listComma => ', ';
+
+  @override
+  String get deleteAccountStays => 'Stay on shared trips, without your name';
+
+  @override
+  String get deleteAccountStaysBody => 'Places, plan, stays and expenses';
+
+  @override
+  String get deleteAccountContinue => 'Continue to delete';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody => 'This happens now and can\'t be undone.';
+
+  @override
+  String get deleteAccountForever => 'Delete for good';
+
+  @override
+  String get deleteAccountBusy => 'Deleting your account';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
+  String get deleteAccountDoneApple =>
+      'Your account was deleted. To also remove the app from your Apple Account: iPhone Settings, your name, Sign in with Apple.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Your account wasn\'t fully deleted. Please try again.';
+
+  @override
+  String get deleteAccountOutdated =>
+      'The travelers on one of your trips changed. Check your choices and try again.';
+
+  @override
+  String get travelerDeleted => 'Former traveler';
 }

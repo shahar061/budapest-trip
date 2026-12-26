@@ -3164,4 +3164,118 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get docDelete => 'מחיקת המסמך';
+
+  @override
+  String get settingsPrivacy => 'פרטיות וחשבון';
+
+  @override
+  String get privacyPolicy => 'מדיניות הפרטיות';
+
+  @override
+  String get privacyPolicyHint => 'מה נשמר, ומי מקבל אותו';
+
+  @override
+  String get deleteAccount => 'מחיקת החשבון';
+
+  @override
+  String get deleteAccountHint => 'החשבון, הטיולים שלך והמסמכים';
+
+  @override
+  String get deleteAccountShared => 'הטיולים המשותפים שבניהולך';
+
+  @override
+  String deleteAccountPeople(int count) {
+    return '$count משתתפים';
+  }
+
+  @override
+  String get deleteAccountKeepTrip => 'ממשיך בלעדיי';
+
+  @override
+  String get deleteAccountDropTrip => 'נמחק לכולם';
+
+  @override
+  String get deleteAccountDropHint => 'גם אצל שאר המשתתפים, בלי שחזור';
+
+  @override
+  String deleteAccountHeir(String name) {
+    return '$name במקומך לניהול';
+  }
+
+  @override
+  String get deleteAccountChange => 'להחליף';
+
+  @override
+  String deleteAccountPickHeir(String trip) {
+    return 'מי ינהל את $trip?';
+  }
+
+  @override
+  String get deleteAccountGone => 'נמחקים לתמיד';
+
+  @override
+  String get deleteAccountGoneAccount => 'החשבון';
+
+  @override
+  String deleteAccountGoneTrips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count טיולים שרק שלך',
+      one: 'טיול אחד שרק שלך',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deleteAccountGoneDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מסמכים שהעלית',
+      one: 'מסמך אחד שהעלית',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listComma => ', ';
+
+  @override
+  String get deleteAccountStays => 'נשארים בטיולים המשותפים, בלי השם';
+
+  @override
+  String get deleteAccountStaysBody => 'מקומות, תוכנית, לינה והוצאות';
+
+  @override
+  String get deleteAccountContinue => 'להמשיך למחיקה';
+
+  @override
+  String get deleteAccountTitle => 'למחוק את החשבון?';
+
+  @override
+  String get deleteAccountBody => 'זה קורה עכשיו, ואי אפשר לשחזר.';
+
+  @override
+  String get deleteAccountForever => 'מחיקה לתמיד';
+
+  @override
+  String get deleteAccountBusy => 'מוחקים את החשבון';
+
+  @override
+  String get deleteAccountDone => 'החשבון נמחק.';
+
+  @override
+  String get deleteAccountDoneApple =>
+      'החשבון נמחק. להסרת האפליקציה גם מחשבון Apple: הגדרות האייפון, השם שלך, כניסה עם Apple.';
+
+  @override
+  String get deleteAccountFailed => 'המחיקה לא הושלמה. נסו שוב.';
+
+  @override
+  String get deleteAccountOutdated =>
+      'המשתתפים באחד הטיולים השתנו. בדקו את הבחירות ונסו שוב.';
+
+  @override
+  String get travelerDeleted => 'מטייל לשעבר';
 }
