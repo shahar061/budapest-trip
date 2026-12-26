@@ -5194,6 +5194,186 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מחיקת המסמך'**
   String get docDelete;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטיות וחשבון'**
+  String get settingsPrivacy;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In he, this message translates to:
+  /// **'מדיניות הפרטיות'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicyHint.
+  ///
+  /// In he, this message translates to:
+  /// **'מה נשמר, ומי מקבל אותו'**
+  String get privacyPolicyHint;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקת החשבון'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHint.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון, הטיולים שלך והמסמכים'**
+  String get deleteAccountHint;
+
+  /// No description provided for @deleteAccountShared.
+  ///
+  /// In he, this message translates to:
+  /// **'הטיולים המשותפים שבניהולך'**
+  String get deleteAccountShared;
+
+  /// No description provided for @deleteAccountPeople.
+  ///
+  /// In he, this message translates to:
+  /// **'{count} משתתפים'**
+  String deleteAccountPeople(int count);
+
+  /// No description provided for @deleteAccountKeepTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'ממשיך בלעדיי'**
+  String get deleteAccountKeepTrip;
+
+  /// No description provided for @deleteAccountDropTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'נמחק לכולם'**
+  String get deleteAccountDropTrip;
+
+  /// No description provided for @deleteAccountDropHint.
+  ///
+  /// In he, this message translates to:
+  /// **'גם אצל שאר המשתתפים, בלי שחזור'**
+  String get deleteAccountDropHint;
+
+  /// No description provided for @deleteAccountHeir.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} במקומך לניהול'**
+  String deleteAccountHeir(String name);
+
+  /// No description provided for @deleteAccountChange.
+  ///
+  /// In he, this message translates to:
+  /// **'להחליף'**
+  String get deleteAccountChange;
+
+  /// No description provided for @deleteAccountPickHeir.
+  ///
+  /// In he, this message translates to:
+  /// **'מי ינהל את {trip}?'**
+  String deleteAccountPickHeir(String trip);
+
+  /// No description provided for @deleteAccountGone.
+  ///
+  /// In he, this message translates to:
+  /// **'נמחקים לתמיד'**
+  String get deleteAccountGone;
+
+  /// No description provided for @deleteAccountGoneAccount.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון'**
+  String get deleteAccountGoneAccount;
+
+  /// No description provided for @deleteAccountGoneTrips.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{טיול אחד שרק שלך} other{{count} טיולים שרק שלך}}'**
+  String deleteAccountGoneTrips(int count);
+
+  /// No description provided for @deleteAccountGoneDocuments.
+  ///
+  /// In he, this message translates to:
+  /// **'{count, plural, =1{מסמך אחד שהעלית} other{{count} מסמכים שהעלית}}'**
+  String deleteAccountGoneDocuments(int count);
+
+  /// No description provided for @listComma.
+  ///
+  /// In he, this message translates to:
+  /// **', '**
+  String get listComma;
+
+  /// No description provided for @deleteAccountStays.
+  ///
+  /// In he, this message translates to:
+  /// **'נשארים בטיולים המשותפים, בלי השם'**
+  String get deleteAccountStays;
+
+  /// No description provided for @deleteAccountStaysBody.
+  ///
+  /// In he, this message translates to:
+  /// **'מקומות, תוכנית, לינה והוצאות'**
+  String get deleteAccountStaysBody;
+
+  /// No description provided for @deleteAccountContinue.
+  ///
+  /// In he, this message translates to:
+  /// **'להמשיך למחיקה'**
+  String get deleteAccountContinue;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'למחוק את החשבון?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In he, this message translates to:
+  /// **'זה קורה עכשיו, ואי אפשר לשחזר.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountForever.
+  ///
+  /// In he, this message translates to:
+  /// **'מחיקה לתמיד'**
+  String get deleteAccountForever;
+
+  /// No description provided for @deleteAccountBusy.
+  ///
+  /// In he, this message translates to:
+  /// **'מוחקים את החשבון'**
+  String get deleteAccountBusy;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון נמחק.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @deleteAccountDoneApple.
+  ///
+  /// In he, this message translates to:
+  /// **'החשבון נמחק. להסרת האפליקציה גם מחשבון Apple: הגדרות האייפון, השם שלך, כניסה עם Apple.'**
+  String get deleteAccountDoneApple;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'המחיקה לא הושלמה. נסו שוב.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @deleteAccountOutdated.
+  ///
+  /// In he, this message translates to:
+  /// **'המשתתפים באחד הטיולים השתנו. בדקו את הבחירות ונסו שוב.'**
+  String get deleteAccountOutdated;
+
+  /// No description provided for @travelerDeleted.
+  ///
+  /// In he, this message translates to:
+  /// **'מטייל לשעבר'**
+  String get travelerDeleted;
 }
 
 class _AppLocalizationsDelegate

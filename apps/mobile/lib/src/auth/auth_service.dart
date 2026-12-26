@@ -83,6 +83,29 @@ class AuthService {
     if (_googleReady != null) await GoogleSignIn.instance.signOut();
   }
 
+  /// Someone who signs in with Apple confirms once more with Apple, which gives a one-time code. The
+  /// server uses it to end the app's access to their Apple account. Null when there is nothing to
+  /// end, or no way to on this phone.
+  Future<String?> appleCodeForDeletion() async {
+    final providers = _supabase.auth.currentUser?.appMetadata['providers'];
+    if (!_isIOS || providers is! List || !providers.contains('apple')) return null;
+    try {
+      return (await SignInWithApple.getAppleIDCredential(scopes: const [])).authorizationCode;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) throw SignInCancelled();
+      return null;
+    }
+  }
+
+  /// Ends the session on this phone only, for an account that no longer exists.
+  Future<void> signOutHere() async {
+    try {
+      // Also withdraws the access given to Google, when it was used since the app started.
+      if (_googleReady != null) await GoogleSignIn.instance.disconnect();
+    } catch (_) {}
+    await _supabase.auth.signOut(scope: SignOutScope.local);
+  }
+
   static String _nonce([int length = 32]) {
     const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._';
     final random = Random.secure();

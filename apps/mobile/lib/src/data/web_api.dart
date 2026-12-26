@@ -12,15 +12,16 @@ import 'models.dart';
 
 /// A failed call.
 class WebApiException extends AppException {
-  const WebApiException(this._text) : message = null;
+  const WebApiException(this._text) : message = null, code = null;
 
   /// The web app refused, with the [message] it sent, if any. Its messages are in Hebrew, so in
   /// other languages the status decides what to say.
   /// A [code] the app knows is worded here, in any language.
-  WebApiException.server(int status, this.message, {String? code})
+  WebApiException.server(int status, this.message, {this.code})
     : _text = ((l10n) => switch (status) {
         _ when code == 'import_limit_trip' => l10n.importLimitTrip,
         _ when code == 'import_limit_person' => l10n.importLimitPerson,
+        _ when code == 'choices_outdated' => l10n.deleteAccountOutdated,
         _ when message != null && l10n.localeName == 'he' => message,
         401 => l10n.errSignIn,
         422 => l10n.errMapsLink,
@@ -29,6 +30,9 @@ class WebApiException extends AppException {
       });
 
   final String? message;
+
+  /// What went wrong, as the server names it, if it does.
+  final String? code;
   final String Function(AppLocalizations l10n) _text;
 
   @override
@@ -57,10 +61,13 @@ class WebApi {
   Uri _url(String tripId, String path, [Map<String, String>? query]) =>
       _base.replace(path: '/api/trips/$tripId/$path', queryParameters: query);
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function(Map<String, String> headers) call) async {
+  Future<Map<String, dynamic>> _send(
+    Future<http.Response> Function(Map<String, String> headers) call, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
     http.Response res;
     try {
-      res = await call(await _headers()).timeout(const Duration(seconds: 30));
+      res = await call(await _headers()).timeout(timeout);
     } on WebApiException {
       rethrow;
     } catch (_) {
@@ -76,6 +83,18 @@ class WebApi {
       throw WebApiException.server(res.statusCode, body['error'] as String?, code: body['code'] as String?);
     }
     return body;
+  }
+
+  /// Deletes the signed-in account for good. [trips] maps each shared trip the user organizes to
+  /// its new organizer, or to null to delete it for everyone. False when the app is still listed in
+  /// the person's Apple account.
+  Future<bool> deleteAccount(Map<String, String?> trips, {String? appleCode}) async {
+    final body = await _send(
+      (h) => _http.post(_base.replace(path: '/api/account/delete'), headers: h, body: jsonEncode({'trips': trips, 'appleCode': ?appleCode})),
+      // Removing many files takes a while.
+      timeout: const Duration(minutes: 4),
+    );
+    return body['appleRevoked'] as bool? ?? true;
   }
 
   /// The trip's header photo: picks one if the trip has none yet, or, with [another], a different

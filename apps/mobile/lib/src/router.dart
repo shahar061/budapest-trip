@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'account/delete_account_screen.dart';
 import 'auth/sign_in_screen.dart';
 import 'checklist/checklist_screen.dart';
 import 'data/providers.dart';
@@ -91,6 +92,7 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
       GoRoute(path: '/new', pageBuilder: (context, state) => const MaterialPage(fullscreenDialog: true, child: NewTripScreen())),
       GoRoute(path: '/share', builder: (context, state) => const ShareScreen()),
       GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: '/settings/delete-account', builder: (context, state) => const DeleteAccountScreen()),
       GoRoute(path: '/trash', builder: (context, state) => const TrashScreen()),
       GoRoute(
         path: '/t/:tripId',

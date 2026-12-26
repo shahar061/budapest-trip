@@ -33,7 +33,7 @@ class Ledger {
   String nameOf(AppLocalizations l10n, String userId) {
     final m = members.where((m) => m.userId == userId).firstOrNull;
     if (m?.displayName case final name? when name.trim().isNotEmpty) return name;
-    return userId == me ? l10n.me : m?.name ?? l10n.expPartner;
+    return userId == me ? l10n.me : m?.name ?? (m?.accountDeleted ?? false ? l10n.travelerDeleted : l10n.expPartner);
   }
 
   int indexOf(String userId) => members.indexWhere((m) => m.userId == userId).clamp(0, 99);

@@ -114,6 +114,14 @@ class DocFiles {
     return kept;
   }
 
+  /// Removes every copy on the phone.
+  Future<void> clear() async {
+    for (final root in [await getApplicationSupportDirectory(), await getTemporaryDirectory()]) {
+      final dir = Directory('${root.path}/documents');
+      if (await dir.exists()) await dir.delete(recursive: true);
+    }
+  }
+
   /// Opens the document in the phone's viewer: the offline copy when there is one, else a fresh
   /// download into the cache.
   Future<void> open(TripDocument doc) async {
