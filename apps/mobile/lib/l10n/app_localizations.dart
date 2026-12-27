@@ -2549,6 +2549,114 @@ abstract class AppLocalizations {
   /// **'המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.'**
   String get importCaptionOnly;
 
+  /// No description provided for @aiAskTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לשלוח את זה לבינה מלאכותית?'**
+  String get aiAskTitle;
+
+  /// No description provided for @aiAskIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'כך נמצא את המקומות. לא כדאי לשלוח תוכן עם פרטים אישיים.'**
+  String get aiAskIntro;
+
+  /// No description provided for @aiAskWhat.
+  ///
+  /// In he, this message translates to:
+  /// **'מה נשלח'**
+  String get aiAskWhat;
+
+  /// No description provided for @aiAskWhatBody.
+  ///
+  /// In he, this message translates to:
+  /// **'הסרטון והכיתוב שלו, או הכתבה או הטקסט שהדבקת, ויעד הטיול'**
+  String get aiAskWhatBody;
+
+  /// No description provided for @aiAskWho.
+  ///
+  /// In he, this message translates to:
+  /// **'מי מקבל'**
+  String get aiAskWho;
+
+  /// No description provided for @aiAskWhoBody.
+  ///
+  /// In he, this message translates to:
+  /// **'OpenRouter ו־Google, שירותי בינה מלאכותית חיצוניים'**
+  String get aiAskWhoBody;
+
+  /// No description provided for @aiAskNot.
+  ///
+  /// In he, this message translates to:
+  /// **'מה לא נשלח'**
+  String get aiAskNot;
+
+  /// No description provided for @aiAskNotBody.
+  ///
+  /// In he, this message translates to:
+  /// **'השם, המייל והמסמכים שלך'**
+  String get aiAskNotBody;
+
+  /// No description provided for @aiAskAllowAndFind.
+  ///
+  /// In he, this message translates to:
+  /// **'לאשר ולחפש מקומות'**
+  String get aiAskAllowAndFind;
+
+  /// No description provided for @aiAskAllow.
+  ///
+  /// In he, this message translates to:
+  /// **'לאשר'**
+  String get aiAskAllow;
+
+  /// No description provided for @aiAskNotNow.
+  ///
+  /// In he, this message translates to:
+  /// **'לא עכשיו'**
+  String get aiAskNotNow;
+
+  /// No description provided for @aiAskOnce.
+  ///
+  /// In he, this message translates to:
+  /// **'נשאל פעם אחת. אפשר לשנות בהגדרות.'**
+  String get aiAskOnce;
+
+  /// No description provided for @aiDeclinedTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לא שלחנו כלום.'**
+  String get aiDeclinedTitle;
+
+  /// No description provided for @aiDeclinedBody.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי אישור אי אפשר לחפש מקומות בייבוא, אבל תמיד אפשר להוסיף מקום ידנית.'**
+  String get aiDeclinedBody;
+
+  /// No description provided for @aiPermissionNeeded.
+  ///
+  /// In he, this message translates to:
+  /// **'צריך לאשר שליחה לבינה מלאכותית לפני הייבוא.'**
+  String get aiPermissionNeeded;
+
+  /// No description provided for @aiPermissionFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'האישור לא נשמר. בדקו את החיבור ונסו שוב.'**
+  String get aiPermissionFailed;
+
+  /// No description provided for @settingsAiImport.
+  ///
+  /// In he, this message translates to:
+  /// **'ייבוא עם בינה מלאכותית'**
+  String get settingsAiImport;
+
+  /// No description provided for @settingsAiImportHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הייבוא נשלח אל OpenRouter ו־Google'**
+  String get settingsAiImportHint;
+
   /// No description provided for @importByHand.
   ///
   /// In he, this message translates to:

@@ -1569,6 +1569,65 @@ class AppLocalizationsHe extends AppLocalizations {
       'המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.';
 
   @override
+  String get aiAskTitle => 'לשלוח את זה לבינה מלאכותית?';
+
+  @override
+  String get aiAskIntro =>
+      'כך נמצא את המקומות. לא כדאי לשלוח תוכן עם פרטים אישיים.';
+
+  @override
+  String get aiAskWhat => 'מה נשלח';
+
+  @override
+  String get aiAskWhatBody =>
+      'הסרטון והכיתוב שלו, או הכתבה או הטקסט שהדבקת, ויעד הטיול';
+
+  @override
+  String get aiAskWho => 'מי מקבל';
+
+  @override
+  String get aiAskWhoBody =>
+      'OpenRouter ו־Google, שירותי בינה מלאכותית חיצוניים';
+
+  @override
+  String get aiAskNot => 'מה לא נשלח';
+
+  @override
+  String get aiAskNotBody => 'השם, המייל והמסמכים שלך';
+
+  @override
+  String get aiAskAllowAndFind => 'לאשר ולחפש מקומות';
+
+  @override
+  String get aiAskAllow => 'לאשר';
+
+  @override
+  String get aiAskNotNow => 'לא עכשיו';
+
+  @override
+  String get aiAskOnce => 'נשאל פעם אחת. אפשר לשנות בהגדרות.';
+
+  @override
+  String get aiDeclinedTitle => 'לא שלחנו כלום.';
+
+  @override
+  String get aiDeclinedBody =>
+      'בלי אישור אי אפשר לחפש מקומות בייבוא, אבל תמיד אפשר להוסיף מקום ידנית.';
+
+  @override
+  String get aiPermissionNeeded =>
+      'צריך לאשר שליחה לבינה מלאכותית לפני הייבוא.';
+
+  @override
+  String get aiPermissionFailed => 'האישור לא נשמר. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get settingsAiImport => 'ייבוא עם בינה מלאכותית';
+
+  @override
+  String get settingsAiImportHint => 'הייבוא נשלח אל OpenRouter ו־Google';
+
+  @override
   String get importByHand => 'הוספת מקום ידנית';
 
   @override

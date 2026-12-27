@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../config.dart';
+import '../imports/ai_permission.dart';
 import '../theme.dart';
 import '../widgets/onward_chevron.dart';
 import 'language.dart';
@@ -76,6 +77,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 18),
           Text(l10n.settingsPrivacy, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 14),
+          const AiImportSwitch(),
+          const SizedBox(height: 10),
           _Row(
             icon: Icons.block_rounded,
             title: l10n.blockedPeople,

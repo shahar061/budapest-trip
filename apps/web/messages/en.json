@@ -54,6 +54,9 @@
     "auto": "Like my device",
     "saving": "Saving…",
     "saveFailed": "Couldn't save. Please try again.",
+    "aiImport": "AI imports",
+    "aiImportHint": "What you import is sent to OpenRouter and Google, outside AI services that find the places in it. Turn this off to stop new imports.",
+    "aiImportOff": "AI imports are off. The next import asks for your permission.",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
     "deleteAccount": "Delete your account"

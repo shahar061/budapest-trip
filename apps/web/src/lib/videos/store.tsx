@@ -3,6 +3,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import { isTextImport, type VideoCandidate, type VideoImport } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
+import { useAiPermission } from "./ai-permission";
 
 /** An import still "working" after this long lost its function (timeout or deploy). */
 const STUCK_AFTER_MS = 6 * 60 * 1000;
@@ -71,6 +72,7 @@ export function VideosProvider({
   const [candidates, setCandidates] = useState(initialCandidates);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const { ensureAllowed, dialog } = useAiPermission(setError);
 
   useEffect(() => {
     const filter = `trip_id=eq.${tripId}`;
@@ -120,6 +122,7 @@ export function VideosProvider({
 
   const start = useCallback(
     async (body: unknown) => {
+      if (!(await ensureAllowed())) return null;
       const r = await postImport(tripId, body);
       if (r.error || !r.id) {
         setError(r.error ?? "משהו השתבש. נסו שוב.");
@@ -130,7 +133,7 @@ export function VideosProvider({
       if (data) setImports((l) => upsert(l, data as VideoImport));
       return r.id;
     },
-    [supabase, tripId],
+    [supabase, tripId, ensureAllowed],
   );
 
   const value: Videos = {
@@ -154,6 +157,8 @@ export function VideosProvider({
         setError("הקובץ גדול מדי (עד 50MB).");
         return null;
       }
+      // Asked before the upload, so a "no" leaves no file behind.
+      if (!(await ensureAllowed())) return null;
       const ext = (file.name.split(".").pop() ?? "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
       const path = `${tripId}/${crypto.randomUUID()}.${ext}`;
       // Straight from the browser to private storage: no 4.5 MB function body limit.
@@ -208,6 +213,7 @@ export function VideosProvider({
   return (
     <Ctx value={value}>
       {children}
+      {dialog}
       {error && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-float md:bottom-6">
           {error}

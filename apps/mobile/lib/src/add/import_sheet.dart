@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/maps_link.dart';
 import '../data/providers.dart';
 import '../data/errors.dart';
+import '../imports/ai_permission.dart';
 import '../imports/import_allowance.dart';
 import '../l10n.dart';
 import '../theme.dart';
@@ -56,6 +57,9 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
   bool _sending = false;
   String? _error;
 
+  /// They answered "not now" to the AI question.
+  bool _declined = false;
+
   @override
   void dispose() {
     _input.dispose();
@@ -75,15 +79,24 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
       setState(() => _error = _asText ? context.l10n.importTextShort(_textMin) : context.l10n.notALink);
       return;
     }
+    FocusScope.of(context).unfocus();
     setState(() {
       _sending = true;
       _error = null;
     });
     try {
       final api = ref.read(webApiProvider);
-      final id = _asText
-          ? await api.importText(widget.tripId, value.substring(0, value.length.clamp(0, _textMax)))
-          : await api.importLink(widget.tripId, value);
+      final id = await importWithPermission(
+        context,
+        ref,
+        () => _asText
+            ? api.importText(widget.tripId, value.substring(0, value.length.clamp(0, _textMax)))
+            : api.importLink(widget.tripId, value),
+      );
+      if (id == null) {
+        if (mounted) setState(() => _declined = true);
+        return;
+      }
       ref.invalidate(importsProvider(widget.tripId));
       ref.invalidate(importAllowanceProvider(widget.tripId));
       HapticFeedback.mediumImpact();
@@ -115,7 +128,7 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
                 Expanded(child: Text(_asText ? context.l10n.importTextTitle : context.l10n.importLinkTitle, style: text.headlineMedium)),
               ],
             ),
-            if (!spent) ...[
+            if (!spent && !_declined) ...[
               const SizedBox(height: 8),
               Text(
                 _asText ? context.l10n.importTextIntro : context.l10n.importLinkIntro,
@@ -131,6 +144,7 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
                 label: Text(context.l10n.importByHand),
               )
             else ...[
+              if (_declined) const AiDeclinedNote(),
               TextField(
                 controller: _input,
                 autofocus: true,
@@ -170,6 +184,14 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
                 icon: const Icon(Icons.auto_awesome_rounded),
                 label: Text(_sending ? context.l10n.sending : context.l10n.importFind),
               ),
+              if (_declined) ...[
+                const SizedBox(height: 4),
+                TextButton.icon(
+                  onPressed: _sending ? null : () => Navigator.pop(context, _byHand),
+                  icon: const Icon(Icons.place_rounded),
+                  label: Text(context.l10n.importByHand),
+                ),
+              ],
             ],
           ],
         ),
