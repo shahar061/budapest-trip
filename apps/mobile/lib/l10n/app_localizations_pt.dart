@@ -154,7 +154,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsLanguageHint =>
-      'Vale para o app em todos os seus aparelhos. Por enquanto, o site está em inglês e hebraico.';
+      'Vale para o app e o site em todos os seus aparelhos.';
 
   @override
   String get settingsLanguageAuto => 'Igual ao meu aparelho';
@@ -3320,7 +3320,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get privacyPolicy => 'Política de privacidade';
 
   @override
-  String get privacyPolicyHint => 'O que é guardado e quem recebe (em inglês)';
+  String get privacyPolicyHint => 'O que é guardado e quem recebe';
 
   @override
   String get deleteAccount => 'Excluir conta';
@@ -3638,7 +3638,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get terms => 'Termos de uso';
 
   @override
-  String get termsHint => 'As regras do app (em inglês)';
+  String get termsHint => 'As regras do app';
 
   @override
   String get termsTitle => 'Algumas regras\nantes de partir';

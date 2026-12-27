@@ -1,0 +1,123 @@
+{
+  "app": {
+    "name": "Tripalm",
+    "shortName": "Tripalm",
+    "description": "Plan, lugares, mapa, documentos y gastos de tu viaje",
+    "loading": "Cargando…",
+    "offline": "Sin conexión. Inténtalo más tarde."
+  },
+  "site": {
+    "name": "Tripalm",
+    "support": "Ayuda",
+    "language": "Idioma",
+    "signIn": "Entrar",
+    "madeBy": "Tripalm es obra de {developer}",
+    "privacy": "Política de privacidad",
+    "terms": "Términos de uso",
+    "deleteAccount": "Eliminar cuenta"
+  },
+  "login": {
+    "subtitle": "Inicia sesión con tu cuenta de Google.",
+    "google": "Iniciar sesión con Google",
+    "redirecting": "Yendo a Google…",
+    "denied": "Esta cuenta no tiene acceso{hasEmail, select, yes { (<email></email>)} other {}}. Pide a quien planifica el viaje que invite este correo, o inicia sesión con otra cuenta de Google.",
+    "failed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
+    "terms": "Al iniciar sesión aceptas los <terms>términos de uso</terms>. Consulta también la <privacy>política de privacidad</privacy>."
+  },
+  "invitations": {
+    "title": "Invitaciones",
+    "from": "Invitación de {name}",
+    "visible": "Si te unes, los demás viajeros verán tu nombre y tu correo.",
+    "join": "Unirme",
+    "decline": "No, gracias",
+    "failed": "No funcionó. Inténtalo de nuevo."
+  },
+  "home": {
+    "title": "Mis viajes",
+    "newTrip": "+ Nuevo viaje",
+    "settings": "Ajustes"
+  },
+  "nav": {
+    "label": "Navegación principal",
+    "schedule": "Plan",
+    "pool": "Lugares",
+    "stays": "Alojamiento",
+    "map": "Mapa",
+    "timeline": "Cronología",
+    "expenses": "Gastos",
+    "documents": "Documentos",
+    "videos": "Importar"
+  },
+  "tripSwitcher": {
+    "open": "Cambiar de viaje",
+    "myTrips": "Mis viajes",
+    "editTrip": "Editar este viaje",
+    "newTrip": "+ Nuevo viaje",
+    "settings": "Ajustes",
+    "signOut": "Cerrar sesión"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "back": "Atrás",
+    "language": "Idioma",
+    "languageHint": "Se aplica al sitio web y a la app en todos tus dispositivos.",
+    "auto": "Como mi dispositivo",
+    "saving": "Guardando…",
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "aiImport": "Importaciones con IA",
+    "aiImportHint": "Lo que importas se envía a OpenRouter y Google, servicios de IA externos que encuentran los lugares que contiene. Desactívalo para detener nuevas importaciones.",
+    "aiImportOff": "Las importaciones con IA están desactivadas. La próxima importación te pedirá permiso.",
+    "terms": "Términos de uso",
+    "privacy": "Política de privacidad",
+    "deleteAccount": "Eliminar tu cuenta"
+  },
+  "deleteAccount": {
+    "title": "Eliminar tu cuenta",
+    "intro": "Puedes eliminar tu cuenta de {app} y su información en cualquier momento, gratis.",
+    "inApp": "En la app",
+    "step1": "Abre la app, toca el círculo de tu cuenta arriba y luego “Ajustes”.",
+    "step2": "Toca “Eliminar cuenta”. En cada viaje compartido que organizas, elige quién se hace cargo o elimínalo para todos.",
+    "step3": "Confirma. La cuenta se elimina de inmediato y no se puede restaurar.",
+    "byEmail": "Sin la app",
+    "byEmailText": "Escríbenos desde el correo con el que inicias sesión y pide que eliminemos tu cuenta:",
+    "subject": "Eliminar mi cuenta",
+    "byEmailTime": "Quizá te pidamos confirmar que la cuenta es tuya. La eliminamos en un plazo de 30 días y te avisamos cuando esté hecho.",
+    "gone": "Qué se elimina",
+    "gone1": "Tu cuenta: nombre, correo, acceso y ajustes.",
+    "gone2": "Los viajes en los que solo estás tú, con todo su contenido.",
+    "gone3": "Todos los documentos que subiste, también en viajes compartidos.",
+    "gone4": "El texto que pegaste para importar lugares, y tus votos y marcas en las listas.",
+    "stays": "Qué se queda",
+    "stays1": "En los viajes compartidos con otras personas: los lugares, el plan, el alojamiento y los gastos que añadiste, sin tu nombre ni tu correo.",
+    "stays2": "Los registros técnicos y las copias de seguridad de nuestros proveedores, hasta que se borran según sus propios plazos.",
+    "policy": "Política de privacidad"
+  },
+  "trash": {
+    "title": "Eliminados recientemente",
+    "back": "Atrás",
+    "link": "Eliminados recientemente ({count})",
+    "intro": "Los viajes que eliminas se quedan aquí 30 días. Al restaurarlo, el viaje vuelve para todos los que estaban en él, con todo lo que tenía.",
+    "empty": "No hay nada aquí. Los viajes eliminados aparecen aquí durante 30 días.",
+    "justDeleted": "Se eliminó “{name}”. ¿Cambiaste de idea? Restáuralo abajo.",
+    "deletedAgo": "{days, plural, =0 {Eliminado hoy} =1 {Eliminado ayer} other {Eliminado hace # días}}",
+    "daysLeft": "{days, plural, =1 {Queda 1 día} other {Quedan # días}}",
+    "creatorOnly": "Solo quien creó un viaje lo ve aquí y puede restaurarlo.",
+    "restore": "Restaurar",
+    "restoreLabel": "Restaurar {name}",
+    "working": "Un momento…",
+    "cancel": "Cancelar",
+    "failed": "No funcionó. Inténtalo de nuevo.",
+    "delete": {
+      "button": "Eliminar viaje",
+      "title": "¿Eliminar {name}?",
+      "body": "Desaparecerá para ti y para todas las personas invitadas. Puedes restaurarlo desde “Eliminados recientemente” durante 30 días. Después se eliminará para siempre, con sus documentos y videos.",
+      "confirm": "Eliminar viaje"
+    },
+    "leave": {
+      "button": "Salir del viaje",
+      "title": "¿Salir de {name}?",
+      "body": "El viaje queda igual para los demás. Para volver, alguien del viaje tendrá que invitarte de nuevo.",
+      "confirm": "Salir del viaje"
+    }
+  }
+}

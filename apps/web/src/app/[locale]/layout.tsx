@@ -23,7 +23,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Both languages are prerendered; src/proxy.ts rewrites every page request to one of them. */
+/** Every language is prerendered; src/proxy.ts rewrites every page request to one of them. */
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }

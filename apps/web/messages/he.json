@@ -9,7 +9,7 @@
   "site": {
     "name": "Tripalm",
     "support": "תמיכה",
-    "otherLanguage": "English",
+    "language": "שפה",
     "signIn": "כניסה",
     "madeBy": "Tripalm מאת {developer}",
     "privacy": "מדיניות פרטיות",
