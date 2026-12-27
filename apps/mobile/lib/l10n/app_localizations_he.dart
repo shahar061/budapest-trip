@@ -1385,7 +1385,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importReadingArticle => 'קוראים את הכתבה';
 
   @override
-  String get importDownloading => 'מורידים את הסרטון';
+  String get importDownloading => 'קוראים את הסרטון';
 
   @override
   String get importListening => 'מקשיבים לסרטון';

@@ -2240,7 +2240,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDownloading.
   ///
   /// In he, this message translates to:
-  /// **'מורידים את הסרטון'**
+  /// **'קוראים את הסרטון'**
   String get importDownloading;
 
   /// No description provided for @importListening.

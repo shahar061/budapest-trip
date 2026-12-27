@@ -390,13 +390,14 @@ void main() {
 
   testWidgets('an import read from the caption only says so', (tester) async {
     await phone(tester);
-    final detail = ImportDetail(VideoImport(id: 'v1', createdAt: DateTime(2026, 12), status: 'ready', platform: 'tiktok', error: 'מהכיתוב'), const []);
+    final detail = ImportDetail(VideoImport(id: 'v1', createdAt: DateTime(2026, 12), status: 'ready', platform: 'tiktok', url: 'https://vt.tiktok.com/x/', error: 'מהכיתוב'), const []);
     await tester.pumpWidget(_app(
       const ImportScreen(tripId: 't1', importId: 'v1'),
       overrides: [importDetailProvider.overrideWith((ref, id) => Stream.value(detail))],
     ));
     await tester.pumpAndSettle();
     expect(find.text('המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.'), findsOneWidget);
+    expect(find.text('לצפייה בטיקטוק'), findsOneWidget); // the original post stays one tap away
   });
 
   testWidgets('a running import shows its step', (tester) async {

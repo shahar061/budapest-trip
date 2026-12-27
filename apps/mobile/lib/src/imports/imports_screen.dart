@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../add/import_sheet.dart';
 import '../data/models.dart';
@@ -368,6 +369,17 @@ class _Source extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(color: Sunset.muted, fontSize: 12),
+                ),
+              if (import.openLabel(context.l10n) case final label?)
+                TextButton.icon(
+                  onPressed: () => launchUrl(Uri.parse(import.url!), mode: LaunchMode.externalApplication),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Sunset.violet,
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 44),
+                  ),
+                  icon: const Icon(Icons.open_in_new_rounded, size: 17),
+                  label: Text(label),
                 ),
             ],
           ),

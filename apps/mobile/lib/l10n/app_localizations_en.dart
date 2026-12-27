@@ -1394,7 +1394,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importReadingArticle => 'Reading';
 
   @override
-  String get importDownloading => 'Downloading';
+  String get importDownloading => 'Reading the video';
 
   @override
   String get importListening => 'Listening';
