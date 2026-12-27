@@ -3,13 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
+import { isLocale, isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
 import { createClient } from "@/lib/supabase/client";
 
-/** Each language is named in itself, so anyone can find theirs. */
+/** Each language is named in itself, so anyone can find theirs. Those picked in the mobile app that the website lacks show only when chosen. */
 const OPTIONS: { value: LocalePref; native?: string }[] = [
   { value: "he", native: "עברית" },
   { value: "en", native: "English" },
+  { value: "de", native: "Deutsch" },
+  { value: "es", native: "Español" },
+  { value: "pt", native: "Português (Brasil)" },
+  { value: "it", native: "Italiano" },
   { value: "auto" },
 ];
 
@@ -79,7 +83,7 @@ export function LanguagePicker() {
   return (
     <div className="flex flex-col gap-2">
       <div role="radiogroup" aria-label={t("language")} className="flex flex-col gap-2">
-        {OPTIONS.map(({ value, native }) => {
+        {OPTIONS.filter(({ value }) => value === "auto" || isLocale(value) || value === pref).map(({ value, native }) => {
           const checked = pref === value;
           return (
             <button key={value} type="button" role="radio" aria-checked={checked} disabled={saving}

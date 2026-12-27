@@ -45,7 +45,15 @@ class SettingsScreen extends ConsumerWidget {
     }
 
     // Each language is named in itself, so anyone can find theirs.
-    final options = [(LanguagePref.he, 'עברית'), (LanguagePref.en, 'English'), (LanguagePref.auto, l10n.settingsLanguageAuto)];
+    final options = [
+      (LanguagePref.he, 'עברית'),
+      (LanguagePref.en, 'English'),
+      (LanguagePref.de, 'Deutsch'),
+      (LanguagePref.es, 'Español'),
+      (LanguagePref.pt, 'Português (Brasil)'),
+      (LanguagePref.it, 'Italiano'),
+      (LanguagePref.auto, l10n.settingsLanguageAuto),
+    ];
 
     return Scaffold(
       appBar: AppBar(

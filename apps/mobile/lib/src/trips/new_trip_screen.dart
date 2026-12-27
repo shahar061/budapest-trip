@@ -658,7 +658,7 @@ class _RangeCalendarState extends State<RangeCalendar> {
   @override
   Widget build(BuildContext context) {
     final first = _month;
-    final blanks = first.weekday % 7; // Sunday first
+    final blanks = weekColumn(context.l10n, first);
     final count = DateTime(first.year, first.month + 1, 0).day;
     final s = widget.start, e = widget.end;
     return Container(
@@ -675,7 +675,7 @@ class _RangeCalendarState extends State<RangeCalendar> {
               ),
               Expanded(
                 child: Text(
-                  DateFormat('MMMM y', context.l10n.localeName).format(_month),
+                  sentenceCase(context.l10n, DateFormat('MMMM y', context.l10n.localeName).format(_month)),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                 ),

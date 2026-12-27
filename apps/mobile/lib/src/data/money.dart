@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'models.dart';
 
 /// Currencies with daily ECB rates (Frankfurter), as packages/core RATE_CURRENCIES.
@@ -11,16 +12,17 @@ const rateCurrencies = {
 /// The short sign of a currency: "Ft", "€", "₪". The code itself when intl has none.
 String currencySymbol(String currency) => NumberFormat.simpleCurrency(locale: 'he', name: currency).currencySymbol;
 
-/// An amount with its currency sign, without trailing zeros ("12,500 Ft", "4.5 €").
-String formatMoney(double amount, String currency) {
+/// An amount with its currency sign, without trailing zeros ("12,500 Ft", "4.50 €"), with the
+/// language's own separators ("12.500 Ft", "4,50 €"). English is written as Hebrew is.
+String formatMoney(AppLocalizations l10n, double amount, String currency) {
   final whole = amount == amount.roundToDouble();
-  final f = NumberFormat.currency(locale: 'he', name: currency, symbol: currencySymbol(currency), decimalDigits: whole ? 0 : 2);
+  final f = NumberFormat.currency(locale: l10n.localeName == 'en' ? 'he' : l10n.localeName, name: currency, symbol: currencySymbol(currency), decimalDigits: whole ? 0 : 2);
   // intl's Hebrew pattern starts with a right-to-left mark; the text around it already is RTL.
   return f.format(amount).replaceAll('\u200F', '');
 }
 
 /// Rounded to whole units, for totals.
-String formatWhole(double amount, String currency) => formatMoney(amount.roundToDouble(), currency);
+String formatWhole(AppLocalizations l10n, double amount, String currency) => formatMoney(l10n, amount.roundToDouble(), currency);
 
 double sumHome(Iterable<Expense> list) => list.fold(0, (s, e) => s + e.home);
 
@@ -44,8 +46,16 @@ double sumHome(Iterable<Expense> list) => list.fold(0, (s, e) => s + e.home);
   return net > 0 ? (from: b, to: a, amount: net) : (from: a, to: b, amount: -net);
 }
 
-/// Reads "12,500" or "4.5" as typed on a phone keyboard. Null when it isn't a positive number.
+/// Reads an amount as typed on a phone keyboard, whichever way the language writes it: "12,500",
+/// "12.500", "4.5", "4,50", "1.234,50". Null when it isn't a positive number.
+///
+/// Amounts have at most two digits after the point, so a mark before three digits splits
+/// thousands, and the last mark before any other number of digits is the point.
 double? parseAmount(String s) {
-  final v = double.tryParse(s.replaceAll(RegExp(r'[,\s]'), '').replaceAll('٫', '.'));
+  final typed = s.replaceAll(RegExp(r"[\s'’]"), '').replaceAll('٫', '.');
+  final point = RegExp(r'^(.*)[.,](\d{0,2})$').firstMatch(typed);
+  final whole = point?.group(1) ?? typed;
+  if (!RegExp(r'^\d*$|^[1-9]\d{0,2}([.,]\d{3})+$|^\d+(,\d{3})+$').hasMatch(whole)) return null;
+  final v = double.tryParse('${whole.replaceAll(RegExp('[.,]'), '')}.${point?.group(2) ?? ''}0');
   return v == null || v <= 0 || v.isNaN || v.isInfinite ? null : v;
 }

@@ -90,7 +90,7 @@ double straightMeters(Place a, Place b) {
 }
 
 String _distance(AppLocalizations l10n, int m) =>
-    m < 1000 ? l10n.distMeters((m / 10).round() * 10) : l10n.distKm((m / 1000).toStringAsFixed(1));
+    m < 1000 ? l10n.distMeters((m / 10).round() * 10) : l10n.distKm(oneDecimal(l10n, m / 1000));
 
 /// One color per day, cycling.
 const _dayColors = [Sunset.coral, Sunset.violet, Sunset.mint, Color(0xFF2348E0), Color(0xFFB7791F), Color(0xFFB02E8A)];
@@ -220,7 +220,7 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
           ),
           const SizedBox(width: 10),
           Text(
-            '${weekdayName(context.l10n, day.day)} ${DateFormat('d.M').format(day.day)}',
+            '${sentenceCase(context.l10n, weekdayName(context.l10n, day.day))} ${DateFormat('d.M').format(day.day)}',
             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
           ),
           if (isToday) ...[

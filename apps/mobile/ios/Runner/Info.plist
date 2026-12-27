@@ -16,6 +16,16 @@
 	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>he</string>
+	<!-- The languages of lib/l10n: the App Store lists them, and iOS offers them for this app alone. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>he</string>
+		<string>en</string>
+		<string>de</string>
+		<string>es</string>
+		<string>pt-BR</string>
+		<string>it</string>
+	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>

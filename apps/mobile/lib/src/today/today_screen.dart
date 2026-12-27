@@ -552,7 +552,7 @@ String formatDuration(AppLocalizations l10n, int minutes) => switch (minutes) {
       120 => l10n.durTwoHours,
       < 60 => l10n.durMinutes(minutes),
       _ when minutes % 60 == 0 => l10n.durHours('${minutes ~/ 60}'),
-      _ => l10n.durHours((minutes / 60).toStringAsFixed(1)),
+      _ => l10n.durHours(oneDecimal(l10n, minutes / 60)),
     };
 
 /// A line of the day's list. Only [_ItemRow]s can be dragged.

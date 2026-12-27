@@ -55,10 +55,17 @@ void main() {
   test('the phone language decides when the setting is "like my device"', () {
     expect(resolveAppLocale(const [Locale('fr'), Locale('en', 'US')]), const Locale('en'));
     expect(resolveAppLocale(const [Locale('iw')]), const Locale('he'));
-    expect(resolveAppLocale(const [Locale('de')]), const Locale('he'));
+    expect(resolveAppLocale(const [Locale('fr'), Locale('de', 'AT')]), const Locale('de'));
+    expect(resolveAppLocale(const [Locale('es', 'MX')]), const Locale('es'));
+    expect(resolveAppLocale(const [Locale('pt', 'BR')]), const Locale('pt'));
+    expect(resolveAppLocale(const [Locale('it')]), const Locale('it'));
+    expect(resolveAppLocale(const [Locale('fr')]), const Locale('he'));
     expect(resolveAppLocale(null), const Locale('he'));
     expect(LanguagePref.fromColumn('en'), LanguagePref.en);
+    expect(LanguagePref.fromColumn('pt'), LanguagePref.pt);
     expect(LanguagePref.fromColumn(null), LanguagePref.auto);
+    expect(LanguagePref.fromColumn('auto'), LanguagePref.auto);
+    expect(LanguagePref.fromColumn('fr'), LanguagePref.auto);
     expect(LanguagePref.auto.column, isNull);
   });
 

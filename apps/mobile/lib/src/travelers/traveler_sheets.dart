@@ -57,7 +57,7 @@ class _TravelerSheet extends ConsumerWidget {
     final expenses = ref.watch(expensesProvider(tripId)).value;
     final list = ref.watch(checklistProvider(tripId)).value;
     final home = ref.watch(tripDataProvider(tripId)).value?.trip.homeCurrency;
-    final paid = expenses == null || home == null ? null : formatWhole(sumHome(expenses.where((e) => e.paidBy == member.userId)), home);
+    final paid = expenses == null || home == null ? null : formatWhole(l10n, sumHome(expenses.where((e) => e.paidBy == member.userId)), home);
     final tasks = list?.items.where((i) => i.assignee == member.userId && !list.isDoneFor(i, member.userId)).length;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     void pick(TravelerAction a) => Navigator.pop(context, a);

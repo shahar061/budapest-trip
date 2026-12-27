@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -194,8 +195,11 @@ Iterable<String> _words(WidgetTester tester) sync* {
 void main() {
   setUpAll(_loadFonts);
 
+  // The language the screens are shown in; the group for the other languages changes it.
+  var shown = en;
   late SharedPreferences prefs;
   setUp(() async {
+    shown = en;
     SharedPreferences.setMockInitialValues({'language': 'en'});
     prefs = await SharedPreferences.getInstance();
   });
@@ -237,7 +241,7 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          locale: const Locale('en'),
+          locale: Locale(shown.localeName),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           home: screen,
@@ -324,6 +328,41 @@ void main() {
       expect(find.text('Delete from the pool'), findsOneWidget);
       expect(_words(tester).where(_hebrew.hasMatch), isEmpty);
     });
+  });
+
+  // An overflowing row throws, so this also finds words that are too long for their place.
+  for (final code in ['de', 'es', 'pt', 'it']) {
+    group('no Hebrew and nothing cut off in $code:', () {
+      setUp(() => shown = lookupAppLocalizations(Locale(code)));
+
+      for (final MapEntry(key: name, value: screen) in screens.entries) {
+        testWidgets(name, (tester) async => show(tester, screen));
+      }
+
+      for (final name in ['places', 'imports', 'an import', 'add to a day', 'schedule', 'timeline', 'checklist tasks', 'checklist packing', 'stays', 'expenses', 'documents']) {
+        testWidgets('$name, still empty', (tester) async => show(tester, screens[name]!, empty: true));
+      }
+
+      testWidgets('looks right', (tester) async {
+        await show(tester, screens['schedule']!, height: 844);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_$code.png'));
+        await show(tester, screens['expenses']!, height: 844);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/expenses_$code.png'));
+      });
+    });
+  }
+
+  test('every language has every text, with the same values in it', () {
+    Map<String, dynamic> read(String code) => jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync()) as Map<String, dynamic>;
+    Set<String> values(String text) => {for (final m in RegExp(r'\{(\w+)[,}]').allMatches(text.replaceAll(RegExp(r'=\d+\{\w+\}|other\{\w+\}'), ''))) m[1]!};
+    final source = read('he')..removeWhere((key, _) => key.startsWith('@'));
+    for (final locale in AppLocalizations.supportedLocales) {
+      final texts = read(locale.languageCode)..removeWhere((key, _) => key.startsWith('@'));
+      expect(texts.keys.toSet(), source.keys.toSet(), reason: locale.languageCode);
+      for (final MapEntry(:key, :value) in texts.entries) {
+        expect(values(value as String), values(source[key] as String), reason: '${locale.languageCode}: $key');
+      }
+    }
   });
 
   group('looks right in English:', () {

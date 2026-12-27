@@ -238,7 +238,7 @@ class _AddToDaySheetState extends ConsumerState<AddToDaySheet> {
                         const SizedBox(height: 2),
                         Text(
                           [
-                            weekdayName(context.l10n, widget.day),
+                            sentenceCase(context.l10n, weekdayName(context.l10n, widget.day)),
                             dayName.last,
                             gap != null
                                 ? context.l10n.dayFrom(clock(gap.start))

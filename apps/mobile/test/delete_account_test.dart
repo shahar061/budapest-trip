@@ -125,11 +125,11 @@ void main() {
 
   testWidgets('settings lead to the privacy policy and to deleting the account', (tester) async {
     await open(tester, at: '/settings');
-    expect(find.text(he.privacyPolicy), findsOneWidget);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/settings_privacy.png'));
     // Below the fold: the list of settings is longer than the screen.
     await tester.scrollUntilVisible(find.text(he.deleteAccount), 200);
     await tester.pumpAndSettle();
+    expect(find.text(he.privacyPolicy), findsOneWidget);
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/settings_privacy.png'));
     await tester.tap(find.text(he.deleteAccount));
     await tester.pumpAndSettle();
     expect(find.byType(DeleteAccountScreen), findsOneWidget);

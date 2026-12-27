@@ -398,7 +398,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                     Text(
-                      formatWhole(balance.amount, l.home),
+                      formatWhole(context.l10n, balance.amount, l.home),
                       style: const TextStyle(color: Sunset.sun, fontWeight: FontWeight.w800, fontSize: 34),
                     ),
                   ],
@@ -428,9 +428,9 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(formatWhole(sumHome(mine), l.home), style: const TextStyle(fontWeight: FontWeight.w800)),
+                            Text(formatWhole(context.l10n, sumHome(mine), l.home), style: const TextStyle(fontWeight: FontWeight.w800)),
                             if (personal > 0)
-                              Text(context.l10n.expPersonalPart(formatWhole(personal, l.home)), style: const TextStyle(color: Sunset.muted, fontSize: 12)),
+                              Text(context.l10n.expPersonalPart(formatWhole(context.l10n, personal, l.home)), style: const TextStyle(color: Sunset.muted, fontSize: 12)),
                           ],
                         ),
                       ],
@@ -442,7 +442,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
             Row(
               children: [
                 Expanded(child: Text(context.l10n.expByCategory, style: label)),
-                Text(formatWhole(total, l.home), style: label),
+                Text(formatWhole(context.l10n, total, l.home), style: label),
               ],
             ),
             const SizedBox(height: 8),
@@ -457,7 +457,7 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
                         ExpenseBadge(category: c, size: 26),
                         const SizedBox(width: 8),
                         Expanded(child: Text(c.label(context.l10n))),
-                        Text(formatWhole(sum, l.home), style: const TextStyle(fontWeight: FontWeight.w700)),
+                        Text(formatWhole(context.l10n, sum, l.home), style: const TextStyle(fontWeight: FontWeight.w700)),
                       ],
                     ),
                     const SizedBox(height: 6),

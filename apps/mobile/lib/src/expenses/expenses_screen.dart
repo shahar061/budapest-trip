@@ -203,7 +203,7 @@ class _Ledger extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  formatWhole(sumHome(byDay[day]!), ledger.home),
+                  formatWhole(context.l10n, sumHome(byDay[day]!), ledger.home),
                   style: const TextStyle(fontWeight: FontWeight.w700, color: Sunset.muted, fontSize: 13),
                 ),
               ],
@@ -268,7 +268,7 @@ class _TotalCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  formatWhole(total, home),
+                  formatWhole(context.l10n, total, home),
                   style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800, height: 1.1),
                 ),
               ),
@@ -347,9 +347,9 @@ class _ExpenseRow extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(formatMoney(e.amount, e.currency), style: const TextStyle(fontWeight: FontWeight.w800)),
+                Text(formatMoney(context.l10n, e.amount, e.currency), style: const TextStyle(fontWeight: FontWeight.w800)),
                 if (e.currency != ledger.home && e.rateToHome > 0)
-                  Text('≈ ${formatWhole(e.home, ledger.home)}', style: const TextStyle(color: Sunset.muted, fontSize: 12)),
+                  Text('≈ ${formatWhole(context.l10n, e.home, ledger.home)}', style: const TextStyle(color: Sunset.muted, fontSize: 12)),
               ],
             ),
           ],
