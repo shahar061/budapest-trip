@@ -6,7 +6,7 @@ export const maxDuration = 300;
 
 /**
  * Daily cleanup (vercel.json crons): deletes for good the trips deleted more than 30 days ago, with
- * their files. A trip that fails is left for the next run.
+ * their files, and usage records older than 13 months. What fails is left for the next run.
  *
  * Vercel calls it with `Authorization: Bearer $CRON_SECRET`; without that secret set, it refuses.
  */
@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
   }
 
   const admin = createAdminClient();
+  const usage = await admin.rpc("purge_usage");
+  if (usage.error) console.error("purge: usage failed", { error: usage.error.message });
+
   const { data: trips, error } = await admin.rpc("trips_to_purge");
   if (error) {
     console.error("purge: list trips failed", { error: error.message });

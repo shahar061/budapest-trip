@@ -2657,6 +2657,18 @@ abstract class AppLocalizations {
   /// **'הייבוא נשלח אל OpenRouter ו־Google'**
   String get settingsAiImportHint;
 
+  /// No description provided for @settingsShareUsage.
+  ///
+  /// In he, this message translates to:
+  /// **'שיתוף נתוני שימוש ותקלות'**
+  String get settingsShareUsage;
+
+  /// No description provided for @settingsShareUsageHint.
+  ///
+  /// In he, this message translates to:
+  /// **'אילו מסכים נפתחים ומה קרס, בלי מה שכתוב בטיולים'**
+  String get settingsShareUsageHint;
+
   /// No description provided for @importByHand.
   ///
   /// In he, this message translates to:

@@ -521,6 +521,8 @@
   "aiPermissionFailed": "האישור לא נשמר. בדקו את החיבור ונסו שוב.",
   "settingsAiImport": "ייבוא עם בינה מלאכותית",
   "settingsAiImportHint": "הייבוא נשלח אל OpenRouter ו־Google",
+  "settingsShareUsage": "שיתוף נתוני שימוש ותקלות",
+  "settingsShareUsageHint": "אילו מסכים נפתחים ומה קרס, בלי מה שכתוב בטיולים",
   "importByHand": "הוספת מקום ידנית",
   "importEmpty": "עוד לא ייבאתם כלום.\nהדביקו קישור לסרטון או לכתבה, ונמצא בו מקומות.",
   "importAdded": "{n, plural, =1{מקום אחד נוסף למאגר} other{{n} מקומות נוספו למאגר}}",

@@ -427,6 +427,8 @@
   "aiPermissionFailed": "Your answer wasn't saved. Check your connection and try again.",
   "settingsAiImport": "AI imports",
   "settingsAiImportHint": "Imports are sent to OpenRouter and Google",
+  "settingsShareUsage": "Share usage and crashes",
+  "settingsShareUsageHint": "Which screens are opened and what crashed, never what is in your trips",
   "importByHand": "Add a place by hand",
   "importEmpty": "Nothing imported yet.\nPaste a link to a video or an article and we'll find the places in it.",
   "importAdded": "{n, plural, =1{1 place added to the pool} other{{n} places added to the pool}}",

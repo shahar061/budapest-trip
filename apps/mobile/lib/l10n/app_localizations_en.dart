@@ -1641,6 +1641,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Imports are sent to OpenRouter and Google';
 
   @override
+  String get settingsShareUsage => 'Share usage and crashes';
+
+  @override
+  String get settingsShareUsageHint =>
+      'Which screens are opened and what crashed, never what is in your trips';
+
+  @override
   String get importByHand => 'Add a place by hand';
 
   @override

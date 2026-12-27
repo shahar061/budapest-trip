@@ -1628,6 +1628,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsAiImportHint => 'הייבוא נשלח אל OpenRouter ו־Google';
 
   @override
+  String get settingsShareUsage => 'שיתוף נתוני שימוש ותקלות';
+
+  @override
+  String get settingsShareUsageHint =>
+      'אילו מסכים נפתחים ומה קרס, בלי מה שכתוב בטיולים';
+
+  @override
   String get importByHand => 'הוספת מקום ידנית';
 
   @override
