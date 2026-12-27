@@ -6,9 +6,19 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val keyProperties = Properties().apply {
-    val file = rootProject.file("key.properties")
+fun signingProperties(name: String) = Properties().apply {
+    val file = rootProject.file(name)
     if (file.exists()) file.inputStream().use { load(it) }
+}
+
+val keyProperties = signingProperties("key.properties")
+
+// An app bundle only ever goes to Google Play, which takes it from the upload key alone.
+// APKs are test builds and keep the test key.
+val isPlayBundle = gradle.startParameter.taskNames.any { it.substringAfterLast(":") == "bundleRelease" }
+val uploadKeyProperties = signingProperties("upload-key.properties")
+if (isPlayBundle && uploadKeyProperties.isEmpty) {
+    throw GradleException("No android/upload-key.properties: an app bundle needs the Google Play upload key (see apps/mobile/README.md).")
 }
 
 android {
@@ -25,7 +35,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.shahar061.trips"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -51,12 +60,19 @@ android {
                 keyPassword = keyProperties.getProperty("keyPassword")
             }
         }
+        if (isPlayBundle) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKeyProperties.getProperty("storeFile"))
+                storePassword = uploadKeyProperties.getProperty("storePassword")
+                keyAlias = uploadKeyProperties.getProperty("keyAlias")
+                keyPassword = uploadKeyProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // Test builds (Mac and GitHub Actions) use the key above.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (isPlayBundle) "upload" else "debug")
         }
     }
 }

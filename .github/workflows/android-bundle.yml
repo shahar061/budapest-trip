@@ -1,0 +1,63 @@
+# Builds the signed app bundle for Google Play. Runs by hand only (Actions > Android app bundle >
+# Run workflow) and uploads nothing to Google Play: the .aab is attached to the run, to be
+# uploaded in the Play Console.
+#
+# Secrets (Settings > Secrets and variables > Actions), from apps/mobile/tool/new-upload-key.sh:
+#   SUPABASE_ANON_KEY                shared with the other workflows
+#   ANDROID_UPLOAD_KEYSTORE_BASE64   the upload key, base64
+#   ANDROID_UPLOAD_KEYSTORE_PASSWORD its password
+name: Android app bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Write env.json and the upload key
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          for v in SUPABASE_ANON_KEY UPLOAD_KEYSTORE_BASE64 UPLOAD_KEYSTORE_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Missing repository secret for $v (see the top of this workflow)."; exit 1; }
+          done
+          jq --arg key "$SUPABASE_ANON_KEY" '.SUPABASE_ANON_KEY = $key | del(.GOOGLE_IOS_CLIENT_ID)' env.example.json > env.json
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/upload.jks" "$UPLOAD_KEYSTORE_PASSWORD" "$UPLOAD_KEYSTORE_PASSWORD" > android/upload-key.properties
+
+      - run: flutter pub get
+
+      - run: tool/build-bundle.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tripalm-app-bundle
+          path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+
+      - name: Remove the upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" android/upload-key.properties

@@ -77,6 +77,11 @@ class AuthService {
     }
   }
 
+  /// For the store reviewers' accounts, which are made by hand in Supabase (see `supabase/review`).
+  /// Nobody else has a password, and the app can't create an account with one.
+  Future<void> signInWithPassword(String email, String password) =>
+      _supabase.auth.signInWithPassword(email: email.trim(), password: password);
+
   Future<void> signOut() async {
     await _supabase.auth.signOut();
     // Forget the Google account too, so the next sign-in offers the account picker.
