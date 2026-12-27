@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isLocale, isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
 
 /** Pages of text that anyone can read. The app and the stores link to them with ?lang=he or ?lang=en. */
-const INFO_PATHS = ["/privacy", "/terms", "/delete-account"];
+const INFO_PATHS = ["/privacy", "/terms", "/delete-account", "/support", "/welcome"];
 const PUBLIC_PATHS = ["/login", "/auth", ...INFO_PATHS];
 /** Trip screens from before /t/[tripId]. Installed apps and bookmarks still open them. */
 const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|videos|print)\/?$/;
@@ -11,7 +11,8 @@ const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|vi
 const UNLOCALIZED = /^\/(?:api|auth)(?:\/|$)/;
 
 /**
- * Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login.
+ * Refreshes the Supabase session cookie on every request and sends signed-out visitors to /login,
+ * except on "/", where they get the public home page (/welcome) under the same address.
  * For signed-in users, "/" and the old trip paths go straight to a trip: an old path to the same
  * screen of the latest trip (query kept, for the share sheet), "/" to the only trip, and either
  * one to /setup when there is no trip yet. "/" with several trips, or with an invitation to answer,
@@ -70,7 +71,8 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
-  if (!data?.claims && !isPublic) {
+  const isHome = !data?.claims && path === "/";
+  if (!data?.claims && !isPublic && !isHome) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
@@ -100,9 +102,10 @@ export async function proxy(request: NextRequest) {
   }
   if (UNLOCALIZED.test(path)) return withCookies(response);
 
-  const asked = INFO_PATHS.includes(path) ? request.nextUrl.searchParams.get("lang") : null;
+  const page = isHome ? "/welcome" : path;
+  const asked = INFO_PATHS.includes(page) ? request.nextUrl.searchParams.get("lang") : null;
   const url = request.nextUrl.clone();
-  url.pathname = `/${resolveLocale(isLocale(asked) ? asked : pref, request.headers.get("accept-language"))}${path === "/" ? "" : path}`;
+  url.pathname = `/${resolveLocale(isLocale(asked) ? asked : pref, request.headers.get("accept-language"))}${page === "/" ? "" : page}`;
   return withCookies(NextResponse.rewrite(url, { request }));
 }
 
