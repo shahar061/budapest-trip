@@ -34,6 +34,13 @@ The mobile trip header shows a photo of the trip's first city from [Unsplash](ht
 
 - Sign-in is Google only (Supabase OAuth). After Google, `/auth/callback` lets the user in if their email is in `ALLOWED_EMAILS`, has a pending trip invite or is already on a trip (checked with the service-role key, so inviting a companion needs no redeploy). Anyone else is signed out and told to ask for an invite. A Google account with the same email as an existing user joins that user, so trips carry over.
 - Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
-- Imports spend paid credits, so they run only on trips whose organizer's email is in `ALLOWED_EMAILS`. Everyone on such a trip can use them.
+- Anyone signed in can import: 5 free imports per trip and 10 per person in 12 months. Trips in `trip_unlocks` and people in `user_plans` have no such limit.
+- Imports spend paid credits, so all of them together stop at a monthly cap ($25 to start with, UTC months), unlimited trips included. Change it, or stop fetching TikTok and Instagram videos (their captions are read instead), from Supabase's SQL editor; the next import follows, with no deploy:
+
+  ```sql
+  update import_settings set monthly_cap_usd = 40 where id;
+  update import_settings set video_download = false where id;
+  select import_spend_this_month();
+  ```
 - Every table is scoped by `trip_id` and protected by RLS through `trip_members`.
 - **Google setup:** create an OAuth client (Web application) in Google Cloud Console with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then enable the Google provider in Supabase (Authentication > Sign In / Providers) with its client ID and secret. Add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for dev) to Supabase's Redirect URLs.

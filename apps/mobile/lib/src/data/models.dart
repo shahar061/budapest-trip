@@ -265,6 +265,17 @@ class VideoImport {
     _ => l10n.srcLink,
   };
 
+  /// What the button to the original post or article says. Null when there is nothing to open.
+  String? openLabel(AppLocalizations l10n) => url == null
+      ? null
+      : switch (platform) {
+          'tiktok' => l10n.srcWatchTiktok,
+          'instagram' => l10n.srcWatchInstagram,
+          'article' => l10n.srcReadArticle,
+          'text' || 'upload' => null,
+          _ => l10n.srcOpenLink,
+        };
+
   String statusLabel(AppLocalizations l10n) => switch (status) {
     'queued' => l10n.importQueued,
     'downloading' => isText ? l10n.importReadingArticle : l10n.importDownloading,

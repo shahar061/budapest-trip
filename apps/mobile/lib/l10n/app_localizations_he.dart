@@ -1397,7 +1397,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importReadingArticle => 'קוראים את הכתבה';
 
   @override
-  String get importDownloading => 'מורידים את הסרטון';
+  String get importDownloading => 'קוראים את הסרטון';
 
   @override
   String get importListening => 'מקשיבים לסרטון';
@@ -1564,6 +1564,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get importLimitPerson =>
       'ניצלתם את כל הייבואים החינמיים שלכם לשנה הזאת. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.';
+
+  @override
+  String get importLimitApp =>
+      'הייבואים באפליקציה נגמרו לחודש הזה. הם יחזרו ב-1 בחודש הבא, ובינתיים אפשר להוסיף מקומות ידנית.';
+
+  @override
+  String get importCaptionOnly =>
+      'המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.';
 
   @override
   String get importByHand => 'הוספת מקום ידנית';

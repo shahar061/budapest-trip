@@ -1406,7 +1406,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importReadingArticle => 'Reading';
 
   @override
-  String get importDownloading => 'Downloading';
+  String get importDownloading => 'Reading the video';
 
   @override
   String get importListening => 'Listening';
@@ -1575,6 +1575,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importLimitPerson =>
       'You\'ve used all your free imports for this year. The places you found stay, and you can keep adding places by hand.';
+
+  @override
+  String get importLimitApp =>
+      'The app has used up its imports for this month. They start again on the 1st, and you can keep adding places by hand.';
+
+  @override
+  String get importCaptionOnly =>
+      'These places come from the post\'s caption, not from the video itself.';
 
   @override
   String get importByHand => 'Add a place by hand';

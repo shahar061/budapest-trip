@@ -2264,7 +2264,7 @@ abstract class AppLocalizations {
   /// No description provided for @importDownloading.
   ///
   /// In he, this message translates to:
-  /// **'מורידים את הסרטון'**
+  /// **'קוראים את הסרטון'**
   String get importDownloading;
 
   /// No description provided for @importListening.
@@ -2542,6 +2542,18 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'ניצלתם את כל הייבואים החינמיים שלכם לשנה הזאת. המקומות שכבר מצאתם נשארים, ואפשר להמשיך להוסיף ידנית.'**
   String get importLimitPerson;
+
+  /// No description provided for @importLimitApp.
+  ///
+  /// In he, this message translates to:
+  /// **'הייבואים באפליקציה נגמרו לחודש הזה. הם יחזרו ב-1 בחודש הבא, ובינתיים אפשר להוסיף מקומות ידנית.'**
+  String get importLimitApp;
+
+  /// No description provided for @importCaptionOnly.
+  ///
+  /// In he, this message translates to:
+  /// **'המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.'**
+  String get importCaptionOnly;
 
   /// No description provided for @importByHand.
   ///
