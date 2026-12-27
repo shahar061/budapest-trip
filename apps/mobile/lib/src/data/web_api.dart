@@ -13,6 +13,11 @@ import 'models.dart';
 /// The import route's refusal while the person hasn't agreed that outside AI reads their imports.
 const aiPermissionCode = 'ai_permission';
 
+/// The place search's refusals: this person has no searches left for now, or the app has none left
+/// this month.
+const searchLimitPersonCode = 'search_limit_person';
+const searchLimitAppCode = 'search_limit_app';
+
 /// A failed call.
 class WebApiException extends AppException {
   const WebApiException(this._text) : message = null, code = null;
@@ -25,6 +30,8 @@ class WebApiException extends AppException {
         _ when code == 'import_limit_trip' => l10n.importLimitTrip,
         _ when code == 'import_limit_person' => l10n.importLimitPerson,
         _ when code == 'import_limit_app' => l10n.importLimitApp,
+        _ when code == searchLimitPersonCode => l10n.searchLimitPerson,
+        _ when code == searchLimitAppCode => l10n.searchLimitApp,
         _ when code == aiPermissionCode => l10n.aiPermissionNeeded,
         _ when code == 'choices_outdated' => l10n.deleteAccountOutdated,
         _ when message != null && l10n.localeName == 'he' => message,
@@ -39,6 +46,9 @@ class WebApiException extends AppException {
   /// What went wrong, as the server names it, if it does.
   final String? code;
   final String Function(AppLocalizations l10n) _text;
+
+  /// Searching again won't help for now.
+  bool get isSearchLimit => code == searchLimitPersonCode || code == searchLimitAppCode;
 
   @override
   String text(AppLocalizations l10n) => _text(l10n);

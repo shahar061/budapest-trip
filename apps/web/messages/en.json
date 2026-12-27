@@ -6,6 +6,16 @@
     "loading": "Loading…",
     "offline": "You're offline. Try again later."
   },
+  "site": {
+    "name": "Tripalm",
+    "support": "Support",
+    "otherLanguage": "עברית",
+    "signIn": "Sign in",
+    "madeBy": "Tripalm is made by {developer}",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "deleteAccount": "Delete account"
+  },
   "login": {
     "subtitle": "Sign in with your Google account.",
     "google": "Sign in with Google",

@@ -1443,6 +1443,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errBusy => 'Too many requests. Try again in a moment.';
 
   @override
+  String get searchLimitPerson =>
+      'You\'ve reached your search limit for now. Paste a Google Maps link or mark the place on the map, or try again tomorrow.';
+
+  @override
+  String get searchLimitApp =>
+      'The app has used up its searches for this month. Paste a Google Maps link, or mark the place on the map.';
+
+  @override
   String get errMapsLink => 'We couldn\'t find a location in that link.';
 
   @override

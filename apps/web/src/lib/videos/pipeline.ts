@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { detectVideoPlatform, isTextImport, type VideoExtraction, type VideoPlatform, type VideoStatus } from "@trip/core";
-import { defaultMatcher, type PlaceMatcher } from "@/lib/places/matcher";
-import { HereMatcher, claimSearchAsService } from "@/lib/places/here-search";
+import type { PlaceMatcher } from "@/lib/places/matcher";
+import { HereMatcher, claimAsService } from "@/lib/places/here-search";
 import type { ImportCost } from "./cost";
 import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, fetchCaption, fetchCaptionOnly, type DownloadedVideo } from "./download";
 import { ArticleError, readArticle } from "./article";
@@ -105,29 +105,24 @@ async function runPipeline(
 
   const { data: trip, error: tripError } = await admin
     .from("trips")
-    .select("destination, country_code, lat, lng, bbox, stops")
+    .select("destination, lat, lng, bbox, stops")
     .eq("id", row.trip_id)
     .single<{
       destination: string;
-      country_code: string | null;
       lat: number;
       lng: number;
       bbox: number[] | null;
-      stops: { destination: string; countryCode?: string; lat: number; lng: number; bbox: number[] | null }[] | null;
+      stops: { destination: string; lat: number; lng: number; bbox: number[] | null }[] | null;
     }>();
   if (tripError || !trip) {
     console.error("video import trip not found", { ...log, error: tripError?.message });
     await setStatus("failed", { error: MSG_EXTRACT });
     return;
   }
-  // A trip across countries searches all of them (Nominatim takes a comma-separated list).
-  const countries = [...new Set([trip.country_code, ...(trip.stops ?? []).map((s) => s.countryCode)].filter(Boolean))];
-  const osm = defaultMatcher({ countryCode: countries.join(",") || null, bbox: trip.bbox });
   const stops = trip.stops?.length ? trip.stops : [{ destination: trip.destination, lat: trip.lat, lng: trip.lng, bbox: trip.bbox }];
-  // HERE first (it knows far more venues), counted against the shared monthly search cap.
   const matcher =
     matcherOverride ??
-    new HereMatcher({ apiKey: process.env.HERE_API_KEY, stops, claim: () => claimSearchAsService(admin), fallback: osm });
+    new HereMatcher({ apiKey: process.env.HERE_API_KEY, stops, claim: (service) => claimAsService(admin, service) });
 
   if (isTextImport(row.platform)) {
     await runTextImport(admin, row, trip.destination, matcher, cost, setStatus, log);
