@@ -74,7 +74,7 @@ The version people see is `version` in `pubspec.yaml`; raise it for each release
 
 **Usage counts** stay in our database. The app calls `record_usage()` when it opens and when it goes to the background. In the Supabase SQL editor, `select * from usage_weekly();` shows per week: how many people opened the app, new accounts, new trips, and how many of those trips reached a first and a third import. `screen_opens` has the screens. A new screen needs its name added to `record_usage()`; `test/usage_test.dart` fails until it is.
 
-**Crash reports** go to Sentry from release builds, once `SENTRY_DSN` is set (`lib/src/config.dart`). `lib/src/usage/crash_reports.dart` removes names, emails and trip content from the app's own reports.
+**Crash reports** go from release builds to the Sentry project `tripalm-mobile` (organization `shahar-bb`, stored in the EU; its address is in `lib/src/config.dart`). `lib/src/usage/crash_reports.dart` removes names, emails and trip content from the app's own reports.
 
 People can turn both off in Settings. The stores' privacy forms must say the same as the policy:
 - App Store: *Product Interaction*, linked to the person, for analytics; *Crash Data* and *Other Diagnostic Data*, not linked, for app functionality. No tracking.

@@ -16,8 +16,11 @@ abstract final class Config {
   static const webAppUrl = String.fromEnvironment('WEB_APP_URL', defaultValue: 'https://budapest-trip-three.vercel.app');
 
   /// Where crash reports go (Sentry > Project settings > Client keys). Not a secret: it can only add
-  /// reports. Empty turns them off.
-  static const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+  /// reports. Set it to nothing to build without them.
+  static const sentryDsn = String.fromEnvironment(
+    'SENTRY_DSN',
+    defaultValue: 'https://6f55f175fb56b0b9f0d2703c3c4e9ba2@o4512675721707520.ingest.de.sentry.io/4512675744841808',
+  );
 
   static List<String> get missing => [
         if (supabaseUrl.isEmpty) 'SUPABASE_URL',
