@@ -10,6 +10,9 @@ import 'errors.dart';
 import 'maps_link.dart';
 import 'models.dart';
 
+/// The import route's refusal while the person hasn't agreed that outside AI reads their imports.
+const aiPermissionCode = 'ai_permission';
+
 /// A failed call.
 class WebApiException extends AppException {
   const WebApiException(this._text) : message = null, code = null;
@@ -22,6 +25,7 @@ class WebApiException extends AppException {
         _ when code == 'import_limit_trip' => l10n.importLimitTrip,
         _ when code == 'import_limit_person' => l10n.importLimitPerson,
         _ when code == 'import_limit_app' => l10n.importLimitApp,
+        _ when code == aiPermissionCode => l10n.aiPermissionNeeded,
         _ when code == 'choices_outdated' => l10n.deleteAccountOutdated,
         _ when message != null && l10n.localeName == 'he' => message,
         401 => l10n.errSignIn,

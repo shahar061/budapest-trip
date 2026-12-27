@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../imports/ai_permission.dart';
 import '../imports/import_allowance.dart';
 import '../data/errors.dart';
 import '../l10n.dart';
@@ -47,7 +48,13 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   bool _sending = false;
   String? _error;
 
-  void _changed() => setState(() => _error = null);
+  /// They answered "not now" to the AI question.
+  bool _declined = false;
+
+  void _changed() => setState(() {
+    _error = null;
+    _declined = false;
+  });
 
   @override
   void initState() {
@@ -75,9 +82,17 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     });
     try {
       final api = ref.read(webApiProvider);
-      final id = link != null
-          ? await api.importLink(tripId, link)
-          : await api.importText(tripId, text.substring(0, text.length.clamp(0, _textMax)));
+      final id = await importWithPermission(
+        context,
+        ref,
+        () => link != null
+            ? api.importLink(tripId, link)
+            : api.importText(tripId, text.substring(0, text.length.clamp(0, _textMax))),
+      );
+      if (id == null) {
+        if (mounted) setState(() => _declined = true);
+        return;
+      }
       ref.invalidate(importsProvider(tripId));
       ref.invalidate(importAllowanceProvider(tripId));
       HapticFeedback.mediumImpact();
@@ -140,6 +155,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
                       style: const TextStyle(color: Sunset.coralInk, fontWeight: FontWeight.w600),
                     ),
                   ),
+                if (_declined) const AiDeclinedNote(),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),

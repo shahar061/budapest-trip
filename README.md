@@ -35,6 +35,7 @@ The mobile trip header shows a photo of the trip's first city from [Unsplash](ht
 - Sign-in is Google only (Supabase OAuth). After Google, `/auth/callback` lets the user in if their email is in `ALLOWED_EMAILS`, has a pending trip invite or is already on a trip (checked with the service-role key, so inviting a companion needs no redeploy). Anyone else is signed out and told to ask for an invite. A Google account with the same email as an existing user joins that user, so trips carry over.
 - Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
 - Anyone signed in can import: 5 free imports per trip and 10 per person in 12 months. Trips in `trip_unlocks` and people in `user_plans` have no such limit.
+- Before a person's first import the app asks permission to send it to outside AI (Apple guideline 5.1.2(i)), and Settings takes it back. The answer is `user_settings.ai_import_allowed_at`, and the import route refuses without it. The question names the companies, not the models: when a new company starts receiving imports, change the text in the app, the website and the policy, and set the column to null for everyone so they are asked again.
 - Imports spend paid credits, so all of them together stop at a monthly cap ($25 to start with, UTC months), unlimited trips included. Change it, or stop fetching TikTok and Instagram videos (their captions are read instead), from Supabase's SQL editor; the next import follows, with no deploy:
 
   ```sql
