@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DOCUMENT_MAX_BYTES, type NewDocument, type TripDocument } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
@@ -63,6 +64,8 @@ export function DocumentsProvider({
   initialDocs: TripDocument[];
   children: React.ReactNode;
 }) {
+  const t = useTranslations("documents");
+  const tc = useTranslations("common");
   const supabase = useMemo(() => createClient(), []);
   const online = useOnline();
   const [docs, setDocs] = useState(initialDocs);
@@ -72,10 +75,10 @@ export function DocumentsProvider({
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(new Set<string>());
 
-  const fail = useCallback((what: string, err: { message: string }, msg = "הפעולה נכשלה. בדקו את החיבור ונסו שוב.") => {
+  const fail = useCallback((what: string, err: { message: string }, msg = tc("actionFailed")) => {
     console.error(`${what} failed`, { tripId, error: err.message });
     setError(msg);
-  }, [tripId]);
+  }, [tripId, tc]);
 
   useEffect(() => {
     const filter = `trip_id=eq.${tripId}`;
@@ -110,18 +113,18 @@ export function DocumentsProvider({
       const list = paths.split("\n");
       const { data, error: err } = await supabase.storage.from(BUCKET).createSignedUrls(list, SIGNED_TTL_S);
       if (stop) return;
-      if (err) return fail("sign document urls", err, "לא הצלחנו לטעון את הקבצים.");
+      if (err) return fail("sign document urls", err, t("loadFailed"));
       const pairs: [string, string][] = [];
       for (const r of data ?? []) if (r.path && r.signedUrl) pairs.push([r.path, r.signedUrl]);
       setSigned(new Map(pairs));
     };
     load();
-    const t = setInterval(load, REFRESH_MS);
+    const timer = setInterval(load, REFRESH_MS);
     return () => {
       stop = true;
-      clearInterval(t);
+      clearInterval(timer);
     };
-  }, [supabase, paths, online, fail]);
+  }, [supabase, paths, online, fail, t]);
 
   // Bring this device's offline copies in line with the shared "available offline" flags.
   useEffect(() => {
@@ -139,13 +142,13 @@ export function DocumentsProvider({
       setCaching((s) => new Set(s).add(doc.id));
       cacheDoc(doc.id, url, doc.mime_type)
         .then(() => setCached((s) => new Set(s).add(doc.id)))
-        .catch((err: Error) => fail("cache document offline", err, "שמירת המסמך לשימוש אופליין נכשלה."))
+        .catch((err: Error) => fail("cache document offline", err, t("offlineFailed")))
         .finally(() => {
           inFlight.current.delete(doc.id);
           setCaching((s) => { const n = new Set(s); n.delete(doc.id); return n; });
         });
     }
-  }, [docs, signed, cached, online, fail]);
+  }, [docs, signed, cached, online, fail, t]);
 
   const hrefOf = useCallback(
     (doc: TripDocument) => (cached.has(doc.id) ? offlineDocUrl(doc.id) : online ? signed.get(doc.storage_path) ?? null : null),
@@ -162,14 +165,14 @@ export function DocumentsProvider({
 
     upload: async (file, meta) => {
       if (file.size > DOCUMENT_MAX_BYTES) {
-        setError("הקובץ גדול מ־20MB.");
+        setError(t("tooLarge"));
         return false;
       }
       const id = crypto.randomUUID();
       const path = `${tripId}/${id}${extOf(file.name)}`;
       const up = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type || undefined });
       if (up.error) {
-        fail("upload document file", up.error, "ההעלאה נכשלה. בדקו את החיבור ונסו שוב.");
+        fail("upload document file", up.error, tc("uploadFailed"));
         return false;
       }
       const { data: session } = await supabase.auth.getSession();
@@ -194,7 +197,7 @@ export function DocumentsProvider({
         .single();
       if (err) {
         await supabase.storage.from(BUCKET).remove([path]);
-        fail("insert document", err, "ההעלאה נכשלה. בדקו את החיבור ונסו שוב.");
+        fail("insert document", err, tc("uploadFailed"));
         return false;
       }
       setDocs((l) => upsert(l, data as TripDocument));
@@ -233,7 +236,7 @@ export function DocumentsProvider({
       {error && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-float md:bottom-6">
           {error}
-          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">סגירה</button>
+          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">{tc("close")}</button>
         </div>
       )}
     </Ctx>

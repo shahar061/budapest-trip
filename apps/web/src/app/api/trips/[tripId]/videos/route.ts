@@ -1,9 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { after } from "next/server";
 import { detectVideoPlatform, isWebLink, videoImportRequestSchema, type VideoImportRequest } from "@trip/core";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
-import { REFUSAL_TEXT, claimImport, finishImport, importAllowance } from "@/lib/videos/allowance";
+import { claimImport, finishImport, importAllowance } from "@/lib/videos/allowance";
 import { ImportCost } from "@/lib/videos/cost";
 import { runVideoImport } from "@/lib/videos/pipeline";
 
@@ -17,12 +18,13 @@ const err = (status: number, message: string) => Response.json({ error: message 
  * count couldn't be read.
  */
 export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[tripId]/videos">) {
+  const t = await getTranslations("errors");
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return err(401, "צריך להתחבר מחדש.");
+  if (!userId) return err(401, t("signIn"));
   const trip = await findTrip((await ctx.params).tripId);
-  if (!trip) return err(404, "לא נמצא טיול.");
+  if (!trip) return err(404, t("tripNotFound"));
   return Response.json({ allowance: await importAllowance(createAdminClient(), trip.id, userId) });
 }
 
@@ -41,17 +43,18 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[trip
  * then the answer is 403 with "ai_permission", and the app asks (Apple guideline 5.1.2(i)).
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/trips/[tripId]/videos">) {
+  const t = await getTranslations("errors");
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return err(401, "צריך להתחבר מחדש.");
+  if (!userId) return err(401, t("signIn"));
 
   // Read with the user's client: a trip they are not a member of comes back as null (RLS).
   const trip = await findTrip((await ctx.params).tripId);
-  if (!trip) return err(404, "לא נמצא טיול.");
+  if (!trip) return err(404, t("tripNotFound"));
 
   const parsed = videoImportRequestSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return err(400, "בקשה לא תקינה.");
+  if (!parsed.success) return err(400, t("badRequest"));
   const body = parsed.data;
 
   // Their own permission, retries of someone else's import included. Before the claim, so a refusal
@@ -59,10 +62,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   const settings = await supabase.from("user_settings").select("ai_import_allowed_at").eq("user_id", userId).maybeSingle();
   if (settings.error) {
     console.error("ai permission check failed", { tripId: trip.id, error: settings.error.message });
-    return err(500, "לא הצלחנו להתחיל את הייבוא. נסו שוב.");
+    return err(500, t("importStartFailed"));
   }
   if (!settings.data?.ai_import_allowed_at) {
-    return Response.json({ error: "צריך לאשר שליחה לבינה מלאכותית לפני הייבוא. אם השאלה לא מופיעה, עדכנו את האפליקציה.", code: "ai_permission" }, { status: 403 });
+    return Response.json({ error: t("aiPermission"), code: "ai_permission" }, { status: 403 });
   }
 
   const admin = createAdminClient();
@@ -71,10 +74,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
     claim = await claimImport(admin, trip.id, userId);
   } catch (e) {
     console.error("import claim failed", { tripId: trip.id, error: e instanceof Error ? e.message : e });
-    return err(500, "לא הצלחנו להתחיל את הייבוא. נסו שוב.");
+    return err(500, t("importStartFailed"));
   }
   if (claim.refused) {
-    return Response.json({ error: REFUSAL_TEXT[claim.refused], code: `import_limit_${claim.refused}` }, { status: claim.refused === "app" ? 503 : 403 });
+    return Response.json({ error: t(`importRefused.${claim.refused}`), code: `import_limit_${claim.refused}` }, { status: claim.refused === "app" ? 503 : 403 });
   }
 
   const videoId = await saveImport(supabase, trip.id, userId, body);
@@ -98,6 +101,7 @@ async function saveImport(
   userId: string,
   body: VideoImportRequest,
 ): Promise<string | Response> {
+  const t = await getTranslations("errors");
   if ("text" in body && body.retryId) {
     const { data, error } = await supabase
       .from("video_imports")
@@ -106,8 +110,8 @@ async function saveImport(
       .eq("trip_id", tripId)
       .select("id")
       .maybeSingle();
-    if (error) return err(500, "לא הצלחנו לשמור את הטקסט.");
-    if (!data) return err(404, "הייבוא לא נמצא.");
+    if (error) return err(500, t("textNotSaved"));
+    if (!data) return err(404, t("importNotFound"));
     return data.id;
   } else if ("retryId" in body) {
     const { data: row } = await supabase
@@ -116,24 +120,24 @@ async function saveImport(
       .eq("id", body.retryId)
       .eq("trip_id", tripId)
       .maybeSingle();
-    if (!row) return err(404, "הייבוא לא נמצא.");
-    if (row.platform === "upload" && !row.storage_path) return err(409, "הקובץ כבר נמחק. העלו אותו שוב.");
+    if (!row) return err(404, t("importNotFound"));
+    if (row.platform === "upload" && !row.storage_path) return err(409, t("fileGone"));
     const { error } = await supabase
       .from("video_imports")
       .update({ status: "queued", error: null, updated_at: new Date().toISOString() })
       .eq("id", row.id);
-    if (error) return err(500, "לא הצלחנו להתחיל מחדש.");
+    if (error) return err(500, t("restartFailed"));
     return row.id;
   } else {
     let insert: Record<string, unknown>;
     if ("url" in body) {
-      if (!isWebLink(body.url)) return err(400, "זה לא נראה כמו קישור.");
+      if (!isWebLink(body.url)) return err(400, t("notLink"));
       insert = { url: body.url.trim(), platform: detectVideoPlatform(body.url) ?? "article" };
     } else if ("text" in body) {
       insert = { platform: "text", transcript: body.text };
     } else {
       if (!body.storagePath.startsWith(`${tripId}/`) || body.storagePath.includes("..")) {
-        return err(400, "נתיב קובץ לא תקין.");
+        return err(400, t("badPath"));
       }
       insert = { platform: "upload", storage_path: body.storagePath };
     }
@@ -144,7 +148,7 @@ async function saveImport(
       .single();
     if (error || !data) {
       console.error("video import insert failed", { tripId, error: error?.message });
-      return err(500, "לא הצלחנו לשמור את הייבוא.");
+      return err(500, t("importNotSaved"));
     }
     return data.id;
   }

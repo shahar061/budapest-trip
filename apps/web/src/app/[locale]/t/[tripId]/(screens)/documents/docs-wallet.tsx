@@ -142,7 +142,7 @@ function DocRow({ doc, onOpen }: { doc: TripDocument; onOpen: () => void }) {
         <OfflineCheck className="text-teal-ink" />
       ) : (
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-          strokeLinecap="round" strokeLinejoin="round" className="flex-none text-muted"><path d="M14 6l-6 6 6 6" /></svg>
+          strokeLinecap="round" strokeLinejoin="round" className="flex-none text-muted ltr:-scale-x-100"><path d="M14 6l-6 6 6 6" /></svg>
       )}
     </button>
   );
@@ -167,6 +167,8 @@ function OpenLink({ doc, href, className, children }: { doc: TripDocument; href:
 
 /** Bottom sheet with a preview and the actions for one document. */
 function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => void }) {
+  const tl = useTranslations("labels");
+  const f = useFormat();
   const t = useTranslations("documents");
   const tc = useTranslations("common");
   const ref = useRef<HTMLDialogElement>(null);
@@ -203,7 +205,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
             <KindTile kind={doc.kind} />
             <div className="min-w-0 flex-1">
               <h2 className="truncate font-display text-lg font-bold">{doc.title}</h2>
-              <p className="text-xs text-muted">{KIND_ONE[doc.kind]}{doc.relevant_on && ` · ${dateText(doc.relevant_on)}`}</p>
+              <p className="text-xs text-muted">{tl(`docKindOne.${doc.kind}`)}{doc.relevant_on && ` · ${f.shortDay(doc.relevant_on)}`}</p>
             </div>
             <button type="button" onClick={onClose} aria-label={tc("close")} className="btn btn-ghost size-11">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>

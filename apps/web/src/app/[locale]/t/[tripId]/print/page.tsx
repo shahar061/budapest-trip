@@ -1,12 +1,11 @@
 import { useTranslations } from "next-intl";
-import { useFormat } from "@/lib/trip-format";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { dayColor, type Place } from "@trip/core";
 import { ItemBadge } from "@/components/category-icon";
 import { getLocale, getTranslations } from "next-intl/server";
 import { tripDateRange } from "@/lib/days";
-import { tripFormat } from "@/lib/trip-format";
+import { tripFormat, useFormat } from "@/lib/trip-format";
 import { buildTimeline, fmtClock, legBetween, type TimelineEntry } from "@/lib/timeline";
 import { findTrip, getTrip, getTripData, tripDays } from "@/lib/trip";
 import { PrintToolbar } from "./print-toolbar";
@@ -22,7 +21,6 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/t/[tripI
 /** A4 print layout of the whole trip, one section per day. Saved as PDF through the browser's print dialog. */
 export default function PrintPage({ params }: PageProps<"/[locale]/t/[tripId]/print">) {
   const tc = useTranslations("common");
-  const f = useFormat();
   return (
     <main className="print-page mx-auto flex max-w-[210mm] flex-col gap-4 p-4 md:py-8">
       {/* The toolbar's back link reads the trip id from the URL, so it waits with the page. */}
@@ -52,7 +50,8 @@ async function PrintableTrip({ params }: { params: Promise<{ tripId: string }> }
             {tripDateRange(days[0], days[days.length - 1])} · {f.days(days.length)}
           </p>
         </div>
-        <span className="print-exact flex size-10 items-center justify-center rounded-xl bg-sun font-display text-lg font-bold text-ink">ב</span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- printed at once, with nothing to optimize */}
+        <img src="/icons/icon-192.png" alt="" className="print-exact size-10 rounded-xl" />
       </header>
 
       {timeline.map((d, i) => {

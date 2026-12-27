@@ -5,27 +5,10 @@ import { HereMatcher, claimAsService } from "@/lib/places/here-search";
 import type { ImportCost } from "./cost";
 import { DownloadError, MAX_VIDEO_BYTES, downloadFromLink, fetchCaption, fetchCaptionOnly, type DownloadedVideo } from "./download";
 import { ArticleError, readArticle } from "./article";
+import { IMPORT_PROBLEMS } from "./problems";
 import { extractFromText, extractFromVideo } from "./extract";
 
 export const VIDEO_BUCKET = "videos";
-
-const MSG_DOWNLOAD =
-  "לא הצלחנו לקרוא את הסרטון מהקישור. ייתכן שהוא פרטי או לא זמין. אפשר להעתיק את הכיתוב של הפוסט ולהדביק אותו כייבוא חדש.";
-const MSG_TOO_LARGE = "הסרטון גדול מדי (עד 45MB). נסו סרטון קצר יותר.";
-/** Kept in `error` on a "ready" import: places came from the caption only. */
-const MSG_CAPTION_ONLY =
-  "לא הצלחנו לקרוא את הסרטון, אז המקומות נמצאו רק מהכיתוב של הפוסט.";
-/** The same two, for when video downloads are switched off. */
-const MSG_CAPTION_BY_CHOICE =
-  "המקומות נמצאו מהכיתוב של הפוסט, לא מהסרטון עצמו.";
-const MSG_NO_CAPTION = "לא מצאנו כיתוב בפוסט הזה. אפשר להעתיק טקסט מהפוסט ולהדביק אותו כייבוא חדש.";
-const MSG_EXTRACT = "לא הצלחנו לנתח את הסרטון. נסו שוב בעוד רגע.";
-const MSG_EXTRACT_TEXT = "לא הצלחנו לנתח את הטקסט. נסו שוב בעוד רגע.";
-/** A failed article shows a paste box under its message. */
-const MSG_ARTICLE_UNREADABLE =
-  "לא הצלחנו לקרוא את הכתבה. כנראה שהיא מאחורי חומת תשלום, דורשת התחברות או נטענת רק בדפדפן. פתחו אותה, העתיקו את הטקסט והדביקו כאן.";
-const MSG_ARTICLE_UNREACHABLE = "לא הצלחנו לפתוח את הקישור. בדקו שהוא נכון, או העתיקו את הטקסט מהדף והדביקו כאן.";
-const MSG_ARTICLE_NOT_HTML = "הקישור הוא לא דף אינטרנט (אולי קובץ או תמונה). העתיקו את הטקסט והדביקו כאן.";
 
 /** Videos name a handful of places; listicles ("30 best ruin bars") name many more. */
 const MAX_PLACES_VIDEO = 15;
@@ -99,7 +82,7 @@ async function runPipeline(
   const wrongLink = (row.platform === "tiktok" || row.platform === "instagram") && row.url && detectVideoPlatform(row.url) !== row.platform;
   if (foreignFile || wrongLink) {
     console.warn("video import refused", { ...log, foreignFile: !!foreignFile, wrongLink: !!wrongLink });
-    await setStatus("failed", { error: MSG_DOWNLOAD });
+    await setStatus("failed", { error: IMPORT_PROBLEMS.download });
     return;
   }
 
@@ -116,7 +99,7 @@ async function runPipeline(
     }>();
   if (tripError || !trip) {
     console.error("video import trip not found", { ...log, error: tripError?.message });
-    await setStatus("failed", { error: MSG_EXTRACT });
+    await setStatus("failed", { error: IMPORT_PROBLEMS.extract });
     return;
   }
   const stops = trip.stops?.length ? trip.stops : [{ destination: trip.destination, lat: trip.lat, lng: trip.lng, bbox: trip.bbox }];
@@ -137,12 +120,12 @@ async function runPipeline(
     if (socialLink && !videoDownload) {
       const caption = await fetchCaptionOnly(row.url!, row.platform as "tiktok" | "instagram", cost);
       if (!caption) {
-        await setStatus("failed", { error: MSG_NO_CAPTION });
+        await setStatus("failed", { error: IMPORT_PROBLEMS.noCaption });
         return;
       }
       log.captionChars = caption.length;
       video = { bytes: null, mimeType: "video/mp4", caption };
-      note = MSG_CAPTION_BY_CHOICE;
+      note = IMPORT_PROBLEMS.captionByChoice;
     } else {
       try {
         video = await loadVideo(admin, row, cost);
@@ -157,12 +140,12 @@ async function runPipeline(
             ? await fetchCaption(row.url, row.platform)
             : null;
         if (!caption) {
-          await setStatus("failed", { error: tooLarge ? MSG_TOO_LARGE : MSG_DOWNLOAD });
+          await setStatus("failed", { error: tooLarge ? IMPORT_PROBLEMS.tooLarge : IMPORT_PROBLEMS.download });
           return;
         }
         console.info("video import falling back to caption", { ...log, captionChars: caption.length });
         video = { bytes: null, mimeType: "video/mp4", caption };
-        note = MSG_CAPTION_ONLY;
+        note = IMPORT_PROBLEMS.captionOnly;
       }
     }
 
@@ -172,7 +155,7 @@ async function runPipeline(
       extraction = await extractFromVideo({ ...video, destination: trip.destination, cost, logContext: log });
     } catch (e) {
       console.error("video extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
-      await setStatus("failed", { error: MSG_EXTRACT });
+      await setStatus("failed", { error: IMPORT_PROBLEMS.extract });
       return;
     }
 
@@ -180,7 +163,7 @@ async function runPipeline(
     await setStatus("ready", { error: note });
   } catch (e) {
     console.error("video import crashed", { ...log, error: e instanceof Error ? e.message : String(e) });
-    await setStatus("failed", { error: MSG_EXTRACT });
+    await setStatus("failed", { error: IMPORT_PROBLEMS.extract });
   } finally {
     // Uploaded files are only needed for this one run.
     if (row.storage_path) {
@@ -217,7 +200,7 @@ async function runTextImport(
       } catch (e) {
         const kind = e instanceof ArticleError ? e.kind : "unreachable";
         console.warn("article read failed", { ...log, kind, error: e instanceof Error ? e.message : String(e) });
-        const error = kind === "unreadable" ? MSG_ARTICLE_UNREADABLE : kind === "not_html" ? MSG_ARTICLE_NOT_HTML : MSG_ARTICLE_UNREACHABLE;
+        const error = kind === "unreadable" ? IMPORT_PROBLEMS.articleUnreadable : kind === "not_html" ? IMPORT_PROBLEMS.articleNotHtml : IMPORT_PROBLEMS.articleUnreachable;
         await setStatus("failed", { error });
         return;
       }
@@ -233,7 +216,7 @@ async function runTextImport(
       extraction = await extractFromText({ text, title, url: row.url, destination, cost, logContext: log });
     } catch (e) {
       console.error("text extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
-      await setStatus("failed", { error: MSG_EXTRACT_TEXT });
+      await setStatus("failed", { error: IMPORT_PROBLEMS.extractText });
       return;
     }
 
@@ -241,7 +224,7 @@ async function runTextImport(
     await setStatus("ready", { error: null });
   } catch (e) {
     console.error("text import crashed", { ...log, error: e instanceof Error ? e.message : String(e) });
-    await setStatus("failed", { error: MSG_EXTRACT_TEXT });
+    await setStatus("failed", { error: IMPORT_PROBLEMS.extractText });
   }
 }
 

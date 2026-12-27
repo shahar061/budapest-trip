@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import type { ItineraryItem, NewCustomItem, NewPlace, Place, TripDestination } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
@@ -66,6 +67,7 @@ export function TripDataProvider({
   initialItems: ItineraryItem[];
   children: React.ReactNode;
 }) {
+  const tc = useTranslations("common");
   const supabase = useMemo(() => createClient(), []);
   const [places, setPlaces] = useState(initialPlaces);
   const [items, setItems] = useState(initialItems);
@@ -103,8 +105,8 @@ export function TripDataProvider({
 
   const fail = useCallback((what: string, err: { message: string }) => {
     console.error(`${what} failed`, { tripId, error: err.message });
-    setError("השמירה נכשלה. בדקו את החיבור ונסו שוב.");
-  }, [tripId]);
+    setError(tc("saveFailed"));
+  }, [tripId, tc]);
 
   const itemsOfDay = useCallback(
     (day: string) => items.filter((i) => i.day === day).sort((a, b) => a.sort_order - b.sort_order),
@@ -217,7 +219,7 @@ export function TripDataProvider({
       {error && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-float md:bottom-6">
           {error}
-          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">סגירה</button>
+          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">{tc("close")}</button>
         </div>
       )}
     </Ctx>

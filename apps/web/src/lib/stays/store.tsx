@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import { sortStays, stayRow, type NewStay, type Stay } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
@@ -39,6 +40,7 @@ function upsert(list: Stay[], row: Stay): Stay[] {
  * schedule and map show the hotels too.
  */
 export function StaysProvider({ tripId, initialStays, children }: { tripId: string; initialStays: Stay[]; children: React.ReactNode }) {
+  const tc = useTranslations("common");
   const supabase = useMemo(() => createClient(), []);
   const [list, setList] = useState(() => initialStays.map(normalize));
   const [error, setError] = useState<string | null>(null);
@@ -62,9 +64,9 @@ export function StaysProvider({ tripId, initialStays, children }: { tripId: stri
 
   const fail = useCallback((what: string, err: { message: string }) => {
     console.error(`${what} failed`, { tripId, error: err.message });
-    setError("השמירה נכשלה. בדקו את החיבור ונסו שוב.");
+    setError(tc("saveFailed"));
     setTimeout(() => setError(null), 6000);
-  }, [tripId]);
+  }, [tripId, tc]);
 
   const stays = useMemo(() => sortStays(list), [list]);
 

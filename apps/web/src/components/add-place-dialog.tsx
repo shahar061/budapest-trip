@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { newPlaceSchema, PLACE_CATEGORIES, type PlaceCategory } from "@trip/core";
+import { newPlaceSchema, placeCategorySchema, type PlaceCategory } from "@trip/core";
 import { TripMapLazy } from "@/components/trip-map-lazy";
 import type { LatLng } from "@/components/trip-map";
 import { useTripData } from "@/lib/trip-data";
@@ -16,6 +17,9 @@ const opt = (v: FormDataEntryValue | null) => {
 
 /** Modal form for adding a place by hand; the location is picked by clicking the small map. */
 export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const t = useTranslations("addPlace");
+  const tc = useTranslations("common");
+  const tl = useTranslations("labels");
   const { addPlace } = useTripData();
   const ref = useRef<HTMLDialogElement>(null);
   const [loc, setLoc] = useState<LatLng | null>(null);
@@ -45,8 +49,8 @@ export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () =
       lng: loc?.lng,
     });
     if (!parsed.success) {
-      const names: Record<string, string> = { name: "שם", url: "קישור", category: "קטגוריה" };
-      setErrors(parsed.error.issues.map((i) => `${names[String(i.path[0])] ?? String(i.path[0])}: ערך לא תקין`));
+      const names: Record<string, string> = { name: t("name"), url: t("link"), category: t("category") };
+      setErrors(parsed.error.issues.map((i) => tc("invalid", { field: names[String(i.path[0])] ?? String(i.path[0]) })));
       return;
     }
     setErrors([]);
@@ -65,51 +69,51 @@ export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () =
       className="m-auto w-[min(100%-2rem,720px)] rounded-2xl bg-surface p-0 text-ink backdrop:bg-ink/40">
       <form onSubmit={submit} className="flex max-h-[90dvh] flex-col">
         <header className="flex items-center justify-between border-b border-line px-5 py-3">
-          <h2 id="add-place-title" className="font-display text-lg font-bold">הוספת מקום</h2>
-          <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-9 rounded-lg text-xl">×</button>
+          <h2 id="add-place-title" className="font-display text-lg font-bold">{t("title")}</h2>
+          <button type="button" onClick={onClose} aria-label={tc("close")} className="btn btn-ghost size-9 rounded-lg text-xl">×</button>
         </header>
         <div className="grid gap-4 overflow-y-auto p-5 md:grid-cols-2">
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="ap-name" className={label}>שם</label>
+              <label htmlFor="ap-name" className={label}>{t("name")}</label>
               <input id="ap-name" name="name" required maxLength={200} className={field} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="ap-category" className={label}>קטגוריה</label>
+              <label htmlFor="ap-category" className={label}>{t("category")}</label>
               <select id="ap-category" name="category" defaultValue="food" className={field}>
-                {Object.entries(PLACE_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {placeCategorySchema.options.map((c) => <option key={c} value={c}>{tl(`category.${c}`)}</option>)}
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="ap-address" className={label}>כתובת</label>
+              <label htmlFor="ap-address" className={label}>{t("address")}</label>
               <input id="ap-address" name="address" maxLength={300} className={field} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="ap-url" className={label}>קישור</label>
+              <label htmlFor="ap-url" className={label}>{t("link")}</label>
               <input id="ap-url" name="url" type="url" dir="ltr" placeholder="https://" className={`${field} text-left`} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="ap-hours" className={label}>שעות פתיחה</label>
+                <label htmlFor="ap-hours" className={label}>{t("hours")}</label>
                 <input id="ap-hours" name="openingHours" maxLength={300} placeholder="10:00–22:00" className={field} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="ap-price" className={label}>מחיר</label>
+                <label htmlFor="ap-price" className={label}>{t("price")}</label>
                 <input id="ap-price" name="price" maxLength={100} placeholder="6,000 Ft" className={field} />
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="ap-notes" className={label}>הערות</label>
+              <label htmlFor="ap-notes" className={label}>{t("notes")}</label>
               <textarea id="ap-notes" name="notes" maxLength={2000} rows={3} className="rounded-xl border border-line bg-surface p-3" />
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className={label}>מיקום</span>
+            <span className={label}>{t("location")}</span>
             <div className="h-64 overflow-hidden rounded-xl border border-line md:h-full md:min-h-72">
               {open && <TripMapLazy pick={{ value: loc, onPick: setLoc }} />}
             </div>
             <span className="text-xs text-muted tabular-nums">
-              {loc ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} · אפשר לגרור את הסיכה` : "לחצו על המפה כדי לסמן את המקום"}
+              {loc ? t("dragPin", { point: `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}` }) : t("tapMap")}
             </span>
           </div>
         </div>
@@ -119,9 +123,9 @@ export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () =
           </ul>
         )}
         <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">
-          <button type="button" onClick={onClose} className="btn btn-ghost h-11 px-4">ביטול</button>
+          <button type="button" onClick={onClose} className="btn btn-ghost h-11 px-4">{tc("cancel")}</button>
           <button type="submit" disabled={pending} className="btn btn-primary h-11 px-5">
-            {pending ? "שומר…" : "הוספה למאגר"}
+            {pending ? tc("saving") : t("submit")}
           </button>
         </footer>
       </form>

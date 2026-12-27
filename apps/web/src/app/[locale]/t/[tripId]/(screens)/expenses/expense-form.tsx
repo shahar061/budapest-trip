@@ -4,8 +4,6 @@ import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/trip-format";
 import { useState } from "react";
 import {
-  EXPENSE_CATEGORIES,
-  currencySymbol,
   newExpenseSchema,
   type Currency,
   type Expense,

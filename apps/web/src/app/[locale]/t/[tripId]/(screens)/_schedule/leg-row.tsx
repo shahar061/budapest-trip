@@ -29,11 +29,12 @@ export function LineBadge({ line }: { line: NonNullable<LegSection["line"]> }) {
 }
 
 function Summary({ plan, state }: { plan: LegPlan; state: LegState }) {
+  const te = useTranslations("errors");
   const t = useTranslations("schedule");
   const tl = useTranslations("labels");
   const f = useFormat();
   if (state.status === "loading") return <span className="text-muted">{t("computing", { distance: f.distance(plan.straightM) })}</span>;
-  if (state.status === "error") return <span className="text-[#8F3414]">{state.message}</span>;
+  if (state.status === "error") return <span className="text-[#8F3414]">{state.offline ? te("offline") : state.message ?? te("routeFailed")}</span>;
   if (state.status === "none") {
     return <span className="text-muted">{plan.mode === "transit" ? t("noTransit") : t("noRoute")} · {f.distance(plan.straightM)}</span>;
   }

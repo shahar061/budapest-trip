@@ -1,4 +1,7 @@
+import type { Locale, useTranslations } from "next-intl";
 import { MAX_TRIP_STOPS, RATE_CURRENCIES, tripDestinationSchema, tripStopSchema, type TripDestination, type TripStop } from "@trip/core";
+
+type SetupTexts = ReturnType<typeof useTranslations<"setup">>;
 
 export type TripFormState = { message?: string };
 
@@ -14,10 +17,9 @@ export function isEmail(s: string): boolean {
   return EMAIL_RE.test(s);
 }
 
-/** "לונדון", "לונדון ומנצ׳סטר", "לונדון, מנצ׳סטר וליברפול". */
-export function joinNames(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} ו${names[names.length - 1]}`;
+/** "London, Manchester and Liverpool", in the page's language. */
+export function joinNames(names: string[], locale: Locale): string {
+  return new Intl.ListFormat(locale === "en" ? "en-GB" : locale, { type: "conjunction" }).format(names);
 }
 
 /** The box around every stop's box (west, south, east, north), or null when no stop has one. */
@@ -48,7 +50,7 @@ function isTimeZone(tz: string): boolean {
 }
 
 /** Reads and checks the trip form that /setup and the trip's edit page share. A string is the error to show. */
-export function parseTripForm(formData: FormData): TripFields | string {
+export function parseTripForm(formData: FormData, t: SetupTexts, locale: Locale): TripFields | string {
   const name = String(formData.get("name") ?? "").trim();
   const start = String(formData.get("start") ?? "");
   const end = String(formData.get("end") ?? "");
@@ -56,11 +58,11 @@ export function parseTripForm(formData: FormData): TripFields | string {
     ...new Set(formData.getAll("partner").map((p) => String(p).trim().toLowerCase()).filter(Boolean)),
   ];
 
-  if (!name || !start || !end) return "צריך שם ותאריכים.";
-  if (end < start) return "תאריך החזרה לפני תאריך היציאה.";
+  if (!name || !start || !end) return t("needNameDates");
+  if (end < start) return t("endBeforeStart");
   const bad = partners.find((p) => !isEmail(p));
-  if (bad) return `״${bad}״ לא נראה כמו מייל.`;
-  if (partners.length > MAX_PARTNERS) return `אפשר להזמין עד ${MAX_PARTNERS} אנשים בבת אחת.`;
+  if (bad) return t("badEmail", { email: bad });
+  if (partners.length > MAX_PARTNERS) return t("tooMany", { max: MAX_PARTNERS });
 
   let raw: unknown = null;
   try {
@@ -69,10 +71,10 @@ export function parseTripForm(formData: FormData): TripFields | string {
     raw = null;
   }
   const stops = tripStopSchema.array().min(1).max(MAX_TRIP_STOPS).safeParse(raw);
-  if (!stops.success) return "בחרו יעד מהרשימה.";
+  if (!stops.success) return t("pickDestination");
   const [first] = stops.data;
   const parsed = tripDestinationSchema.safeParse({
-    destination: joinNames(stops.data.map((s) => s.destination)),
+    destination: joinNames(stops.data.map((s) => s.destination), locale),
     countryCode: first.countryCode,
     lat: first.lat,
     lng: first.lng,
@@ -82,11 +84,11 @@ export function parseTripForm(formData: FormData): TripFields | string {
     localCurrency: String(formData.get("localCurrency") ?? "").trim().toUpperCase(),
     homeCurrency: String(formData.get("homeCurrency") ?? "").trim().toUpperCase(),
   });
-  if (!parsed.success) return "בדקו את אזור הזמן והמטבעות (קוד בן 3 אותיות, למשל EUR).";
+  if (!parsed.success) return t("checkSettings");
   const d = parsed.data;
-  if (!isTimeZone(d.timezone)) return "אזור הזמן לא מוכר.";
+  if (!isTimeZone(d.timezone)) return t("badTimezone");
   if (!RATE_CURRENCIES.includes(d.homeCurrency)) {
-    return `אין שערי המרה ל-${d.homeCurrency}. בחרו מטבע בית אחר (למשל ILS, EUR, USD).`;
+    return t("noHomeRates", { currency: d.homeCurrency });
   }
   return { name, start, end, partners, destination: d };
 }

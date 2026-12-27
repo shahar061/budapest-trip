@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import { isTextImport, type VideoCandidate, type VideoImport } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
@@ -51,7 +52,7 @@ async function postImport(tripId: string, body: unknown): Promise<{ id?: string;
     body: JSON.stringify(body),
   });
   const json = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
-  if (!res.ok) return { error: json.error ?? "משהו השתבש. נסו שוב." };
+  if (!res.ok) return { error: json.error };
   return json;
 }
 
@@ -67,6 +68,8 @@ export function VideosProvider({
   initialCandidates: VideoCandidate[];
   children: React.ReactNode;
 }) {
+  const t = useTranslations("imports");
+  const tc = useTranslations("common");
   const supabase = useMemo(() => createClient(), []);
   const [imports, setImports] = useState(initialImports);
   const [candidates, setCandidates] = useState(initialCandidates);
@@ -125,7 +128,7 @@ export function VideosProvider({
       if (!(await ensureAllowed())) return null;
       const r = await postImport(tripId, body);
       if (r.error || !r.id) {
-        setError(r.error ?? "משהו השתבש. נסו שוב.");
+        setError(r.error ?? t("somethingWrong"));
         return null;
       }
       // Realtime delivers the row too; fetch it now so the list updates even if the socket lags.
@@ -133,7 +136,7 @@ export function VideosProvider({
       if (data) setImports((l) => upsert(l, data as VideoImport));
       return r.id;
     },
-    [supabase, tripId, ensureAllowed],
+    [supabase, tripId, ensureAllowed, t],
   );
 
   const value: Videos = {
@@ -150,11 +153,11 @@ export function VideosProvider({
 
     importFile: async (file) => {
       if (!file.type.startsWith("video/")) {
-        setError("זה לא קובץ וידאו.");
+        setError(t("notVideo"));
         return null;
       }
       if (file.size > MAX_UPLOAD_BYTES) {
-        setError("הקובץ גדול מדי (עד 50MB).");
+        setError(t("tooLarge"));
         return null;
       }
       // Asked before the upload, so a "no" leaves no file behind.
@@ -165,7 +168,7 @@ export function VideosProvider({
       const { error: upErr } = await supabase.storage.from("videos").upload(path, file, { contentType: file.type });
       if (upErr) {
         console.error("video upload failed", { tripId, error: upErr.message });
-        setError("ההעלאה נכשלה. בדקו את החיבור ונסו שוב.");
+        setError(tc("uploadFailed"));
         return null;
       }
       return start({ storagePath: path });
@@ -198,7 +201,7 @@ export function VideosProvider({
           .single();
         if (err || !place) {
           console.error("add candidate to pool failed", { tripId, candidateId: c.id, error: err?.message });
-          setError("השמירה נכשלה. בדקו את החיבור ונסו שוב.");
+          setError(tc("saveFailed"));
           break;
         }
         const patch = { status: "accepted" as const, place_id: place.id };
@@ -217,7 +220,7 @@ export function VideosProvider({
       {error && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-float md:bottom-6">
           {error}
-          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">סגירה</button>
+          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">{tc("close")}</button>
         </div>
       )}
     </Ctx>

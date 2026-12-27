@@ -1,8 +1,10 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { PASTED_TEXT_MAX, PASTED_TEXT_MIN, PLACE_CATEGORIES, VIDEO_PLATFORMS, importStatusLabel, isTextImport, type VideoCandidate, type VideoImport } from "@trip/core";
+import { PASTED_TEXT_MAX, PASTED_TEXT_MIN, VIDEO_PLATFORMS, isTextImport, type VideoCandidate, type VideoImport } from "@trip/core";
 import { CATEGORY_TINT } from "@/components/place-card";
+import { problemOf } from "@/lib/videos/problems";
 import { useVideos } from "@/lib/videos/store";
 
 const STATUS_TINT: Record<string, string> = {
@@ -13,24 +15,21 @@ const STATUS_TINT: Record<string, string> = {
 
 /** Status chip; a stuck import shows as failed. */
 export function StatusChip({ video, count }: { video: VideoImport; count?: number }) {
+  const t = useTranslations("imports");
   const { isStuck } = useVideos();
+  const { statusLabel } = useImportTexts();
   const failed = video.status === "failed" || isStuck(video);
   const tint = failed ? STATUS_TINT.failed : video.status === "ready" ? STATUS_TINT.ready : STATUS_TINT.working;
   const text = failed
-    ? "נכשל"
+    ? t("status.failed")
     : video.status === "ready" && count !== undefined
-      ? `מוכן · ${count === 1 ? "מקום אחד" : `${count} מקומות`}`
-      : importStatusLabel(video.status, video.platform);
+      ? t("readyWith", { places: t("places", { count }) })
+      : statusLabel(video);
   return (
     <span role="status" className={`w-fit rounded-full px-2 py-0.5 text-[11px] font-medium ${tint}`}>
       {text}
     </span>
   );
-}
-
-/** A finished import's caveat, e.g. places found from the caption only because the video wouldn't download. */
-export function readyNote(video: VideoImport): string | null {
-  return video.status === "ready" ? video.error : null;
 }
 
 /** Soft notice for `readyNote`. */
@@ -40,12 +39,6 @@ export function ReadyNote({ text }: { text: string }) {
       {text}
     </p>
   );
-}
-
-/** The error text for a failed or stuck import. */
-export function failureText(video: VideoImport, stuck: boolean): string | null {
-  if (stuck) return "העיבוד נתקע באמצע. נסו שוב.";
-  return video.status === "failed" ? video.error ?? "משהו השתבש." : null;
 }
 
 /** "www.timeout.com/…" → "timeout.com". */
@@ -58,11 +51,40 @@ export function siteOf(url: string | null): string | null {
   }
 }
 
-/** Short label for the import list and detail header: "TikTok", "כתבה · timeout.com", "טקסט שהודבק". */
-export function kindLabel(video: VideoImport): string {
-  const platform = video.platform ?? "other";
-  const site = platform === "article" || (platform === "text" && video.url) ? siteOf(video.url) : null;
-  return site ? `${VIDEO_PLATFORMS[platform === "text" ? "article" : platform]} · ${site}` : VIDEO_PLATFORMS[platform];
+/** The words that describe an import, in the page's language. */
+export function useImportTexts() {
+  const t = useTranslations("imports");
+  const tl = useTranslations("labels");
+  const problem = (stored: string) => {
+    const key = problemOf(stored);
+    return key ? t(`problem.${key}`) : stored;
+  };
+  return {
+    /** A finished import's caveat, e.g. places found from the caption only because the video wouldn't download. */
+    readyNote: (video: VideoImport): string | null =>
+      video.status === "ready" && video.error ? problem(video.error) : null,
+    /** The error text for a failed or stuck import. */
+    failureText(video: VideoImport, stuck: boolean): string | null {
+      if (stuck) return t("stuck");
+      if (video.status !== "failed") return null;
+      return video.error ? problem(video.error) : t("somethingWrongShort");
+    },
+    /** Short label for the import list and detail header: "TikTok", "Article · timeout.com", "Pasted text". */
+    kindLabel(video: VideoImport): string {
+      const platform = video.platform ?? "other";
+      const site = platform === "article" || (platform === "text" && video.url) ? siteOf(video.url) : null;
+      if (site) return `${tl("platform.article")} · ${site}`;
+      return platform === "tiktok" || platform === "instagram" ? VIDEO_PLATFORMS[platform] : tl(`platform.${platform}`);
+    },
+    /** Text imports are read, not downloaded and transcribed. */
+    statusLabel(video: VideoImport): string {
+      if (isTextImport(video.platform)) {
+        if (video.status === "downloading") return video.platform === "article" ? t("readingArticle") : t("readingText");
+        if (video.status === "transcribing") return t("analyzing");
+      }
+      return t(`status.${video.status}`);
+    },
+  };
 }
 
 const ICON_PATHS = {
@@ -95,7 +117,10 @@ export function PasteTextBox({ replaceId, onStarted, onCancel, autoFocus = false
   onCancel?: () => void;
   autoFocus?: boolean;
 }) {
+  const t = useTranslations("imports");
+  const tc = useTranslations("common");
   const { importText } = useVideos();
+  const locale = useLocale();
   const [text, setText] = useState("");
   const [pending, setPending] = useState(false);
   const length = text.trim().length;
@@ -116,7 +141,7 @@ export function PasteTextBox({ replaceId, onStarted, onCancel, autoFocus = false
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
       <label htmlFor={fieldId} className="text-sm font-medium">
-        {replaceId ? "הדבקת הטקסט של הכתבה" : "הדביקו טקסט: כתבה, הודעה או מייל עם המלצות"}
+        {replaceId ? t("pasteArticle") : t("pasteAny")}
       </label>
       <textarea id={fieldId} dir="auto" value={text} onChange={(e) => setText(e.target.value)} autoFocus={autoFocus}
         rows={7} maxLength={PASTED_TEXT_MAX + 2000}
@@ -124,13 +149,15 @@ export function PasteTextBox({ replaceId, onStarted, onCancel, autoFocus = false
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs text-muted">
           {length < PASTED_TEXT_MIN
-            ? `לפחות ${PASTED_TEXT_MIN} תווים`
-            : `${length.toLocaleString("he-IL")} תווים${length > PASTED_TEXT_MAX ? ` · רק ${PASTED_TEXT_MAX.toLocaleString("he-IL")} הראשונים ינותחו` : ""}`}
+            ? t("atLeast", { count: PASTED_TEXT_MIN })
+            : length > PASTED_TEXT_MAX
+              ? t("onlyFirst", { count: length.toLocaleString(locale), max: PASTED_TEXT_MAX.toLocaleString(locale) })
+              : t("characters", { count: length.toLocaleString(locale) })}
         </span>
         <div className="flex gap-2">
-          {onCancel && <button type="button" onClick={onCancel} className="btn btn-soft h-11 px-4 text-sm">ביטול</button>}
+          {onCancel && <button type="button" onClick={onCancel} className="btn btn-soft h-11 px-4 text-sm">{tc("cancel")}</button>}
           <button type="submit" disabled={pending || length < PASTED_TEXT_MIN} className="btn btn-primary h-11 px-4 text-sm">
-            {pending ? "שולח…" : "ניתוח הטקסט"}
+            {pending ? t("sending") : t("analyzeText")}
           </button>
         </div>
       </div>
@@ -144,6 +171,7 @@ export function ImportForm({ onStarted, initialUrl = "", compact = false }: {
   initialUrl?: string;
   compact?: boolean;
 }) {
+  const t = useTranslations("imports");
   const { importLink, importFile } = useVideos();
   const [url, setUrl] = useState(initialUrl);
   const [pending, setPending] = useState<"link" | "file" | null>(null);
@@ -175,32 +203,32 @@ export function ImportForm({ onStarted, initialUrl = "", compact = false }: {
   return (
     <div className="flex flex-col gap-2">
       <form onSubmit={submit} className="flex flex-col gap-1.5">
-        <label htmlFor="video-url" className="text-sm font-medium">הדביקו קישור לסרטון או לכתבה</label>
+        <label htmlFor="video-url" className="text-sm font-medium">{t("pasteLink")}</label>
         <div className="flex gap-2">
           <input id="video-url" type="url" dir="ltr" inputMode="url" placeholder="https://" value={url}
             onChange={(e) => setUrl(e.target.value)} required
             className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm" />
           <button type="submit" disabled={pending !== null}
             className="btn btn-primary h-11 shrink-0 px-4 text-sm">
-            {pending === "link" ? "שולח…" : "ייבוא"}
+            {pending === "link" ? t("sending") : t("import")}
           </button>
         </div>
       </form>
-      <p className="text-xs text-muted">TikTok, Reels, או כל כתבה ובלוג על הטיול.</p>
+      <p className="text-xs text-muted">{t("linkHint")}</p>
       <input ref={fileRef} type="file" accept="video/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={pick} />
       {pasting ? (
         <PasteTextBox autoFocus onCancel={() => setPasting(false)} onStarted={(id) => { setPasting(false); onStarted?.(id); }} />
       ) : (
         <>
-          {!compact && <p className="text-xs text-muted">סרטון שהקישור שלו לא עובד? שמרו אותו והעלו כקובץ (עד 50MB).</p>}
+          {!compact && <p className="text-xs text-muted">{t("uploadHint")}</p>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={pending !== null} onClick={() => fileRef.current?.click()}
               className="btn btn-soft h-11 px-3 text-sm text-teal-ink">
-              {pending === "file" ? "מעלה…" : "העלאת סרטון"}
+              {pending === "file" ? t("uploading") : t("uploadVideo")}
             </button>
             <button type="button" disabled={pending !== null} onClick={() => setPasting(true)}
               className="btn btn-soft h-11 px-3 text-sm text-teal-ink">
-              הדבקת טקסט
+              {t("pasteText")}
             </button>
           </div>
         </>
@@ -211,20 +239,22 @@ export function ImportForm({ onStarted, initialUrl = "", compact = false }: {
 
 /** One candidate place: name, category, quote, and whether the map found it. */
 export function CandidateInfo({ c }: { c: VideoCandidate }) {
+  const t = useTranslations("imports");
+  const tl = useTranslations("labels");
   const found = c.lat !== null && c.lng !== null;
   return (
     <span className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="flex flex-wrap items-center gap-1.5">
         <span className="font-display text-[15px] font-bold">{c.matched_name ?? c.name}</span>
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${CATEGORY_TINT[c.category]}`}>
-          {PLACE_CATEGORIES[c.category]}
+          {tl(`category.${c.category}`)}
         </span>
       </span>
-      {c.quote && <span className="text-[13px] text-ink/80">״{c.quote}״</span>}
+      {c.quote && <span className="text-[13px] text-ink/80">{t("quote", { text: c.quote })}</span>}
       <span className={`text-xs ${found ? "text-teal-ink" : "text-[#8F3414]"}`}>
-        {found ? `אומת במפה${c.address ? ` · ${c.address}` : ""}` : "לא נמצא במפה · בדקו ידנית"}
+        {found ? (c.address ? t("verifiedAt", { address: c.address }) : t("verified")) : t("notVerified")}
       </span>
-      {c.status === "accepted" && <span className="text-xs font-medium text-muted">נוסף למאגר</span>}
+      {c.status === "accepted" && <span className="text-xs font-medium text-muted">{t("inPool")}</span>}
     </span>
   );
 }

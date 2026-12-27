@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { OFFLINE_SECTIONS, warmPages } from "@/lib/offline/docs-cache";
 import { useOnline } from "@/lib/offline/use-online";
@@ -34,6 +35,7 @@ export function ServiceWorker() {
 
 /** A small pill at the top while the device has no connection. */
 export function OfflineIndicator() {
+  const t = useTranslations("app");
   const online = useOnline();
   if (online) return null;
   return (
@@ -44,7 +46,7 @@ export function OfflineIndicator() {
           strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18" />
         </svg>
-        אין חיבור · מוצג המידע השמור
+        {t("offlineSaved")}
       </span>
     </div>
   );

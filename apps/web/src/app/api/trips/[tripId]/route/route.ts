@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { legQuerySchema, type LegQuery, type RouteLeg } from "@trip/core";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
@@ -21,15 +22,16 @@ function cacheKey(q: LegQuery): string {
  * cache are read with the user's own client, so RLS proves membership. The HERE key stays here.
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripId]/route">) {
+  const t = await getTranslations("errors");
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return err(401, "צריך להתחבר מחדש.");
+  if (!claims?.claims?.sub) return err(401, t("signIn"));
 
   const trip = await findTrip((await ctx.params).tripId);
-  if (!trip) return err(404, "לא נמצא טיול.");
+  if (!trip) return err(404, t("tripNotFound"));
 
   const parsed = legQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
-  if (!parsed.success) return err(400, "בקשה לא תקינה.");
+  if (!parsed.success) return err(400, t("badRequest"));
   const q = parsed.data;
   const key = cacheKey(q);
 
@@ -44,7 +46,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripI
   if (cached) return Response.json({ leg: cached.leg as RouteLeg | null });
 
   const apiKey = process.env.HERE_API_KEY;
-  if (!apiKey) return err(503, "ניווט עוד לא הוגדר (חסר HERE_API_KEY).");
+  if (!apiKey) return err(503, t("routesNotSet"));
 
   // Counted before the call, per person and for the whole app, so one person can't use up the
   // month and the account never goes over the free tier. Fails closed.
@@ -53,13 +55,13 @@ export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripI
     claim = await claimMapCall(supabase, q.mode === "transit" ? "transit" : "routing");
   } catch (e) {
     console.error("route quota check failed", { tripId: trip.id, error: (e as Error).message });
-    return err(503, "לא הצלחנו לחשב מסלול.");
+    return err(503, t("routeFailed"));
   }
   if (claim === "person") {
-    return err(429, "הגעתם למגבלת המסלולים שלכם. אפשר עדיין לנווט בגוגל מפות, או לנסות שוב מחר.", "route_limit_person");
+    return err(429, t("routeLimitPerson"), "route_limit_person");
   }
   if (claim === "app") {
-    return err(429, "הגענו למכסת המסלולים החינמית של החודש. אפשר עדיין לנווט בגוגל מפות.", "route_limit_app");
+    return err(429, t("routeLimitApp"), "route_limit_app");
   }
 
   let leg: RouteLeg | null;
@@ -68,7 +70,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripI
   } catch (e) {
     const status = e instanceof RoutingError ? e.status : 502;
     console.error("route fetch failed", { tripId: trip.id, mode: q.mode, error: (e as Error).message });
-    return err(status, status === 429 ? "יותר מדי בקשות. נסו שוב עוד רגע." : "לא הצלחנו לחשב מסלול.");
+    return err(status, status === 429 ? t("tooManyRequests") : t("routeFailed"));
   }
 
   // "No route" is cached too, so a city without transit data is not asked again on every visit.

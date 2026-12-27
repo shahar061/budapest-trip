@@ -42,9 +42,9 @@ export function PoolScreen() {
   return (
     <>
       <header className="flex flex-col gap-3 border-b border-line bg-surface px-4 py-3 md:px-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h1 className="font-display text-xl font-bold">{t("title")} <span className="text-sm font-normal text-muted">({places.length})</span></h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {/* Phones get the simplified import screen; desktop has the full video inbox in the rail. */}
             <Link href={href("/pool/import")} className="btn btn-outline h-10 px-3 text-sm md:hidden">
               {t("import")}

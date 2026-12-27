@@ -114,7 +114,7 @@ export function StaysScreen() {
               {transit.map((night) => (
                 <li key={night.id} className="flex items-center gap-2 rounded-full border border-line bg-surface ps-3 text-sm">
                   {night.name} · {f.shortDay(night.check_in)}
-                  <button type="button" onClick={() => remove(night.id)} aria-label={`הסרת ${t.name} ${f.shortDay(t.check_in)}`}
+                  <button type="button" onClick={() => remove(night.id)} aria-label={t("removeTransit", { name: night.name, date: f.shortDay(night.check_in) })}
                     className="btn btn-ghost size-9 rounded-full text-lg">×</button>
                 </li>
               ))}
