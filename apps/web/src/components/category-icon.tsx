@@ -1,4 +1,4 @@
-import { ITEM_KINDS, PLACE_CATEGORIES, type ItineraryItem, type Place, type PlaceCategory } from "@trip/core";
+import { type ItineraryItem, type Place, type PlaceCategory } from "@trip/core";
 
 /** Solid colour per place category; the ink colours of CATEGORY_TINT in place-card.tsx. */
 export const CATEGORY_COLOR: Record<PlaceCategory, string> = {
@@ -29,13 +29,13 @@ const PATHS: Record<IconKey, string> = {
 
 const KIND_COLOR = "#55627A";
 
-/** Colour, icon and label of an item: its place's category, or its kind for flights, lodging etc. */
-export function itemLook(item: ItineraryItem, place: Place | undefined): { color: string; icon: IconKey; label: string } {
+/** Colour and icon of an item: its place's category, or its kind for flights, lodging etc. */
+export function itemLook(item: ItineraryItem, place: Place | undefined): { color: string; icon: IconKey } {
   if (item.kind === "place") {
     const cat = place?.category ?? "other";
-    return { color: CATEGORY_COLOR[cat], icon: cat, label: PLACE_CATEGORIES[cat] };
+    return { color: CATEGORY_COLOR[cat], icon: cat };
   }
-  return { color: KIND_COLOR, icon: item.kind, label: ITEM_KINDS[item.kind] };
+  return { color: KIND_COLOR, icon: item.kind };
 }
 
 export function CategoryIcon({ icon, size = 16, className }: { icon: IconKey; size?: number; className?: string }) {

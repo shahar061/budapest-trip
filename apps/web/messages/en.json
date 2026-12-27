@@ -119,5 +119,161 @@
       "body": "The trip stays as it is for everyone else. To come back, someone in the trip will need to invite you again.",
       "confirm": "Leave trip"
     }
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "add": "Add",
+    "save": "Save",
+    "saving": "Saving…",
+    "retry": "Try again",
+    "none": "None",
+    "loading": "Loading…",
+    "all": "All",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "saveFailed": "Couldn’t save. Check your connection and try again.",
+    "actionFailed": "That didn’t work. Check your connection and try again.",
+    "uploadFailed": "The upload failed. Check your connection and try again.",
+    "invalid": "{field}: this value isn’t valid"
+  },
+  "format": {
+    "minutes": "{count} min",
+    "hours": "{value} h",
+    "meters": "{value} m",
+    "km": "{value} km",
+    "walkLeg": "~{minutes} min walk · {distance}",
+    "transitLeg": "~{minutes} min by public transport · {distance}",
+    "deletedPlace": "Deleted place",
+    "weekday": "{weekday}",
+    "numberedDay": "Day {number} · {weekday} {date}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "items": "{count, plural, one {# item} other {# items}}"
+  },
+  "labels": {
+    "category": {
+      "food": "Food",
+      "baths": "Baths",
+      "sight": "Sight",
+      "market": "Market",
+      "shopping": "Shopping",
+      "nightlife": "Nightlife",
+      "other": "Other"
+    },
+    "source": {
+      "manual": "Added by hand",
+      "video": "From a video",
+      "article": "From an article",
+      "suggestion": "Suggestion"
+    },
+    "itemKind": {
+      "place": "Place",
+      "flight": "Flight",
+      "lodging": "Stay",
+      "transport": "Transport",
+      "note": "Note"
+    },
+    "travel": {
+      "walk": "Walk",
+      "transit": "Public transport",
+      "car": "Car"
+    },
+    "travelShort": {
+      "walk": "Walk",
+      "transit": "Transit",
+      "car": "Car"
+    }
+  },
+  "schedule": {
+    "titleNeeded": "A title is needed.",
+    "kind": "Type",
+    "title": "Title",
+    "titleExample": "e.g. Flight W6 2328 / train to Manchester",
+    "time": "Time",
+    "details": "Details",
+    "detailsOptional": "Details (optional)",
+    "drag": "Drag {title}",
+    "timeOf": "Time of {title}",
+    "durationOf": "Length of {title}",
+    "duration": "Length",
+    "removeOf": "Remove {title} from this day",
+    "remove": "Remove",
+    "computing": "Finding a route… · {distance} in a straight line",
+    "noTransit": "No public transport data here",
+    "noRoute": "No route found",
+    "leaveAt": "leave at {time}",
+    "towards": "towards {headsign}",
+    "stops": "{count, plural, one {# stop} other {# stops}}",
+    "boardAt": "get on at <name></name>",
+    "leaveAtStop": "get off at <name></name>",
+    "walk": "Walk {duration}",
+    "walkTo": "Walk {duration} to <name></name>",
+    "howToGet": "How to get there",
+    "autoMode": "Chosen by distance. Pick another to save it for everyone.",
+    "googleMaps": "Google Maps",
+    "appleMaps": "Apple Maps",
+    "sleepingAt": "Sleeping at <hotel></hotel>",
+    "fromTo": "{from} → {to}",
+    "nightOnTheWay": "On the way tonight",
+    "noStay": "Nowhere to stay this night · Add",
+    "tripDays": "Trip days",
+    "timeline": "Timeline",
+    "dayPlan": "The day’s plan",
+    "dropHere": "Drag places here from your pool",
+    "fromPool": "From the pool",
+    "addPlace": "+ Place",
+    "dragHint": "Drag a place onto the day, or onto another day’s tab.",
+    "noFreePlaces": "No more unplanned places.",
+    "upNext": "Up next",
+    "emptyDay": "This day is empty. Add a place with the button below.",
+    "addToDay": "Add to the day",
+    "addFromPool": "A place from the pool",
+    "addNewPlace": "A new place for the pool",
+    "addCustom": "A note, flight or ride",
+    "allPlanned": "Every place is already in the schedule."
+  },
+  "timeline": {
+    "title": "Timeline",
+    "exportPdf": "Export PDF",
+    "today": "Today",
+    "nothingTimed": "Nothing with a time on this day",
+    "anytime": "Any time",
+    "noLength": "no length",
+    "tight": "tight",
+    "empty": "Nothing in the schedule yet. Add and arrange things in the <link>Schedule</link> tab.",
+    "freeDay": "Free day",
+    "freeTime": "{duration} free"
+  },
+  "print": {
+    "docTitle": "{name} - trip schedule",
+    "docTitleBare": "Trip schedule",
+    "hours": "Hours: {hours}",
+    "back": "← Back",
+    "button": "Print / save as PDF",
+    "hint": "On a computer: choose “Save as PDF” in the print window. On iPhone: tap the share button in the print window, then “Save to Files”."
+  },
+  "map": {
+    "title": "Map",
+    "hotels": "Hotels",
+    "loading": "Loading the map"
+  },
+  "pool": {
+    "title": "Places",
+    "import": "Import from a video or article",
+    "add": "+ Add a place",
+    "filterCategory": "Filter by category",
+    "filterSource": "Filter by source",
+    "source": "Source:",
+    "noMatch": "No places match the filter.",
+    "onDay": "Day {number}",
+    "assign": "Add {name} to a day",
+    "assignTo": "Add to a day…",
+    "link": "Link"
+  },
+  "editTrip": {
+    "docTitle": "Edit {name}",
+    "docTitleBare": "Edit trip",
+    "title": "Edit the trip",
+    "hint": "You can change anything. Changes are saved for everyone on the trip."
   }
 }

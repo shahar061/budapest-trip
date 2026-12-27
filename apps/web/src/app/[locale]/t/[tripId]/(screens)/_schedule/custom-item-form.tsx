@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { ITEM_KINDS, newCustomItemSchema } from "@trip/core";
+import { newCustomItemSchema } from "@trip/core";
 import { useTripData } from "@/lib/trip-data";
 
 const field = "h-10 rounded-lg border border-line bg-surface px-2 text-sm";
@@ -9,6 +10,9 @@ const KINDS = ["note", "flight", "transport"] as const;
 
 /** Adds a hand-entered note / flight / transport item to a day. Hotels are added on the לינה tab. */
 export function CustomItemForm({ day, onDone }: { day: string; onDone?: () => void }) {
+  const t = useTranslations("schedule");
+  const tc = useTranslations("common");
+  const tl = useTranslations("labels");
   const { addCustomItem } = useTripData();
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +29,7 @@ export function CustomItemForm({ day, onDone }: { day: string; onDone?: () => vo
       notes: notes || undefined,
     });
     if (!parsed.success) {
-      setError("צריך כותרת.");
+      setError(t("titleNeeded"));
       return;
     }
     setError(null);
@@ -37,15 +41,15 @@ export function CustomItemForm({ day, onDone }: { day: string; onDone?: () => vo
   return (
     <form onSubmit={submit} className="flex flex-col gap-2 rounded-xl border border-dashed border-line bg-ground/60 p-3">
       <div className="flex gap-2">
-        <select name="kind" aria-label="סוג" defaultValue="note" className={field}>
-          {KINDS.map((k) => <option key={k} value={k}>{ITEM_KINDS[k]}</option>)}
+        <select name="kind" aria-label={t("kind")} defaultValue="note" className={field}>
+          {KINDS.map((k) => <option key={k} value={k}>{tl(`itemKind.${k}`)}</option>)}
         </select>
-        <input name="title" aria-label="כותרת" placeholder="למשל: טיסה W6 2328 / רכבת למנצ׳סטר" maxLength={200} className={`${field} min-w-0 flex-1`} />
-        <input name="time" type="time" aria-label="שעה" className={`${field} tabular-nums`} />
+        <input name="title" aria-label={t("title")} placeholder={t("titleExample")} maxLength={200} className={`${field} min-w-0 flex-1`} />
+        <input name="time" type="time" aria-label={t("time")} className={`${field} tabular-nums`} />
       </div>
       <div className="flex gap-2">
-        <input name="notes" aria-label="פרטים" placeholder="פרטים (לא חובה)" maxLength={2000} className={`${field} min-w-0 flex-1`} />
-        <button type="submit" className="btn btn-dark h-10 shrink-0 rounded-lg px-3 text-sm">הוספה</button>
+        <input name="notes" aria-label={t("details")} placeholder={t("detailsOptional")} maxLength={2000} className={`${field} min-w-0 flex-1`} />
+        <button type="submit" className="btn btn-dark h-10 shrink-0 rounded-lg px-3 text-sm">{tc("add")}</button>
       </div>
       {error && <p role="alert" className="text-xs text-[#8F3414]">{error}</p>}
     </form>

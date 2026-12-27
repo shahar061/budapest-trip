@@ -1,4 +1,6 @@
+import { useTranslations } from "next-intl";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
 import { updateTrip } from "@/app/[locale]/setup/actions";
@@ -10,15 +12,17 @@ import { TripDangerZone } from "./trip-danger-zone";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/t/[tripId]/edit">): Promise<Metadata> {
   const trip = await findTrip((await params).tripId);
-  return { title: trip ? `עריכת ${trip.name}` : "עריכת טיול" };
+  const t = await getTranslations("editTrip");
+  return { title: trip ? t("docTitle", { name: trip.name }) : t("docTitleBare") };
 }
 
 /** The setup form again, filled in, for changing a trip after it was created. */
 export default function EditTripPage({ params }: PageProps<"/[locale]/t/[tripId]/edit">) {
+  const tc = useTranslations("common");
   return (
     <div className="entry-ground flex min-h-dvh items-center justify-center px-4 py-10">
       <main className="entry-panel flex w-full max-w-sm flex-col gap-6 p-7">
-        <Suspense fallback={<p className="text-center text-muted">טוען…</p>}>
+        <Suspense fallback={<p className="text-center text-muted">{tc("loading")}</p>}>
           <EditTrip params={params} />
         </Suspense>
       </main>
@@ -28,6 +32,7 @@ export default function EditTripPage({ params }: PageProps<"/[locale]/t/[tripId]
 
 async function EditTrip({ params }: { params: Promise<{ tripId: string }> }) {
   const trip = await getTrip((await params).tripId);
+  const [t, tCommon] = [await getTranslations("editTrip"), await getTranslations("common")];
   const supabase = await createClient();
   const [items, expenses, isCreator] = await Promise.all([
     supabase.from("itinerary_items").select("day").eq("trip_id", trip.id),
@@ -41,10 +46,10 @@ async function EditTrip({ params }: { params: Promise<{ tripId: string }> }) {
     <>
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="font-display text-3xl font-bold">עריכת הטיול</h1>
-          <Link href={tripPath(trip.id)} className="text-sm text-muted hover:text-teal">ביטול</Link>
+          <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+          <Link href={tripPath(trip.id)} className="text-sm text-muted hover:text-teal">{tCommon("cancel")}</Link>
         </div>
-        <p className="text-muted">אפשר לשנות כל פרט. השינוי נשמר לכל מי שבטיול.</p>
+        <p className="text-muted">{t("hint")}</p>
       </div>
       <TripForm
         action={updateTrip.bind(null, trip.id)}

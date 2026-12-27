@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/trip-format";
 import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useTripHref } from "@/lib/use-trip-path";
@@ -8,17 +10,17 @@ import {
   useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { PLACE_CATEGORIES, dayColor, sortOrderBetween, type ItineraryItem, type Place, type PlaceCategory } from "@trip/core";
+import { dayColor, sortOrderBetween, type ItineraryItem, type Place, type PlaceCategory } from "@trip/core";
 import { TripSwitcher } from "@/components/trip-switcher";
 import { AddPlaceDialog } from "@/components/add-place-dialog";
 import { PlaceSummary } from "@/components/place-card";
 import { TripMapLazy, useMapHomes, useMapLayers } from "@/components/trip-map-lazy";
 import { useStays } from "@/lib/stays/store";
-import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
+import { tripDateRange, tripMinutesNow, tripToday } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 import { CustomItemForm } from "./custom-item-form";
 import { StayDayBottom, StayDayTop } from "./stay-band";
-import { SortableItemRow, formatDuration, itemTitle } from "./item-row";
+import { SortableItemRow } from "./item-row";
 import { LegRow } from "./leg-row";
 import { planDayLegs, useDayLegs } from "@/lib/routes/legs";
 
@@ -29,6 +31,8 @@ const TAB_PREFIX = "tab:";
 const DAY_LIST = "day-list";
 
 export function ScheduleScreen() {
+  const t = useTranslations("schedule");
+  const f = useFormat();
   const href = useTripHref();
   const data = useTripData();
   const { days, tripName, places, items, itemsOfDay, placeById, updateItem, addPlaceToDay } = data;
@@ -101,22 +105,22 @@ export function ScheduleScreen() {
         <div className="flex flex-col">
           <h1 className="font-display text-xl font-bold"><TripSwitcher name={tripName} variant="title" /></h1>
           <span className="text-xs text-muted tabular-nums">
-            {dayLabel(days[0]).full}–{dayLabel(days[days.length - 1]).full}.{days[0].slice(0, 4)} · {days.length} ימים
+            {tripDateRange(days[0], days[days.length - 1])} · {f.days(days.length)}
           </span>
         </div>
-        <div role="tablist" aria-label="ימי הטיול" className="flex gap-1.5 overflow-x-auto">
+        <div role="tablist" aria-label={t("tripDays")} className="flex gap-1.5 overflow-x-auto">
           {days.map((d, i) => <DayTab key={d} day={d} index={i} selected={d === day} onSelect={() => setDay(d)} />)}
         </div>
         {/* The phone tab bar has no room for the timeline, so it is reached from here. */}
         <Link href={href("/timeline")} className="btn btn-outline ms-auto h-9 px-3 text-sm md:hidden">
-          ציר זמן
+          {t("timeline")}
         </Link>
       </header>
 
       {/* Desktop: day list | map | pool panel. Only one layout is mounted so sortable ids stay unique. */}
       {desktop ? (
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_1fr] lg:grid-cols-[minmax(300px,360px)_1fr_280px]">
-        <section aria-label="תכנית היום" className="flex min-h-0 flex-col gap-3 overflow-y-auto border-e border-line bg-surface p-4">
+        <section aria-label={t("dayPlan")} className="flex min-h-0 flex-col gap-3 overflow-y-auto border-e border-line bg-surface p-4">
           <DayHeading day={day} index={dayIdx} count={list.length} />
           <StayDayTop day={day} />
           <DayList list={list} color={dayColor(dayIdx)} legs={shownLegs} />
@@ -140,7 +144,7 @@ export function ScheduleScreen() {
         )}
         {dragging?.item && (
           <div className="w-72 rounded-xl border border-teal bg-surface p-3 font-medium shadow-lg">
-            {itemTitle(dragging.item, dragging.item.place_id ? placeById.get(dragging.item.place_id) : undefined)}
+            {f.itemTitle(dragging.item, dragging.item.place_id ? placeById.get(dragging.item.place_id) : undefined)}
           </div>
         )}
       </DragOverlay>
@@ -149,8 +153,9 @@ export function ScheduleScreen() {
 }
 
 function DayTab({ day, index, selected, onSelect }: { day: string; index: number; selected: boolean; onSelect: () => void }) {
+  const f = useFormat();
   const { setNodeRef, isOver } = useDroppable({ id: `${TAB_PREFIX}${day}` });
-  const l = dayLabel(day);
+  const l = f.dayLabel(day);
   const color = dayColor(index);
   return (
     <button ref={setNodeRef} type="button" role="tab" aria-selected={selected} onClick={onSelect}
@@ -163,12 +168,12 @@ function DayTab({ day, index, selected, onSelect }: { day: string; index: number
 }
 
 function DayHeading({ day, index, count }: { day: string; index: number; count: number }) {
-  const l = dayLabel(day);
+  const f = useFormat();
   return (
     <div className="flex items-center gap-2">
       <span aria-hidden="true" className="size-3 rounded-full" style={{ background: dayColor(index) }} />
-      <h2 className="font-display text-lg font-bold">יום {index + 1} · {l.weekday} {l.full}</h2>
-      <span className="text-xs text-muted">{count} פריטים</span>
+      <h2 className="font-display text-lg font-bold">{f.numberedDay(day, index)}</h2>
+      <span className="text-xs text-muted">{f.items(count)}</span>
     </div>
   );
 }
@@ -184,6 +189,7 @@ function LegBefore({ legs, itemId, color }: { legs: DayLegs; itemId: string; col
 }
 
 function DayList({ list, color, legs }: { list: ItineraryItem[]; color: string; legs: DayLegs }) {
+  const t = useTranslations("schedule");
   const { placeById, updateItem, deleteItem } = useTripData();
   const { setNodeRef, isOver } = useDroppable({ id: DAY_LIST });
   const nums = stopNumbers(list);
@@ -192,7 +198,7 @@ function DayList({ list, color, legs }: { list: ItineraryItem[]; color: string; 
       <ol ref={setNodeRef} className={`flex min-h-24 flex-col gap-2 rounded-xl p-0.5 ${isOver ? "bg-teal-tint" : ""}`}>
         {list.length === 0 && (
           <li className="list-none rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
-            גררו לכאן מקומות מהמאגר
+            {t("dropHere")}
           </li>
         )}
         {list.map((item) => {
@@ -213,29 +219,31 @@ function DayList({ list, color, legs }: { list: ItineraryItem[]; color: string; 
 const PANEL_CATEGORIES = ["food", "baths", "sight", "market", "shopping", "nightlife"] as const;
 
 function PoolPanel() {
+  const t = useTranslations("schedule");
+  const tl = useTranslations("labels");
   const { places, items } = useTripData();
   const [cat, setCat] = useState<PlaceCategory | null>(null);
   const [adding, setAdding] = useState(false);
   const scheduled = useMemo(() => new Set(items.map((i) => i.place_id)), [items]);
   const shown = places.filter((p) => !scheduled.has(p.id) && (!cat || p.category === cat));
   return (
-    <aside aria-label="מהמאגר" className="hidden min-h-0 flex-col gap-3 overflow-y-auto border-s border-line bg-surface p-4 lg:flex">
+    <aside aria-label={t("fromPool")} className="hidden min-h-0 flex-col gap-3 overflow-y-auto border-s border-line bg-surface p-4 lg:flex">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold">מהמאגר</h2>
-        <button type="button" onClick={() => setAdding(true)} className="link-action px-2 py-1 text-sm">+ מקום</button>
+        <h2 className="font-display text-lg font-bold">{t("fromPool")}</h2>
+        <button type="button" onClick={() => setAdding(true)} className="link-action px-2 py-1 text-sm">{t("addPlace")}</button>
       </div>
       <div className="flex flex-wrap gap-1">
         {PANEL_CATEGORIES.map((c) => (
           <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(cat === c ? null : c)}
             className={`chip h-7 px-2.5 text-xs ${cat === c ? "chip-on" : ""}`}>
-            {PLACE_CATEGORIES[c]}
+            {tl(`category.${c}`)}
           </button>
         ))}
       </div>
-      <p className="text-xs text-muted">גררו מקום אל היום, או אל לשונית של יום אחר.</p>
+      <p className="text-xs text-muted">{t("dragHint")}</p>
       <ul className="flex flex-col gap-2">
         {shown.map((p) => <PoolCard key={p.id} place={p} />)}
-        {shown.length === 0 && <li className="text-center text-sm text-muted">אין עוד מקומות פנויים.</li>}
+        {shown.length === 0 && <li className="text-center text-sm text-muted">{t("noFreePlaces")}</li>}
       </ul>
       <AddPlaceDialog open={adding} onClose={() => setAdding(false)} />
     </aside>
@@ -253,6 +261,8 @@ function PoolCard({ place }: { place: Place }) {
 }
 
 function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index: number; list: ItineraryItem[]; isToday: boolean; legs: DayLegs }) {
+  const t = useTranslations("schedule");
+  const f = useFormat();
   const { placeById, updateItem, deleteItem, destination } = useTripData();
   const [sheet, setSheet] = useState<null | "menu" | "pool" | "custom" | "new-place">(null);
   const color = dayColor(index);
@@ -269,9 +279,9 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
       <DayHeading day={day} index={index} count={list.length} />
       {next && (
         <div className="rounded-2xl p-4 text-white" style={{ background: color }}>
-          <span className="text-xs opacity-80">הבא בתור · {next.start_time?.slice(0, 5)}</span>
-          <p className="font-display text-lg font-bold">{itemTitle(next, next.place_id ? placeById.get(next.place_id) : undefined)}</p>
-          {next.duration_minutes && <span className="text-xs opacity-80">{formatDuration(next.duration_minutes)}</span>}
+          <span className="text-xs opacity-80">{t("upNext")} · {next.start_time?.slice(0, 5)}</span>
+          <p className="font-display text-lg font-bold">{f.itemTitle(next, next.place_id ? placeById.get(next.place_id) : undefined)}</p>
+          {next.duration_minutes && <span className="text-xs opacity-80">{f.duration(next.duration_minutes)}</span>}
         </div>
       )}
       <StayDayTop day={day} />
@@ -279,7 +289,7 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
         <ol className="flex flex-col gap-2">
           {list.length === 0 && (
             <li className="list-none rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
-              היום ריק. הוסיפו מקום עם הכפתור למטה.
+              {t("emptyDay")}
             </li>
           )}
           {list.map((item) => {
@@ -296,20 +306,20 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
       </SortableContext>
       <StayDayBottom day={day} />
 
-      <button type="button" onClick={() => setSheet("menu")} aria-label="הוספה ליום"
+      <button type="button" onClick={() => setSheet("menu")} aria-label={t("addToDay")}
         className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] start-4 z-30 btn btn-primary size-14 rounded-full text-3xl font-normal">
         +
       </button>
 
       {sheet && sheet !== "new-place" && (
         <div className="fixed inset-0 z-40 flex items-end bg-ink/40" onClick={() => setSheet(null)}>
-          <div role="dialog" aria-label="הוספה ליום" onClick={(e) => e.stopPropagation()}
+          <div role="dialog" aria-label={t("addToDay")} onClick={(e) => e.stopPropagation()}
             className="flex max-h-[80dvh] w-full flex-col gap-3 overflow-y-auto rounded-t-2xl bg-surface p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
             {sheet === "menu" && (
               <>
-                <button type="button" onClick={() => setSheet("pool")} className="btn btn-soft h-12 justify-start ps-4">מקום מהמאגר</button>
-                <button type="button" onClick={() => setSheet("new-place")} className="btn btn-soft h-12 justify-start ps-4">מקום חדש למאגר</button>
-                <button type="button" onClick={() => setSheet("custom")} className="btn btn-soft h-12 justify-start ps-4">הערה, טיסה או נסיעה</button>
+                <button type="button" onClick={() => setSheet("pool")} className="btn btn-soft h-12 justify-start ps-4">{t("addFromPool")}</button>
+                <button type="button" onClick={() => setSheet("new-place")} className="btn btn-soft h-12 justify-start ps-4">{t("addNewPlace")}</button>
+                <button type="button" onClick={() => setSheet("custom")} className="btn btn-soft h-12 justify-start ps-4">{t("addCustom")}</button>
               </>
             )}
             {sheet === "pool" && <PoolPicker day={day} onDone={() => setSheet(null)} />}
@@ -323,6 +333,7 @@ function MobileAgenda({ day, index, list, isToday, legs }: { day: string; index:
 }
 
 function PoolPicker({ day, onDone }: { day: string; onDone: () => void }) {
+  const t = useTranslations("schedule");
   const { places, items, addPlaceToDay } = useTripData();
   const scheduled = new Set(items.map((i) => i.place_id));
   const free = places.filter((p) => !scheduled.has(p.id));
@@ -336,7 +347,7 @@ function PoolPicker({ day, onDone }: { day: string; onDone: () => void }) {
           </button>
         </li>
       ))}
-      {free.length === 0 && <li className="text-center text-sm text-muted">כל המקומות כבר בלו״ז.</li>}
+      {free.length === 0 && <li className="text-center text-sm text-muted">{t("allPlanned")}</li>}
     </ul>
   );
 }

@@ -119,5 +119,161 @@
       "body": "הטיול יישאר כמו שהוא לכל השאר. כדי לחזור אליו, מישהו מהטיול יצטרך להזמין אותך שוב.",
       "confirm": "עזיבת הטיול"
     }
+  },
+  "common": {
+    "close": "סגירה",
+    "cancel": "ביטול",
+    "add": "הוספה",
+    "save": "שמירה",
+    "saving": "שומר…",
+    "retry": "נסו שוב",
+    "none": "ללא",
+    "loading": "טוען…",
+    "all": "הכול",
+    "checkIn": "צ׳ק-אין",
+    "checkOut": "צ׳ק-אאוט",
+    "saveFailed": "השמירה נכשלה. בדקו את החיבור ונסו שוב.",
+    "actionFailed": "הפעולה נכשלה. בדקו את החיבור ונסו שוב.",
+    "uploadFailed": "ההעלאה נכשלה. בדקו את החיבור ונסו שוב.",
+    "invalid": "{field}: ערך לא תקין"
+  },
+  "format": {
+    "minutes": "{count} דק׳",
+    "hours": "{value} ש׳",
+    "meters": "{value} מ׳",
+    "km": "{value} ק״מ",
+    "walkLeg": "~{minutes} דק׳ הליכה · {distance}",
+    "transitLeg": "~{minutes} דק׳ תחבורה ציבורית · {distance}",
+    "deletedPlace": "מקום שנמחק",
+    "weekday": "יום {weekday}",
+    "numberedDay": "יום {number} · {weekday} {date}",
+    "days": "{count, plural, one {יום אחד} other {# ימים}}",
+    "items": "{count, plural, one {פריט אחד} other {# פריטים}}"
+  },
+  "labels": {
+    "category": {
+      "food": "אוכל",
+      "baths": "מרחצאות",
+      "sight": "אתר",
+      "market": "שוק",
+      "shopping": "שופינג",
+      "nightlife": "לילה",
+      "other": "אחר"
+    },
+    "source": {
+      "manual": "ידני",
+      "video": "מסרטון",
+      "article": "מכתבה",
+      "suggestion": "הצעה"
+    },
+    "itemKind": {
+      "place": "מקום",
+      "flight": "טיסה",
+      "lodging": "לינה",
+      "transport": "תחבורה",
+      "note": "הערה"
+    },
+    "travel": {
+      "walk": "הליכה",
+      "transit": "תחבורה ציבורית",
+      "car": "רכב"
+    },
+    "travelShort": {
+      "walk": "הליכה",
+      "transit": "תחב״צ",
+      "car": "רכב"
+    }
+  },
+  "schedule": {
+    "titleNeeded": "צריך כותרת.",
+    "kind": "סוג",
+    "title": "כותרת",
+    "titleExample": "למשל: טיסה W6 2328 / רכבת למנצ׳סטר",
+    "time": "שעה",
+    "details": "פרטים",
+    "detailsOptional": "פרטים (לא חובה)",
+    "drag": "גרירה של {title}",
+    "timeOf": "שעה של {title}",
+    "durationOf": "משך של {title}",
+    "duration": "משך",
+    "removeOf": "הסרה של {title} מהיום",
+    "remove": "הסרה",
+    "computing": "מחשב מסלול… · {distance} בקו ישר",
+    "noTransit": "אין כאן נתוני תחבורה ציבורית",
+    "noRoute": "לא נמצא מסלול",
+    "leaveAt": "יציאה {time}",
+    "towards": "לכיוון {headsign}",
+    "stops": "{count, plural, one {תחנה אחת} other {# תחנות}}",
+    "boardAt": "עולים ב־<name></name>",
+    "leaveAtStop": "יורדים ב־<name></name>",
+    "walk": "הליכה {duration}",
+    "walkTo": "הליכה {duration} אל <name></name>",
+    "howToGet": "איך מגיעים",
+    "autoMode": "נבחר לפי המרחק. בחרו אחר כדי לשמור לשניכם.",
+    "googleMaps": "ניווט בגוגל מפות",
+    "appleMaps": "אפל מפות",
+    "sleepingAt": "ישנים ב־<hotel></hotel>",
+    "fromTo": "{from} ← {to}",
+    "nightOnTheWay": "הלילה בדרך",
+    "noStay": "אין לינה ללילה הזה · הוספה",
+    "tripDays": "ימי הטיול",
+    "timeline": "ציר זמן",
+    "dayPlan": "תכנית היום",
+    "dropHere": "גררו לכאן מקומות מהמאגר",
+    "fromPool": "מהמאגר",
+    "addPlace": "+ מקום",
+    "dragHint": "גררו מקום אל היום, או אל לשונית של יום אחר.",
+    "noFreePlaces": "אין עוד מקומות פנויים.",
+    "upNext": "הבא בתור",
+    "emptyDay": "היום ריק. הוסיפו מקום עם הכפתור למטה.",
+    "addToDay": "הוספה ליום",
+    "addFromPool": "מקום מהמאגר",
+    "addNewPlace": "מקום חדש למאגר",
+    "addCustom": "הערה, טיסה או נסיעה",
+    "allPlanned": "כל המקומות כבר בלו״ז."
+  },
+  "timeline": {
+    "title": "ציר זמן",
+    "exportPdf": "ייצוא PDF",
+    "today": "היום",
+    "nothingTimed": "אין פריטים עם שעה ביום הזה",
+    "anytime": "בכל שעה",
+    "noLength": "ללא משך",
+    "tight": "צפוף",
+    "empty": "עוד אין פריטים בלו״ז. מוסיפים ומסדרים בלשונית <link>לו״ז</link>.",
+    "freeDay": "יום פנוי",
+    "freeTime": "זמן פנוי {duration}"
+  },
+  "print": {
+    "docTitle": "{name} - לו״ז הטיול",
+    "docTitleBare": "לו״ז הטיול",
+    "hours": "שעות: {hours}",
+    "back": "→ חזרה",
+    "button": "הדפסה / שמירה כ־PDF",
+    "hint": "במחשב: בחלון ההדפסה בוחרים ״שמירה כ־PDF״. באייפון: בחלון ההדפסה לוחצים על כפתור השיתוף ← ״שמירה בקבצים״."
+  },
+  "map": {
+    "title": "מפה",
+    "hotels": "מלונות",
+    "loading": "טוען מפה"
+  },
+  "pool": {
+    "title": "מאגר מקומות",
+    "import": "ייבוא מסרטון או מכתבה",
+    "add": "+ הוספת מקום",
+    "filterCategory": "סינון לפי קטגוריה",
+    "filterSource": "סינון לפי מקור",
+    "source": "מקור:",
+    "noMatch": "אין מקומות שמתאימים לסינון.",
+    "onDay": "ביום {number}",
+    "assign": "שיבוץ של {name} ליום",
+    "assignTo": "שיבוץ ליום…",
+    "link": "קישור"
+  },
+  "editTrip": {
+    "docTitle": "עריכת {name}",
+    "docTitleBare": "עריכת טיול",
+    "title": "עריכת הטיול",
+    "hint": "אפשר לשנות כל פרט. השינוי נשמר לכל מי שבטיול."
   }
 }

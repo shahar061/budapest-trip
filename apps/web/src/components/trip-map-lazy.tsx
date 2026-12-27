@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useMemo } from "react";
 import { dayColor, type ItineraryItem, type LegSection, type Place } from "@trip/core";
@@ -8,10 +9,15 @@ import type { LegState } from "@/lib/routes/legs";
 import { cityColor } from "@/lib/stays/look";
 import type { MapDay, MapHome, MapPoolPlace, TripMapProps } from "./trip-map";
 
+function MapLoading() {
+  const t = useTranslations("map");
+  return <div className="h-full w-full animate-pulse bg-[#E8EDF2]" aria-label={t("loading")} />;
+}
+
 /** The map, loaded in the browser only (MapLibre needs `window`). */
 export const TripMapLazy = dynamic<TripMapProps>(() => import("./trip-map"), {
   ssr: false,
-  loading: () => <div className="h-full w-full animate-pulse bg-[#E8EDF2]" aria-label="טוען מפה" />,
+  loading: () => <MapLoading />,
 });
 
 /** Turns itinerary + pool into what the map draws: numbered stops per day and hollow rings for unscheduled places. */

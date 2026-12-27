@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { tripStopSchema, type Expense, type ItineraryItem, type Place, type TripDestination, type TripDocument, type TripStop } from "@trip/core";
 
-export { tripDays, dayLabel } from "@/lib/days";
+export { tripDays } from "@/lib/days";
 
 export type Trip = {
   id: string;

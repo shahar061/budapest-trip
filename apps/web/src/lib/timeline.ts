@@ -27,19 +27,6 @@ export type TimelineDay = {
   anytime: TimelineEntry[];
 };
 
-/** 45 → "45 דק׳", 90 → "1:30 ש׳". */
-export function formatDuration(min: number): string {
-  if (min < 60) return `${min} דק׳`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m ? `${h}:${String(m).padStart(2, "0")} ש׳` : `${h} ש׳`;
-}
-
-/** A place item's place name, else its own title. */
-export function itemTitle(item: ItineraryItem, place: Place | undefined): string {
-  return place?.name ?? item.title ?? "מקום שנמחק";
-}
-
 /** "09:30" or "09:30:00" to minutes since midnight. */
 export function toMinutes(t: string): number {
   const [h, m] = t.split(":").map(Number);
@@ -93,15 +80,6 @@ export function legBetween(a: Place | undefined, b: Place | undefined): Leg | nu
   if (meters <= WALK_LIMIT_M) return { mode: "walk", meters, minutes: Math.max(1, Math.round(meters / WALK_M_PER_MIN)) };
   // Transit: ~10 min waiting and walking to the stop, then ~20 km/h.
   return { mode: "transit", meters, minutes: Math.round(10 + meters / 333) };
-}
-
-export function fmtDistance(m: number): string {
-  return m < 1000 ? `${Math.round(m / 10) * 10} מ׳` : `${(m / 1000).toFixed(1)} ק״מ`;
-}
-
-export function fmtLeg(leg: Leg): string {
-  const how = leg.mode === "walk" ? "הליכה" : "תחבורה ציבורית";
-  return `~${leg.minutes} דק׳ ${how} · ${fmtDistance(leg.meters)}`;
 }
 
 /** Hour range (whole hours) that covers every timed item, at least 08:00–22:00. */

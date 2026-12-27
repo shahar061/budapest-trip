@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { coversNight, type Stay } from "@trip/core";
 import { useTripData } from "@/lib/trip-data";
@@ -23,6 +24,7 @@ function Bed({ className }: { className?: string }) {
  * then this morning's check-outs. Read-only; hotels are edited on the לינה tab.
  */
 export function StayDayTop({ day }: { day: string }) {
+  const t = useTranslations("schedule");
   const { days, destination } = useTripData();
   const { stays } = useStays();
   const href = useTripHref();
@@ -42,15 +44,15 @@ export function StayDayTop({ day }: { day: string }) {
             className="flex items-center gap-2 rounded-xl bg-ink px-3 py-2 text-sm text-white shadow-card hover:bg-rail">
             <Bed className="shrink-0 text-sun" />
             <span className="min-w-0 truncate">
-              {moving ? `${from} ← ${to} · ` : ""}
-              {hotel ? <>ישנים ב־<b dir="auto">{hotel.name}</b></> : "הלילה בדרך"}
+              {moving ? `${t("fromTo", { from, to })} · ` : ""}
+              {hotel ? t.rich("sleepingAt", { hotel: () => <b dir="auto">{hotel.name}</b> }) : t("nightOnTheWay")}
             </span>
           </Link>
         ) : (
           <Link href={href("/stays")}
             className="flex items-center gap-2 rounded-xl border border-dashed border-[#E9A58C] px-3 py-2 text-sm text-[#8F3414] hover:bg-[#FDEDE7]">
             <Bed className="shrink-0" />
-            <span>אין לינה ללילה הזה · הוספה</span>
+            <span>{t("noStay")}</span>
           </Link>
         )
       )}
@@ -68,13 +70,14 @@ export function StayDayBottom({ day }: { day: string }) {
 }
 
 function Marker({ stay: s, what }: { stay: Stay; what: "in" | "out" }) {
+  const tc = useTranslations("common");
   const href = useTripHref();
   const time = hhmm(what === "in" ? s.check_in_time : s.check_out_time);
   return (
     <Link href={href("/stays")}
       className="flex items-center gap-3 rounded-xl bg-teal-tint px-3 py-2.5 text-sm font-medium text-teal-ink hover:brightness-95">
       <span className="w-11 shrink-0 tabular-nums">{time ?? "--:--"}</span>
-      <span className="min-w-0 truncate">{what === "in" ? "צ׳ק-אין" : "צ׳ק-אאוט"} · <span dir="auto">{s.name}</span></span>
+      <span className="min-w-0 truncate">{what === "in" ? tc("checkIn") : tc("checkOut")} · <span dir="auto">{s.name}</span></span>
     </Link>
   );
 }

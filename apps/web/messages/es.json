@@ -119,5 +119,161 @@
       "body": "El viaje queda igual para los demás. Para volver, alguien del viaje tendrá que invitarte de nuevo.",
       "confirm": "Salir del viaje"
     }
+  },
+  "common": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "add": "Añadir",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "retry": "Intentar de nuevo",
+    "none": "Ninguno",
+    "loading": "Cargando…",
+    "all": "Todos",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "saveFailed": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
+    "actionFailed": "No funcionó. Revisa tu conexión e inténtalo de nuevo.",
+    "uploadFailed": "La subida falló. Revisa tu conexión e inténtalo de nuevo.",
+    "invalid": "{field}: valor no válido"
+  },
+  "format": {
+    "minutes": "{count} min",
+    "hours": "{value} h",
+    "meters": "{value} m",
+    "km": "{value} km",
+    "walkLeg": "~{minutes} min a pie · {distance}",
+    "transitLeg": "~{minutes} min en transporte público · {distance}",
+    "deletedPlace": "Lugar eliminado",
+    "weekday": "{weekday}",
+    "numberedDay": "Día {number} · {weekday} {date}",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "items": "{count, plural, one {# elemento} other {# elementos}}"
+  },
+  "labels": {
+    "category": {
+      "food": "Comida",
+      "baths": "Termas",
+      "sight": "Lugar de interés",
+      "market": "Mercado",
+      "shopping": "Compras",
+      "nightlife": "Vida nocturna",
+      "other": "Otro"
+    },
+    "source": {
+      "manual": "Añadido a mano",
+      "video": "De un video",
+      "article": "De un artículo",
+      "suggestion": "Sugerencia"
+    },
+    "itemKind": {
+      "place": "Lugar",
+      "flight": "Vuelo",
+      "lodging": "Alojamiento",
+      "transport": "Transporte",
+      "note": "Nota"
+    },
+    "travel": {
+      "walk": "A pie",
+      "transit": "Transporte público",
+      "car": "Auto"
+    },
+    "travelShort": {
+      "walk": "A pie",
+      "transit": "Transporte",
+      "car": "Auto"
+    }
+  },
+  "schedule": {
+    "titleNeeded": "Falta un título.",
+    "kind": "Tipo",
+    "title": "Título",
+    "titleExample": "p. ej., vuelo W6 2328 / tren a Mánchester",
+    "time": "Hora",
+    "details": "Detalles",
+    "detailsOptional": "Detalles (opcional)",
+    "drag": "Arrastrar {title}",
+    "timeOf": "Hora de {title}",
+    "durationOf": "Duración de {title}",
+    "duration": "Duración",
+    "removeOf": "Quitar {title} de este día",
+    "remove": "Quitar",
+    "computing": "Buscando ruta… · {distance} en línea recta",
+    "noTransit": "Sin datos de transporte público aquí",
+    "noRoute": "No se encontró ruta",
+    "leaveAt": "salida {time}",
+    "towards": "dirección {headsign}",
+    "stops": "{count, plural, one {# parada} other {# paradas}}",
+    "boardAt": "sube en <name></name>",
+    "leaveAtStop": "baja en <name></name>",
+    "walk": "Camina {duration}",
+    "walkTo": "Camina {duration} hasta <name></name>",
+    "howToGet": "Cómo llegar",
+    "autoMode": "Elegido según la distancia. Elige otro para guardarlo para todos.",
+    "googleMaps": "Google Maps",
+    "appleMaps": "Apple Maps",
+    "sleepingAt": "Noche en <hotel></hotel>",
+    "fromTo": "{from} → {to}",
+    "nightOnTheWay": "Esta noche en camino",
+    "noStay": "Sin alojamiento esta noche · Añadir",
+    "tripDays": "Días del viaje",
+    "timeline": "Cronología",
+    "dayPlan": "Plan del día",
+    "dropHere": "Arrastra aquí lugares de la colección",
+    "fromPool": "De la colección",
+    "addPlace": "+ Lugar",
+    "dragHint": "Arrastra un lugar al día, o a la pestaña de otro día.",
+    "noFreePlaces": "No quedan lugares sin planificar.",
+    "upNext": "A continuación",
+    "emptyDay": "Este día está vacío. Añade un lugar con el botón de abajo.",
+    "addToDay": "Añadir al día",
+    "addFromPool": "Un lugar de la colección",
+    "addNewPlace": "Un lugar nuevo para la colección",
+    "addCustom": "Una nota, un vuelo o un trayecto",
+    "allPlanned": "Todos los lugares ya están en el plan."
+  },
+  "timeline": {
+    "title": "Cronología",
+    "exportPdf": "Exportar PDF",
+    "today": "Hoy",
+    "nothingTimed": "Nada con hora en este día",
+    "anytime": "A cualquier hora",
+    "noLength": "sin duración",
+    "tight": "justo",
+    "empty": "Aún no hay nada en el plan. Añade y ordena en la pestaña <link>Plan</link>.",
+    "freeDay": "Día libre",
+    "freeTime": "{duration} libres"
+  },
+  "print": {
+    "docTitle": "{name} - plan del viaje",
+    "docTitleBare": "Plan del viaje",
+    "hours": "Horario: {hours}",
+    "back": "← Atrás",
+    "button": "Imprimir / guardar como PDF",
+    "hint": "En la computadora: elige “Guardar como PDF” en la ventana de impresión. En iPhone: toca el botón de compartir en esa ventana y luego “Guardar en Archivos”."
+  },
+  "map": {
+    "title": "Mapa",
+    "hotels": "Hoteles",
+    "loading": "Cargando el mapa"
+  },
+  "pool": {
+    "title": "Lugares",
+    "import": "Importar de un video o artículo",
+    "add": "+ Añadir lugar",
+    "filterCategory": "Filtrar por categoría",
+    "filterSource": "Filtrar por origen",
+    "source": "Origen:",
+    "noMatch": "Ningún lugar coincide con el filtro.",
+    "onDay": "Día {number}",
+    "assign": "Asignar {name} a un día",
+    "assignTo": "Asignar a un día…",
+    "link": "Enlace"
+  },
+  "editTrip": {
+    "docTitle": "Editar {name}",
+    "docTitleBare": "Editar viaje",
+    "title": "Editar el viaje",
+    "hint": "Puedes cambiar lo que quieras. Los cambios se guardan para todos los del viaje."
   }
 }

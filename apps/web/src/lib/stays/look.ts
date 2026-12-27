@@ -1,5 +1,4 @@
 import type { Stay, TripStop } from "@trip/core";
-import { dayLabel } from "@/lib/days";
 
 /** One colour per city on the trip's route, in order. */
 const CITY_COLORS = ["#2348E0", "#0B8A82", "#7A3FC4", "#D1401F", "#9A5B00", "#B02E8A"] as const;
@@ -10,12 +9,6 @@ export function cityColor(stopIndex: number | null): string {
 
 export function cityName(stops: TripStop[], stopIndex: number | null): string | null {
   return stopIndex != null && stops[stopIndex] ? stops[stopIndex].destination : null;
-}
-
-/** "א׳ 27.12" */
-export function shortDay(iso: string): string {
-  const l = dayLabel(iso);
-  return `${l.weekday} ${l.full}`;
 }
 
 export const hhmm = (t: string | null) => (t ? t.slice(0, 5) : null);
