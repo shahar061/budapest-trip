@@ -1573,6 +1573,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'These places come from the post\'s caption, not from the video itself.';
 
   @override
+  String get aiAskTitle => 'Send this to AI?';
+
+  @override
+  String get aiAskIntro =>
+      'That\'s how we find the places. Don\'t send content with private details.';
+
+  @override
+  String get aiAskWhat => 'What is sent';
+
+  @override
+  String get aiAskWhatBody =>
+      'The video and its caption, or the article or text you pasted, and your trip\'s destination';
+
+  @override
+  String get aiAskWho => 'Who gets it';
+
+  @override
+  String get aiAskWhoBody => 'OpenRouter and Google, outside AI services';
+
+  @override
+  String get aiAskNot => 'What isn\'t sent';
+
+  @override
+  String get aiAskNotBody => 'Your name, email and documents';
+
+  @override
+  String get aiAskAllowAndFind => 'Allow and find places';
+
+  @override
+  String get aiAskAllow => 'Allow';
+
+  @override
+  String get aiAskNotNow => 'Not now';
+
+  @override
+  String get aiAskOnce => 'We ask once. You can change this in Settings.';
+
+  @override
+  String get aiDeclinedTitle => 'Nothing was sent.';
+
+  @override
+  String get aiDeclinedBody =>
+      'Without permission we can\'t look for places in an import, but you can always add a place by hand.';
+
+  @override
+  String get aiPermissionNeeded =>
+      'Imports need your permission to send them to AI.';
+
+  @override
+  String get aiPermissionFailed =>
+      'Your answer wasn\'t saved. Check your connection and try again.';
+
+  @override
+  String get settingsAiImport => 'AI imports';
+
+  @override
+  String get settingsAiImportHint =>
+      'Imports are sent to OpenRouter and Google';
+
+  @override
   String get importByHand => 'Add a place by hand';
 
   @override

@@ -36,6 +36,9 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/trips/[trip
  * Every run, retries included, takes one of the free imports first and gives it back if it fails.
  * With none left it answers 403 with `code` "import_limit_trip" or "import_limit_person". Runs also
  * share the app's monthly spending cap: past it the answer is 503 with "import_limit_app".
+ *
+ * Nothing is saved or sent before the person has agreed that outside AI reads their imports. Until
+ * then the answer is 403 with "ai_permission", and the app asks (Apple guideline 5.1.2(i)).
  */
 export async function POST(request: Request, ctx: RouteContext<"/api/trips/[tripId]/videos">) {
   const supabase = await createClient();
@@ -50,6 +53,17 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   const parsed = videoImportRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return err(400, "בקשה לא תקינה.");
   const body = parsed.data;
+
+  // Their own permission, retries of someone else's import included. Before the claim, so a refusal
+  // takes nothing from the allowance.
+  const settings = await supabase.from("user_settings").select("ai_import_allowed_at").eq("user_id", userId).maybeSingle();
+  if (settings.error) {
+    console.error("ai permission check failed", { tripId: trip.id, error: settings.error.message });
+    return err(500, "לא הצלחנו להתחיל את הייבוא. נסו שוב.");
+  }
+  if (!settings.data?.ai_import_allowed_at) {
+    return Response.json({ error: "צריך לאשר שליחה לבינה מלאכותית לפני הייבוא. אם השאלה לא מופיעה, עדכנו את האפליקציה.", code: "ai_permission" }, { status: 403 });
+  }
 
   const admin = createAdminClient();
   let claim;

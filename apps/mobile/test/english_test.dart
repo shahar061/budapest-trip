@@ -29,6 +29,7 @@ import 'package:trips/src/documents/documents_screen.dart';
 import 'package:trips/src/documents/upload_sheet.dart';
 import 'package:trips/src/expenses/expense_sheet.dart';
 import 'package:trips/src/expenses/expenses_screen.dart';
+import 'package:trips/src/imports/ai_permission.dart';
 import 'package:trips/src/imports/imports_screen.dart';
 import 'package:trips/src/imports/join_sheet.dart';
 import 'package:trips/src/notifications/countdown.dart';
@@ -259,6 +260,7 @@ void main() {
     'a place': sheet(const PlaceSheet(tripId: 't1', placeId: 'p1')),
     'a place without a location': sheet(const PlaceSheet(tripId: 't1', placeId: 'p4')),
     'import from a link': sheet(const ImportSheet(tripId: 't1')),
+    'asking before AI reads an import': sheet(AiPermissionSheet(allow: en.aiAskAllowAndFind)),
     'imports': const ImportsScreen(tripId: 't1'),
     'an import': const ImportScreen(tripId: 't1', importId: 'v1'),
     'joining a find': sheet(JoinSheet(candidate: _finds.first, pool: _places)),

@@ -7,4 +7,4 @@ export const DEVELOPER_NAME: string | null = "Shahar Cohen";
 export const CONTACT_EMAIL: string | null = "tripalm.app@gmail.com";
 
 /** When the policy's text last changed. Update it with every change to the text. */
-export const POLICY_DATE = "2026-12-26";
+export const POLICY_DATE = "2026-12-27";
