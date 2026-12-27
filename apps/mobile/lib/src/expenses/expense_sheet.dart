@@ -349,9 +349,9 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
       await ref.read(expenseActionsProvider).setMyName(widget.tripId, me, _name.text);
       ref.invalidate(membersProvider(widget.tripId));
       if (mounted) Navigator.pop(context);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.expNameFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isNameRefused(e) ? context.l10n.nameNotAllowed : context.l10n.expNameFailed)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

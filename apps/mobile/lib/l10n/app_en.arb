@@ -199,6 +199,7 @@
   "travelersInviteSaved": "Invite saved",
   "travelersInviteCanceled": "Invite canceled",
   "travelersFailed": "That wasn't saved. Check your connection and try again.",
+  "nameNotAllowed": "This name has an offensive word in it. Choose another name.",
   "travelersSee": "{n, plural, =1{1 traveler, open the list} other{{n} travelers, open the list}}",
   "tripGone": "You no longer have access to this trip",
   "homeLeaveAt": "Leave at {time}",

@@ -797,6 +797,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That wasn\'t saved. Check your connection and try again.';
 
   @override
+  String get nameNotAllowed =>
+      'This name has an offensive word in it. Choose another name.';
+
+  @override
   String travelersSee(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

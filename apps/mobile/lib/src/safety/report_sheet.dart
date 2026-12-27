@@ -59,6 +59,8 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
       await ref
           .read(safetyActionsProvider)
           .report(tripId: widget.tripId, kind: widget.kind, itemId: widget.itemId, reason: _reason!, details: _details.text.trim());
+      // The report is saved; the alert may fail without the person noticing.
+      if (mounted) ref.read(webApiProvider).alertReports().ignore();
       HapticFeedback.mediumImpact();
       if (mounted) setState(() => _sent = true);
     } catch (_) {

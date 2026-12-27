@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import 'package:trips/src/data/expenses.dart';
 import 'package:trips/src/data/models.dart';
 import 'package:trips/src/data/providers.dart';
 import 'package:trips/src/data/safety.dart';
+import 'package:trips/src/data/web_api.dart';
 import 'package:trips/src/notifications/countdown_service.dart' show prefsProvider;
 import 'package:trips/src/safety/blocked_screen.dart';
 import 'package:trips/src/safety/report_sheet.dart';
@@ -100,7 +103,11 @@ void main() {
   });
 
   late _Safety safety;
-  setUp(() => safety = _Safety([_barcelona]));
+  final alerts = <String>[];
+  setUp(() {
+    safety = _Safety([_barcelona]);
+    alerts.clear();
+  });
 
   Future<void> open(WidgetTester tester, {String at = '/', List<Trip>? trips, Widget? home, String lang = 'he', String me = 'sh', Size size = const Size(390, 844)}) async {
     tester.view.physicalSize = size * 2;
@@ -117,6 +124,12 @@ void main() {
           tripsProvider.overrideWith((ref) async => trips ?? [_budapest]),
           deletedTripsProvider.overrideWith((ref) async => const []),
           safetyActionsProvider.overrideWithValue(safety),
+          webApiProvider.overrideWithValue(
+            WebApi(() async => 'token-1', baseUrl: 'https://trips.test', client: MockClient((r) async {
+              alerts.add(r.url.path);
+              return http.Response('', 500); // A failed alert doesn't show.
+            })),
+          ),
           invitationsProvider.overrideWith((ref) async => safety.invitations),
           blockedPeopleProvider.overrideWith((ref) async => safety.blocked),
           tripsInCommonProvider.overrideWith(
@@ -220,6 +233,8 @@ void main() {
     await golden('report');
     await tap(tester, 'שליחת הדיווח');
     expect(safety.calls, ['report t9 invite null harassment שוב ושוב']);
+    expect(alerts, ['/api/reports/alert']);
+    expect(find.text('תודה, הדיווח נשלח'), findsOneWidget);
     await golden('report_sent');
 
     await tap(tester, 'חסימת נועה לוי');

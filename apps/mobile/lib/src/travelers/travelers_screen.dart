@@ -60,8 +60,11 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
   Future<bool> _change(Future<void> Function() action) async {
     try {
       await action();
-    } catch (_) {
-      if (mounted) _say(AppLocalizations.of(context).travelersFailed);
+    } catch (e) {
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        _say(isNameRefused(e) ? l10n.nameNotAllowed : l10n.travelersFailed);
+      }
       return false;
     }
     HapticFeedback.mediumImpact();

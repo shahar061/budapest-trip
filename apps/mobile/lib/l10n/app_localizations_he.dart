@@ -791,6 +791,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get travelersFailed => 'זה לא נשמר. בדקו את החיבור ונסו שוב.';
 
   @override
+  String get nameNotAllowed => 'השם הזה כולל מילה פוגענית. בחרו שם אחר.';
+
+  @override
   String travelersSee(int n) {
     String _temp0 = intl.Intl.pluralLogic(
       n,

@@ -52,6 +52,9 @@ final tripsInCommonProvider = FutureProvider.autoDispose.family<List<TripInCommo
 
 final safetyActionsProvider = Provider<SafetyActions>((ref) => SafetyActions(ref.watch(supabaseProvider)));
 
+/// Whether the database refused a trip's or a traveler's name for an offensive word in it.
+bool isNameRefused(Object error) => error is PostgrestException && error.message.contains('name not allowed');
+
 /// Answering invitations, reporting and blocking. The database checks each one.
 class SafetyActions {
   const SafetyActions(this._db);

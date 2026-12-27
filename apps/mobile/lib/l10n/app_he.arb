@@ -245,6 +245,7 @@
   "travelersInviteSaved": "ההזמנה נשמרה",
   "travelersInviteCanceled": "ההזמנה בוטלה",
   "travelersFailed": "זה לא נשמר. בדקו את החיבור ונסו שוב.",
+  "nameNotAllowed": "השם הזה כולל מילה פוגענית. בחרו שם אחר.",
   "travelersSee": "{n, plural, =1{נוסע אחד, לרשימת הנוסעים} other{{n} נוסעים, לרשימת הנוסעים}}",
   "@travelersSee": { "placeholders": { "n": { "type": "int" } } },
   "tripGone": "הטיול הזה כבר לא זמין לך",

@@ -1289,6 +1289,12 @@ abstract class AppLocalizations {
   /// **'זה לא נשמר. בדקו את החיבור ונסו שוב.'**
   String get travelersFailed;
 
+  /// No description provided for @nameNotAllowed.
+  ///
+  /// In he, this message translates to:
+  /// **'השם הזה כולל מילה פוגענית. בחרו שם אחר.'**
+  String get nameNotAllowed;
+
   /// No description provided for @travelersSee.
   ///
   /// In he, this message translates to:

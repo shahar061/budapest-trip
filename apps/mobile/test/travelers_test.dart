@@ -92,6 +92,7 @@ class _Trip extends TripActions {
   @override
   Future<void> renameTraveler(String tripId, String userId, String name) async {
     calls.add('rename $userId $name');
+    if (fail != null) throw fail!;
     _edit(userId, name: name);
   }
 
@@ -307,6 +308,17 @@ void main() {
     // No longer the organizer: others can't be removed.
     await tap(tester, find.text('נועה'));
     expect(find.text('הסרה מהטיול'), findsNothing);
+  });
+
+  testWidgets('a refused name says why', (tester) async {
+    fake.fail = const PostgrestException(message: 'name not allowed');
+    await open(tester);
+    await tap(tester, find.text('מיכל לוי'));
+    await tap(tester, find.text('שינוי השם בטיול'));
+    await tester.enterText(find.byType(TextField), 'x');
+    await tap(tester, find.text('שמירה'));
+    expect(find.text('השם הזה כולל מילה פוגענית. בחרו שם אחר.'), findsOneWidget);
+    expect(find.text('מיכל לוי'), findsOneWidget);
   });
 
   testWidgets('a companion can invite and leave, but not remove', (tester) async {

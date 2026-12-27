@@ -22,6 +22,9 @@ export async function findDestinations(query: string): Promise<DestinationOption
   }
 }
 
+/** The database refused the name (name_allowed). */
+const NAME_NOT_ALLOWED = "השם הזה כולל מילה פוגענית. בחרו שם אחר.";
+
 /** Invites each email to the trip. A failed invite is logged and skipped: the trip is already saved. */
 async function invite(supabase: Awaited<ReturnType<typeof createClient>>, tripId: string, emails: string[]) {
   for (const email of emails) {
@@ -53,6 +56,7 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
   });
   if (error || !tripId) {
     console.error("create_trip failed", { error: error?.message });
+    if (error?.message.includes("name not allowed")) return { message: NAME_NOT_ALLOWED };
     return { message: "לא הצלחנו ליצור את הטיול. נסו שוב." };
   }
 
@@ -95,6 +99,7 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
     if (error.message.includes("home currency")) {
       return { message: "אי אפשר לשנות את מטבע הבית כי כבר יש הוצאות בטיול." };
     }
+    if (error.message.includes("name not allowed")) return { message: NAME_NOT_ALLOWED };
     return { message: "השמירה נכשלה. נסו שוב." };
   }
 

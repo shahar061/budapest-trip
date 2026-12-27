@@ -347,7 +347,7 @@ export function ExpensesProvider({
         .from("trip_members").update({ display_name: display }).eq("trip_id", tripId).eq("user_id", me);
       if (err) {
         setMembers(before);
-        return fail("update display name", err);
+        return fail("update display name", err, err.message.includes("name not allowed") ? "השם הזה כולל מילה פוגענית. בחרו שם אחר." : undefined);
       }
       warmSoon();
     },
