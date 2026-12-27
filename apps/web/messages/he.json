@@ -6,6 +6,16 @@
     "loading": "טוען…",
     "offline": "אין חיבור. נסו שוב מאוחר יותר."
   },
+  "site": {
+    "name": "Tripalm",
+    "support": "תמיכה",
+    "otherLanguage": "English",
+    "signIn": "כניסה",
+    "madeBy": "Tripalm מאת {developer}",
+    "privacy": "מדיניות פרטיות",
+    "terms": "תנאי שימוש",
+    "deleteAccount": "מחיקת חשבון"
+  },
   "login": {
     "subtitle": "נכנסים עם חשבון Google.",
     "google": "כניסה עם Google",

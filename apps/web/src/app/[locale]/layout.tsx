@@ -7,7 +7,7 @@ import { dirOf, isLocale, LOCALES } from "@/i18n/locales";
 import "../globals.css";
 
 const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
-const rubik = Rubik({ variable: "--font-rubik", subsets: ["hebrew", "latin"], weight: ["500", "700"] });
+const rubik = Rubik({ variable: "--font-rubik", subsets: ["hebrew", "latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");

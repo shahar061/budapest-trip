@@ -14,6 +14,21 @@
   --color-sun: #ffb020;
   --color-sun-tint: #fff1cc;
   --color-sun-ink: #6a4500;
+  /* The public pages (home, support) wear the mobile app's colors (apps/mobile/lib/src/theme.dart). */
+  --color-site-ground: #fff6f1;
+  --color-site-ink: #1b1036;
+  --color-site-muted: #6b6180;
+  --color-site-violet: #7b2ff7;
+  --color-site-violet-tint: #efe6ff;
+  --color-site-deep: #5a1bc9;
+  --color-site-dusk: #5c4a7e;
+  --color-site-coral: #ff4d6d;
+  --color-site-coral-tint: #ffe3e8;
+  --color-site-coral-ink: #c2183e;
+  --color-site-sun: #ffc233;
+  --color-site-sun-tint: #fff0c7;
+  --color-site-sun-ink: #4a3300;
+  --color-site-mint-ink: #0b7450;
   --font-sans: var(--font-heebo), "Noto Sans Hebrew", Arial, sans-serif;
   --font-display: var(--font-rubik), var(--font-heebo), sans-serif;
   /* Navy-tinted, two-layer: a crisp contact shadow and a soft ambient one. */
