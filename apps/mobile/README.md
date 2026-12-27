@@ -70,6 +70,16 @@ The version people see is `version` in `pubspec.yaml`; raise it for each release
 
 **Reviewers** use "App store reviewer sign-in" on the sign-in screen, with an email and password: the stores' review forms ask for a sign-in without a second step. `supabase/review/sample-trip.sql` explains how to make the accounts and gives each a sample trip. The passwords go only in the review forms.
 
+## Usage counts and crash reports
+
+**Usage counts** stay in our database. The app calls `record_usage()` when it opens and when it goes to the background. In the Supabase SQL editor, `select * from usage_weekly();` shows per week: how many people opened the app, new accounts, new trips, and how many of those trips reached a first and a third import. `screen_opens` has the screens. A new screen needs its name added to `record_usage()`; `test/usage_test.dart` fails until it is.
+
+**Crash reports** go from release builds to the Sentry project `tripalm-mobile` (organization `shahar-bb`, stored in the EU; its address is in `lib/src/config.dart`). `lib/src/usage/crash_reports.dart` removes names, emails and trip content from the app's own reports.
+
+People can turn both off in Settings. The stores' privacy forms must say the same as the policy:
+- App Store: *Product Interaction*, linked to the person, for analytics; *Crash Data* and *Other Diagnostic Data*, not linked, for app functionality. No tracking.
+- Google Play: *App interactions*, for analytics; *Crash logs* and *Diagnostics*, for app functionality. Collection is optional, and nothing is sold.
+
 ## Who can get in
 
 The web app's `/auth/callback` turns away emails that aren't in `ALLOWED_EMAILS` or invited to a trip. Native sign-in talks to Supabase directly, so the app can't run that check: anyone can sign in, but RLS shows them only trips they belong to, and they see a "no trips yet" screen. An invitation waits on the trips list until they accept or decline it (`my_invites`, `accept_invite`, `decline_invite`). Apple's "Hide my email" gives a relay address that won't match an invite, so a companion who hides their email needs an invite for that relay address, or should sign in with Google.

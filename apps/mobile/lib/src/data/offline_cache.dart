@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../usage/crash_reports.dart';
 import 'errors.dart';
 
 /// The last rows each screen read, kept on the phone so the schedule, pool, stays, expenses and
@@ -121,6 +122,8 @@ Future<T> readThrough<T>(
     mark(false);
     rethrow;
   } catch (error, stack) {
+    // The saved copy would hide a fault in reading the new one.
+    reportError(error, stack, where: key.split('-').first);
     final saved = user == null ? null : await cache.read(user, key);
     if (saved == null) Error.throwWithStackTrace(error, stack);
     mark(true);
