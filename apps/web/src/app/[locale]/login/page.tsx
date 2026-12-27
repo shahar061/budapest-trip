@@ -19,7 +19,12 @@ export default async function LoginPage() {
         <form action={signInWithGoogle}>
           <GoogleButton />
         </form>
-        <Link href="/privacy" className="text-center text-sm text-muted underline">{t("login.privacy")}</Link>
+        <p className="text-center text-sm text-muted">
+          {t.rich("login.terms", {
+            terms: (c) => <Link href="/terms" className="underline">{c}</Link>,
+            privacy: (c) => <Link href="/privacy" className="underline">{c}</Link>,
+          })}
+        </p>
       </main>
     </div>
   );

@@ -236,7 +236,7 @@ abstract class AppLocalizations {
   /// No description provided for @waitingInviteBody.
   ///
   /// In he, this message translates to:
-  /// **'כשמישהו יזמין את המייל שאיתו נכנסתם, הטיול יופיע כאן. משכו למטה כדי לרענן.'**
+  /// **'כשמישהו יזמין את המייל שאיתו נכנסתם, ההזמנה תופיע כאן. משכו למטה כדי לרענן.'**
   String get waitingInviteBody;
 
   /// No description provided for @tabToday.
@@ -1082,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @travelersInvited.
   ///
   /// In he, this message translates to:
-  /// **'מחכים להצטרפות'**
+  /// **'הוזמנו'**
   String get travelersInvited;
 
   /// No description provided for @travelersFormer.
@@ -1114,12 +1114,6 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'עריכה והזמנת נוסעים'**
   String get travelerCompanion;
-
-  /// No description provided for @travelerInvitedByMail.
-  ///
-  /// In he, this message translates to:
-  /// **'הזמנה במייל'**
-  String get travelerInvitedByMail;
 
   /// No description provided for @travelerSince.
   ///
@@ -1268,7 +1262,7 @@ abstract class AppLocalizations {
   /// No description provided for @travelersAddHint.
   ///
   /// In he, this message translates to:
-  /// **'המייל שאיתו נכנסים לאפליקציה. מי שכבר נרשם יצורף לטיול מיד, אחרת ההזמנה תחכה לכניסה הראשונה.'**
+  /// **'המייל שאיתו נכנסים לאפליקציה. ההזמנה תחכה שם לתשובה.'**
   String get travelersAddHint;
 
   /// No description provided for @travelersAddTell.
@@ -1301,12 +1295,6 @@ abstract class AppLocalizations {
   /// **'מי שמנהל את הטיול הסיר את המייל הזה, ורק מי שמנהל יכול להחזיר אותו.'**
   String get travelersBlocked;
 
-  /// No description provided for @travelersJoined.
-  ///
-  /// In he, this message translates to:
-  /// **'{name} בטיול'**
-  String travelersJoined(String name);
-
   /// No description provided for @travelersInviteSaved.
   ///
   /// In he, this message translates to:
@@ -1324,6 +1312,12 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'זה לא נשמר. בדקו את החיבור ונסו שוב.'**
   String get travelersFailed;
+
+  /// No description provided for @nameNotAllowed.
+  ///
+  /// In he, this message translates to:
+  /// **'השם הזה כולל מילה פוגענית. בחרו שם אחר.'**
+  String get nameNotAllowed;
 
   /// No description provided for @travelersSee.
   ///
@@ -4112,7 +4106,7 @@ abstract class AppLocalizations {
   /// No description provided for @newWhoHint.
   ///
   /// In he, this message translates to:
-  /// **'הזינו את המייל שאיתו הם נכנסים לאפליקציה. הטיול יופיע אצלם מעצמו.'**
+  /// **'הזינו את המייל שאיתו הם נכנסים לאפליקציה. ההזמנה תחכה להם שם.'**
   String get newWhoHint;
 
   /// No description provided for @newBadMail.
@@ -5518,6 +5512,390 @@ abstract class AppLocalizations {
   /// In he, this message translates to:
   /// **'מטייל לשעבר'**
   String get travelerDeleted;
+
+  /// No description provided for @inviteHeading.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנות'**
+  String get inviteHeading;
+
+  /// No description provided for @inviteWaitingTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מחכה לך הזמנה'**
+  String get inviteWaitingTitle;
+
+  /// No description provided for @inviteWaiting.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה לטיול מחכה לתשובה'**
+  String get inviteWaiting;
+
+  /// No description provided for @inviteOwnTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'או טיול חדש משלך'**
+  String get inviteOwnTrip;
+
+  /// No description provided for @inviteLabel.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה לטיול'**
+  String get inviteLabel;
+
+  /// No description provided for @inviteFrom.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה מ{name}'**
+  String inviteFrom(String name);
+
+  /// No description provided for @inviteToTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'הזמנה לטיול {trip}'**
+  String inviteToTrip(String trip);
+
+  /// No description provided for @inviteJoin.
+  ///
+  /// In he, this message translates to:
+  /// **'הצטרפות'**
+  String get inviteJoin;
+
+  /// No description provided for @inviteJoinTrip.
+  ///
+  /// In he, this message translates to:
+  /// **'הצטרפות לטיול'**
+  String get inviteJoinTrip;
+
+  /// No description provided for @inviteDecline.
+  ///
+  /// In he, this message translates to:
+  /// **'לא, תודה'**
+  String get inviteDecline;
+
+  /// No description provided for @inviteReport.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח או חסימה'**
+  String get inviteReport;
+
+  /// No description provided for @inviteWhatOpens.
+  ///
+  /// In he, this message translates to:
+  /// **'אחרי ההצטרפות אפשר לראות ולערוך את התוכנית, המקומות, ההוצאות והמסמכים.'**
+  String get inviteWhatOpens;
+
+  /// No description provided for @inviteWhatTheySee.
+  ///
+  /// In he, this message translates to:
+  /// **'שאר הנוסעים יראו את השם והמייל שלך.'**
+  String get inviteWhatTheySee;
+
+  /// No description provided for @inviteBlockedThere.
+  ///
+  /// In he, this message translates to:
+  /// **'בטיול הזה יש מישהו שחסמת.'**
+  String get inviteBlockedThere;
+
+  /// No description provided for @inviteJoined.
+  ///
+  /// In he, this message translates to:
+  /// **'{trip} ברשימת הטיולים שלך'**
+  String inviteJoined(String trip);
+
+  /// No description provided for @inviteDeclined.
+  ///
+  /// In he, this message translates to:
+  /// **'ההזמנה נדחתה'**
+  String get inviteDeclined;
+
+  /// No description provided for @travelersCount.
+  ///
+  /// In he, this message translates to:
+  /// **'{n, plural, =1{נוסע אחד} other{{n} נוסעים}}'**
+  String travelersCount(int n);
+
+  /// No description provided for @travelerInviteWaits.
+  ///
+  /// In he, this message translates to:
+  /// **'מחכה לתשובה'**
+  String get travelerInviteWaits;
+
+  /// No description provided for @travelerInviteDeclined.
+  ///
+  /// In he, this message translates to:
+  /// **'ההזמנה נדחתה'**
+  String get travelerInviteDeclined;
+
+  /// No description provided for @travelersInvitedAgain.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} יחזור לטיול אחרי אישור ההזמנה'**
+  String travelersInvitedAgain(String name);
+
+  /// No description provided for @travelersYouBlocked.
+  ///
+  /// In he, this message translates to:
+  /// **'חסמת את האדם הזה. כדי להזמין, צריך קודם לבטל את החסימה בהגדרות.'**
+  String get travelersYouBlocked;
+
+  /// No description provided for @reportName.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על {name}'**
+  String reportName(String name);
+
+  /// No description provided for @reportContent.
+  ///
+  /// In he, this message translates to:
+  /// **'דיווח על התוכן'**
+  String get reportContent;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'מה הבעיה?'**
+  String get reportTitle;
+
+  /// No description provided for @reportPrivate.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח מגיע רק לצוות Tripalm. שאר הנוסעים לא יראו אותו.'**
+  String get reportPrivate;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In he, this message translates to:
+  /// **'ספאם או הונאה'**
+  String get reportSpam;
+
+  /// No description provided for @reportHarassment.
+  ///
+  /// In he, this message translates to:
+  /// **'הטרדה או איומים'**
+  String get reportHarassment;
+
+  /// No description provided for @reportOffensive.
+  ///
+  /// In he, this message translates to:
+  /// **'תוכן מיני או פוגעני'**
+  String get reportOffensive;
+
+  /// No description provided for @reportImpersonation.
+  ///
+  /// In he, this message translates to:
+  /// **'התחזות'**
+  String get reportImpersonation;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In he, this message translates to:
+  /// **'משהו אחר'**
+  String get reportOther;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטים נוספים (לא חובה)'**
+  String get reportDetails;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In he, this message translates to:
+  /// **'שליחת הדיווח'**
+  String get reportSend;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In he, this message translates to:
+  /// **'הדיווח לא נשלח. בדקו את החיבור ונסו שוב.'**
+  String get reportFailed;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In he, this message translates to:
+  /// **'תודה, הדיווח נשלח'**
+  String get reportSent;
+
+  /// No description provided for @reportSentBody.
+  ///
+  /// In he, this message translates to:
+  /// **'נבדוק אותו בהקדם. תוכן שמפר את הכללים יוסר, ומי שמפר אותם עלול לאבד את החשבון.'**
+  String get reportSentBody;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In he, this message translates to:
+  /// **'סיום'**
+  String get reportDone;
+
+  /// No description provided for @block.
+  ///
+  /// In he, this message translates to:
+  /// **'חסימה'**
+  String get block;
+
+  /// No description provided for @blockName.
+  ///
+  /// In he, this message translates to:
+  /// **'חסימת {name}'**
+  String blockName(String name);
+
+  /// No description provided for @blockNameHint.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי הזמנות חדשות ביניכם'**
+  String get blockNameHint;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לחסום את {name}?'**
+  String blockTitle(String name);
+
+  /// No description provided for @blockInvites.
+  ///
+  /// In he, this message translates to:
+  /// **'לא יהיו הזמנות חדשות ביניכם, לשני הכיוונים.'**
+  String get blockInvites;
+
+  /// No description provided for @blockSilent.
+  ///
+  /// In he, this message translates to:
+  /// **'לא נשלחת על כך הודעה.'**
+  String get blockSilent;
+
+  /// No description provided for @blockTrips.
+  ///
+  /// In he, this message translates to:
+  /// **'מה לעשות בטיולים המשותפים?'**
+  String get blockTrips;
+
+  /// No description provided for @blockTripMine.
+  ///
+  /// In he, this message translates to:
+  /// **'בניהולך'**
+  String get blockTripMine;
+
+  /// No description provided for @blockTripOf.
+  ///
+  /// In he, this message translates to:
+  /// **'בניהול {name}'**
+  String blockTripOf(String name);
+
+  /// No description provided for @blockRemove.
+  ///
+  /// In he, this message translates to:
+  /// **'להסיר את {name}'**
+  String blockRemove(String name);
+
+  /// No description provided for @blockKeep.
+  ///
+  /// In he, this message translates to:
+  /// **'להשאיר'**
+  String get blockKeep;
+
+  /// No description provided for @blockLeave.
+  ///
+  /// In he, this message translates to:
+  /// **'לעזוב'**
+  String get blockLeave;
+
+  /// No description provided for @blockStay.
+  ///
+  /// In he, this message translates to:
+  /// **'להישאר'**
+  String get blockStay;
+
+  /// No description provided for @blockDone.
+  ///
+  /// In he, this message translates to:
+  /// **'{name} בחסימה'**
+  String blockDone(String name);
+
+  /// No description provided for @blockedPeople.
+  ///
+  /// In he, this message translates to:
+  /// **'אנשים שחסמת'**
+  String get blockedPeople;
+
+  /// No description provided for @blockedPeopleHint.
+  ///
+  /// In he, this message translates to:
+  /// **'ואיך מבטלים חסימה'**
+  String get blockedPeopleHint;
+
+  /// No description provided for @blockedNone.
+  ///
+  /// In he, this message translates to:
+  /// **'אין אנשים שחסמת. אפשר לחסום מתוך הזמנה, או מפרטי הנוסע ברשימת הנוסעים.'**
+  String get blockedNone;
+
+  /// No description provided for @blockedSince.
+  ///
+  /// In he, this message translates to:
+  /// **'בחסימה מ־{date}'**
+  String blockedSince(String date);
+
+  /// No description provided for @unblock.
+  ///
+  /// In he, this message translates to:
+  /// **'ביטול חסימה'**
+  String get unblock;
+
+  /// No description provided for @terms.
+  ///
+  /// In he, this message translates to:
+  /// **'תנאי השימוש'**
+  String get terms;
+
+  /// No description provided for @termsHint.
+  ///
+  /// In he, this message translates to:
+  /// **'הכללים של האפליקציה'**
+  String get termsHint;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה כללים\nלפני שיוצאים לדרך'**
+  String get termsTitle;
+
+  /// No description provided for @termsKnown.
+  ///
+  /// In he, this message translates to:
+  /// **'מזמינים רק אנשים שמכירים.'**
+  String get termsKnown;
+
+  /// No description provided for @termsRespect.
+  ///
+  /// In he, this message translates to:
+  /// **'בלי הטרדה, איומים, שנאה או תוכן מיני.'**
+  String get termsRespect;
+
+  /// No description provided for @termsOwn.
+  ///
+  /// In he, this message translates to:
+  /// **'מעלים רק תוכן שמותר לך לשתף.'**
+  String get termsOwn;
+
+  /// No description provided for @termsReport.
+  ///
+  /// In he, this message translates to:
+  /// **'אפשר לדווח על תוכן ולחסום אנשים. מי שמפר את הכללים עלול לאבד את החשבון.'**
+  String get termsReport;
+
+  /// No description provided for @termsAgree.
+  ///
+  /// In he, this message translates to:
+  /// **'הסכמה והמשך'**
+  String get termsAgree;
+
+  /// No description provided for @termsAgreeNote.
+  ///
+  /// In he, this message translates to:
+  /// **'בלחיצה על \"{button}\" יש הסכמה לתנאי השימוש. כדאי לקרוא גם את מדיניות הפרטיות.'**
+  String termsAgreeNote(String button);
 }
 
 class _AppLocalizationsDelegate

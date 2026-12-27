@@ -39,6 +39,8 @@ class _Trip extends TripActions {
     Member(userId: 'no', displayName: 'נועה', email: 'noa@example.com', joinedAt: DateTime(2026, 12, 20)),
   ];
   List<String> invites = ['dana@example.com'];
+  Set<String> declined = {};
+  bool restoreInvites = false; // Someone who left by themselves gets an invitation instead.
   final calls = <String>[];
   Object? fail;
 
@@ -80,12 +82,17 @@ class _Trip extends TripActions {
   @override
   Future<void> restoreTraveler(String tripId, String userId) async {
     calls.add('restore $userId');
+    if (restoreInvites) {
+      invites = [...invites, members.firstWhere((m) => m.userId == userId).email!];
+      return;
+    }
     _edit(userId, removed: false);
   }
 
   @override
   Future<void> renameTraveler(String tripId, String userId, String name) async {
     calls.add('rename $userId $name');
+    if (fail != null) throw fail!;
     _edit(userId, name: name);
   }
 
@@ -176,7 +183,7 @@ void main() {
           }),
           tripLiveProvider.overrideWith((ref, id) {}),
           membersProvider.overrideWith((ref, id) async => fake.members),
-          tripInvitesProvider.overrideWith((ref, id) async => [for (final e in fake.invites) TripInvite(email: e)]),
+          tripInvitesProvider.overrideWith((ref, id) async => [for (final e in fake.invites) TripInvite(email: e, declined: fake.declined.contains(e))]),
           expensesProvider.overrideWith((ref, id) async => [_expense('e1', 640, 'no'), _expense('e2', 200, 'sh')]),
           checklistProvider.overrideWith((ref, id) async => _checklist),
           staysProvider.overrideWith((ref, id) async => const []),
@@ -250,6 +257,22 @@ void main() {
     expect(fake.calls, ['remove no', 'restore no', 'remove no', 'restore no']);
   });
 
+  testWidgets('someone who left is invited again, and a declined invitation says so', (tester) async {
+    fake.members = [
+      ...fake.members.take(2),
+      Member(userId: 'no', displayName: 'נועה', email: 'noa@example.com', removedAt: DateTime(2026, 12, 21)),
+    ];
+    fake.restoreInvites = true;
+    fake.declined = {'dana@example.com'};
+    await open(tester);
+    expect(find.text('ההזמנה נדחתה'), findsOneWidget);
+    await tap(tester, find.text('החזרה'));
+    expect(fake.calls, ['restore no']);
+    expect(find.text('בטיול (2)'), findsOneWidget);
+    expect(find.text('noa@example.com'), findsOneWidget);
+    expect(find.text('מחכה לתשובה'), findsOneWidget);
+  });
+
   testWidgets('a trip of two shows the open balance before removing', (tester) async {
     fake.members = [fake.members[0], fake.members[2]];
     await open(tester);
@@ -285,6 +308,17 @@ void main() {
     // No longer the organizer: others can't be removed.
     await tap(tester, find.text('נועה'));
     expect(find.text('הסרה מהטיול'), findsNothing);
+  });
+
+  testWidgets('a refused name says why', (tester) async {
+    fake.fail = const PostgrestException(message: 'name not allowed');
+    await open(tester);
+    await tap(tester, find.text('מיכל לוי'));
+    await tap(tester, find.text('שינוי השם בטיול'));
+    await tester.enterText(find.byType(TextField), 'x');
+    await tap(tester, find.text('שמירה'));
+    expect(find.text('השם הזה כולל מילה פוגענית. בחרו שם אחר.'), findsOneWidget);
+    expect(find.text('מיכל לוי'), findsOneWidget);
   });
 
   testWidgets('a companion can invite and leave, but not remove', (tester) async {

@@ -10,9 +10,11 @@ import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
+import '../data/safety.dart';
 import '../data/stays.dart';
 import '../documents/upload_sheet.dart';
 import '../l10n.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
@@ -643,6 +645,7 @@ class _StayCardState extends State<StayCard> {
                   _Chip(label: context.l10n.stayBooking, icon: Icons.open_in_new_rounded, onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
                 if (widget.inExpenses) _Chip(label: context.l10n.stayInExpenses, icon: Icons.receipt_long_rounded),
                 _Chip(label: context.l10n.delete, icon: Icons.delete_outline_rounded, onTap: widget.onDelete, danger: true),
+                ReportButton(tripId: widget.trip.id, kind: ReportKind.stay, itemId: s.id, userId: s.addedBy),
               ],
             ),
           ),

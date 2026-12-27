@@ -8,6 +8,7 @@ import '../data/providers.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/onward_chevron.dart';
+import 'invitation_card.dart';
 import 'trips_screen.dart';
 
 /// Slides up the user's trips over the current one: tap one to switch, or start a new trip.
@@ -75,7 +76,12 @@ class TripSwitcher extends ConsumerWidget {
               TextButton(
                 onPressed: () => go('/'),
                 style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44), foregroundColor: Sunset.violet),
-                child: Text(context.l10n.allTrips, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                child: InvitationDot(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(horizontal: 16, vertical: 4),
+                    child: Text(context.l10n.allTrips, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  ),
+                ),
               ),
             ],
           ),

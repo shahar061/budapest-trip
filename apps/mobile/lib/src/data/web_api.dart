@@ -102,6 +102,9 @@ class WebApi {
     return body['appleRevoked'] as bool? ?? true;
   }
 
+  /// Tells the team right away that a report was saved. If this fails, a daily job tells them.
+  Future<void> alertReports() => _send((h) => _http.post(_base.replace(path: '/api/reports/alert'), headers: h));
+
   /// The trip's header photo: picks one if the trip has none yet, or, with [another], a different
   /// one. Null when the server found none.
   Future<Map<String, dynamic>?> pickCover(String tripId, {bool another = false}) async {

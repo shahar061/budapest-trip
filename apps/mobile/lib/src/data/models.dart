@@ -578,13 +578,16 @@ class Member {
   String label(AppLocalizations l10n) => name ?? (accountDeleted ? l10n.travelerDeleted : l10n.travelerNoName);
 }
 
-/// An email invited to the trip whose owner has not signed in yet (`trip_invites`).
+/// An email invited to the trip that has not joined (`trip_invites`).
 class TripInvite {
-  const TripInvite({required this.email});
+  const TripInvite({required this.email, this.declined = false});
 
-  factory TripInvite.fromJson(Map<String, dynamic> j) => TripInvite(email: j['email'] as String);
+  factory TripInvite.fromJson(Map<String, dynamic> j) => TripInvite(email: j['email'] as String, declined: j['declined_at'] != null);
 
   final String email;
+
+  /// They said no. Inviting them again asks again.
+  final bool declined;
 }
 
 enum ExpenseCategory {

@@ -13,7 +13,7 @@ import '../theme.dart';
 import 'traveler_faces.dart';
 import 'travelers_screen.dart' show shortDay;
 
-enum TravelerAction { rename, handOver, remove }
+enum TravelerAction { rename, handOver, remove, report, block }
 
 Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
   context: context,
@@ -104,6 +104,11 @@ class _TravelerSheet extends ConsumerWidget {
           _ActionRow(Icons.person_remove_outlined, l10n.travelerRemove, danger: true, onTap: () => pick(TravelerAction.remove)),
         ],
         if (organizer && mine) _Note(l10n.travelerOrganizerLeaves),
+        if (!mine) ...[
+          if (organizer) const Padding(padding: EdgeInsets.only(top: 4, bottom: 12), child: Divider(height: 1, color: Sunset.line)),
+          _ActionRow(Icons.flag_outlined, l10n.reportName(member.label(l10n)), onTap: () => pick(TravelerAction.report)),
+          _ActionRow(Icons.block_rounded, l10n.blockName(member.label(l10n)), onTap: () => pick(TravelerAction.block)),
+        ],
         if (!organizer && !mine) _Note(l10n.travelerOnlyOrganizer),
       ],
     );
@@ -326,7 +331,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
     if (_saving) return;
     if (!isEmail(mail)) return setState(() => _error = l10n.travelersBadMail);
     if (widget.members.any((m) => m.active && m.email?.toLowerCase() == mail)) return setState(() => _error = l10n.travelersAlready);
-    if (widget.invites.any((i) => i.email == mail)) return Navigator.pop(context, mail);
+    if (widget.invites.any((i) => i.email == mail && !i.declined)) return Navigator.pop(context, mail);
     setState(() {
       _saving = true;
       _error = null;
@@ -338,7 +343,11 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = e is PostgrestException && e.message.contains('removed by the organizer') ? l10n.travelersBlocked : l10n.travelersFailed;
+        _error = switch (e) {
+          PostgrestException(:final message) when message.contains('removed by the organizer') => l10n.travelersBlocked,
+          PostgrestException(:final message) when message.contains('blocked by you') => l10n.travelersYouBlocked,
+          _ => l10n.travelersFailed,
+        };
       });
     }
   }

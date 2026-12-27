@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/destinations.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
+import '../data/safety.dart';
 import '../l10n.dart';
 import '../theme.dart';
 
@@ -205,10 +206,10 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
       if (failed.isNotEmpty) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.newInviteFailed(failed.join(', ')))));
       }
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.newFailed)));
+      messenger.showSnackBar(SnackBar(content: Text(isNameRefused(e) ? l10n.nameNotAllowed : l10n.newFailed)));
     }
   }
 

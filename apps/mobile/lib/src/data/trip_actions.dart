@@ -58,8 +58,8 @@ class TripActions {
   /// Takes the user out of a trip someone else created. The trip stays for everyone else.
   Future<void> leaveTrip(String tripId) => _db.rpc<void>('leave_trip', params: {'p_trip': tripId});
 
-  /// Invites an email. Someone who already has an account joins at once; anyone else joins at their
-  /// first sign-in. Nothing is emailed.
+  /// Invites an email. Whoever signs in with it sees the invitation in the app and joins or declines;
+  /// inviting again asks again someone who declined. Nothing is emailed.
   Future<void> invite(String tripId, String email) =>
       _db.rpc<void>('invite_to_trip', params: {'p_trip': tripId, 'p_email': email});
 
@@ -70,7 +70,7 @@ class TripActions {
   Future<void> removeTraveler(String tripId, String userId) =>
       _db.rpc<void>('remove_traveler', params: {'p_trip': tripId, 'p_user': userId});
 
-  /// Brings back someone who was removed or left.
+  /// Right after removing someone, brings them back. Later, or when they left by themselves, invites them.
   Future<void> restoreTraveler(String tripId, String userId) =>
       _db.rpc<void>('restore_traveler', params: {'p_trip': tripId, 'p_user': userId});
 

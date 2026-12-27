@@ -3,8 +3,10 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../data/safety.dart';
 import '../l10n.dart';
 import '../place/place_sheet.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/category.dart';
@@ -224,6 +226,7 @@ class _StopSheetState extends ConsumerState<StopSheet> {
               Expanded(child: FilledButton(onPressed: _save, child: Text(l10n.stopSave))),
             ],
           ),
+          ReportButton(tripId: widget.data.trip.id, kind: ReportKind.plan, itemId: widget.item.id, userId: widget.item.addedBy),
         ],
       ),
     );

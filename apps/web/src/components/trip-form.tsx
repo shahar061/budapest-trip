@@ -374,7 +374,7 @@ export function TripForm({
         </div>
         {badEmail && <span className="text-xs text-[#8F3414]">״{badEmail}״ לא נראה כמו מייל.</span>}
         <span className="text-xs text-muted">
-          Enter, פסיק או רווח מוסיפים מייל. אפשר להדביק כמה בבת אחת. יצטרפו ברגע שייכנסו עם המייל שלהם.
+          Enter, פסיק או רווח מוסיפים מייל. אפשר להדביק כמה בבת אחת. ההזמנה תחכה להם כשייכנסו עם המייל שלהם.
         </span>
       </div>
       {state.message && <p role="alert" className="text-sm text-[#8F3414]">{state.message}</p>}

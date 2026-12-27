@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/expenses.dart';
 import '../data/models.dart';
 import '../data/money.dart';
+import '../data/safety.dart';
 import '../l10n.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 import 'expense_look.dart';
@@ -298,6 +300,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                   style: TextButton.styleFrom(foregroundColor: Sunset.coralInk, minimumSize: const Size.fromHeight(48)),
                   child: Text(context.l10n.expDelete),
                 ),
+              if (!editing.pending) ReportButton(tripId: widget.tripId, kind: ReportKind.expense, itemId: editing.id, userId: editing.paidBy),
             ],
           ],
         ),
@@ -346,9 +349,9 @@ class _SummarySheetState extends ConsumerState<SummarySheet> {
       await ref.read(expenseActionsProvider).setMyName(widget.tripId, me, _name.text);
       ref.invalidate(membersProvider(widget.tripId));
       if (mounted) Navigator.pop(context);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.expNameFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isNameRefused(e) ? context.l10n.nameNotAllowed : context.l10n.expNameFailed)));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
