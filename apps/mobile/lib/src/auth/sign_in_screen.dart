@@ -7,6 +7,7 @@ import '../config.dart';
 import '../data/providers.dart';
 import '../theme.dart';
 import 'auth_service.dart';
+import 'reviewer_sign_in.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
   const SignInScreen({super.key, this.missingConfig});
@@ -87,6 +88,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     border: Sunset.ink,
                     busy: _busy == 'google',
                     onPressed: _busy == null ? () => _run('google', auth.signInWithGoogle) : null,
+                  ),
+                  const SizedBox(height: 4),
+                  Center(
+                    child: TextButton(
+                      onPressed: _busy == null ? () => showReviewerSignIn(context) : null,
+                      style: TextButton.styleFrom(foregroundColor: Sunset.muted, minimumSize: const Size(48, 44)),
+                      child: Text(l10n.signInReviewer, style: const TextStyle(fontSize: 13)),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 14),

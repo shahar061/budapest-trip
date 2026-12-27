@@ -28,6 +28,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get signInGoogle => 'המשך עם Google';
 
   @override
+  String get signInReviewer => 'כניסה לבודקי חנויות האפליקציות';
+
+  @override
+  String get signInEmail => 'אימייל';
+
+  @override
+  String get signInPassword => 'סיסמה';
+
+  @override
+  String get signInSubmit => 'כניסה';
+
+  @override
   String get signInInvitedOnly => 'רק מי שהוזמן לטיול רואה אותו';
 
   @override
