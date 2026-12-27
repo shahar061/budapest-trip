@@ -148,7 +148,7 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
     final home = ref.read(tripDataProvider(_tripId)).value?.trip.homeCurrency;
     if (all.length != 2 || home == null) return null;
     final owed = settle(ref.read(expensesProvider(_tripId)).value ?? const [], all[0].userId, all[1].userId);
-    return owed == null ? null : formatWhole(owed.amount, home);
+    return owed == null ? null : formatWhole(AppLocalizations.of(context), owed.amount, home);
   }
 
   @override

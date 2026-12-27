@@ -562,7 +562,7 @@ class _StayCardState extends State<StayCard> {
                       if (s.price case final price? when s.currency != null)
                         _Field(
                           label: context.l10n.stayPrice,
-                          value: [formatMoney(price, s.currency!), s.payment?.label(context.l10n)].nonNulls.join(' · '),
+                          value: [formatMoney(context.l10n, price, s.currency!), s.payment?.label(context.l10n)].nonNulls.join(' · '),
                           warn: s.payment == StayPayment.atProperty,
                         ),
                       if (s.phone case final phone?)

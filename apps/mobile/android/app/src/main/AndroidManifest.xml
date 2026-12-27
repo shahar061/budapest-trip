@@ -29,7 +29,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <!-- "Share" from TikTok, Instagram or a browser: the link is imported for places. -->
-            <intent-filter android:label="ייבוא לטיול">
+            <intent-filter android:label="@string/share_import">
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="text/plain"/>

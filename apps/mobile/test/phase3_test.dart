@@ -138,16 +138,31 @@ void main() {
 
   group('money', () {
     test('formats with the currency sign and no trailing zeros', () {
-      expect(formatMoney(12500, 'HUF'), contains('12,500'));
-      expect(formatMoney(12500, 'HUF'), contains('Ft'));
-      expect(formatMoney(4.5, 'EUR'), contains('4.50'));
-      expect(formatWhole(126.25, 'ILS'), contains('126'));
-      expect(formatWhole(126.25, 'ILS'), isNot(contains('.')));
+      expect(formatMoney(he, 12500, 'HUF'), contains('12,500'));
+      expect(formatMoney(he, 12500, 'HUF'), contains('Ft'));
+      expect(formatMoney(he, 4.5, 'EUR'), contains('4.50'));
+      expect(formatWhole(he, 126.25, 'ILS'), contains('126'));
+      expect(formatWhole(he, 126.25, 'ILS'), isNot(contains('.')));
+      final (de, pt) = (lookupAppLocalizations(const Locale('de')), lookupAppLocalizations(const Locale('pt')));
+      expect(formatMoney(de, 12500, 'HUF'), '12.500\u00A0Ft');
+      expect(formatMoney(de, 4.5, 'EUR'), '4,50\u00A0€');
+      expect(formatMoney(pt, 4.5, 'BRL'), 'R\$\u00A04,50');
     });
 
     test('reads amounts as typed', () {
       expect(parseAmount('12,500'), 12500);
       expect(parseAmount(' 4.5 '), 4.5);
+      expect(parseAmount('4,50'), 4.5);
+      expect(parseAmount('4,5'), 4.5);
+      expect(parseAmount('12.500'), 12500);
+      expect(parseAmount('1.234,50'), 1234.5);
+      expect(parseAmount('1,234.50'), 1234.5);
+      expect(parseAmount('1.250.000'), 1250000);
+      expect(parseAmount('12500'), 12500);
+      expect(parseAmount('.5'), 0.5);
+      expect(parseAmount('0.125'), isNull);
+      expect(parseAmount('1,2,3'), isNull);
+      expect(parseAmount(''), isNull);
       expect(parseAmount('0'), isNull);
       expect(parseAmount('abc'), isNull);
     });

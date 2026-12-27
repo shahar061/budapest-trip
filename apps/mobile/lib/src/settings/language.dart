@@ -9,30 +9,31 @@ import '../../l10n/app_localizations.dart';
 import '../data/providers.dart';
 import '../notifications/countdown_service.dart' show prefsProvider;
 
-/// The app language the user picked: Hebrew, English, or [auto] to follow the phone.
+/// The app language the user picked, or [auto] to follow the phone. `pt` is Brazilian Portuguese.
 enum LanguagePref {
   he,
   en,
+  de,
+  es,
+  pt,
+  it,
   auto;
 
   /// The locale MaterialApp is given; null lets the phone's own language decide.
   Locale? get locale => this == auto ? null : Locale(name);
 
-  /// user_settings.locale: 'he', 'en', or null for "like my device".
+  /// user_settings.locale: the language's code ('he', 'en'…), or null for "like my device".
   String? get column => this == auto ? null : name;
 
-  static LanguagePref fromColumn(Object? value) => switch (value) {
-    'he' => he,
-    'en' => en,
-    _ => auto,
-  };
+  static LanguagePref fromColumn(Object? value) => values.firstWhere((l) => l != auto && l.name == value, orElse: () => auto);
 }
 
-/// Picks Hebrew or English from the phone's languages, in the phone's order. Anything else is Hebrew.
+/// The first of the phone's languages that the app speaks, in the phone's order. Hebrew when there is none.
 Locale resolveAppLocale(List<Locale>? phone) {
   for (final l in phone ?? const <Locale>[]) {
-    if (l.languageCode == 'he' || l.languageCode == 'iw') return const Locale('he');
-    if (l.languageCode == 'en') return const Locale('en');
+    // "iw" is the old code for Hebrew.
+    final spoken = LanguagePref.fromColumn(l.languageCode == 'iw' ? 'he' : l.languageCode).locale;
+    if (spoken != null) return spoken;
   }
   return const Locale('he');
 }

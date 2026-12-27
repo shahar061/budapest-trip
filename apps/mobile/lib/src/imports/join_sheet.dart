@@ -65,7 +65,7 @@ class _JoinSheetState extends State<JoinSheet> {
     final far = switch (m) {
       null => p.address,
       < 1000 => context.l10n.joinMeters(m.round()),
-      _ => context.l10n.joinKm((m / 1000).toStringAsFixed(1)),
+      _ => context.l10n.joinKm(oneDecimal(context.l10n, m / 1000)),
     };
     return [p.category.label(context.l10n), ?far].join(' · ');
   }

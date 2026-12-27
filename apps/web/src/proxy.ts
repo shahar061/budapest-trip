@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocale, isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
+import { isAppLocale, isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
 
-/** Pages of text that anyone can read. The app and the stores link to them with ?lang=he or ?lang=en. */
+/** Pages of text that anyone can read. The app and the stores link to them with ?lang=he, ?lang=en or another of the app's languages. */
 const INFO_PATHS = ["/privacy", "/terms", "/delete-account", "/support", "/welcome"];
 const PUBLIC_PATHS = ["/login", "/auth", ...INFO_PATHS];
 /** Trip screens from before /t/[tripId]. Installed apps and bookmarks still open them. */
@@ -105,7 +105,7 @@ export async function proxy(request: NextRequest) {
   const page = isHome ? "/welcome" : path;
   const asked = INFO_PATHS.includes(page) ? request.nextUrl.searchParams.get("lang") : null;
   const url = request.nextUrl.clone();
-  url.pathname = `/${resolveLocale(isLocale(asked) ? asked : pref, request.headers.get("accept-language"))}${page === "/" ? "" : page}`;
+  url.pathname = `/${resolveLocale(isAppLocale(asked) ? asked : pref, request.headers.get("accept-language"))}${page === "/" ? "" : page}`;
   return withCookies(NextResponse.rewrite(url, { request }));
 }
 

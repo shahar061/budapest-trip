@@ -257,7 +257,7 @@ class _ForecastCard extends StatelessWidget {
     final missing = [for (final d in trip.days) if (daysBetween(now, d) > forecastReach) d];
     const muted = TextStyle(fontSize: 14, color: Sunset.muted);
     const line = BoxDecoration(border: Border(top: BorderSide(color: Color(0xFFF6E5DE))));
-    final short = DateFormat('EEEEE d.M', Localizations.localeOf(context).languageCode);
+    String short(DateTime d) => '${shortWeekday(l10n, d)} ${_date(d)}';
 
     Widget row(DateTime day, List<Widget> rest, {VoidCallback? onTap, bool onwards = false}) => InkWell(
       onTap: onTap,
@@ -268,7 +268,7 @@ class _ForecastCard extends StatelessWidget {
           children: [
             ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 66),
-              child: Text(onwards ? l10n.wxOnwards(short.format(day)) : short.format(day), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              child: Text(onwards ? l10n.wxOnwards(short(day)) : short(day), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
             ),
             const SizedBox(width: 12),
             ...rest,
@@ -441,8 +441,8 @@ class _During extends ConsumerWidget {
           : plan.notStarted && now.hour < 11
           ? l10n.homeMorning
           : city == null
-          ? weekday
-          : l10n.homeDayIn(weekday, city),
+          ? sentenceCase(l10n, weekday)
+          : sentenceCase(l10n, l10n.homeDayIn(weekday, city)),
       subtitle: [l10n.homeDayOf(n, trip.days.length), if (evening || plan.notStarted) weekday, _date(day)].join(' · '),
       trailing: sky == null || sky.hours.isEmpty
           ? null
@@ -630,7 +630,7 @@ class _During extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final base = '/t/${data.trip.id}';
     return BigCard(
-      label: _weekday(context, day),
+      label: sentenceCase(context.l10n, _weekday(context, day)),
       title: l10n.homeFreeDay,
       subtitle: l10n.homeFreeDayHint(_unplanned(data, ref).length),
       actions: [
@@ -674,8 +674,8 @@ class _During extends ConsumerWidget {
       value: all == null
           ? '…'
           : paid.length == 1
-          ? formatWhole(list.fold(0, (s, e) => s + e.amount), paid.single)
-          : formatWhole(sumHome(list), home),
+          ? formatWhole(context.l10n, list.fold(0, (s, e) => s + e.amount), paid.single)
+          : formatWhole(context.l10n, sumHome(list), home),
       hint: '${l10n.homeAddExpense} +',
       onTap: () => context.push('/t/${data.trip.id}/expenses?add=1'),
     );
@@ -858,7 +858,7 @@ class _After extends ConsumerWidget {
       trailing: pair && balance == null
           ? null
           : Text(
-              formatWhole(balance?.amount ?? sumHome(expenses), home),
+              formatWhole(context.l10n, balance?.amount ?? sumHome(expenses), home),
               textDirection: TextDirection.ltr,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
