@@ -1433,6 +1433,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get errBusy => 'יותר מדי בקשות. נסו שוב עוד רגע.';
 
   @override
+  String get searchLimitPerson =>
+      'הגעתם למגבלת החיפושים שלכם. אפשר להדביק קישור מגוגל מפות או לסמן על המפה, או לנסות שוב מחר.';
+
+  @override
+  String get searchLimitApp =>
+      'החיפושים באפליקציה נגמרו לחודש הזה. אפשר להדביק קישור מגוגל מפות או לסמן על המפה.';
+
+  @override
   String get errMapsLink => 'לא מצאנו מיקום בקישור.';
 
   @override

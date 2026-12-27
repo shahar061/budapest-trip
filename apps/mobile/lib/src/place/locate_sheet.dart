@@ -6,12 +6,13 @@ import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
 import '../data/errors.dart';
+import '../data/web_api.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../widgets/category.dart';
 import 'mini_map.dart';
 
-/// Where a place is: search by name (the same search as "new place", HERE then OpenStreetMap), a
+/// Where a place is: search by name (the same search as "new place", HERE), a
 /// Google Maps link, or a pin dragged on the map. Resolves to true when a location was saved.
 Future<bool> locatePlace(BuildContext context, {required String tripId, required Place place}) async =>
     await showModalBottomSheet<bool>(
@@ -276,6 +277,19 @@ class _BatchSheetState extends ConsumerState<_BatchSheet> {
       PlaceMatch? m;
       try {
         m = (await api.searchPlaces(widget.tripId, p.name)).firstOrNull;
+      } on WebApiException catch (e) {
+        if (e.isSearchLimit) {
+          if (!mounted) return;
+          // The rest would be refused too. What was found can still be saved.
+          setState(() {
+            for (final rest in widget.places) {
+              _found.putIfAbsent(rest.id, () => null);
+            }
+            _error = errorText(e, context.l10n);
+          });
+          return;
+        }
+        m = null;
       } catch (_) {
         m = null;
       }

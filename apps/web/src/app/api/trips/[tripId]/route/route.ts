@@ -1,9 +1,10 @@
 import { legQuerySchema, type LegQuery, type RouteLeg } from "@trip/core";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
+import { claimMapCall, type MapClaim } from "@/lib/map-limits";
 import { RoutingError, fetchHereLeg } from "@/lib/routes/here";
 
-const err = (status: number, message: string) => Response.json({ error: message }, { status });
+const err = (status: number, message: string, code?: string) => Response.json({ error: message, code }, { status });
 
 /** A cached answer older than this is fetched again (timetables change). */
 const MAX_AGE_DAYS = 30;
@@ -45,16 +46,20 @@ export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripI
   const apiKey = process.env.HERE_API_KEY;
   if (!apiKey) return err(503, "ניווט עוד לא הוגדר (חסר HERE_API_KEY).");
 
-  // Counted before the call and refused past 90% of HERE's free monthly amount (see the
-  // route_usage migration), so the account never goes over the free tier. Fails closed.
-  const service = q.mode === "transit" ? "transit" : "routing";
-  const { data: allowed, error: quotaError } = await supabase.rpc("claim_route_call", { p_service: service });
-  if (quotaError) {
-    console.error("route quota check failed", { tripId: trip.id, error: quotaError.message });
+  // Counted before the call, per person and for the whole app, so one person can't use up the
+  // month and the account never goes over the free tier. Fails closed.
+  let claim: MapClaim;
+  try {
+    claim = await claimMapCall(supabase, q.mode === "transit" ? "transit" : "routing");
+  } catch (e) {
+    console.error("route quota check failed", { tripId: trip.id, error: (e as Error).message });
     return err(503, "לא הצלחנו לחשב מסלול.");
   }
-  if (!allowed) {
-    return err(429, "הגענו למכסת המסלולים החינמית של החודש. אפשר עדיין לנווט בגוגל מפות.");
+  if (claim === "person") {
+    return err(429, "הגעתם למגבלת המסלולים שלכם. אפשר עדיין לנווט בגוגל מפות, או לנסות שוב מחר.", "route_limit_person");
+  }
+  if (claim === "app") {
+    return err(429, "הגענו למכסת המסלולים החינמית של החודש. אפשר עדיין לנווט בגוגל מפות.", "route_limit_app");
   }
 
   let leg: RouteLeg | null;

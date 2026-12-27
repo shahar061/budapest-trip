@@ -41,7 +41,7 @@ export const POLICY: Record<Locale, Policy> = {
         { name: "What you import", text: "the links, videos and text you add, and the text, summary and places found in them." },
         { name: "People you invite", text: "the email addresses you enter, so the invitation waits for that person until they answer it." },
         { name: "Reports and blocks", text: "the people you blocked, and what you report, with a copy of the reported content." },
-        { name: "Settings and use", text: "your language, your plan, how many imports you made, and when you agreed to the terms of use." },
+        { name: "Settings and use", text: "your language, your plan, how many imports, searches and routes you made, and when you agreed to the terms of use." },
         { name: "Technical records", text: "our servers record requests, which can include your IP address and device type, to keep the service working and safe." },
       ],
       not: "We don't read your phone's location or contacts, and we use no advertising or analytics tools. The app keeps a copy of your trips and the documents you choose on your phone, so they open without a connection.",
@@ -51,7 +51,7 @@ export const POLICY: Record<Locale, Policy> = {
       items: [
         "To provide the app: show your trips, share them with the people on them, and sync your devices.",
         "To do what you ask for: read an import, search for a place, find a route or show the weather.",
-        "To limit free imports, fix faults, review reports and prevent abuse.",
+        "To limit imports, searches and routes (we count how many you make, not what they were), fix faults, review reports and prevent abuse.",
       ],
     },
     share: {
@@ -64,7 +64,7 @@ export const POLICY: Record<Locale, Policy> = {
         { name: "Google and Apple", text: "sign you in. Google Maps or Apple Maps receive a place or route when you open it there." },
         { name: "OpenRouter and Google", text: "artificial intelligence that reads an import. They receive the video, its caption, or the article or text you pasted, and your trip's destination, but not your name or email. The app asks your permission before your first import, and you can take it back in Settings. Don't import text with private details." },
         { name: "TikWM and Apify", text: "fetch a public TikTok or Instagram post. They receive its link, not who asked." },
-        { name: "HERE and OpenStreetMap (Nominatim)", text: "receive the words of a place search and the points of a route." },
+        { name: "HERE", text: "receives the words of a place search and the points of a route." },
         { name: "Open-Meteo", text: "receives your destination's name or location, for city search and the forecast." },
         { name: "OpenFreeMap", text: "receives the map area you look at." },
         { name: "Unsplash", text: "receives the destination's name and supplies the trip's photo." },
@@ -116,7 +116,7 @@ export const POLICY: Record<Locale, Policy> = {
         { name: "מה שייבאת", text: "הקישורים, הסרטונים והטקסטים שהוספת, והטקסט, הסיכום והמקומות שנמצאו בהם." },
         { name: "מי שהזמנת", text: "כתובות המייל שהקלדת, כדי שההזמנה תחכה למוזמנים עד שיענו עליה." },
         { name: "דיווחים וחסימות", text: "האנשים שחסמת, ומה שדיווחת עליו, עם עותק של התוכן." },
-        { name: "הגדרות ושימוש", text: "השפה, סוג המנוי, מספר הייבואים שעשית, ומתי הסכמת לתנאי השימוש." },
+        { name: "הגדרות ושימוש", text: "השפה, סוג המנוי, מספר הייבואים, החיפושים והמסלולים שעשית, ומתי הסכמת לתנאי השימוש." },
         { name: "רישום טכני", text: "השרתים שלנו רושמים פניות, ובהן ייתכנו כתובת ה־IP וסוג המכשיר, כדי שהשירות יעבוד ויישאר בטוח." },
       ],
       not: "אנחנו לא קוראים את המיקום או את אנשי הקשר בטלפון, ולא משתמשים בכלי פרסום או ניתוח. האפליקציה שומרת בטלפון עותק של הטיולים ושל המסמכים שבחרת, כדי שייפתחו גם בלי חיבור.",
@@ -126,7 +126,7 @@ export const POLICY: Record<Locale, Policy> = {
       items: [
         "כדי להפעיל את האפליקציה: להציג את הטיולים, לשתף אותם עם המשתתפים ולסנכרן בין המכשירים.",
         "כדי לבצע את מה שביקשת: לקרוא ייבוא, לחפש מקום, למצוא מסלול או להציג את מזג האוויר.",
-        "כדי להגביל את הייבואים החינמיים, לתקן תקלות, לבדוק דיווחים ולמנוע שימוש לרעה.",
+        "כדי להגביל ייבואים, חיפושים ומסלולים (אנחנו סופרים כמה עשית, לא מה חיפשת), לתקן תקלות, לבדוק דיווחים ולמנוע שימוש לרעה.",
       ],
     },
     share: {
@@ -139,7 +139,7 @@ export const POLICY: Record<Locale, Policy> = {
         { name: "Google ו־Apple", text: "מאמתות את הכניסה. Google Maps או Apple Maps מקבלות מקום או מסלול כשפותחים אותו שם." },
         { name: "OpenRouter ו־Google", text: "בינה מלאכותית שקוראת את הייבוא. הן מקבלות את הסרטון, את הכיתוב שלו, או את הכתבה או הטקסט שהדבקת, ואת יעד הטיול, אבל לא את השם או המייל שלך. לפני הייבוא הראשון האפליקציה מבקשת את רשותך, ואפשר לבטל אותה בהגדרות. לא כדאי לייבא טקסט עם פרטים אישיים." },
         { name: "TikWM ו־Apify", text: "מביאים פוסט ציבורי מטיקטוק או מאינסטגרם. הם מקבלים את הקישור, ולא מי ביקש." },
-        { name: "HERE ו־OpenStreetMap (Nominatim)", text: "מקבלים את מילות החיפוש של מקום ואת הנקודות של מסלול." },
+        { name: "HERE", text: "מקבל את מילות החיפוש של מקום ואת הנקודות של מסלול." },
         { name: "Open-Meteo", text: "מקבל את שם היעד או מיקומו, לחיפוש עיר ולתחזית." },
         { name: "OpenFreeMap", text: "מקבל את אזור המפה שמוצג." },
         { name: "Unsplash", text: "מקבל את שם היעד ומספק את תמונת הטיול." },

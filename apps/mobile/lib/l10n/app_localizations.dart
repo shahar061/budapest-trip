@@ -2333,6 +2333,18 @@ abstract class AppLocalizations {
   /// **'יותר מדי בקשות. נסו שוב עוד רגע.'**
   String get errBusy;
 
+  /// No description provided for @searchLimitPerson.
+  ///
+  /// In he, this message translates to:
+  /// **'הגעתם למגבלת החיפושים שלכם. אפשר להדביק קישור מגוגל מפות או לסמן על המפה, או לנסות שוב מחר.'**
+  String get searchLimitPerson;
+
+  /// No description provided for @searchLimitApp.
+  ///
+  /// In he, this message translates to:
+  /// **'החיפושים באפליקציה נגמרו לחודש הזה. אפשר להדביק קישור מגוגל מפות או לסמן על המפה.'**
+  String get searchLimitApp;
+
   /// No description provided for @errMapsLink.
   ///
   /// In he, this message translates to:

@@ -197,7 +197,7 @@ class Place {
   bool get hasLocation => lat != null && lng != null;
 }
 
-/// A place found by the web app's place search (HERE, then OpenStreetMap).
+/// A place found by the web app's place search (HERE).
 class PlaceMatch {
   const PlaceMatch({required this.name, required this.lat, required this.lng, this.address});
 
