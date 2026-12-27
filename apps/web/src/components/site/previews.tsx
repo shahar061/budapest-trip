@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { HomeText } from "@/app/[locale]/welcome/content";
+import type { Locale } from "@/i18n/locales";
 
 /*
  * Pieces of the mobile app, drawn with an example trip. They only illustrate the text beside them,
@@ -114,16 +115,16 @@ export function DayPreview({ text }: { text: Preview }) {
 }
 
 /** Shared expenses and who paid. */
-export function ExpensesPreview({ text }: { text: Preview }) {
+export function ExpensesPreview({ text, locale }: { text: Preview; locale: Locale }) {
   const [a, b] = text.payers;
   const payer = (name: string) => (
     <span className={`flex size-7 items-center justify-center rounded-full text-[13px] font-bold ${name === a ? "bg-site-coral-tint text-site-coral-ink" : "bg-site-violet-tint text-site-deep"}`}>{name}</span>
   );
   return (
     <div aria-hidden="true" className="flex flex-col gap-[9px] rounded-[32px] bg-site-coral-tint p-[22px]">
-      <Row icon="food" title={text.coffee} note="€ 4.50" end={payer(a)} />
-      <Row icon="bath" title={text.tickets} note="8,800 Ft" end={payer(b)} />
-      <Row icon="bar" title={text.dinner} note="12,500 Ft" end={payer(a)} />
+      <Row icon="food" title={text.coffee} note={`€ ${(4.5).toLocaleString(locale, { minimumFractionDigits: 2 })}`} end={payer(a)} />
+      <Row icon="bath" title={text.tickets} note={`${(8800).toLocaleString(locale)} Ft`} end={payer(b)} />
+      <Row icon="bar" title={text.dinner} note={`${(12500).toLocaleString(locale)} Ft`} end={payer(a)} />
     </div>
   );
 }

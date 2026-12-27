@@ -74,7 +74,7 @@ export default async function WelcomePage() {
             <h2 className={H2}>{home.group.title}</h2>
             <p className={`${TEXT} text-site-muted`}>{fill(home.group.text)}</p>
           </div>
-          <ExpensesPreview text={home.preview} />
+          <ExpensesPreview text={home.preview} locale={locale} />
         </div>
       </section>
       <section className={`${SITE_WIDTH} pb-24`}>

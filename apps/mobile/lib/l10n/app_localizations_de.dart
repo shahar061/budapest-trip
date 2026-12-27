@@ -154,7 +154,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsLanguageHint =>
-      'Gilt für die App auf allen deinen Geräten. Die Website gibt es bisher auf Englisch und Hebräisch.';
+      'Gilt für die App und die Website auf allen deinen Geräten.';
 
   @override
   String get settingsLanguageAuto => 'Wie mein Gerät';
@@ -3330,8 +3330,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get privacyPolicy => 'Datenschutzerklärung';
 
   @override
-  String get privacyPolicyHint =>
-      'Was gespeichert wird und wer es bekommt (auf Englisch)';
+  String get privacyPolicyHint => 'Was gespeichert wird und wer es bekommt';
 
   @override
   String get deleteAccount => 'Konto löschen';
@@ -3650,7 +3649,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get terms => 'Nutzungsbedingungen';
 
   @override
-  String get termsHint => 'Die Regeln der App (auf Englisch)';
+  String get termsHint => 'Die Regeln der App';
 
   @override
   String get termsTitle => 'Ein paar Regeln,\nbevor es losgeht';

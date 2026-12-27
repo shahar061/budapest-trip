@@ -9,7 +9,7 @@
   "site": {
     "name": "Tripalm",
     "support": "Support",
-    "otherLanguage": "עברית",
+    "language": "Language",
     "signIn": "Sign in",
     "madeBy": "Tripalm is made by {developer}",
     "privacy": "Privacy policy",

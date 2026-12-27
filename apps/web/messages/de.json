@@ -1,0 +1,123 @@
+{
+  "app": {
+    "name": "Tripalm",
+    "shortName": "Tripalm",
+    "description": "Plan, Orte, Karte, Dokumente und Ausgaben für deine Reise",
+    "loading": "Wird geladen…",
+    "offline": "Du bist offline. Versuche es später noch einmal."
+  },
+  "site": {
+    "name": "Tripalm",
+    "support": "Hilfe",
+    "language": "Sprache",
+    "signIn": "Anmelden",
+    "madeBy": "Tripalm wird von {developer} gemacht",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "deleteAccount": "Konto löschen"
+  },
+  "login": {
+    "subtitle": "Melde dich mit deinem Google-Konto an.",
+    "google": "Mit Google anmelden",
+    "redirecting": "Weiter zu Google…",
+    "denied": "Dieses Konto hat keinen Zugriff{hasEmail, select, yes { (<email></email>)} other {}}. Bitte die Person, die die Reise plant, diese E-Mail-Adresse einzuladen, oder melde dich mit einem anderen Google-Konto an.",
+    "failed": "Die Anmeldung mit Google hat nicht geklappt. Bitte versuche es noch einmal.",
+    "terms": "Mit der Anmeldung stimmst du den <terms>Nutzungsbedingungen</terms> zu. Lies auch die <privacy>Datenschutzerklärung</privacy>."
+  },
+  "invitations": {
+    "title": "Einladungen",
+    "from": "Einladung von {name}",
+    "visible": "Wenn du mitreist, sehen die anderen Reisenden deinen Namen und deine E-Mail-Adresse.",
+    "join": "Mitreisen",
+    "decline": "Nein, danke",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal."
+  },
+  "home": {
+    "title": "Meine Reisen",
+    "newTrip": "+ Neue Reise",
+    "settings": "Einstellungen"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "schedule": "Plan",
+    "pool": "Orte",
+    "stays": "Unterkünfte",
+    "map": "Karte",
+    "timeline": "Zeitleiste",
+    "expenses": "Ausgaben",
+    "documents": "Dokumente",
+    "videos": "Import"
+  },
+  "tripSwitcher": {
+    "open": "Reise wechseln",
+    "myTrips": "Meine Reisen",
+    "editTrip": "Diese Reise bearbeiten",
+    "newTrip": "+ Neue Reise",
+    "settings": "Einstellungen",
+    "signOut": "Abmelden"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "back": "Zurück",
+    "language": "Sprache",
+    "languageHint": "Gilt für die Website und die App auf allen deinen Geräten.",
+    "auto": "Wie mein Gerät",
+    "saving": "Wird gespeichert…",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte versuche es noch einmal.",
+    "aiImport": "KI-Importe",
+    "aiImportHint": "Was du importierst, wird an OpenRouter und Google gesendet, externe KI-Dienste, die die Orte darin finden. Schalte das aus, um neue Importe zu stoppen.",
+    "aiImportOff": "KI-Importe sind aus. Beim nächsten Import fragen wir dich um Erlaubnis.",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutzerklärung",
+    "deleteAccount": "Dein Konto löschen"
+  },
+  "deleteAccount": {
+    "title": "Dein Konto löschen",
+    "intro": "Du kannst dein {app}-Konto und die zugehörigen Daten jederzeit kostenlos löschen.",
+    "inApp": "In der App",
+    "step1": "Öffne die App, tippe oben auf den Kreis deines Kontos und dann auf „Einstellungen“.",
+    "step2": "Tippe auf „Konto löschen“. Wähle für jede gemeinsame Reise, die du organisierst, wer sie übernimmt, oder lösche sie für alle.",
+    "step3": "Bestätige. Das Konto wird sofort gelöscht und kann nicht wiederhergestellt werden.",
+    "byEmail": "Ohne die App",
+    "byEmailText": "Schreib uns von der E-Mail-Adresse, mit der du dich anmeldest, und bitte um die Löschung deines Kontos:",
+    "subject": "Mein Konto löschen",
+    "byEmailTime": "Vielleicht bitten wir dich zu bestätigen, dass das Konto dir gehört. Wir löschen es innerhalb von 30 Tagen und sagen dir Bescheid, wenn es erledigt ist.",
+    "gone": "Was gelöscht wird",
+    "gone1": "Dein Konto: Name, E-Mail-Adresse, Anmeldung und Einstellungen.",
+    "gone2": "Reisen, bei denen nur du dabei bist, mit allem darin.",
+    "gone3": "Jedes Dokument, das du hochgeladen hast, auch in gemeinsamen Reisen.",
+    "gone4": "Texte, die du eingefügt hast, um Orte zu importieren, sowie deine Stimmen und Häkchen auf Listen.",
+    "stays": "Was bleibt",
+    "stays1": "In gemeinsamen Reisen: die Orte, der Plan, die Unterkünfte und Ausgaben, die du hinzugefügt hast, ohne deinen Namen und deine E-Mail-Adresse.",
+    "stays2": "Technische Aufzeichnungen und Sicherungskopien unserer Anbieter, bis sie nach deren eigenem Zeitplan gelöscht werden.",
+    "policy": "Datenschutzerklärung"
+  },
+  "trash": {
+    "title": "Zuletzt gelöscht",
+    "back": "Zurück",
+    "link": "Zuletzt gelöscht ({count})",
+    "intro": "Gelöschte Reisen bleiben 30 Tage hier. Beim Wiederherstellen kommt die Reise für alle zurück, die dabei waren, mit allem, was dazugehörte.",
+    "empty": "Hier ist nichts. Gelöschte Reisen erscheinen hier 30 Tage lang.",
+    "justDeleted": "„{name}“ wurde gelöscht. Doch nicht? Stelle die Reise unten wieder her.",
+    "deletedAgo": "{days, plural, =0 {Heute gelöscht} =1 {Gestern gelöscht} other {Vor # Tagen gelöscht}}",
+    "daysLeft": "{days, plural, =1 {Noch 1 Tag} other {Noch # Tage}}",
+    "creatorOnly": "Nur wer eine Reise erstellt hat, sieht sie hier und kann sie wiederherstellen.",
+    "restore": "Wiederherstellen",
+    "restoreLabel": "{name} wiederherstellen",
+    "working": "Einen Moment…",
+    "cancel": "Abbrechen",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "delete": {
+      "button": "Reise löschen",
+      "title": "{name} löschen?",
+      "body": "Die Reise verschwindet für dich und alle Eingeladenen. Du kannst sie 30 Tage lang unter „Zuletzt gelöscht“ wiederherstellen. Danach wird sie samt Dokumenten und Videos endgültig gelöscht.",
+      "confirm": "Reise löschen"
+    },
+    "leave": {
+      "button": "Reise verlassen",
+      "title": "{name} verlassen?",
+      "body": "Für alle anderen bleibt die Reise, wie sie ist. Wenn du zurückkommen möchtest, muss dich jemand aus der Reise erneut einladen.",
+      "confirm": "Reise verlassen"
+    }
+  }
+}

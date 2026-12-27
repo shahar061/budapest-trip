@@ -3,19 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { isLocale, isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
+import { isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, LANGUAGE_NAMES, LOCALES, resolveLocale, type LocalePref } from "@/i18n/locales";
 import { createClient } from "@/lib/supabase/client";
 
-/** Each language is named in itself, so anyone can find theirs. Those picked in the mobile app that the website lacks show only when chosen. */
-const OPTIONS: { value: LocalePref; native?: string }[] = [
-  { value: "he", native: "עברית" },
-  { value: "en", native: "English" },
-  { value: "de", native: "Deutsch" },
-  { value: "es", native: "Español" },
-  { value: "pt", native: "Português (Brasil)" },
-  { value: "it", native: "Italiano" },
-  { value: "auto" },
-];
+const OPTIONS: LocalePref[] = [...LOCALES, "auto"];
 
 function cookiePref(): LocalePref | undefined {
   const value = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE}=([^;]*)`))?.[1];
@@ -83,14 +74,14 @@ export function LanguagePicker() {
   return (
     <div className="flex flex-col gap-2">
       <div role="radiogroup" aria-label={t("language")} className="flex flex-col gap-2">
-        {OPTIONS.filter(({ value }) => value === "auto" || isLocale(value) || value === pref).map(({ value, native }) => {
+        {OPTIONS.map((value) => {
           const checked = pref === value;
           return (
             <button key={value} type="button" role="radio" aria-checked={checked} disabled={saving}
-              lang={native ? value : undefined} onClick={() => choose(value)}
+              lang={value === "auto" ? undefined : value} onClick={() => choose(value)}
               className={`flex h-14 items-center justify-between rounded-2xl border px-4 text-start transition-colors ${
                 checked ? "border-teal bg-teal-tint font-bold" : "border-line bg-surface hover:border-teal"}`}>
-              <span>{native ?? t("auto")}</span>
+              <span>{value === "auto" ? t("auto") : LANGUAGE_NAMES[value]}</span>
               {checked && (
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-teal">
