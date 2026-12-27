@@ -1,10 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../config.dart';
 import '../theme.dart';
+import '../widgets/onward_chevron.dart';
 import 'language.dart';
+
+/// Opens the privacy policy on the website, in the language the app is showing.
+Future<void> openPrivacyPolicy(AppLocalizations l10n) => launchUrl(
+  Uri.parse(Config.webAppUrl).replace(path: '/privacy', queryParameters: {'lang': l10n.localeName}),
+  mode: LaunchMode.inAppBrowserView,
+);
 
 /// The user's own settings, the same on every trip. Opened from עוד and from the account sheet.
 class SettingsScreen extends ConsumerWidget {
@@ -58,8 +68,41 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => choose(value),
               ),
             ),
+          const SizedBox(height: 18),
+          Text(l10n.settingsPrivacy, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 14),
+          _Row(icon: Icons.lock_outline_rounded, title: l10n.privacyPolicy, hint: l10n.privacyPolicyHint, onTap: () => openPrivacyPolicy(l10n)),
+          const SizedBox(height: 10),
+          _Row(
+            icon: Icons.delete_outline_rounded,
+            title: l10n.deleteAccount,
+            hint: l10n.deleteAccountHint,
+            danger: true,
+            onTap: () => context.push('/settings/delete-account'),
+          ),
         ],
       ),
     );
   }
+}
+
+class _Row extends StatelessWidget {
+  const _Row({required this.icon, required this.title, required this.hint, required this.onTap, this.danger = false});
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final VoidCallback onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    tileColor: Colors.white,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    leading: Icon(icon, color: danger ? Sunset.coralInk : Sunset.violet),
+    title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: danger ? Sunset.coralInk : Sunset.ink)),
+    subtitle: Text(hint, style: const TextStyle(color: Sunset.muted)),
+    trailing: const OnwardChevron(color: Sunset.muted),
+    onTap: onTap,
+  );
 }

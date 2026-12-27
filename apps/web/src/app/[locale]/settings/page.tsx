@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BackButton, LanguagePicker } from "./language-picker";
 
@@ -20,6 +21,10 @@ export default async function SettingsPage() {
         <p className="text-sm text-muted">{t("languageHint")}</p>
         <LanguagePicker />
       </section>
+      <nav className="flex flex-col items-start gap-3 border-t border-line pt-6">
+        <Link href="/privacy" className="text-teal-ink underline">{t("privacy")}</Link>
+        <Link href="/delete-account" className="text-teal-ink underline">{t("deleteAccount")}</Link>
+      </nav>
     </main>
   );
 }

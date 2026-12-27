@@ -73,7 +73,7 @@ class _TravelerSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(member.name ?? l10n.travelerNoName, style: _title),
+                  Text(member.label(l10n), style: _title),
                   if (member.email case final mail?)
                     Text(
                       mail,

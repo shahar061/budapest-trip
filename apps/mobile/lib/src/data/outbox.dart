@@ -136,6 +136,13 @@ class Outbox {
     return next.then((_) => onChange?.call());
   }
 
+  /// Drops everything that waits, with its file.
+  Future<void> clear() async {
+    await _queue;
+    final f = await _file();
+    if (f != null && await f.exists()) await f.delete();
+  }
+
   Future<void> add(PendingExpense p) => _edit((l) => [...l, p]);
   Future<void> remove(String id) => _edit((l) => l.where((p) => p.id != id).toList());
   Future<void> replace(PendingExpense p) => _edit((l) => [for (final x in l) x.id == p.id ? p : x]);

@@ -1,8 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
+import { isLocale, isLocalePref, LANG_COOKIE, LANG_COOKIE_MAX_AGE, resolveLocale, type LocalePref } from "@/i18n/locales";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+/** Pages of text that anyone can read. The app and the stores link to them with ?lang=he or ?lang=en. */
+const INFO_PATHS = ["/privacy", "/delete-account"];
+const PUBLIC_PATHS = ["/login", "/auth", ...INFO_PATHS];
 /** Trip screens from before /t/[tripId]. Installed apps and bookmarks still open them. */
 const LEGACY_PATHS = /^\/(?:pool(?:\/import)?|map|timeline|expenses|documents|videos|print)\/?$/;
 /** Route Handlers live outside app/[locale] and are never rewritten. */
@@ -96,8 +98,9 @@ export async function proxy(request: NextRequest) {
   }
   if (UNLOCALIZED.test(path)) return withCookies(response);
 
+  const asked = INFO_PATHS.includes(path) ? request.nextUrl.searchParams.get("lang") : null;
   const url = request.nextUrl.clone();
-  url.pathname = `/${resolveLocale(pref, request.headers.get("accept-language"))}${path === "/" ? "" : path}`;
+  url.pathname = `/${resolveLocale(isLocale(asked) ? asked : pref, request.headers.get("accept-language"))}${path === "/" ? "" : path}`;
   return withCookies(NextResponse.rewrite(url, { request }));
 }
 
