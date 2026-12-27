@@ -34,7 +34,14 @@ The mobile trip header shows a photo of the trip's first city from [Unsplash](ht
 
 - Sign-in is Google only (Supabase OAuth). After Google, `/auth/callback` lets the user in if their email is in `ALLOWED_EMAILS`, has a pending trip invite or is already on a trip (checked with the service-role key, so inviting a companion needs no redeploy). Anyone else is signed out and told to ask for an invite. A Google account with the same email as an existing user joins that user, so trips carry over.
 - Anyone signed in can create a trip on `/setup` and enter a companion's email; the companion joins the trip automatically on first sign-in.
-- Imports spend paid credits, so they run only on trips whose organizer's email is in `ALLOWED_EMAILS`. Everyone on such a trip can use them.
+- Anyone signed in can import: 5 free imports per trip and 10 per person in 12 months. Trips in `trip_unlocks` and people in `user_plans` have no such limit.
+- Imports spend paid credits, so all of them together stop at a monthly cap ($25 to start with, UTC months), unlimited trips included. Change it, or stop fetching TikTok and Instagram videos (their captions are read instead), from Supabase's SQL editor; the next import follows, with no deploy:
+
+  ```sql
+  update import_settings set monthly_cap_usd = 40 where id;
+  update import_settings set video_download = false where id;
+  select import_spend_this_month();
+  ```
 - **Deleting an account** happens in the mobile app (Settings), through `POST /api/account/delete`. For each shared trip they organize, the person picks a new organizer or deletes it for everyone. Trips only they are on and documents they uploaded go right away. The rest of what they added to shared trips stays without their name: a random id takes their place, so expenses still add up. The steps are in `apps/web/src/lib/account/delete.ts` and `20261227000000_delete_account.sql`.
 - Apple also wants the app's Sign in with Apple access ended when an account is deleted. That needs `APPLE_TEAM_ID`, `APPLE_SIGN_IN_KEY_ID` and `APPLE_SIGN_IN_PRIVATE_KEY` (the contents of the `.p8` file) of a key with Sign in with Apple turned on (Apple Developer > Keys). Without them the account is still deleted, and the app tells the person how to remove it from their Apple Account.
 - `/privacy` and `/delete-account` are public, for the app and the stores (`?lang=he` or `?lang=en`). The developer's name and contact email are in `apps/web/src/lib/legal.ts`. The policy lists every service that receives something, so update `privacy/content.ts` when that changes.
