@@ -1,30 +1,24 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/trip-format";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DOCUMENT_KINDS, type DocumentKind, type TripDocument } from "@trip/core";
 import { useDocuments } from "@/lib/documents/store";
 import { useTripData } from "@/lib/trip-data";
-import { dayLabel, tripToday } from "@/lib/days";
+import { tripToday } from "@/lib/days";
 import { useOnline } from "@/lib/offline/use-online";
 import { KindTile, OfflineCheck, formatBytes } from "./doc-kind";
 import { UploadDialog } from "./upload-dialog";
 
 const KIND_ORDER = Object.keys(DOCUMENT_KINDS) as DocumentKind[];
-const KIND_ONE: Record<DocumentKind, string> = {
-  flight: "טיסה", lodging: "לינה", ticket: "כרטיס", insurance: "ביטוח", passport: "דרכון", other: "מסמך",
-};
-
-const dateText = (iso: string | null) => {
-  if (!iso) return null;
-  const d = dayLabel(iso);
-  return `${d.weekday} ${d.full}`;
-};
-
 const byDate = (a: TripDocument, b: TripDocument) =>
   (a.relevant_on ?? "9999").localeCompare(b.relevant_on ?? "9999") || a.created_at.localeCompare(b.created_at);
 
 /** The documents tab: the next relevant document up top, then everything grouped by kind. */
 export function DocsWallet() {
+  const t = useTranslations("documents");
+  const tl = useTranslations("labels");
   const { docs } = useDocuments();
   const { destination } = useTripData();
   const [uploading, setUploading] = useState(false);
@@ -49,9 +43,9 @@ export function DocsWallet() {
   return (
     <>
       <header className="flex h-14 flex-none items-center justify-between border-b border-line bg-surface px-4 md:px-5">
-        <h1 className="font-display text-lg font-bold">מסמכים</h1>
-        <button type="button" aria-label="העלאת מסמך" onClick={() => setUploading(true)} disabled={!online}
-          title={online ? undefined : "העלאה זמינה רק עם חיבור"}
+        <h1 className="font-display text-lg font-bold">{t("title")}</h1>
+        <button type="button" aria-label={t("upload")} onClick={() => setUploading(true)} disabled={!online}
+          title={online ? undefined : t("uploadOnline")}
           className="btn btn-soft size-11">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V5M7 9l5-5 5 5M5 20h14" /></svg>
@@ -62,21 +56,21 @@ export function DocsWallet() {
         {docs.length === 0 ? (
           <section className="flex flex-col items-center gap-3 py-16 text-center">
             <KindTile kind="other" size={56} />
-            <p className="max-w-xs text-muted">כרטיסי טיסה, אישורי הזמנה, ביטוח ודרכונים במקום אחד. אפשר לסמן כל מסמך לשימוש בלי קליטה.</p>
+            <p className="max-w-xs text-muted">{t("intro")}</p>
             <button type="button" onClick={() => setUploading(true)} disabled={!online}
-              className="btn btn-primary h-12 px-5">העלאת מסמך ראשון</button>
+              className="btn btn-primary h-12 px-5">{t("uploadFirst")}</button>
           </section>
         ) : (
           <>
             {next && (
               <>
-                <h2 className="text-xs font-bold text-muted">הבא בתור</h2>
+                <h2 className="text-xs font-bold text-muted">{t("upNext")}</h2>
                 <NextUp doc={next} onDetails={() => setOpenId(next.id)} />
               </>
             )}
             {groups.map((g) => (
-              <section key={g.kind} aria-label={DOCUMENT_KINDS[g.kind]} className="flex flex-col gap-2.5">
-                <h2 className="mt-2 text-xs font-bold text-muted">{DOCUMENT_KINDS[g.kind]}</h2>
+              <section key={g.kind} aria-label={tl(`docKind.${g.kind}`)} className="flex flex-col gap-2.5">
+                <h2 className="mt-2 text-xs font-bold text-muted">{tl(`docKind.${g.kind}`)}</h2>
                 {g.docs.map((d) => <DocRow key={d.id} doc={d} onOpen={() => setOpenId(d.id)} />)}
               </section>
             ))}
@@ -91,23 +85,27 @@ export function DocsWallet() {
 }
 
 function useSubtitle(doc: TripDocument): string {
+  const f = useFormat();
   const { items, placeById } = useTripData();
   const item = doc.itinerary_item_id ? items.find((i) => i.id === doc.itinerary_item_id) : null;
   const itemName = item ? item.title ?? (item.place_id ? placeById.get(item.place_id)?.name : null) : null;
-  return [dateText(doc.relevant_on), itemName, formatBytes(doc.size_bytes)].filter(Boolean).join(" · ");
+  return [doc.relevant_on && f.shortDay(doc.relevant_on), itemName, formatBytes(doc.size_bytes)].filter(Boolean).join(" · ");
 }
 
 function NextUp({ doc, onDetails }: { doc: TripDocument; onDetails: () => void }) {
+  const t = useTranslations("documents");
+  const tl = useTranslations("labels");
+  const f = useFormat();
   const { hrefOf, cached } = useDocuments();
   const href = hrefOf(doc);
   const sub = useSubtitle(doc);
   return (
     <section aria-label={doc.title} className="flex flex-col gap-3 rounded-2xl bg-ink p-4 text-white">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-[#C9D2E0]">{KIND_ONE[doc.kind]} · {dateText(doc.relevant_on)}</span>
+        <span className="text-[13px] font-medium text-[#C9D2E0]">{tl(`docKindOne.${doc.kind}`)} · {doc.relevant_on && f.shortDay(doc.relevant_on)}</span>
         {cached.has(doc.id) && (
           <span className="inline-flex items-center gap-1 rounded-full bg-teal-tint px-2 py-0.5 text-xs font-medium text-teal-ink">
-            <OfflineCheck label="" className="size-3.5" />זמין אופליין
+            <OfflineCheck label="" className="size-3.5" />{t("offline")}
           </span>
         )}
       </div>
@@ -116,13 +114,14 @@ function NextUp({ doc, onDetails }: { doc: TripDocument; onDetails: () => void }
         {sub && <span className="mt-1 block text-xs text-[#C9D2E0]">{sub}</span>}
       </button>
       <OpenLink doc={doc} href={href} className="btn btn-primary h-12">
-        {doc.kind === "flight" ? "פתיחת כרטיס העלייה" : "פתיחת המסמך"}
+        {doc.kind === "flight" ? t("openBoardingPass") : t("openDocument")}
       </OpenLink>
     </section>
   );
 }
 
 function DocRow({ doc, onOpen }: { doc: TripDocument; onOpen: () => void }) {
+  const t = useTranslations("documents");
   const { cached, caching } = useDocuments();
   const sub = useSubtitle(doc);
   const sensitive = doc.is_sensitive;
@@ -132,13 +131,13 @@ function DocRow({ doc, onOpen }: { doc: TripDocument; onOpen: () => void }) {
         sensitive ? "bg-sun-tint text-sun-ink" : "border border-line bg-surface"}`}>
       <KindTile kind={sensitive ? "passport" : doc.kind} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-bold">{doc.title}{sensitive && " · מוגן"}</span>
+        <span className="block truncate font-bold">{doc.title}{sensitive && ` · ${t("protected")}`}</span>
         <span className={`block truncate text-xs ${sensitive ? "" : "text-muted"}`}>
-          {sub || (sensitive ? "נפתח אחרי אישור" : " ")}
+          {sub || (sensitive ? t("opensAfterConfirm") : " ")}
         </span>
       </span>
       {caching.has(doc.id) ? (
-        <span role="img" aria-label="נשמר לשימוש אופליין" className="size-4 flex-none animate-spin rounded-full border-2 border-teal-ink border-t-transparent" />
+        <span role="img" aria-label={t("savingOffline")} className="size-4 flex-none animate-spin rounded-full border-2 border-teal-ink border-t-transparent" />
       ) : cached.has(doc.id) ? (
         <OfflineCheck className="text-teal-ink" />
       ) : (
@@ -150,15 +149,16 @@ function DocRow({ doc, onOpen }: { doc: TripDocument; onOpen: () => void }) {
 }
 
 function OpenLink({ doc, href, className, children }: { doc: TripDocument; href: string | null; className: string; children: React.ReactNode }) {
+  const t = useTranslations("documents");
   if (!href) {
     return (
       <span className={`flex items-center justify-center rounded-xl px-4 text-sm font-bold opacity-50 ${className}`}>
-        לא שמור במכשיר · דרוש חיבור
+        {t("notSaved")}
       </span>
     );
   }
   return (
-    <a href={href} target="_blank" rel="noopener" aria-label={`פתיחת ${doc.title}`}
+    <a href={href} target="_blank" rel="noopener" aria-label={t("openNamed", { title: doc.title })}
       className={`flex items-center justify-center rounded-xl px-4 font-bold ${className}`}>
       {children}
     </a>
@@ -167,6 +167,8 @@ function OpenLink({ doc, href, className, children }: { doc: TripDocument; href:
 
 /** Bottom sheet with a preview and the actions for one document. */
 function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => void }) {
+  const t = useTranslations("documents");
+  const tc = useTranslations("common");
   const ref = useRef<HTMLDialogElement>(null);
   const { hrefOf, cached, caching, setOffline, remove } = useDocuments();
   const online = useOnline();
@@ -193,7 +195,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
   const isImage = !!doc?.mime_type?.startsWith("image/");
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={doc?.title ?? "מסמך"}
+    <dialog ref={ref} onClose={onClose} aria-label={doc?.title ?? t("document")}
       className="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-surface p-0 text-ink backdrop:bg-ink/40 md:m-auto md:max-w-md md:rounded-2xl">
       {doc && (
         <div className="flex flex-col gap-4 p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
@@ -203,7 +205,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
               <h2 className="truncate font-display text-lg font-bold">{doc.title}</h2>
               <p className="text-xs text-muted">{KIND_ONE[doc.kind]}{doc.relevant_on && ` · ${dateText(doc.relevant_on)}`}</p>
             </div>
-            <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-11">
+            <button type="button" onClick={onClose} aria-label={tc("close")} className="btn btn-ghost size-11">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
@@ -211,7 +213,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
           {hidden ? (
             <button type="button" onClick={() => setRevealed(true)}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-sun-tint font-bold text-sun-ink">
-              מסמך רגיש · הצגה
+              {t("showSensitive")}
             </button>
           ) : (
             <>
@@ -219,15 +221,15 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
                 // eslint-disable-next-line @next/next/no-img-element -- signed or offline URL, not optimizable
                 <img src={href} alt={doc.title} className="max-h-[50dvh] w-full rounded-xl border border-line object-contain" />
               )}
-              <OpenLink doc={doc} href={href} className="btn btn-primary h-12">פתיחה</OpenLink>
+              <OpenLink doc={doc} href={href} className="btn btn-primary h-12">{t("open")}</OpenLink>
             </>
           )}
 
           <label className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line px-3">
             <span>
-              <span className="block font-medium">זמין אופליין</span>
+              <span className="block font-medium">{t("offline")}</span>
               <span className="block text-xs text-muted">
-                {caching.has(doc.id) ? "נשמר במכשיר…" : cached.has(doc.id) ? "שמור במכשיר הזה" : "יישמר בשני הטלפונים"}
+                {caching.has(doc.id) ? t("savingHere") : cached.has(doc.id) ? t("savedHere") : t("willSave")}
               </span>
             </span>
             <input type="checkbox" role="switch" checked={doc.available_offline} disabled={!online}
@@ -237,13 +239,13 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
           {confirmDelete ? (
             <div className="flex gap-2">
               <button type="button" onClick={async () => { onClose(); await remove(doc); }}
-                className="btn btn-danger h-12 flex-1">מחיקה לצמיתות</button>
+                className="btn btn-danger h-12 flex-1">{t("deleteForever")}</button>
               <button type="button" onClick={() => setConfirmDelete(false)}
-                className="btn btn-soft h-12 flex-1">ביטול</button>
+                className="btn btn-soft h-12 flex-1">{tc("cancel")}</button>
             </div>
           ) : (
             <button type="button" onClick={() => setConfirmDelete(true)} disabled={!online}
-              className="btn btn-ghost h-11 text-sm text-[#B4441C]">מחיקת המסמך</button>
+              className="btn btn-ghost h-11 text-sm text-[#B4441C]">{t("delete")}</button>
           )}
         </div>
       )}

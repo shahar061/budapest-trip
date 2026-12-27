@@ -7,28 +7,29 @@ export function toHome(amount: number, rateToHome: number): number {
 
 const formatters = new Map<string, Intl.NumberFormat>();
 
-function formatter(currency: Currency): Intl.NumberFormat {
-  let f = formatters.get(currency);
+function formatter(currency: Currency, locale: string): Intl.NumberFormat {
+  const key = `${locale} ${currency}`;
+  let f = formatters.get(key);
   if (!f) {
     // The currency's own minor units (0 for HUF/JPY, 2 for most), without trailing zeros.
-    f = new Intl.NumberFormat("he-IL", {
+    f = new Intl.NumberFormat(locale, {
       style: "currency",
       currency,
       currencyDisplay: "narrowSymbol",
       minimumFractionDigits: 0,
     });
-    formatters.set(currency, f);
+    formatters.set(key, f);
   }
   return f;
 }
 
-export function formatMoney(amount: number, currency: Currency): string {
-  return formatter(currency).format(amount);
+export function formatMoney(amount: number, currency: Currency, locale = "he-IL"): string {
+  return formatter(currency, locale).format(amount);
 }
 
 /** The short sign of a currency: "Ft", "€", "₪", "¥". */
-export function currencySymbol(currency: Currency): string {
-  return formatter(currency).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
+export function currencySymbol(currency: Currency, locale = "he-IL"): string {
+  return formatter(currency, locale).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
 }
 
 type SplitRow = { amount: number; rate_to_home: number; paid_by: string; is_shared: boolean };

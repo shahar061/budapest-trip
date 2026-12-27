@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
   RATE_CURRENCIES, STAY_PAYMENTS, STAY_PROVIDERS, addDays, isShortMapsLink, isWebLink, newStaySchema, nightsBetween, parseMapsLink,
@@ -52,6 +53,9 @@ export function StayForm({ draft, onClose, onSaved }: { draft: StayDraft | null;
 }
 
 function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () => void; onSaved?: (stay: Stay) => void }) {
+  const t = useTranslations("stays");
+  const tc = useTranslations("common");
+  const tl = useTranslations("labels");
   const { tripId, days, destination } = useTripData();
   const { add, update } = useStays();
   const s = draft.stay;
@@ -96,10 +100,10 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
       if (stopIndex != null) url.searchParams.set("stop", String(stopIndex));
       const res = await fetch(url);
       const body = (await res.json()) as { results?: Hit[]; error?: string };
-      if (!res.ok) throw new Error(body.error ?? "החיפוש נכשל.");
+      if (!res.ok) throw new Error(body.error ?? t("searchFailed"));
       setHits(body.results ?? []);
     } catch (e) {
-      setSearchError((e as Error).message || "החיפוש נכשל.");
+      setSearchError((e as Error).message || t("searchFailed"));
       setHits(null);
     } finally {
       setSearching(null);
@@ -119,7 +123,7 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
         url.searchParams.set("url", v);
         const res = await fetch(url);
         const body = (await res.json()) as { point?: typeof point; error?: string };
-        if (!res.ok || !body.point) throw new Error(body.error ?? "לא מצאנו מיקום בקישור.");
+        if (!res.ok || !body.point) throw new Error(body.error ?? t("linkNoPoint"));
         point = body.point;
       } catch (e) {
         setSearchError((e as Error).message);
@@ -129,7 +133,7 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
       }
     }
     if (!point) {
-      setSearchError("לא מצאנו מיקום בקישור. פתחו את המקום ב־Google Maps והעתיקו את הקישור.");
+      setSearchError(t("linkNoPoint"));
       return;
     }
     setLoc({ lat: point.lat, lng: point.lng });
@@ -179,12 +183,12 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
     const parsed = newStaySchema.safeParse(input);
     if (!parsed.success) {
       const names: Record<string, string> = {
-        name: "שם", checkIn: "צ׳ק-אין", checkOut: "צ׳ק-אאוט", url: "קישור", price: "מחיר", currency: "מטבע",
+        name: t("name"), checkIn: tc("checkIn"), checkOut: tc("checkOut"), url: t("link"), price: t("price"), currency: t("currency"),
       };
       setErrors([...new Set(parsed.error.issues.map((i) => {
         const k = String(i.path[0]);
-        if (k === "checkOut" && checkOut && checkOut <= checkIn) return "צ׳ק-אאוט צריך להיות אחרי הצ׳ק-אין";
-        return `${names[k] ?? k}: ערך לא תקין`;
+        if (k === "checkOut" && checkOut && checkOut <= checkIn) return t("outAfterIn");
+        return tc("invalid", { field: names[k] ?? k });
       }))]);
       return;
     }
@@ -206,28 +210,28 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
   return (
     <form onSubmit={submit} className="flex max-h-[90dvh] flex-col">
       <header className="flex items-center justify-between border-b border-line px-5 py-3">
-        <h2 id="stay-form-title" className="font-display text-lg font-bold">{s ? "עריכת מלון" : "הוספת מלון"}</h2>
-        <button type="button" onClick={onClose} aria-label="סגירה" className="btn btn-ghost size-9 rounded-lg text-xl">×</button>
+        <h2 id="stay-form-title" className="font-display text-lg font-bold">{s ? t("editHotel") : t("newHotel")}</h2>
+        <button type="button" onClick={onClose} aria-label={tc("close")} className="btn btn-ghost size-9 rounded-lg text-xl">×</button>
       </header>
 
       <div className="flex flex-col gap-4 overflow-y-auto p-5">
         <div className="grid gap-3 md:grid-cols-[1fr_200px]">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-name" className={label}>שם המלון</label>
+            <label htmlFor="st-name" className={label}>{t("hotelName")}</label>
             <div className="flex gap-2">
               <input id="st-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={200}
                 onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search("name"); } }}
-                placeholder="למשל: Premier Inn London City" className={`${field} min-w-0 flex-1`} />
+                placeholder={t("nameExample")} className={`${field} min-w-0 flex-1`} />
               <button type="button" onClick={() => search("name")} disabled={!!searching || name.trim().length < 2} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
-                {searching === "name" ? "מחפש…" : "חיפוש"}
+                {searching === "name" ? t("searching") : t("search")}
               </button>
             </div>
           </div>
           {stops.length > 1 && (
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="st-city" className={label}>עיר</label>
+              <label htmlFor="st-city" className={label}>{t("city")}</label>
               <select id="st-city" value={stopIndex ?? ""} onChange={(e) => setStopIndex(e.target.value === "" ? null : Number(e.target.value))} className={field}>
-                <option value="">לא ידוע</option>
+                <option value="">{t("unknown")}</option>
                 {stops.map((c, i) => <option key={i} value={i}>{c.destination}</option>)}
               </select>
             </div>
@@ -235,29 +239,29 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="st-address" className={label}>כתובת</label>
+          <label htmlFor="st-address" className={label}>{t("address")}</label>
           <div className="flex gap-2">
             <input id="st-address" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={300} dir="auto"
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search("address"); } }}
-              placeholder="כמו באישור ההזמנה" className={`${field} min-w-0 flex-1`} />
+              placeholder={t("addressHint")} className={`${field} min-w-0 flex-1`} />
             <button type="button" onClick={() => search("address")} disabled={!!searching || address.trim().length < 4} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
-              {searching === "address" ? "מחפש…" : "חיפוש כתובת"}
+              {searching === "address" ? t("searching") : t("searchAddress")}
             </button>
           </div>
           <div className="flex gap-2">
-            <label htmlFor="st-link" className="sr-only">קישור מ־Google Maps</label>
+            <label htmlFor="st-link" className="sr-only">{t("mapsLink")}</label>
             <input id="st-link" value={link} onChange={(e) => setLink(e.target.value)} dir="ltr" inputMode="url"
               onPaste={(e) => { const t = e.clipboardData.getData("text"); if (t) { e.preventDefault(); setLink(t); fromLink(t); } }}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); fromLink(link); } }}
-              placeholder="או הדביקו קישור מ־Google Maps" className={`${field} min-w-0 flex-1 text-left`} />
+              placeholder={t("pasteMapsLink")} className={`${field} min-w-0 flex-1 text-left`} />
             <button type="button" onClick={() => fromLink(link)} disabled={!!searching || !link.trim()} className="btn btn-outline h-11 shrink-0 px-3 text-sm">
-              {searching === "link" ? "פותח…" : "מיקום מהקישור"}
+              {searching === "link" ? t("openingLink") : t("pointFromLink")}
             </button>
           </div>
           {searchError && <p role="alert" className="text-sm text-[#8F3414]">{searchError}</p>}
           {hits && (
-            <ul aria-label="תוצאות חיפוש" className="flex flex-col gap-1 rounded-xl border border-line p-1">
-              {hits.length === 0 && <li className="p-2 text-sm text-muted">לא נמצא. נסו את הכתובת מאישור ההזמנה, הדביקו קישור מ־Google Maps, או סמנו על המפה.</li>}
+            <ul aria-label={t("results")} className="flex flex-col gap-1 rounded-xl border border-line p-1">
+              {hits.length === 0 && <li className="p-2 text-sm text-muted">{t("notFound")}</li>}
               {hits.map((h) => (
                 <li key={`${h.lat},${h.lng}`}>
                   <button type="button" onClick={() => pick(h)} className="w-full rounded-lg p-2 text-start hover:bg-teal-tint">
@@ -269,11 +273,11 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
             </ul>
           )}
           <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-            <span className="tabular-nums">{loc ? `מסומן במפה · ${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` : "לא מסומן במפה"}</span>
+            <span className="tabular-nums">{loc ? t("marked", { point: `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}` }) : t("notMarked")}</span>
             <button type="button" onClick={() => setShowMap((v) => !v)} className="link-action px-1 py-0.5 text-xs">
-              {showMap ? "הסתרת המפה" : loc ? "תיקון על המפה" : "סימון על המפה"}
+              {showMap ? t("hideMap") : loc ? t("fixOnMap") : t("markOnMap")}
             </button>
-            {loc && <button type="button" onClick={() => setLoc(null)} className="link-action px-1 py-0.5 text-xs">ניקוי</button>}
+            {loc && <button type="button" onClick={() => setLoc(null)} className="link-action px-1 py-0.5 text-xs">{t("clear")}</button>}
           </div>
           {showMap && (
             <div className="h-64 overflow-hidden rounded-xl border border-line">
@@ -283,84 +287,84 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
         </div>
 
         <fieldset className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <legend className="sr-only">תאריכים ושעות</legend>
+          <legend className="sr-only">{t("dates")}</legend>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-in" className={label}>צ׳ק-אין</label>
+            <label htmlFor="st-in" className={label}>{tc("checkIn")}</label>
             <input id="st-in" type="date" required value={checkIn} min={addDays(first, -7)} max={last} onChange={(e) => onCheckIn(e.target.value)} className={field} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-in-time" className={label}>משעה</label>
+            <label htmlFor="st-in-time" className={label}>{t("fromTime")}</label>
             <input id="st-in-time" name="checkInTime" type="time" defaultValue={s?.check_in_time?.slice(0, 5) ?? ""} className={`${field} tabular-nums`} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-out" className={label}>צ׳ק-אאוט</label>
+            <label htmlFor="st-out" className={label}>{tc("checkOut")}</label>
             <input id="st-out" type="date" required value={checkOut} min={checkIn ? addDays(checkIn, 1) : first} max={addDays(last, 7)} onChange={(e) => setCheckOut(e.target.value)} className={field} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-out-time" className={label}>עד שעה</label>
+            <label htmlFor="st-out-time" className={label}>{t("untilTime")}</label>
             <input id="st-out-time" name="checkOutTime" type="time" defaultValue={s?.check_out_time?.slice(0, 5) ?? ""} className={`${field} tabular-nums`} />
           </div>
-          <p className="col-span-full -mt-1 text-xs text-muted">{nights > 0 ? `${nights} לילות` : "בחרו תאריכים"}</p>
+          <p className="col-span-full -mt-1 text-xs text-muted">{nights > 0 ? t("nightCount", { count: nights }) : t("chooseDates")}</p>
         </fieldset>
 
         <div className="grid gap-3 md:grid-cols-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-conf" className={label}>מספר אישור</label>
+            <label htmlFor="st-conf" className={label}>{t("confirmationNumber")}</label>
             <input id="st-conf" name="confirmation" defaultValue={s?.confirmation ?? ""} maxLength={100} dir="ltr" className={`${field} text-left`} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-provider" className={label}>הוזמן דרך</label>
+            <label htmlFor="st-provider" className={label}>{t("bookedVia")}</label>
             <input id="st-provider" name="provider" list="st-providers" defaultValue={s?.provider ?? ""} maxLength={60} className={field} />
-            <datalist id="st-providers">{STAY_PROVIDERS.map((p) => <option key={p} value={p} />)}</datalist>
+            <datalist id="st-providers">{STAY_PROVIDERS.map((p) => <option key={p} value={p === "ישירות" ? t("direct") : p} />)}</datalist>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-phone" className={label}>טלפון</label>
+            <label htmlFor="st-phone" className={label}>{t("phone")}</label>
             <input id="st-phone" name="phone" type="tel" defaultValue={s?.phone ?? ""} maxLength={40} dir="ltr" className={`${field} text-left`} />
           </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="st-url" className={label}>קישור להזמנה</label>
+          <label htmlFor="st-url" className={label}>{t("bookingLink")}</label>
           <input id="st-url" name="url" type="url" defaultValue={s?.url ?? ""} dir="ltr" placeholder="https://" className={`${field} text-left`} />
         </div>
 
         <div className="grid gap-3 md:grid-cols-[1fr_120px_1.4fr]">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-price" className={label}>מחיר כולל</label>
+            <label htmlFor="st-price" className={label}>{t("totalPrice")}</label>
             <input id="st-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} dir="ltr" className={`${field} text-left tabular-nums`} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-currency" className={label}>מטבע</label>
+            <label htmlFor="st-currency" className={label}>{t("currency")}</label>
             <select id="st-currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={field}>
               {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
           <fieldset className="flex flex-col gap-1.5">
-            <legend className={`${label} mb-1.5`}>תשלום</legend>
+            <legend className={`${label} mb-1.5`}>{t("payment")}</legend>
             <div className="flex gap-2">
               {(Object.keys(STAY_PAYMENTS) as StayPayment[]).map((p) => (
                 <label key={p} className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-3 text-sm ${
                   payment === p ? "border-teal bg-teal-tint font-bold text-teal-ink" : "border-line"}`}>
                   <input type="radio" name="payment" value={p} checked={payment === p} onChange={() => setPayment(p)} className="sr-only" />
-                  {STAY_PAYMENTS[p]}
+                  {tl(`payment.${p}`)}
                 </label>
               ))}
             </div>
           </fieldset>
           <p className="col-span-full -mt-1 text-xs text-muted">
-            {payment === "paid" ? "מחיר ששולם נכנס אוטומטית להוצאות, כהוצאה משותפת." : "ייכנס להוצאות כשתסמנו ששולם."}
+            {payment === "paid" ? t("paidHint") : t("unpaidHint")}
           </p>
         </div>
 
         <div className="grid gap-3 md:grid-cols-[200px_1fr]">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-cancel" className={label}>ביטול חינם עד</label>
+            <label htmlFor="st-cancel" className={label}>{t("freeCancelUntil")}</label>
             <input id="st-cancel" name="freeCancelUntil" type="date" defaultValue={s?.free_cancel_until ?? ""} className={field} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="st-notes" className={label}>הערות</label>
+            <label htmlFor="st-notes" className={label}>{t("notes")}</label>
             <textarea id="st-notes" name="notes" maxLength={2000} rows={2} defaultValue={s?.notes ?? (draft.stay ? "" : draft.notes) ?? ""}
-              placeholder="קוד לכספת, ארוחת בוקר, חניה…" className="rounded-xl border border-line bg-surface p-3" />
+              placeholder={t("notesExample")} className="rounded-xl border border-line bg-surface p-3" />
           </div>
         </div>
       </div>
@@ -371,9 +375,9 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
         </ul>
       )}
       <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">
-        <button type="button" onClick={onClose} className="btn btn-ghost h-11 px-4">ביטול</button>
+        <button type="button" onClick={onClose} className="btn btn-ghost h-11 px-4">{tc("cancel")}</button>
         <button type="submit" disabled={pending} className="btn btn-primary h-11 px-5">
-          {pending ? "שומר…" : s ? "שמירה" : "הוספה"}
+          {pending ? tc("saving") : s ? tc("save") : tc("add")}
         </button>
       </footer>
     </form>

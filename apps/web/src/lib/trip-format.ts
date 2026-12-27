@@ -1,5 +1,5 @@
 import { useLocale, useTranslations, type Locale } from "next-intl";
-import type { ItineraryItem, Place } from "@trip/core";
+import { currencySymbol, formatMoney, type Currency, type ItineraryItem, type Place } from "@trip/core";
 import { dayLabel } from "@/lib/days";
 import type { Leg } from "@/lib/timeline";
 
@@ -29,6 +29,8 @@ export function tripFormat(t: Translate<"format">, tl: Translate<"labels">, loca
       const m = min % 60;
       return t("hours", { value: `${Math.floor(min / 60)}${m ? `:${String(m).padStart(2, "0")}` : ""}` });
     },
+    money: (amount: number, currency: Currency) => formatMoney(amount, currency, locale),
+    currencySymbol: (currency: Currency) => currencySymbol(currency, locale),
     distance,
     leg: (leg: Leg) =>
       t(leg.mode === "walk" ? "walkLeg" : "transitLeg", { minutes: leg.minutes, distance: distance(leg.meters) }),

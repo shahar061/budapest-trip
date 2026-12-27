@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/trip-format";
 import { useState } from "react";
 import {
   EXPENSE_CATEGORIES,
@@ -12,7 +14,7 @@ import {
 } from "@trip/core";
 import { useExpenses } from "@/lib/expenses/store";
 import { useTripData } from "@/lib/trip-data";
-import { dayLabel, tripToday } from "@/lib/days";
+import { tripToday } from "@/lib/days";
 import { CATEGORY_ORDER, EXPENSE_COLOR } from "./look";
 
 /** The trip's local currency, euro and home currency (plus the edited row's, if it is another one). */
@@ -77,6 +79,10 @@ export function ExpenseForm({
   onDone?: () => void;
   footer?: React.ReactNode;
 }) {
+  const t = useTranslations("expenses");
+  const tc = useTranslations("common");
+  const tl = useTranslations("labels");
+  const f = useFormat();
   const { members, me, nameOf, add, update } = useExpenses();
   const { days, items, places, placeById, itemsOfDay, destination } = useTripData();
   const firstPayer = me ?? members[0]?.user_id ?? "";
@@ -127,45 +133,45 @@ export function ExpenseForm({
 
   const itemName = (id: string) => {
     const it = items.find((i) => i.id === id);
-    return it?.title ?? (it?.place_id ? placeById.get(it.place_id)?.name : null) ?? "פריט";
+    return it?.title ?? (it?.place_id ? placeById.get(it.place_id)?.name : null) ?? t("item");
   };
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-2.5" noValidate>
       <div className="flex items-end gap-3">
         <label className="flex min-w-0 flex-1 flex-col">
-          <span className="text-xs text-muted">סכום</span>
+          <span className="text-xs text-muted">{t("amount")}</span>
           <input type="text" inputMode="decimal" autoComplete="off" value={s.amount} placeholder="0"
             aria-invalid={invalid || undefined}
             onChange={(e) => { set("amount", e.target.value); setInvalid(false); }}
             className={`h-10 w-full border-0 border-b-2 bg-transparent p-0 font-display text-[28px] font-bold tabular-nums outline-none ${
               invalid ? "border-[#B4441C]" : "border-teal"}`} />
         </label>
-        <div role="group" aria-label="מטבע" className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
+        <div role="group" aria-label={t("currency")} className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
           {currencies.map((c) => (
             <button key={c} type="button" aria-pressed={s.currency === c} aria-label={c}
               onClick={() => set("currency", c)} className={`min-w-11 px-1.5 ${seg(s.currency === c)}`}>
-              {currencySymbol(c)}
+              {f.currencySymbol(c)}
             </button>
           ))}
         </div>
       </div>
-      {invalid && <p className="text-xs text-[#8F3414]">הקלידו סכום גדול מאפס.</p>}
+      {invalid && <p className="text-xs text-[#8F3414]">{t("badAmount")}</p>}
 
-      <div role="group" aria-label="קטגוריה" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+      <div role="group" aria-label={t("category")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
         {CATEGORY_ORDER.map((c) => {
           const on = s.category === c;
           return (
             <button key={c} type="button" aria-pressed={on} onClick={() => set("category", c)}
               className={`chip h-11 flex-none px-3 text-[13px] ${on ? "border-2 font-bold" : ""}`}
               style={on ? { borderColor: EXPENSE_COLOR[c], color: EXPENSE_COLOR[c], background: `${EXPENSE_COLOR[c]}14` } : undefined}>
-              {EXPENSE_CATEGORIES[c]}
+              {tl(`expense.${c}`)}
             </button>
           );
         })}
       </div>
 
-      <input type="text" value={s.description} maxLength={300} placeholder="על מה? (לא חובה)" aria-label="הערה"
+      <input type="text" value={s.description} maxLength={300} placeholder={t("whatFor")} aria-label={t("note")}
         onChange={(e) => set("description", e.target.value)}
         className="h-11 rounded-xl border border-line bg-surface px-3" />
 
@@ -173,37 +179,34 @@ export function ExpenseForm({
         <div className="flex flex-col gap-2.5">
           <div className="flex gap-2.5">
             <label className="flex flex-1 flex-col gap-1">
-              <span className="text-xs text-muted">תאריך</span>
+              <span className="text-xs text-muted">{t("date")}</span>
               <select value={s.spentOn} onChange={(e) => { set("spentOn", e.target.value); set("link", ""); }}
                 className="h-11 rounded-xl border border-line bg-surface px-3">
-                {dayOptions.map((d) => {
-                  const l = dayLabel(d);
-                  return <option key={d} value={d}>{`${l.weekday} ${l.full}`}</option>;
-                })}
+                {dayOptions.map((d) => <option key={d} value={d}>{f.shortDay(d)}</option>)}
               </select>
             </label>
             <div className="flex flex-1 flex-col gap-1">
-              <span className="text-xs text-muted">חלוקה</span>
-              <div role="group" aria-label="חלוקה" className="flex gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
+              <span className="text-xs text-muted">{t("split")}</span>
+              <div role="group" aria-label={t("split")} className="flex gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
                 <button type="button" aria-pressed={s.isShared} onClick={() => set("isShared", true)}
-                  className={`flex-1 text-sm ${seg(s.isShared)}`}>לשנינו</button>
+                  className={`flex-1 text-sm ${seg(s.isShared)}`}>{t("shared")}</button>
                 <button type="button" aria-pressed={!s.isShared} onClick={() => set("isShared", false)}
-                  className={`flex-1 text-sm ${seg(!s.isShared)}`}>אישי</button>
+                  className={`flex-1 text-sm ${seg(!s.isShared)}`}>{t("personal")}</button>
               </div>
             </div>
           </div>
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted">קישור למקום (לא חובה)</span>
+            <span className="text-xs text-muted">{t("linkPlace")}</span>
             <select value={s.link} onChange={(e) => set("link", e.target.value)}
               className="h-11 rounded-xl border border-line bg-surface px-3">
-              <option value="">בלי קישור</option>
+              <option value="">{t("noLink")}</option>
               {dayItems.length > 0 && (
-                <optgroup label="בלו״ז של היום">
+                <optgroup label={t("onDay")}>
                   {dayItems.map((i) => <option key={i.id} value={`item:${i.id}`}>{itemName(i.id)}</option>)}
                 </optgroup>
               )}
               {places.length > 0 && (
-                <optgroup label="מהמאגר">
+                <optgroup label={t("fromPool")}>
                   {places.map((p) => <option key={p.id} value={`place:${p.id}`}>{p.name}</option>)}
                 </optgroup>
               )}
@@ -218,11 +221,11 @@ export function ExpenseForm({
 
       <div className="flex gap-2.5">
         {members.length > 0 && (
-          <div role="group" aria-label="מי שילם" className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
+          <div role="group" aria-label={t("whoPaid")} className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
             {members.map((m) => (
               <button key={m.user_id} type="button" aria-pressed={s.paidBy === m.user_id}
                 onClick={() => set("paidBy", m.user_id)} className={`h-12 min-w-12 max-w-28 truncate ${seg(s.paidBy === m.user_id)}`}
-                title={`שילם/ה: ${nameOf(m.user_id)}`}>
+                title={t("paidByName", { name: nameOf(m.user_id) })}>
                 {nameOf(m.user_id)}
               </button>
             ))}
@@ -230,14 +233,14 @@ export function ExpenseForm({
         )}
         <button type="submit" disabled={busy || !s.paidBy}
           className="btn btn-primary h-12 flex-1">
-          {busy ? "שומר…" : expense ? "שמירה" : "הוספה"}
+          {busy ? tc("saving") : expense ? tc("save") : tc("add")}
         </button>
       </div>
 
       {compact && (
         <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more}
           className="link-action self-start px-2 py-1 text-[13px]">
-          {more ? "פחות פרטים" : "תאריך, חלוקה וקישור"}
+          {more ? t("less") : t("more")}
         </button>
       )}
       {footer}
