@@ -11,7 +11,8 @@
     "google": "Sign in with Google",
     "redirecting": "Going to Google…",
     "denied": "This account has no access{hasEmail, select, yes { (<email></email>)} other {}}. Ask whoever is planning the trip to invite this email, or sign in with another Google account.",
-    "failed": "Signing in with Google didn't work. Please try again."
+    "failed": "Signing in with Google didn't work. Please try again.",
+    "privacy": "Privacy policy"
   },
   "home": {
     "title": "My trips",
@@ -44,7 +45,30 @@
     "languageHint": "Applies to the website and the app on all your devices.",
     "auto": "Like my device",
     "saving": "Saving…",
-    "saveFailed": "Couldn't save. Please try again."
+    "saveFailed": "Couldn't save. Please try again.",
+    "privacy": "Privacy policy",
+    "deleteAccount": "Delete your account"
+  },
+  "deleteAccount": {
+    "title": "Delete your account",
+    "intro": "You can delete your {app} account and its information at any time, for free.",
+    "inApp": "In the app",
+    "step1": "Open the app and tap your account circle at the top, then Settings.",
+    "step2": "Tap Delete account. For each shared trip you organize, choose who takes it over, or delete it for everyone.",
+    "step3": "Confirm. The account is deleted right away and can't be restored.",
+    "byEmail": "Without the app",
+    "byEmailText": "Write to us from the email address you sign in with, and ask to delete your account:",
+    "subject": "Delete my account",
+    "byEmailTime": "We may ask you to confirm that the account is yours. We delete it within 30 days and tell you when it's done.",
+    "gone": "What is deleted",
+    "gone1": "Your account: name, email, sign-in and settings.",
+    "gone2": "Trips only you are on, with everything in them.",
+    "gone3": "Every document you uploaded, on shared trips too.",
+    "gone4": "Text you pasted to import places from, and your votes and checklist ticks.",
+    "stays": "What stays",
+    "stays1": "On trips shared with others: the places, plan, stays and expenses you added, without your name or email.",
+    "stays2": "Our providers' technical records and backups, until they are erased on their own schedule.",
+    "policy": "Privacy policy"
   },
   "trash": {
     "title": "Recently deleted",

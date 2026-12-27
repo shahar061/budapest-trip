@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/app_localizations.dart';
 import '../config.dart';
 import '../data/providers.dart';
+import '../settings/settings_screen.dart' show openPrivacyPolicy;
 import '../theme.dart';
 import 'auth_service.dart';
 import 'reviewer_sign_in.dart';
@@ -100,6 +101,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
                 const SizedBox(height: 14),
                 Text(l10n.signInInvitedOnly, textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: Sunset.muted)),
+                Center(
+                  child: TextButton(
+                    onPressed: () => openPrivacyPolicy(l10n),
+                    style: TextButton.styleFrom(foregroundColor: Sunset.muted, minimumSize: const Size(48, 44)),
+                    child: Text(l10n.privacyPolicy, style: const TextStyle(fontSize: 13, decoration: TextDecoration.underline)),
+                  ),
+                ),
               ],
             ),
           ),

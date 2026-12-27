@@ -87,7 +87,7 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
   Future<void> _open(Member m, int index, {required bool organizer, required String? me}) async {
     final l10n = AppLocalizations.of(context);
     final actions = ref.read(tripActionsProvider);
-    final name = m.name ?? l10n.travelerNoName;
+    final name = m.label(l10n);
     final picked = await showTravelerSheet(context, tripId: _tripId, member: m, index: index, organizer: organizer, me: me);
     if (picked == null || !mounted) return;
     switch (picked) {
@@ -194,7 +194,7 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
                   _Card(
                     onTap: () => _open(m, i, organizer: organizer, me: me),
                     leading: TravelerFace(name: m.name, index: i),
-                    title: m.userId == me ? l10n.travelerMe(m.name ?? l10n.travelerNoName) : m.name ?? l10n.travelerNoName,
+                    title: m.userId == me ? l10n.travelerMe(m.label(l10n)) : m.label(l10n),
                     subtitle: m.organizer ? l10n.travelerOrganizer : l10n.travelerCompanion,
                     trailing: const OnwardChevron(color: Sunset.muted),
                   ),
@@ -228,9 +228,9 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
                     _Card(
                       color: const Color(0xFFF6EAE6),
                       leading: TravelerFace(name: m.name, index: i),
-                      title: m.name ?? l10n.travelerNoName,
+                      title: m.label(l10n),
                       subtitle: l10n.travelerFormerHint,
-                      trailing: TextButton(
+                      trailing: m.accountDeleted ? const SizedBox.shrink() : TextButton(
                         onPressed: () => _change(() => ref.read(tripActionsProvider).restoreTraveler(_tripId, m.userId)),
                         style: TextButton.styleFrom(
                           backgroundColor: Colors.white,

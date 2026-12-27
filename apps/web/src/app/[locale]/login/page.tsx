@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import { signInWithGoogle } from "./actions";
@@ -18,6 +19,7 @@ export default async function LoginPage() {
         <form action={signInWithGoogle}>
           <GoogleButton />
         </form>
+        <Link href="/privacy" className="text-center text-sm text-muted underline">{t("login.privacy")}</Link>
       </main>
     </div>
   );
