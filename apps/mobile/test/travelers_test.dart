@@ -39,6 +39,8 @@ class _Trip extends TripActions {
     Member(userId: 'no', displayName: 'נועה', email: 'noa@example.com', joinedAt: DateTime(2026, 12, 20)),
   ];
   List<String> invites = ['dana@example.com'];
+  Set<String> declined = {};
+  bool restoreInvites = false; // Someone who left by themselves gets an invitation instead.
   final calls = <String>[];
   Object? fail;
 
@@ -80,6 +82,10 @@ class _Trip extends TripActions {
   @override
   Future<void> restoreTraveler(String tripId, String userId) async {
     calls.add('restore $userId');
+    if (restoreInvites) {
+      invites = [...invites, members.firstWhere((m) => m.userId == userId).email!];
+      return;
+    }
     _edit(userId, removed: false);
   }
 
@@ -176,7 +182,7 @@ void main() {
           }),
           tripLiveProvider.overrideWith((ref, id) {}),
           membersProvider.overrideWith((ref, id) async => fake.members),
-          tripInvitesProvider.overrideWith((ref, id) async => [for (final e in fake.invites) TripInvite(email: e)]),
+          tripInvitesProvider.overrideWith((ref, id) async => [for (final e in fake.invites) TripInvite(email: e, declined: fake.declined.contains(e))]),
           expensesProvider.overrideWith((ref, id) async => [_expense('e1', 640, 'no'), _expense('e2', 200, 'sh')]),
           checklistProvider.overrideWith((ref, id) async => _checklist),
           staysProvider.overrideWith((ref, id) async => const []),
@@ -248,6 +254,22 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'הסרה מהטיול'));
     await tap(tester, find.text('החזרה'));
     expect(fake.calls, ['remove no', 'restore no', 'remove no', 'restore no']);
+  });
+
+  testWidgets('someone who left is invited again, and a declined invitation says so', (tester) async {
+    fake.members = [
+      ...fake.members.take(2),
+      Member(userId: 'no', displayName: 'נועה', email: 'noa@example.com', removedAt: DateTime(2026, 12, 21)),
+    ];
+    fake.restoreInvites = true;
+    fake.declined = {'dana@example.com'};
+    await open(tester);
+    expect(find.text('ההזמנה נדחתה'), findsOneWidget);
+    await tap(tester, find.text('החזרה'));
+    expect(fake.calls, ['restore no']);
+    expect(find.text('בטיול (2)'), findsOneWidget);
+    expect(find.text('noa@example.com'), findsOneWidget);
+    expect(find.text('מחכה לתשובה'), findsOneWidget);
   });
 
   testWidgets('a trip of two shows the open balance before removing', (tester) async {

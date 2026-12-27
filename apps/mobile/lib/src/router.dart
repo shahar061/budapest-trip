@@ -18,13 +18,14 @@ import 'notifications/countdown.dart';
 import 'notifications/countdown_service.dart';
 import 'notifications/notifications_screen.dart';
 import 'pool/pool_screen.dart';
-import 'share/share_intake.dart';
+import 'safety/blocked_screen.dart';
 import 'settings/settings_screen.dart';
+import 'share/share_intake.dart';
 import 'share/share_screen.dart';
-import 'stays/stays_screen.dart';
-import 'timeline/timeline_screen.dart';
 import 'shell/more_screen.dart';
 import 'shell/trip_shell.dart';
+import 'stays/stays_screen.dart';
+import 'timeline/timeline_screen.dart';
 import 'today/today_screen.dart';
 import 'travelers/travelers_screen.dart';
 import 'trips/new_trip_screen.dart';
@@ -93,6 +94,7 @@ GoRouter buildRouter({required bool Function() signedIn, Listenable? refresh, St
       GoRoute(path: '/share', builder: (context, state) => const ShareScreen()),
       GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
       GoRoute(path: '/settings/delete-account', builder: (context, state) => const DeleteAccountScreen()),
+      GoRoute(path: '/settings/blocked', builder: (context, state) => const BlockedScreen()),
       GoRoute(path: '/trash', builder: (context, state) => const TrashScreen()),
       GoRoute(
         path: '/t/:tripId',

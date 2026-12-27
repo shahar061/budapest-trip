@@ -8,6 +8,7 @@ import 'src/config.dart';
 import 'src/data/live_sync.dart';
 import 'src/notifications/countdown_service.dart';
 import 'src/router.dart';
+import 'src/safety/terms.dart';
 import 'src/settings/language.dart';
 import 'src/share/share_intake.dart';
 import 'src/theme.dart';
@@ -74,6 +75,7 @@ class _TripsAppState extends ConsumerState<TripsApp> {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => TermsGate(child: child!),
       // The user's setting (user_settings), or the phone's language when it is "like my device".
       locale: ref.watch(languageProvider).locale,
       supportedLocales: AppLocalizations.supportedLocales,

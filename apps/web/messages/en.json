@@ -12,7 +12,15 @@
     "redirecting": "Going to Google…",
     "denied": "This account has no access{hasEmail, select, yes { (<email></email>)} other {}}. Ask whoever is planning the trip to invite this email, or sign in with another Google account.",
     "failed": "Signing in with Google didn't work. Please try again.",
-    "privacy": "Privacy policy"
+    "terms": "By signing in you agree to the <terms>terms of use</terms>. See also the <privacy>privacy policy</privacy>."
+  },
+  "invitations": {
+    "title": "Invitations",
+    "from": "Invitation from {name}",
+    "visible": "If you join, the other travelers will see your name and email.",
+    "join": "Join",
+    "decline": "No, thanks",
+    "failed": "That didn't work. Please try again."
   },
   "home": {
     "title": "My trips",
@@ -46,6 +54,7 @@
     "auto": "Like my device",
     "saving": "Saving…",
     "saveFailed": "Couldn't save. Please try again.",
+    "terms": "Terms of use",
     "privacy": "Privacy policy",
     "deleteAccount": "Delete your account"
   },

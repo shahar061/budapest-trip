@@ -6,12 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/destinations.dart';
+import '../data/invitations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../safety/sheet_parts.dart';
 import '../theme.dart';
 import '../widgets/account_button.dart';
 import '../widgets/async_view.dart';
 import '../widgets/onward_chevron.dart';
+import 'invitation_card.dart';
 import 'trip_removal.dart';
 
 /// Whether the app was just opened and hasn't settled on a screen yet.
@@ -28,17 +31,39 @@ Trip? tripOn(List<Trip> trips, DateTime now) {
 }
 
 /// The first screen after sign-in: the user's trips, coming ones first, or a welcome with a
-/// button to create the first one. Only members see a trip, so someone waiting for an invite
-/// sees the welcome until it arrives. During a trip, opening the app goes straight to it.
-class TripsScreen extends ConsumerWidget {
+/// button to create the first one. Invitations wait on top until they are answered.
+/// During a trip, opening the app goes straight to it.
+class TripsScreen extends ConsumerStatefulWidget {
   const TripsScreen({super.key, this.now});
 
   /// Today, for tests.
   final DateTime? now;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TripsScreen> createState() => _TripsScreenState();
+}
+
+class _TripsScreenState extends ConsumerState<TripsScreen> {
+  // An invitation sent meanwhile shows when the app comes back to the front.
+  late final _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(invitationsProvider));
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = widget.now;
     final trips = ref.watch(tripsProvider);
+    final invitations = ref.watch(invitationsProvider).value ?? const <Invitation>[];
     final launch = ref.read(launchProvider);
     if (launch.pending && trips.value != null) {
       launch.pending = false;
@@ -78,8 +103,13 @@ class TripsScreen extends ConsumerWidget {
                 value: trips,
                 onRetry: () => ref.invalidate(tripsProvider),
                 builder: (list) => RefreshIndicator(
-                  onRefresh: () => ref.refresh(tripsProvider.future),
-                  child: list.isEmpty ? const _NoTrips() : _TripList(trips: list, now: now ?? DateTime.now()),
+                  onRefresh: () {
+                    ref.invalidate(invitationsProvider);
+                    return ref.refresh(tripsProvider.future);
+                  },
+                  child: list.isEmpty
+                      ? _NoTrips(invitations: invitations)
+                      : _TripList(trips: list, invitations: invitations, now: now ?? DateTime.now()),
                 ),
               ),
             ),
@@ -98,9 +128,10 @@ void openNewTrip(BuildContext context) {
 
 /// Coming and current trips, soonest first, then past ones, newest first.
 class _TripList extends StatelessWidget {
-  const _TripList({required this.trips, required this.now});
+  const _TripList({required this.trips, required this.invitations, required this.now});
 
   final List<Trip> trips;
+  final List<Invitation> invitations;
   final DateTime now;
 
   @override
@@ -113,6 +144,12 @@ class _TripList extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
       children: [
+        if (invitations.isNotEmpty) ...[
+          Text(l10n.inviteHeading, style: label),
+          const SizedBox(height: 10),
+          _Invitations(invitations),
+          const SizedBox(height: 4),
+        ],
         if (coming.isNotEmpty) ...[
           Text(l10n.tripsComing, style: label),
           const SizedBox(height: 10),
@@ -178,8 +215,14 @@ class TripCard extends StatelessWidget {
               Row(
                 children: [
                   _DatePill(text: tripDates(trip)),
-                  const Spacer(),
-                  Text(countdown(AppLocalizations.of(context), trip, today), style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      countdown(AppLocalizations.of(context), trip, today),
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -304,9 +347,30 @@ class _DashedBorder extends CustomPainter {
   bool shouldRepaint(_DashedBorder old) => old.color != color;
 }
 
-/// No trips yet: a picture, one big button, and a word for people waiting for an invite.
+class _Invitations extends StatelessWidget {
+  const _Invitations(this.invitations);
+
+  final List<Invitation> invitations;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final i in invitations)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: InvitationCard(key: ValueKey(i.tripId), invitation: i),
+        ),
+    ],
+  );
+}
+
+/// No trips yet: a picture, one big button, and a word for people waiting for an invite. An
+/// invitation that is already there comes first.
 class _NoTrips extends StatelessWidget {
-  const _NoTrips();
+  const _NoTrips({required this.invitations});
+
+  final List<Invitation> invitations;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -314,63 +378,73 @@ class _NoTrips extends StatelessWidget {
     children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(32),
-        child: const SizedBox(height: 260, child: CustomPaint(painter: _TravelPicture())),
+        child: SizedBox(height: invitations.isEmpty ? 260 : 190, child: const CustomPaint(painter: _TravelPicture())),
       ),
       const SizedBox(height: 22),
-      Text(AppLocalizations.of(context).noTripsTitle, style: Theme.of(context).textTheme.headlineMedium),
-      const SizedBox(height: 8),
-      Text(
-        AppLocalizations.of(context).noTripsBody,
-        style: const TextStyle(fontSize: 16, height: 1.5, color: Sunset.muted),
-      ),
-      const SizedBox(height: 20),
-      SizedBox(
-        height: 60,
-        child: FilledButton.icon(
-          onPressed: () => openNewTrip(context),
-          style: FilledButton.styleFrom(
-            shape: const StadiumBorder(),
-            elevation: 6,
-            shadowColor: Sunset.coral,
-            textStyle: const TextStyle(fontFamily: 'Rubik', fontSize: 19, fontWeight: FontWeight.w700),
+      if (invitations.isNotEmpty) ...[
+        Text(AppLocalizations.of(context).inviteWaitingTitle, style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 14),
+        _Invitations(invitations),
+        const SizedBox(height: 2),
+        PlainButton(label: AppLocalizations.of(context).inviteOwnTrip, onTap: () => openNewTrip(context)),
+        const SizedBox(height: 8),
+        const RecentlyDeletedLink(),
+      ] else ...[
+        Text(AppLocalizations.of(context).noTripsTitle, style: Theme.of(context).textTheme.headlineMedium),
+        const SizedBox(height: 8),
+        Text(
+          AppLocalizations.of(context).noTripsBody,
+          style: const TextStyle(fontSize: 16, height: 1.5, color: Sunset.muted),
+        ),
+        const SizedBox(height: 20),
+        SizedBox(
+          height: 60,
+          child: FilledButton.icon(
+            onPressed: () => openNewTrip(context),
+            style: FilledButton.styleFrom(
+              shape: const StadiumBorder(),
+              elevation: 6,
+              shadowColor: Sunset.coral,
+              textStyle: const TextStyle(fontFamily: 'Rubik', fontSize: 19, fontWeight: FontWeight.w700),
+            ),
+            icon: const Icon(Icons.add_rounded, size: 26),
+            label: Text(AppLocalizations.of(context).newTrip),
           ),
-          icon: const Icon(Icons.add_rounded, size: 26),
-          label: Text(AppLocalizations.of(context).newTrip),
         ),
-      ),
-      // With every trip deleted, restoring has to be reachable from here too.
-      const SizedBox(height: 8),
-      const RecentlyDeletedLink(),
-      const SizedBox(height: 10),
-      Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const CircleAvatar(
-              radius: 20,
-              backgroundColor: Sunset.violetTint,
-              foregroundColor: Sunset.violet,
-              child: Icon(Icons.mail_outline_rounded, size: 22),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(AppLocalizations.of(context).waitingInviteTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text(
-                    AppLocalizations.of(context).waitingInviteBody,
-                    style: const TextStyle(fontSize: 14, height: 1.45, color: Sunset.muted),
-                  ),
-                ],
+        // With every trip deleted, restoring has to be reachable from here too.
+        const SizedBox(height: 8),
+        const RecentlyDeletedLink(),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleAvatar(
+                radius: 20,
+                backgroundColor: Sunset.violetTint,
+                foregroundColor: Sunset.violet,
+                child: Icon(Icons.mail_outline_rounded, size: 22),
               ),
-            ),
-          ],
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(AppLocalizations.of(context).waitingInviteTitle, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text(
+                      AppLocalizations.of(context).waitingInviteBody,
+                      style: const TextStyle(fontSize: 14, height: 1.45, color: Sunset.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     ],
   );
 }

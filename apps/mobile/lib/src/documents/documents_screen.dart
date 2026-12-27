@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/documents.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../data/safety.dart';
 import '../l10n.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/async_view.dart';
@@ -501,6 +503,7 @@ class _DocSheetState extends ConsumerState<DocSheet> {
               onPressed: () => setState(() => _confirmDelete = true),
               child: Text(context.l10n.docDelete),
             ),
+          ReportButton(tripId: widget.tripId, kind: ReportKind.document, itemId: doc.id, userId: doc.uploadedBy),
         ],
       ),
     );

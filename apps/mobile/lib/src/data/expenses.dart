@@ -42,7 +42,7 @@ final membersProvider = FutureProvider.autoDispose.family<List<Member>, String>(
 
 /// Emails invited to the trip that have not joined yet, oldest first.
 final tripInvitesProvider = FutureProvider.autoDispose.family<List<TripInvite>, String>((ref, tripId) async {
-  final rows = await ref.watch(supabaseProvider).from('trip_invites').select('email').eq('trip_id', tripId).order('created_at');
+  final rows = await ref.watch(supabaseProvider).from('trip_invites').select('email, declined_at').eq('trip_id', tripId).order('created_at');
   return rowsOf(rows, TripInvite.fromJson);
 });
 

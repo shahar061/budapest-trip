@@ -9,6 +9,9 @@ import '../data/expenses.dart';
 import '../data/models.dart';
 import '../data/money.dart';
 import '../data/providers.dart';
+import '../data/safety.dart';
+import '../safety/block_sheet.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../trips/trip_removal.dart';
 import '../trips/trips_screen.dart' show tripDates;
@@ -80,8 +83,7 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
       await _refresh();
     } catch (_) {}
     if (!mounted) return;
-    final joined = ref.read(membersProvider(_tripId)).value?.where((m) => m.active && m.email?.toLowerCase() == mail).firstOrNull;
-    _say(joined == null ? l10n.travelersInviteSaved : l10n.travelersJoined(joined.name ?? mail));
+    _say(l10n.travelersInviteSaved);
   }
 
   Future<void> _open(Member m, int index, {required bool organizer, required String? me}) async {
@@ -115,7 +117,21 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
             undo: () => _change(() => actions.restoreTraveler(_tripId, m.userId)),
           );
         }
+      case TravelerAction.report:
+        if (await showReportSheet(context, tripId: _tripId, kind: ReportKind.person, itemId: m.userId, by: (id: m.userId, name: name))) {
+          _say(l10n.blockDone(name));
+        }
+      case TravelerAction.block:
+        if (await showBlockSheet(context, userId: m.userId, name: name)) _say(l10n.blockDone(name));
     }
+  }
+
+  /// Brings a former traveler back. Unless they were removed just now, that sends an invitation.
+  Future<void> _bringBack(Member m) async {
+    if (!await _change(() => ref.read(tripActionsProvider).restoreTraveler(_tripId, m.userId)) || !mounted) return;
+    final back = ref.read(membersProvider(_tripId)).value?.any((o) => o.userId == m.userId && o.active) ?? false;
+    final l10n = AppLocalizations.of(context);
+    if (!back) _say(l10n.travelersInvitedAgain(m.label(l10n)));
   }
 
   int _openTasks(Member m) {
@@ -203,23 +219,23 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
                   _Card(
                     color: Colors.transparent,
                     border: const Color(0xFFC9B6D9),
-                    leading: const CircleAvatar(
+                    leading: CircleAvatar(
                       radius: 24,
-                      backgroundColor: Sunset.violetTint,
-                      foregroundColor: Sunset.violet,
-                      child: Icon(Icons.mail_outline_rounded),
+                      backgroundColor: invite.declined ? const Color(0xFFF6EAE6) : Sunset.violetTint,
+                      foregroundColor: invite.declined ? Sunset.muted : Sunset.violet,
+                      child: Icon(invite.declined ? Icons.close_rounded : Icons.mail_outline_rounded),
                     ),
                     title: invite.email,
                     titleLtr: true,
-                    subtitle: l10n.travelerInvitedByMail,
+                    subtitle: invite.declined ? l10n.travelerInviteDeclined : l10n.travelerInviteWaits,
                     trailing: TextButton(
                       onPressed: () async {
                         if (await _change(() => ref.read(tripActionsProvider).cancelInvite(_tripId, invite.email))) {
-                          _say(l10n.travelersInviteCanceled);
+                          if (!invite.declined) _say(l10n.travelersInviteCanceled);
                         }
                       },
                       style: TextButton.styleFrom(foregroundColor: Sunset.coralInk, minimumSize: const Size(48, 44)),
-                      child: Text(l10n.cancel, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      child: Text(invite.declined ? l10n.remove : l10n.cancel, style: const TextStyle(fontWeight: FontWeight.w700)),
                     ),
                   ),
                 if (organizer && former.isNotEmpty) ...[
@@ -231,7 +247,7 @@ class _TravelersScreenState extends ConsumerState<TravelersScreen> {
                       title: m.label(l10n),
                       subtitle: l10n.travelerFormerHint,
                       trailing: m.accountDeleted ? const SizedBox.shrink() : TextButton(
-                        onPressed: () => _change(() => ref.read(tripActionsProvider).restoreTraveler(_tripId, m.userId)),
+                        onPressed: () => _bringBack(m),
                         style: TextButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: Sunset.ink,

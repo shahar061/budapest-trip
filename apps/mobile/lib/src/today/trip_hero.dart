@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/cover.dart';
-import '../data/models.dart';
 import '../data/errors.dart';
+import '../data/models.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import '../travelers/traveler_faces.dart';
+import '../trips/invitation_card.dart';
 import '../trips/trip_switcher.dart';
 import '../trips/trips_screen.dart';
 import '../widgets/account_button.dart';
@@ -149,10 +150,12 @@ class _TripHeroState extends ConsumerState<TripHero> {
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: TripNameButton(
-                        trip: widget.trip,
-                        onPhoto: true,
-                        onTap: () => showTripSwitcher(context, current: widget.trip.id),
+                      child: InvitationDot(
+                        child: TripNameButton(
+                          trip: widget.trip,
+                          onPhoto: true,
+                          onTap: () => showTripSwitcher(context, current: widget.trip.id),
+                        ),
                       ),
                     ),
                   ),

@@ -22,6 +22,7 @@ export default async function SettingsPage() {
         <LanguagePicker />
       </section>
       <nav className="flex flex-col items-start gap-3 border-t border-line pt-6">
+        <Link href="/terms" className="text-teal-ink underline">{t("terms")}</Link>
         <Link href="/privacy" className="text-teal-ink underline">{t("privacy")}</Link>
         <Link href="/delete-account" className="text-teal-ink underline">{t("deleteAccount")}</Link>
       </nav>

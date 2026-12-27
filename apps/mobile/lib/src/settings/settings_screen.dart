@@ -11,8 +11,13 @@ import '../widgets/onward_chevron.dart';
 import 'language.dart';
 
 /// Opens the privacy policy on the website, in the language the app is showing.
-Future<void> openPrivacyPolicy(AppLocalizations l10n) => launchUrl(
-  Uri.parse(Config.webAppUrl).replace(path: '/privacy', queryParameters: {'lang': l10n.localeName}),
+Future<void> openPrivacyPolicy(AppLocalizations l10n) => _openPage('/privacy', l10n);
+
+/// The same for the terms of use.
+Future<void> openTerms(AppLocalizations l10n) => _openPage('/terms', l10n);
+
+Future<void> _openPage(String path, AppLocalizations l10n) => launchUrl(
+  Uri.parse(Config.webAppUrl).replace(path: path, queryParameters: {'lang': l10n.localeName}),
   mode: LaunchMode.inAppBrowserView,
 );
 
@@ -71,6 +76,15 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 18),
           Text(l10n.settingsPrivacy, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 14),
+          _Row(
+            icon: Icons.block_rounded,
+            title: l10n.blockedPeople,
+            hint: l10n.blockedPeopleHint,
+            onTap: () => context.push('/settings/blocked'),
+          ),
+          const SizedBox(height: 10),
+          _Row(icon: Icons.description_outlined, title: l10n.terms, hint: l10n.termsHint, onTap: () => openTerms(l10n)),
+          const SizedBox(height: 10),
           _Row(icon: Icons.lock_outline_rounded, title: l10n.privacyPolicy, hint: l10n.privacyPolicyHint, onTap: () => openPrivacyPolicy(l10n)),
           const SizedBox(height: 10),
           _Row(

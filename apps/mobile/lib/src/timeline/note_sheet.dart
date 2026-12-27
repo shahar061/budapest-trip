@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../data/models.dart';
 import '../data/providers.dart';
+import '../data/safety.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/category.dart';
@@ -293,6 +295,7 @@ class _NoteSheetState extends ConsumerState<NoteSheet> {
                 ),
               ],
             ),
+            if (_note case final note?) ReportButton(tripId: widget.tripId, kind: ReportKind.plan, itemId: note.id, userId: note.addedBy),
           ],
         ),
       ),

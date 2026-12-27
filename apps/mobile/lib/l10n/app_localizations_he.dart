@@ -82,7 +82,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get waitingInviteBody =>
-      'כשמישהו יזמין את המייל שאיתו נכנסתם, הטיול יופיע כאן. משכו למטה כדי לרענן.';
+      'כשמישהו יזמין את המייל שאיתו נכנסתם, ההזמנה תופיע כאן. משכו למטה כדי לרענן.';
 
   @override
   String get tabToday => 'לו״ז';
@@ -648,7 +648,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get travelersInvited => 'מחכים להצטרפות';
+  String get travelersInvited => 'הוזמנו';
 
   @override
   String get travelersFormer => 'היו בטיול';
@@ -666,9 +666,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get travelerCompanion => 'עריכה והזמנת נוסעים';
-
-  @override
-  String get travelerInvitedByMail => 'הזמנה במייל';
 
   @override
   String get travelerSince => 'בטיול מאז';
@@ -765,7 +762,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get travelersAddHint =>
-      'המייל שאיתו נכנסים לאפליקציה. מי שכבר נרשם יצורף לטיול מיד, אחרת ההזמנה תחכה לכניסה הראשונה.';
+      'המייל שאיתו נכנסים לאפליקציה. ההזמנה תחכה שם לתשובה.';
 
   @override
   String get travelersAddTell =>
@@ -783,11 +780,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get travelersBlocked =>
       'מי שמנהל את הטיול הסיר את המייל הזה, ורק מי שמנהל יכול להחזיר אותו.';
-
-  @override
-  String travelersJoined(String name) {
-    return '$name בטיול';
-  }
 
   @override
   String get travelersInviteSaved => 'ההזמנה נשמרה';
@@ -2455,7 +2447,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get newWhoHint =>
-      'הזינו את המייל שאיתו הם נכנסים לאפליקציה. הטיול יופיע אצלם מעצמו.';
+      'הזינו את המייל שאיתו הם נכנסים לאפליקציה. ההזמנה תחכה להם שם.';
 
   @override
   String newBadMail(String mail) {
@@ -3278,4 +3270,234 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get travelerDeleted => 'מטייל לשעבר';
+
+  @override
+  String get inviteHeading => 'הזמנות';
+
+  @override
+  String get inviteWaitingTitle => 'מחכה לך הזמנה';
+
+  @override
+  String get inviteWaiting => 'הזמנה לטיול מחכה לתשובה';
+
+  @override
+  String get inviteOwnTrip => 'או טיול חדש משלך';
+
+  @override
+  String get inviteLabel => 'הזמנה לטיול';
+
+  @override
+  String inviteFrom(String name) {
+    return 'הזמנה מ$name';
+  }
+
+  @override
+  String inviteToTrip(String trip) {
+    return 'הזמנה לטיול $trip';
+  }
+
+  @override
+  String get inviteJoin => 'הצטרפות';
+
+  @override
+  String get inviteJoinTrip => 'הצטרפות לטיול';
+
+  @override
+  String get inviteDecline => 'לא, תודה';
+
+  @override
+  String get inviteReport => 'דיווח או חסימה';
+
+  @override
+  String get inviteWhatOpens =>
+      'אחרי ההצטרפות אפשר לראות ולערוך את התוכנית, המקומות, ההוצאות והמסמכים.';
+
+  @override
+  String get inviteWhatTheySee => 'שאר הנוסעים יראו את השם והמייל שלך.';
+
+  @override
+  String get inviteBlockedThere => 'בטיול הזה יש מישהו שחסמת.';
+
+  @override
+  String inviteJoined(String trip) {
+    return '$trip ברשימת הטיולים שלך';
+  }
+
+  @override
+  String get inviteDeclined => 'ההזמנה נדחתה';
+
+  @override
+  String travelersCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n נוסעים',
+      one: 'נוסע אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelerInviteWaits => 'מחכה לתשובה';
+
+  @override
+  String get travelerInviteDeclined => 'ההזמנה נדחתה';
+
+  @override
+  String travelersInvitedAgain(String name) {
+    return '$name יחזור לטיול אחרי אישור ההזמנה';
+  }
+
+  @override
+  String get travelersYouBlocked =>
+      'חסמת את האדם הזה. כדי להזמין, צריך קודם לבטל את החסימה בהגדרות.';
+
+  @override
+  String reportName(String name) {
+    return 'דיווח על $name';
+  }
+
+  @override
+  String get reportContent => 'דיווח על התוכן';
+
+  @override
+  String get reportTitle => 'מה הבעיה?';
+
+  @override
+  String get reportPrivate =>
+      'הדיווח מגיע רק לצוות Tripalm. שאר הנוסעים לא יראו אותו.';
+
+  @override
+  String get reportSpam => 'ספאם או הונאה';
+
+  @override
+  String get reportHarassment => 'הטרדה או איומים';
+
+  @override
+  String get reportOffensive => 'תוכן מיני או פוגעני';
+
+  @override
+  String get reportImpersonation => 'התחזות';
+
+  @override
+  String get reportOther => 'משהו אחר';
+
+  @override
+  String get reportDetails => 'פרטים נוספים (לא חובה)';
+
+  @override
+  String get reportSend => 'שליחת הדיווח';
+
+  @override
+  String get reportFailed => 'הדיווח לא נשלח. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get reportSent => 'תודה, הדיווח נשלח';
+
+  @override
+  String get reportSentBody =>
+      'נבדוק אותו בהקדם. תוכן שמפר את הכללים יוסר, ומי שמפר אותם עלול לאבד את החשבון.';
+
+  @override
+  String get reportDone => 'סיום';
+
+  @override
+  String get block => 'חסימה';
+
+  @override
+  String blockName(String name) {
+    return 'חסימת $name';
+  }
+
+  @override
+  String get blockNameHint => 'בלי הזמנות חדשות ביניכם';
+
+  @override
+  String blockTitle(String name) {
+    return 'לחסום את $name?';
+  }
+
+  @override
+  String get blockInvites => 'לא יהיו הזמנות חדשות ביניכם, לשני הכיוונים.';
+
+  @override
+  String get blockSilent => 'לא נשלחת על כך הודעה.';
+
+  @override
+  String get blockTrips => 'מה לעשות בטיולים המשותפים?';
+
+  @override
+  String get blockTripMine => 'בניהולך';
+
+  @override
+  String blockTripOf(String name) {
+    return 'בניהול $name';
+  }
+
+  @override
+  String blockRemove(String name) {
+    return 'להסיר את $name';
+  }
+
+  @override
+  String get blockKeep => 'להשאיר';
+
+  @override
+  String get blockLeave => 'לעזוב';
+
+  @override
+  String get blockStay => 'להישאר';
+
+  @override
+  String blockDone(String name) {
+    return '$name בחסימה';
+  }
+
+  @override
+  String get blockedPeople => 'אנשים שחסמת';
+
+  @override
+  String get blockedPeopleHint => 'ואיך מבטלים חסימה';
+
+  @override
+  String get blockedNone =>
+      'אין אנשים שחסמת. אפשר לחסום מתוך הזמנה, או מפרטי הנוסע ברשימת הנוסעים.';
+
+  @override
+  String blockedSince(String date) {
+    return 'בחסימה מ־$date';
+  }
+
+  @override
+  String get unblock => 'ביטול חסימה';
+
+  @override
+  String get terms => 'תנאי השימוש';
+
+  @override
+  String get termsHint => 'הכללים של האפליקציה';
+
+  @override
+  String get termsTitle => 'כמה כללים\nלפני שיוצאים לדרך';
+
+  @override
+  String get termsKnown => 'מזמינים רק אנשים שמכירים.';
+
+  @override
+  String get termsRespect => 'בלי הטרדה, איומים, שנאה או תוכן מיני.';
+
+  @override
+  String get termsOwn => 'מעלים רק תוכן שמותר לך לשתף.';
+
+  @override
+  String get termsReport =>
+      'אפשר לדווח על תוכן ולחסום אנשים. מי שמפר את הכללים עלול לאבד את החשבון.';
+
+  @override
+  String get termsAgree => 'הסכמה והמשך';
+
+  @override
+  String termsAgreeNote(String button) {
+    return 'בלחיצה על \"$button\" יש הסכמה לתנאי השימוש. כדאי לקרוא גם את מדיניות הפרטיות.';
+  }
 }

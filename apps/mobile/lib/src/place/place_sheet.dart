@@ -7,8 +7,10 @@ import '../data/maps_link.dart';
 import '../data/models.dart';
 import '../data/place_sources.dart';
 import '../data/providers.dart';
+import '../data/safety.dart';
 import '../l10n.dart';
 import '../map/map_focus.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/category.dart';
@@ -192,6 +194,10 @@ class PlaceSheet extends ConsumerWidget {
                   deletePlace(context, ref, tripId: tripId, place: p, onConfirmed: () => Navigator.pop(context)),
             ),
           ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ReportButton(tripId: tripId, kind: ReportKind.place, itemId: p.id, userId: p.addedBy),
         ),
       ],
     );

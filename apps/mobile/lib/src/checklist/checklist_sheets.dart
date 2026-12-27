@@ -6,7 +6,9 @@ import '../data/checklist.dart';
 import '../data/checklist_ideas.dart';
 import '../data/expenses.dart';
 import '../data/models.dart';
+import '../data/safety.dart';
 import '../l10n.dart';
+import '../safety/report_sheet.dart';
 import '../theme.dart';
 import '../travelers/added_by.dart';
 import '../widgets/category.dart';
@@ -225,6 +227,7 @@ class _ChecklistItemSheetState extends ConsumerState<ChecklistItemSheet> {
                 icon: const Icon(Icons.delete_outline_rounded),
                 label: Text(context.l10n.checkDelete),
               ),
+              ReportButton(tripId: widget.tripId, kind: ReportKind.checklist, itemId: _it!.id, userId: _it!.addedBy),
             ],
           ],
         ),

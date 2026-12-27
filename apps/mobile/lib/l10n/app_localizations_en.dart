@@ -82,7 +82,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingInviteBody =>
-      'When someone invites the email you signed in with, the trip shows up here. Pull down to refresh.';
+      'When someone invites the email you signed in with, the invitation shows up here. Pull down to refresh.';
 
   @override
   String get tabToday => 'Schedule';
@@ -651,7 +651,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get travelersInvited => 'Waiting to join';
+  String get travelersInvited => 'Invited';
 
   @override
   String get travelersFormer => 'Used to be on the trip';
@@ -669,9 +669,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelerCompanion => 'Can edit and invite';
-
-  @override
-  String get travelerInvitedByMail => 'Invited by email';
 
   @override
   String get travelerSince => 'Joined';
@@ -770,7 +767,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelersAddHint =>
-      'The email they sign in with. Someone with an account joins at once; otherwise the invite waits for their first sign-in.';
+      'The email they sign in with. The invitation waits in their app for an answer.';
 
   @override
   String get travelersAddTell =>
@@ -788,11 +785,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get travelersBlocked =>
       'The organizer removed this person, and only the organizer can bring them back.';
-
-  @override
-  String travelersJoined(String name) {
-    return '$name is on the trip';
-  }
 
   @override
   String get travelersInviteSaved => 'Invite saved';
@@ -3323,4 +3315,237 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelerDeleted => 'Former traveler';
+
+  @override
+  String get inviteHeading => 'Invitations';
+
+  @override
+  String get inviteWaitingTitle => 'You have an invitation';
+
+  @override
+  String get inviteWaiting => 'A trip invitation is waiting';
+
+  @override
+  String get inviteOwnTrip => 'Or start your own trip';
+
+  @override
+  String get inviteLabel => 'Trip invitation';
+
+  @override
+  String inviteFrom(String name) {
+    return 'Invitation from $name';
+  }
+
+  @override
+  String inviteToTrip(String trip) {
+    return 'Invitation to $trip';
+  }
+
+  @override
+  String get inviteJoin => 'Join';
+
+  @override
+  String get inviteJoinTrip => 'Join the trip';
+
+  @override
+  String get inviteDecline => 'No, thanks';
+
+  @override
+  String get inviteReport => 'Report or block';
+
+  @override
+  String get inviteWhatOpens =>
+      'Once you join, you can see and edit the plan, places, expenses and documents.';
+
+  @override
+  String get inviteWhatTheySee =>
+      'The other travelers will see your name and email.';
+
+  @override
+  String get inviteBlockedThere => 'Someone you blocked is on this trip.';
+
+  @override
+  String inviteJoined(String trip) {
+    return '$trip is now in your trips';
+  }
+
+  @override
+  String get inviteDeclined => 'Invitation declined';
+
+  @override
+  String travelersCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n travelers',
+      one: '1 traveler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get travelerInviteWaits => 'Waiting for an answer';
+
+  @override
+  String get travelerInviteDeclined => 'Declined';
+
+  @override
+  String travelersInvitedAgain(String name) {
+    return '$name will be back once they accept the invitation';
+  }
+
+  @override
+  String get travelersYouBlocked =>
+      'You blocked this person. To invite them, unblock them in Settings first.';
+
+  @override
+  String reportName(String name) {
+    return 'Report $name';
+  }
+
+  @override
+  String get reportContent => 'Report this';
+
+  @override
+  String get reportTitle => 'What\'s wrong?';
+
+  @override
+  String get reportPrivate =>
+      'Your report goes only to the Tripalm team. The other travelers won\'t see it.';
+
+  @override
+  String get reportSpam => 'Spam or a scam';
+
+  @override
+  String get reportHarassment => 'Harassment or threats';
+
+  @override
+  String get reportOffensive => 'Sexual or offensive content';
+
+  @override
+  String get reportImpersonation => 'Pretending to be someone else';
+
+  @override
+  String get reportOther => 'Something else';
+
+  @override
+  String get reportDetails => 'More details (optional)';
+
+  @override
+  String get reportSend => 'Send report';
+
+  @override
+  String get reportFailed =>
+      'The report wasn\'t sent. Check your connection and try again.';
+
+  @override
+  String get reportSent => 'Thanks, your report was sent';
+
+  @override
+  String get reportSentBody =>
+      'We\'ll look at it soon. Content that breaks the rules is removed, and people who break them can lose their account.';
+
+  @override
+  String get reportDone => 'Done';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String blockName(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String get blockNameHint => 'No new invitations between you';
+
+  @override
+  String blockTitle(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get blockInvites =>
+      'No new invitations between you, in either direction.';
+
+  @override
+  String get blockSilent => 'They aren\'t told.';
+
+  @override
+  String get blockTrips => 'What about the trips you share?';
+
+  @override
+  String get blockTripMine => 'You organize it';
+
+  @override
+  String blockTripOf(String name) {
+    return '$name organizes it';
+  }
+
+  @override
+  String blockRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get blockKeep => 'Keep';
+
+  @override
+  String get blockLeave => 'Leave';
+
+  @override
+  String get blockStay => 'Stay';
+
+  @override
+  String blockDone(String name) {
+    return '$name is blocked';
+  }
+
+  @override
+  String get blockedPeople => 'People you blocked';
+
+  @override
+  String get blockedPeopleHint => 'And how to unblock them';
+
+  @override
+  String get blockedNone =>
+      'You haven\'t blocked anyone. You can block someone from an invitation, or from their details in the travelers list.';
+
+  @override
+  String blockedSince(String date) {
+    return 'Blocked since $date';
+  }
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get terms => 'Terms of use';
+
+  @override
+  String get termsHint => 'The app\'s rules';
+
+  @override
+  String get termsTitle => 'A few rules\nbefore you set off';
+
+  @override
+  String get termsKnown => 'Invite only people you know.';
+
+  @override
+  String get termsRespect => 'No harassment, threats, hate or sexual content.';
+
+  @override
+  String get termsOwn => 'Add only what you have the right to share.';
+
+  @override
+  String get termsReport =>
+      'You can report content and block people. Anyone who breaks the rules can lose their account.';
+
+  @override
+  String get termsAgree => 'Agree and continue';
+
+  @override
+  String termsAgreeNote(String button) {
+    return 'By tapping \"$button\" you agree to the terms of use. Please read the privacy policy too.';
+  }
 }
