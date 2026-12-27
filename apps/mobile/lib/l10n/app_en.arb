@@ -373,6 +373,8 @@
   "errOffline": "No connection. Check your internet and try again.",
   "errServer": "Something went wrong ({code}). Try again.",
   "errBusy": "Too many requests. Try again in a moment.",
+  "searchLimitPerson": "You've reached your search limit for now. Paste a Google Maps link or mark the place on the map, or try again tomorrow.",
+  "searchLimitApp": "The app has used up its searches for this month. Paste a Google Maps link, or mark the place on the map.",
   "errMapsLink": "We couldn't find a location in that link.",
   "errDocOffline": "This document isn't saved on the phone and there's no connection.",
   "errDocNoApp": "No app on this phone can open this file.",
