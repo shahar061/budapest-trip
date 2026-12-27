@@ -442,13 +442,14 @@ class _SourceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final import = source.import;
     final url = import.url;
-    final (kind, icon, open) = switch (import.platform) {
-      'tiktok' => (context.l10n.srcTiktok, Icons.music_note_rounded, context.l10n.srcWatchTiktok),
-      'instagram' => (context.l10n.srcInstagram, Icons.camera_alt_rounded, context.l10n.srcWatchInstagram),
-      'article' => (context.l10n.srcArticle, Icons.article_rounded, context.l10n.srcReadArticle),
-      'text' => (context.l10n.srcPastedText, Icons.notes_rounded, null),
-      'upload' => (context.l10n.srcUploadedVideo, Icons.movie_rounded, null),
-      _ => (context.l10n.srcLink, Icons.link_rounded, context.l10n.srcOpenLink),
+    final open = import.openLabel(context.l10n);
+    final (kind, icon) = switch (import.platform) {
+      'tiktok' => (context.l10n.srcTiktok, Icons.music_note_rounded),
+      'instagram' => (context.l10n.srcInstagram, Icons.camera_alt_rounded),
+      'article' => (context.l10n.srcArticle, Icons.article_rounded),
+      'text' => (context.l10n.srcPastedText, Icons.notes_rounded),
+      'upload' => (context.l10n.srcUploadedVideo, Icons.movie_rounded),
+      _ => (context.l10n.srcLink, Icons.link_rounded),
     };
     final title = import.title ?? (import.platform == 'article' && url != null ? Uri.tryParse(url)?.host : null);
     return Padding(
