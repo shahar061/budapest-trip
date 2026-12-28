@@ -12,7 +12,7 @@ export async function Invitations() {
       <h2 className="font-display text-lg font-bold">{t("title")}</h2>
       <ul className="flex flex-col gap-3">
         {invitations.map((i) => (
-          <li key={i.trip_id} className="flex flex-col gap-3 rounded-2xl border-2 border-teal bg-surface p-4 shadow-card">
+          <li key={i.trip_id} className="flex flex-col gap-3 rounded-2xl border-2 border-accent bg-surface p-4 shadow-card">
             <div className="flex flex-col gap-0.5">
               {i.inviter_name && <span className="text-sm text-muted">{t("from", { name: i.inviter_name })}</span>}
               {i.inviter_email && <span dir="ltr" className="self-start text-sm break-all text-muted">{i.inviter_email}</span>}

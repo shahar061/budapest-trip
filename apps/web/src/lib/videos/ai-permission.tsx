@@ -90,7 +90,7 @@ function AiPermissionDialog({ onAnswer }: { onAnswer: (yes: boolean) => void }) 
       </div>
       <p className="mt-3 text-center text-xs text-muted">
         {t.rich("once", {
-          link: (text) => <a href={`/privacy?lang=${locale}`} target="_blank" className="text-teal-ink underline">{text}</a>,
+          link: (text) => <a href={`/privacy?lang=${locale}`} target="_blank" className="text-accent-ink underline">{text}</a>,
         })}
       </p>
     </dialog>

@@ -264,7 +264,7 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
               {hits.length === 0 && <li className="p-2 text-sm text-muted">{t("notFound")}</li>}
               {hits.map((h) => (
                 <li key={`${h.lat},${h.lng}`}>
-                  <button type="button" onClick={() => pick(h)} className="w-full rounded-lg p-2 text-start hover:bg-teal-tint">
+                  <button type="button" onClick={() => pick(h)} className="w-full rounded-lg p-2 text-start hover:bg-accent-tint">
                     <span className="block font-medium" dir="auto">{h.name}</span>
                     {h.address && <span className="block text-xs text-muted" dir="auto">{h.address}</span>}
                   </button>
@@ -344,7 +344,7 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
             <div className="flex gap-2">
               {(Object.keys(STAY_PAYMENTS) as StayPayment[]).map((p) => (
                 <label key={p} className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border px-3 text-sm ${
-                  payment === p ? "border-teal bg-teal-tint font-bold text-teal-ink" : "border-line"}`}>
+                  payment === p ? "border-accent bg-accent-tint font-bold text-accent-ink" : "border-line"}`}>
                   <input type="radio" name="payment" value={p} checked={payment === p} onChange={() => setPayment(p)} className="sr-only" />
                   {tl(`payment.${p}`)}
                 </label>

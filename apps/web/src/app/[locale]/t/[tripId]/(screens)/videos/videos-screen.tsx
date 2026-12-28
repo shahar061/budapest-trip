@@ -61,7 +61,7 @@ export function VideosScreen() {
             return (
               <li key={v.id}>
                 <button type="button" onClick={() => setSelectedId(v.id)} aria-current={active ? "true" : undefined}
-                  className={`flex w-full flex-col items-start gap-1 rounded-xl border p-3 text-start ${active ? "border-teal bg-teal-tint/50" : "border-line bg-surface hover:bg-ground"}`}>
+                  className={`flex w-full flex-col items-start gap-1 rounded-xl border p-3 text-start ${active ? "border-accent bg-accent-tint/50" : "border-line bg-surface hover:bg-ground"}`}>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted"><KindIcon video={v} />{kindLabel(v)}</span>
                   <span className="line-clamp-2 text-sm font-bold">{v.title ?? (v.status === "failed" ? t("noTitle") : newTitle(v))}</span>
                   <StatusChip video={v} count={candidatesOf(v.id).length} />
@@ -145,7 +145,7 @@ function ImportDetail({ video }: { video: VideoImport }) {
           </p>
         </div>
         {video.url && (
-          <a href={video.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-teal underline">
+          <a href={video.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-accent underline">
             {isText ? t("openArticle") : t("openVideo")}
           </a>
         )}
@@ -221,7 +221,7 @@ function ImportDetail({ video }: { video: VideoImport }) {
               const done = c.status === "accepted";
               return (
                 <label key={c.id} className={`flex items-start gap-3 rounded-xl border border-line p-3 ${done ? "opacity-60" : "cursor-pointer hover:bg-ground"}`}>
-                  <input type="checkbox" className="mt-1 size-5 accent-teal" disabled={done}
+                  <input type="checkbox" className="mt-1 size-5 accent-accent" disabled={done}
                     checked={done || isChecked(c.id, found)} onChange={() => toggle(c.id, found)} />
                   <CandidateInfo c={c} />
                 </label>

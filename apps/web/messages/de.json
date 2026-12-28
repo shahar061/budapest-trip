@@ -47,7 +47,10 @@
     "timeline": "Zeitleiste",
     "expenses": "Ausgaben",
     "documents": "Dokumente",
-    "videos": "Import"
+    "videos": "Import",
+    "plan": "Plan",
+    "bookings": "Buchungen",
+    "print": "Drucken oder PDF"
   },
   "tripSwitcher": {
     "open": "Reise wechseln",
@@ -258,7 +261,6 @@
     "dropHere": "Ziehe Orte aus der Sammlung hierher",
     "fromPool": "Aus der Sammlung",
     "addPlace": "+ Ort",
-    "dragHint": "Ziehe einen Ort auf den Tag oder auf den Tab eines anderen Tages.",
     "noFreePlaces": "Keine weiteren freien Orte.",
     "upNext": "Als Nächstes",
     "emptyDay": "Dieser Tag ist leer. Füge unten mit dem Knopf einen Ort hinzu.",
@@ -266,7 +268,14 @@
     "addFromPool": "Ort aus der Sammlung",
     "addNewPlace": "Neuer Ort für die Sammlung",
     "addCustom": "Notiz, Flug oder Fahrt",
-    "allPlanned": "Alle Orte sind schon im Plan."
+    "allPlanned": "Alle Orte sind schon im Plan.",
+    "notPlanned": "Noch nicht geplant",
+    "dragToDay": "Ziehe einen Ort auf einen Tag.",
+    "searchPlaces": "Orte suchen",
+    "showDay": "Nur {day} auf der Karte zeigen",
+    "showTrip": "Ganze Reise auf der Karte zeigen",
+    "moveToDay": "Auf Tag verschieben",
+    "tripMap": "Karte der Reise"
   },
   "timeline": {
     "title": "Zeitleiste",

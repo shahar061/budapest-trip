@@ -104,7 +104,7 @@ function NextUp({ doc, onDetails }: { doc: TripDocument; onDetails: () => void }
       <div className="flex items-center justify-between gap-2">
         <span className="text-[13px] font-medium text-[#C9D2E0]">{tl(`docKindOne.${doc.kind}`)} · {doc.relevant_on && f.shortDay(doc.relevant_on)}</span>
         {cached.has(doc.id) && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-teal-tint px-2 py-0.5 text-xs font-medium text-teal-ink">
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent-tint px-2 py-0.5 text-xs font-medium text-accent-ink">
             <OfflineCheck label="" className="size-3.5" />{t("offline")}
           </span>
         )}
@@ -137,9 +137,9 @@ function DocRow({ doc, onOpen }: { doc: TripDocument; onOpen: () => void }) {
         </span>
       </span>
       {caching.has(doc.id) ? (
-        <span role="img" aria-label={t("savingOffline")} className="size-4 flex-none animate-spin rounded-full border-2 border-teal-ink border-t-transparent" />
+        <span role="img" aria-label={t("savingOffline")} className="size-4 flex-none animate-spin rounded-full border-2 border-accent-ink border-t-transparent" />
       ) : cached.has(doc.id) ? (
-        <OfflineCheck className="text-teal-ink" />
+        <OfflineCheck className="text-accent-ink" />
       ) : (
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
           strokeLinecap="round" strokeLinejoin="round" className="flex-none text-muted ltr:-scale-x-100"><path d="M14 6l-6 6 6 6" /></svg>
@@ -235,7 +235,7 @@ function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => v
               </span>
             </span>
             <input type="checkbox" role="switch" checked={doc.available_offline} disabled={!online}
-              onChange={(e) => setOffline(doc, e.target.checked)} className="size-5 accent-teal" />
+              onChange={(e) => setOffline(doc, e.target.checked)} className="size-5 accent-accent" />
           </label>
 
           {confirmDelete ? (

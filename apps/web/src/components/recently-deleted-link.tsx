@@ -7,7 +7,7 @@ export async function RecentlyDeletedLink() {
   const [t, deleted] = await Promise.all([getTranslations("trash"), listDeletedTrips()]);
   if (deleted.length === 0) return null;
   return (
-    <Link href="/trash" className="self-center py-2 text-sm text-muted hover:text-teal">
+    <Link href="/trash" className="self-center py-2 text-sm text-muted hover:text-accent">
       {t("link", { count: deleted.length })}
     </Link>
   );

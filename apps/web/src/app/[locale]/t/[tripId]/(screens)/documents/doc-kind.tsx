@@ -11,7 +11,7 @@ const KIND_STYLE: Record<DocumentKind, { path: string; tile: string }> = {
     path: "M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
     tile: "bg-[#E6EAF7] text-[#2B3C8A]",
   },
-  ticket: { path: "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10", tile: "bg-teal-tint text-teal-ink" },
+  ticket: { path: "M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v10", tile: "bg-accent-tint text-accent-ink" },
   insurance: { path: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z", tile: "bg-[#FBE9E1] text-[#8F3414]" },
   passport: { path: "M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3", tile: "bg-surface text-sun-ink" },
   other: { path: "M7 3h7l5 5v13H7zM14 3v5h5", tile: "bg-ground text-muted" },

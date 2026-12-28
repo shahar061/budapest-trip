@@ -8,7 +8,7 @@ import { problemOf } from "@/lib/videos/problems";
 import { useVideos } from "@/lib/videos/store";
 
 const STATUS_TINT: Record<string, string> = {
-  ready: "bg-teal-tint text-teal-ink",
+  ready: "bg-accent-tint text-accent-ink",
   failed: "bg-[#FDECE4] text-[#8F3414]",
   working: "bg-sun-tint text-sun-ink",
 };
@@ -223,11 +223,11 @@ export function ImportForm({ onStarted, initialUrl = "", compact = false }: {
           {!compact && <p className="text-xs text-muted">{t("uploadHint")}</p>}
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={pending !== null} onClick={() => fileRef.current?.click()}
-              className="btn btn-soft h-11 px-3 text-sm text-teal-ink">
+              className="btn btn-soft h-11 px-3 text-sm text-accent-ink">
               {pending === "file" ? t("uploading") : t("uploadVideo")}
             </button>
             <button type="button" disabled={pending !== null} onClick={() => setPasting(true)}
-              className="btn btn-soft h-11 px-3 text-sm text-teal-ink">
+              className="btn btn-soft h-11 px-3 text-sm text-accent-ink">
               {t("pasteText")}
             </button>
           </div>
@@ -251,7 +251,7 @@ export function CandidateInfo({ c }: { c: VideoCandidate }) {
         </span>
       </span>
       {c.quote && <span className="text-[13px] text-ink/80">{t("quote", { text: c.quote })}</span>}
-      <span className={`text-xs ${found ? "text-teal-ink" : "text-[#8F3414]"}`}>
+      <span className={`text-xs ${found ? "text-accent-ink" : "text-[#8F3414]"}`}>
         {found ? (c.address ? t("verifiedAt", { address: c.address }) : t("verified")) : t("notVerified")}
       </span>
       {c.status === "accepted" && <span className="text-xs font-medium text-muted">{t("inPool")}</span>}

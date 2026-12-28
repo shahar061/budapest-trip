@@ -215,8 +215,8 @@ export default function TripMap({ days = [], pool = [], homes = NO_HOMES, pick, 
       node.setAttribute("role", "img");
       node.setAttribute("aria-label", h.name);
       node.title = h.name;
-      node.style.cssText = `width:34px;height:34px;border-radius:10px;background:#10173a;border:2.5px solid ${h.color};display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -3px rgb(16 23 58 / .5)`;
-      node.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM10 20v-5h4v5"/></svg>';
+      node.style.cssText = `width:34px;height:34px;border-radius:10px;background:#1b1036;border:2.5px solid ${h.color};display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px -3px rgb(27 16 54 / .5)`;
+      node.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC233" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3zM10 20v-5h4v5"/></svg>';
       return new maplibregl.Marker({ element: node })
         .setLngLat([h.lng, h.lat])
         .setPopup(new maplibregl.Popup({ closeButton: false, offset: 18 }).setText(h.name))
@@ -239,7 +239,7 @@ export default function TripMap({ days = [], pool = [], homes = NO_HOMES, pick, 
       return;
     }
     if (!marker.current) {
-      marker.current = new maplibregl.Marker({ color: "#0E7C74", draggable: true })
+      marker.current = new maplibregl.Marker({ color: "#7B2FF7", draggable: true })
         .setLngLat([pickLng, pickLat])
         .addTo(m);
       marker.current.on("dragend", () => {

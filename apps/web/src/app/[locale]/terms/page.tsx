@@ -26,7 +26,7 @@ export default async function TermsPage() {
           {s.contact && <p><ContactEmail /></p>}
         </InfoSection>
       ))}
-      <p><Link href={`/privacy?lang=${locale}`} className="font-medium text-teal-ink underline">{terms.privacy}</Link></p>
+      <p><Link href={`/privacy?lang=${locale}`} className="font-medium text-accent-ink underline">{terms.privacy}</Link></p>
     </InfoPage>
   );
 }

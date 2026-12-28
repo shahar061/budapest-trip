@@ -26,7 +26,7 @@ export default async function DeleteAccountPage() {
       </InfoSection>
       <InfoSection title={t("gone")}><InfoList items={[t("gone1"), t("gone2"), t("gone3"), t("gone4")]} /></InfoSection>
       <InfoSection title={t("stays")}><InfoList items={[t("stays1"), t("stays2")]} /></InfoSection>
-      <p><Link href={`/privacy?lang=${locale}`} className="font-medium text-teal-ink underline">{t("policy")}</Link></p>
+      <p><Link href={`/privacy?lang=${locale}`} className="font-medium text-accent-ink underline">{t("policy")}</Link></p>
     </InfoPage>
   );
 }

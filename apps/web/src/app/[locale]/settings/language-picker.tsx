@@ -80,11 +80,11 @@ export function LanguagePicker() {
             <button key={value} type="button" role="radio" aria-checked={checked} disabled={saving}
               lang={value === "auto" ? undefined : value} onClick={() => choose(value)}
               className={`flex h-14 items-center justify-between rounded-2xl border px-4 text-start transition-colors ${
-                checked ? "border-teal bg-teal-tint font-bold" : "border-line bg-surface hover:border-teal"}`}>
+                checked ? "border-accent bg-accent-tint font-bold" : "border-line bg-surface hover:border-accent"}`}>
               <span>{value === "auto" ? t("auto") : LANGUAGE_NAMES[value]}</span>
               {checked && (
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-teal">
+                  strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-accent">
                   <path d="M5 12l5 5L20 7" />
                 </svg>
               )}

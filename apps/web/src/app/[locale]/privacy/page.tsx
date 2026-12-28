@@ -40,7 +40,7 @@ export default async function PrivacyPage() {
       <InfoSection title={p.keep.title}><InfoList items={p.keep.items} /></InfoSection>
       <InfoSection id="delete" title={p.remove.title}>
         <p>{p.remove.text}</p>
-        <p><Link href={`/delete-account?lang=${locale}`} className="font-medium text-teal-ink underline">{p.remove.link}</Link></p>
+        <p><Link href={`/delete-account?lang=${locale}`} className="font-medium text-accent-ink underline">{p.remove.link}</Link></p>
       </InfoSection>
       <InfoSection title={p.protect.title}><p>{p.protect.text}</p></InfoSection>
       <InfoSection title={p.rights.title}><p>{p.rights.text}</p></InfoSection>

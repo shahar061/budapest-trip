@@ -47,7 +47,10 @@
     "timeline": "ציר זמן",
     "expenses": "הוצאות",
     "documents": "מסמכים",
-    "videos": "ייבוא"
+    "videos": "ייבוא",
+    "plan": "לו״ז",
+    "bookings": "הזמנות",
+    "print": "הדפסה או PDF"
   },
   "tripSwitcher": {
     "open": "החלפת טיול",
@@ -258,7 +261,6 @@
     "dropHere": "גררו לכאן מקומות מהמאגר",
     "fromPool": "מהמאגר",
     "addPlace": "+ מקום",
-    "dragHint": "גררו מקום אל היום, או אל לשונית של יום אחר.",
     "noFreePlaces": "אין עוד מקומות פנויים.",
     "upNext": "הבא בתור",
     "emptyDay": "היום ריק. הוסיפו מקום עם הכפתור למטה.",
@@ -266,7 +268,14 @@
     "addFromPool": "מקום מהמאגר",
     "addNewPlace": "מקום חדש למאגר",
     "addCustom": "הערה, טיסה או נסיעה",
-    "allPlanned": "כל המקומות כבר בלו״ז."
+    "allPlanned": "כל המקומות כבר בלו״ז.",
+    "notPlanned": "עוד לא שובצו",
+    "dragToDay": "גררו מקום אל אחד הימים.",
+    "searchPlaces": "חיפוש מקומות",
+    "showDay": "הצגת {day} בלבד במפה",
+    "showTrip": "הצגת כל הטיול במפה",
+    "moveToDay": "העברה ליום",
+    "tripMap": "מפת הטיול"
   },
   "timeline": {
     "title": "ציר זמן",

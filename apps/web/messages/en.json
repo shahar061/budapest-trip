@@ -47,7 +47,10 @@
     "timeline": "Timeline",
     "expenses": "Expenses",
     "documents": "Documents",
-    "videos": "Import"
+    "videos": "Import",
+    "plan": "Plan",
+    "bookings": "Bookings",
+    "print": "Print or PDF"
   },
   "tripSwitcher": {
     "open": "Switch trip",
@@ -258,7 +261,6 @@
     "dropHere": "Drag places here from your pool",
     "fromPool": "From the pool",
     "addPlace": "+ Place",
-    "dragHint": "Drag a place onto the day, or onto another day’s tab.",
     "noFreePlaces": "No more unplanned places.",
     "upNext": "Up next",
     "emptyDay": "This day is empty. Add a place with the button below.",
@@ -266,7 +268,14 @@
     "addFromPool": "A place from the pool",
     "addNewPlace": "A new place for the pool",
     "addCustom": "A note, flight or ride",
-    "allPlanned": "Every place is already in the schedule."
+    "allPlanned": "Every place is already in the schedule.",
+    "notPlanned": "Not planned yet",
+    "dragToDay": "Drag a place to a day.",
+    "searchPlaces": "Search places",
+    "showDay": "Show only {day} on the map",
+    "showTrip": "Show the whole trip on the map",
+    "moveToDay": "Move to day",
+    "tripMap": "Map of the trip"
   },
   "timeline": {
     "title": "Timeline",

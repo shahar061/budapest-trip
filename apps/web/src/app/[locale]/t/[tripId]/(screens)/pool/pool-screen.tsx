@@ -45,11 +45,8 @@ export function PoolScreen() {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h1 className="font-display text-xl font-bold">{t("title")} <span className="text-sm font-normal text-muted">({places.length})</span></h1>
           <div className="flex flex-wrap gap-2">
-            {/* Phones get the simplified import screen; desktop has the full video inbox in the rail. */}
+            {/* Phones get the simplified import screen; desktop has the full inbox in the tab next to this one. */}
             <Link href={href("/pool/import")} className="btn btn-outline h-10 px-3 text-sm md:hidden">
-              {t("import")}
-            </Link>
-            <Link href={href("/videos")} className="btn btn-outline hidden h-10 px-3 text-sm md:inline-flex">
               {t("import")}
             </Link>
             <button type="button" onClick={() => setAdding(true)} className="btn btn-primary h-10 px-4 text-sm">

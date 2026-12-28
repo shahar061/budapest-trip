@@ -34,7 +34,7 @@ export function PlaceSummary({ place, compact = false }: { place: Place; compact
           )}
           {place.notes && <p className="line-clamp-2 text-[13px] text-ink/80">{place.notes}</p>}
           {place.url && (
-            <a href={place.url} target="_blank" rel="noreferrer" className="w-fit text-xs font-medium text-teal underline">{t("link")}</a>
+            <a href={place.url} target="_blank" rel="noreferrer" className="w-fit text-xs font-medium text-accent underline">{t("link")}</a>
           )}
         </>
       )}

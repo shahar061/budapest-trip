@@ -145,14 +145,14 @@ export function UploadDialog({ open, onClose, preset }: { open: boolean; onClose
             <label htmlFor="up-file" className={label}>{t("file")}</label>
             <input id="up-file" name="file" type="file" accept={DOCUMENT_ACCEPT} required
               onChange={(e) => onFile(e.target.files?.[0])}
-              className="rounded-xl border border-dashed border-line bg-ground p-3 text-sm file:me-3 file:rounded-lg file:border-0 file:bg-teal file:px-3 file:py-1.5 file:font-bold file:text-white" />
+              className="rounded-xl border border-dashed border-line bg-ground p-3 text-sm file:me-3 file:rounded-lg file:border-0 file:bg-accent file:px-3 file:py-1.5 file:font-bold file:text-white" />
           </div>
           <fieldset className="flex flex-col gap-1.5">
             <legend className={`${label} mb-1.5`}>{t("kind")}</legend>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(DOCUMENT_KINDS) as DocumentKind[]).map((k) => (
                 <label key={k} className={`flex h-9 cursor-pointer items-center rounded-full border px-3 text-sm ${
-                  kind === k ? "border-teal bg-teal-tint font-bold text-teal-ink" : "border-line"}`}>
+                  kind === k ? "border-accent bg-accent-tint font-bold text-accent-ink" : "border-line"}`}>
                   <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => pickKind(k)} className="sr-only" />
                   {tl(`docKind.${k}`)}
                 </label>
@@ -194,14 +194,14 @@ export function UploadDialog({ open, onClose, preset }: { open: boolean; onClose
             </div>
           )}
           <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" name="offline" defaultChecked className="size-5 accent-teal" />
+            <input type="checkbox" name="offline" defaultChecked className="size-5 accent-accent" />
             <span>
               <span className="block font-medium">{t("offline")}</span>
               <span className="block text-xs text-muted">{t("offlineHint")}</span>
             </span>
           </label>
           <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" checked={sensitive} onChange={(e) => setSensitive(e.target.checked)} className="size-5 accent-teal" />
+            <input type="checkbox" checked={sensitive} onChange={(e) => setSensitive(e.target.checked)} className="size-5 accent-accent" />
             <span>
               <span className="block font-medium">{t("sensitive")}</span>
               <span className="block text-xs text-muted">{t("sensitiveHint")}</span>

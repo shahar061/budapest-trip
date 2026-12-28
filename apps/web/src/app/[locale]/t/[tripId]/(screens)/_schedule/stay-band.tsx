@@ -43,7 +43,7 @@ export function StayDayTop({ day }: { day: string }) {
           <Link href={href("/stays")}
             className="flex items-center gap-2 rounded-xl bg-ink px-3 py-2 text-sm text-white shadow-card hover:bg-rail">
             <Bed className="shrink-0 text-sun" />
-            <span className="min-w-0 truncate">
+            <span className="line-clamp-2 min-w-0 break-words">
               {moving ? `${t("fromTo", { from, to })} · ` : ""}
               {hotel ? t.rich("sleepingAt", { hotel: () => <b dir="auto">{hotel.name}</b> }) : t("nightOnTheWay")}
             </span>
@@ -75,9 +75,9 @@ function Marker({ stay: s, what }: { stay: Stay; what: "in" | "out" }) {
   const time = hhmm(what === "in" ? s.check_in_time : s.check_out_time);
   return (
     <Link href={href("/stays")}
-      className="flex items-center gap-3 rounded-xl bg-teal-tint px-3 py-2.5 text-sm font-medium text-teal-ink hover:brightness-95">
+      className="flex items-center gap-3 rounded-xl bg-accent-tint px-3 py-2.5 text-sm font-medium text-accent-ink hover:brightness-95">
       <span className="w-11 shrink-0 tabular-nums">{time ?? "--:--"}</span>
-      <span className="min-w-0 truncate">{what === "in" ? tc("checkIn") : tc("checkOut")} · <span dir="auto">{s.name}</span></span>
+      <span className="line-clamp-2 min-w-0 break-words">{what === "in" ? tc("checkIn") : tc("checkOut")} · <span dir="auto">{s.name}</span></span>
     </Link>
   );
 }
