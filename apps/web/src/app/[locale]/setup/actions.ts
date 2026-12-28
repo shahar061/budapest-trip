@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { searchDestinations, type DestinationOption } from "@/lib/places/destinations";
 import { createClient } from "@/lib/supabase/server";
 import { daysBetween, parseTripForm, type TripFormState } from "@/lib/trip-form";
@@ -15,15 +16,12 @@ export async function findDestinations(query: string): Promise<DestinationOption
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) return [];
   try {
-    return await searchDestinations(q);
+    return await searchDestinations(q, await getLocale());
   } catch (err) {
     console.error("destination search failed", { error: (err as Error).message });
     return [];
   }
 }
-
-/** The database refused the name (name_allowed). */
-const NAME_NOT_ALLOWED = "השם הזה כולל מילה פוגענית. בחרו שם אחר.";
 
 /** Invites each email to the trip. A failed invite is logged and skipped: the trip is already saved. */
 async function invite(supabase: Awaited<ReturnType<typeof createClient>>, tripId: string, emails: string[]) {
@@ -35,7 +33,8 @@ async function invite(supabase: Awaited<ReturnType<typeof createClient>>, tripId
 
 /** Creates the trip (the caller becomes its first member) and invites the companions by email. */
 export async function createTrip(_prev: TripFormState, formData: FormData): Promise<TripFormState> {
-  const fields = parseTripForm(formData);
+  const t = await getTranslations("setup");
+  const fields = parseTripForm(formData, t, await getLocale());
   if (typeof fields === "string") return { message: fields };
   const { name, start, end, partners, destination: d } = fields;
 
@@ -56,8 +55,8 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
   });
   if (error || !tripId) {
     console.error("create_trip failed", { error: error?.message });
-    if (error?.message.includes("name not allowed")) return { message: NAME_NOT_ALLOWED };
-    return { message: "לא הצלחנו ליצור את הטיול. נסו שוב." };
+    if (error?.message.includes("name not allowed")) return { message: (await getTranslations("common"))("nameNotAllowed") };
+    return { message: t("createFailed") };
   }
 
   await invite(supabase, tripId, partners);
@@ -70,9 +69,10 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
  * new dates are moved to the first or last day by update_trip, so none go missing.
  */
 export async function updateTrip(tripId: string, _prev: TripFormState, formData: FormData): Promise<TripFormState> {
+  const t = await getTranslations("setup");
   const trip = await findTrip(tripId);
-  if (!trip) return { message: "הטיול לא נמצא." };
-  const fields = parseTripForm(formData);
+  if (!trip) return { message: t("notFound") };
+  const fields = parseTripForm(formData, t, await getLocale());
   if (typeof fields === "string") return { message: fields };
   const { name, start, end, partners, destination: d } = fields;
   const shift = formData.get("shiftPlan") === "on" ? daysBetween(trip.start_date, start) : 0;
@@ -97,10 +97,10 @@ export async function updateTrip(tripId: string, _prev: TripFormState, formData:
   if (error) {
     console.error("update_trip failed", { tripId, error: error.message });
     if (error.message.includes("home currency")) {
-      return { message: "אי אפשר לשנות את מטבע הבית כי כבר יש הוצאות בטיול." };
+      return { message: t("homeCurrencyUsed") };
     }
-    if (error.message.includes("name not allowed")) return { message: NAME_NOT_ALLOWED };
-    return { message: "השמירה נכשלה. נסו שוב." };
+    if (error.message.includes("name not allowed")) return { message: (await getTranslations("common"))("nameNotAllowed") };
+    return { message: t("saveFailed") };
   }
 
   await invite(supabase, trip.id, partners);

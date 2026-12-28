@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -29,6 +30,7 @@ export async function readAiPermission(): Promise<boolean | null> {
  * checks the same setting, so this is only the question.
  */
 export function useAiPermission(onError: (message: string) => void) {
+  const t = useTranslations("aiPermission");
   const [open, setOpen] = useState(false);
   const answer = useRef<((yes: boolean) => void) | null>(null);
 
@@ -36,7 +38,7 @@ export function useAiPermission(onError: (message: string) => void) {
     const allowed = await readAiPermission();
     if (allowed) return true;
     if (allowed === null) {
-      onError("אין חיבור כרגע. נסו שוב.");
+      onError(t("offline"));
       return false;
     }
     // A second import while the question is open takes its place.
@@ -47,9 +49,9 @@ export function useAiPermission(onError: (message: string) => void) {
     });
     if (!yes) return false;
     if (await saveAiPermission(true)) return true;
-    onError("האישור לא נשמר. בדקו את החיבור ונסו שוב.");
+    onError(t("notSaved"));
     return false;
-  }, [onError]);
+  }, [onError, t]);
 
   const close = useCallback((yes: boolean) => {
     answer.current?.(yes);
@@ -61,24 +63,21 @@ export function useAiPermission(onError: (message: string) => void) {
   return { ensureAllowed, dialog };
 }
 
-/** Keep it true to extract.ts and to the privacy policy. */
-const FACTS = [
-  ["מה נשלח", "הסרטון והכיתוב שלו, או הכתבה או הטקסט שהדבקת, ויעד הטיול"],
-  ["מי מקבל", "OpenRouter ו־Google, שירותי בינה מלאכותית חיצוניים"],
-  ["מה לא נשלח", "השם, המייל והמסמכים שלך"],
-] as const;
-
 function AiPermissionDialog({ onAnswer }: { onAnswer: (yes: boolean) => void }) {
+  const locale = useLocale();
+  const t = useTranslations("aiPermission");
   const ref = useRef<HTMLDialogElement>(null);
+  // Keep it true to extract.ts and to the privacy policy.
+  const facts = [[t("sentTitle"), t("sent")], [t("whoTitle"), t("who")], [t("notSentTitle"), t("notSent")]];
   useEffect(() => ref.current?.showModal(), []);
   return (
     // Escape counts as "not now".
     <dialog ref={ref} onCancel={() => onAnswer(false)} aria-labelledby="ai-permission-title"
       className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-ground p-5 text-ink shadow-float backdrop:bg-ink/50">
-      <h2 id="ai-permission-title" className="font-display text-xl font-bold">לשלוח את זה לבינה מלאכותית?</h2>
-      <p className="mt-2 text-sm text-muted">כך נמצא את המקומות. לא כדאי לשלוח תוכן עם פרטים אישיים.</p>
+      <h2 id="ai-permission-title" className="font-display text-xl font-bold">{t("title")}</h2>
+      <p className="mt-2 text-sm text-muted">{t("intro")}</p>
       <dl className="mt-4 flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 text-sm">
-        {FACTS.map(([title, text]) => (
+        {facts.map(([title, text]) => (
           <div key={title}>
             <dt className="font-bold">{title}</dt>
             <dd className="text-muted">{text}</dd>
@@ -86,12 +85,13 @@ function AiPermissionDialog({ onAnswer }: { onAnswer: (yes: boolean) => void }) 
         ))}
       </dl>
       <div className="mt-4 flex flex-col gap-2">
-        <button type="button" onClick={() => onAnswer(true)} className="btn btn-primary h-12 px-4">לאשר ולחפש מקומות</button>
-        <button type="button" onClick={() => onAnswer(false)} className="btn btn-soft h-12 px-4">לא עכשיו</button>
+        <button type="button" onClick={() => onAnswer(true)} className="btn btn-primary h-12 px-4">{t("allow")}</button>
+        <button type="button" onClick={() => onAnswer(false)} className="btn btn-soft h-12 px-4">{t("notNow")}</button>
       </div>
       <p className="mt-3 text-center text-xs text-muted">
-        נשאל פעם אחת. אפשר לשנות בהגדרות.{" "}
-        <a href="/privacy?lang=he" target="_blank" className="text-teal-ink underline">מדיניות הפרטיות</a>
+        {t.rich("once", {
+          link: (text) => <a href={`/privacy?lang=${locale}`} target="_blank" className="text-teal-ink underline">{text}</a>,
+        })}
       </p>
     </dialog>
   );

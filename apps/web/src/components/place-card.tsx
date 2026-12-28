@@ -1,4 +1,5 @@
-import { PLACE_CATEGORIES, PLACE_SOURCES, type Place } from "@trip/core";
+import { useTranslations } from "next-intl";
+import type { Place } from "@trip/core";
 
 export const CATEGORY_TINT: Record<string, string> = {
   food: "bg-[#FDECE4] text-[#8F3414]",
@@ -12,13 +13,15 @@ export const CATEGORY_TINT: Record<string, string> = {
 
 /** Category + source tags and the short facts of a place. */
 export function PlaceSummary({ place, compact = false }: { place: Place; compact?: boolean }) {
+  const t = useTranslations("pool");
+  const tl = useTranslations("labels");
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-1.5">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${CATEGORY_TINT[place.category]}`}>
-          {PLACE_CATEGORIES[place.category]}
+          {tl(`category.${place.category}`)}
         </span>
-        <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{PLACE_SOURCES[place.source]}</span>
+        <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-muted">{tl(`source.${place.source}`)}</span>
       </div>
       <h3 className="truncate font-display text-[15px] font-bold">{place.name}</h3>
       {!compact && (
@@ -31,7 +34,7 @@ export function PlaceSummary({ place, compact = false }: { place: Place; compact
           )}
           {place.notes && <p className="line-clamp-2 text-[13px] text-ink/80">{place.notes}</p>}
           {place.url && (
-            <a href={place.url} target="_blank" rel="noreferrer" className="w-fit text-xs font-medium text-teal underline">קישור</a>
+            <a href={place.url} target="_blank" rel="noreferrer" className="w-fit text-xs font-medium text-teal underline">{t("link")}</a>
           )}
         </>
       )}

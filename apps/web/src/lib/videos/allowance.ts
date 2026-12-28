@@ -14,13 +14,6 @@ export type ImportAllowance = {
   personLimit: number;
 };
 
-/** What the web app shows; the mobile app words it itself, from `code`. */
-export const REFUSAL_TEXT: Record<ImportRefusal, string> = {
-  trip: "ניצלתם את כל הייבואים החינמיים בטיול הזה. אפשר להמשיך להוסיף מקומות ידנית.",
-  person: "ניצלתם את כל הייבואים החינמיים שלכם לשנה הזאת. אפשר להמשיך להוסיף מקומות ידנית.",
-  app: "הייבואים באפליקציה נגמרו לחודש הזה. הם יחזרו ב-1 בחודש הבא, ובינתיים אפשר להוסיף מקומות ידנית.",
-};
-
 /** The counting lives in SQL (import_limits and import_spend migrations). `admin` is the service-role client. */
 export async function importAllowance(admin: SupabaseClient, tripId: string, userId: string): Promise<ImportAllowance | null> {
   const { data, error } = await admin

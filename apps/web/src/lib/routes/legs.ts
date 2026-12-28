@@ -27,7 +27,8 @@ export type LegState =
   | { status: "loading" }
   | { status: "ok"; leg: RouteLeg }
   | { status: "none" }
-  | { status: "error"; message: string };
+  /** `message` is the server's own words, when it had any. */
+  | { status: "error"; message?: string; offline?: boolean };
 
 const toMinutes = (t: string) => {
   const [h, m] = t.split(":").map(Number);
@@ -164,10 +165,10 @@ async function load(url: string) {
   try {
     const res = await fetch(url);
     const body = (await res.json().catch(() => ({}))) as { leg?: RouteLeg | null; error?: string };
-    if (!res.ok) return setState(url, { status: "error", message: body.error ?? "לא הצלחנו לחשב מסלול." });
+    if (!res.ok) return setState(url, { status: "error", message: body.error });
     setState(url, body.leg ? { status: "ok", leg: body.leg } : { status: "none" });
   } catch {
-    setState(url, { status: "error", message: "אין חיבור לאינטרנט." });
+    setState(url, { status: "error", offline: true });
   }
 }
 

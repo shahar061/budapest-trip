@@ -1,12 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/trip-format";
 import Link from "next/link";
 import { useTripHref } from "@/lib/use-trip-path";
 import { useMemo, useState } from "react";
-import { PLACE_CATEGORIES, PLACE_SOURCES, dayColor, type PlaceCategory, type PlaceSource } from "@trip/core";
+import { PLACE_SOURCES, dayColor, type PlaceCategory, type PlaceSource } from "@trip/core";
 import { AddPlaceDialog } from "@/components/add-place-dialog";
 import { PlaceSummary } from "@/components/place-card";
-import { dayLabel } from "@/lib/days";
 import { useTripData } from "@/lib/trip-data";
 
 const FILTER_CATEGORIES = ["food", "baths", "sight", "market", "shopping", "nightlife"] as const;
@@ -15,6 +16,10 @@ const chip = (on: boolean) =>
   `chip h-9 shrink-0 px-3 text-[13px] ${on ? "chip-on" : ""}`;
 
 export function PoolScreen() {
+  const t = useTranslations("pool");
+  const tc = useTranslations("common");
+  const tl = useTranslations("labels");
+  const f = useFormat();
   const href = useTripHref();
   const { places, items, days, addPlaceToDay } = useTripData();
   const [category, setCategory] = useState<PlaceCategory | null>(null);
@@ -37,42 +42,42 @@ export function PoolScreen() {
   return (
     <>
       <header className="flex flex-col gap-3 border-b border-line bg-surface px-4 py-3 md:px-5">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="font-display text-xl font-bold">מאגר מקומות <span className="text-sm font-normal text-muted">({places.length})</span></h1>
-          <div className="flex gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h1 className="font-display text-xl font-bold">{t("title")} <span className="text-sm font-normal text-muted">({places.length})</span></h1>
+          <div className="flex flex-wrap gap-2">
             {/* Phones get the simplified import screen; desktop has the full video inbox in the rail. */}
             <Link href={href("/pool/import")} className="btn btn-outline h-10 px-3 text-sm md:hidden">
-              ייבוא מסרטון או מכתבה
+              {t("import")}
             </Link>
             <Link href={href("/videos")} className="btn btn-outline hidden h-10 px-3 text-sm md:inline-flex">
-              ייבוא מסרטון או מכתבה
+              {t("import")}
             </Link>
             <button type="button" onClick={() => setAdding(true)} className="btn btn-primary h-10 px-4 text-sm">
-              + הוספת מקום
+              {t("add")}
             </button>
           </div>
         </div>
-        <div role="group" aria-label="סינון לפי קטגוריה" className="flex gap-1.5 overflow-x-auto">
-          <button type="button" aria-pressed={!category} onClick={() => setCategory(null)} className={chip(!category)}>הכול</button>
+        <div role="group" aria-label={t("filterCategory")} className="flex gap-1.5 overflow-x-auto">
+          <button type="button" aria-pressed={!category} onClick={() => setCategory(null)} className={chip(!category)}>{tc("all")}</button>
           {FILTER_CATEGORIES.map((c) => (
             <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(category === c ? null : c)} className={chip(category === c)}>
-              {PLACE_CATEGORIES[c]}
+              {tl(`category.${c}`)}
             </button>
           ))}
         </div>
-        <div role="group" aria-label="סינון לפי מקור" className="flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-xs text-muted">מקור:</span>
-          <button type="button" aria-pressed={!source} onClick={() => setSource(null)} className={chip(!source)}>הכול</button>
+        <div role="group" aria-label={t("filterSource")} className="flex items-center gap-1.5 overflow-x-auto">
+          <span className="text-xs text-muted">{t("source")}</span>
+          <button type="button" aria-pressed={!source} onClick={() => setSource(null)} className={chip(!source)}>{tc("all")}</button>
           {(Object.keys(PLACE_SOURCES) as PlaceSource[]).map((s) => (
             <button key={s} type="button" aria-pressed={source === s} onClick={() => setSource(source === s ? null : s)} className={chip(source === s)}>
-              {PLACE_SOURCES[s]}
+              {tl(`source.${s}`)}
             </button>
           ))}
         </div>
       </header>
 
       <section className="grid gap-3 p-4 sm:grid-cols-2 md:p-5 xl:grid-cols-3">
-        {shown.length === 0 && <p className="col-span-full py-10 text-center text-muted">אין מקומות שמתאימים לסינון.</p>}
+        {shown.length === 0 && <p className="col-span-full py-10 text-center text-muted">{t("noMatch")}</p>}
         {shown.map((p) => {
           const on = scheduledOn.get(p.id) ?? [];
           return (
@@ -81,18 +86,15 @@ export function PoolScreen() {
               <div className="flex flex-wrap items-center gap-2">
                 {on.map((idx) => (
                   <span key={idx} className="rounded-full px-2 py-0.5 text-[11px] font-bold text-white" style={{ background: dayColor(idx) }}>
-                    ביום {idx + 1}
+                    {t("onDay", { number: idx + 1 })}
                   </span>
                 ))}
                 <label className="ms-auto flex items-center gap-1.5 text-xs text-muted">
-                  <span className="sr-only">שיבוץ של {p.name} ליום</span>
+                  <span className="sr-only">{t("assign", { name: p.name })}</span>
                   <select value="" onChange={(e) => e.target.value && addPlaceToDay(p.id, e.target.value)}
                     className="h-9 rounded-lg border border-line bg-surface px-2 text-[13px] text-ink">
-                    <option value="">שיבוץ ליום…</option>
-                    {days.map((d, i) => {
-                      const l = dayLabel(d);
-                      return <option key={d} value={d}>יום {i + 1} · {l.weekday} {l.full}</option>;
-                    })}
+                    <option value="">{t("assignTo")}</option>
+                    {days.map((d, i) => <option key={d} value={d}>{f.numberedDay(d, i)}</option>)}
                   </select>
                 </label>
               </div>

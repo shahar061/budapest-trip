@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/locales";
 import type { Trip } from "@/lib/trip";
 
 /** Every date from start to end inclusive, as YYYY-MM-DD. */
@@ -12,13 +13,17 @@ export function tripDays(trip: Pick<Trip, "start_date" | "end_date">): string[] 
   return days;
 }
 
-const WEEKDAY = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
+const HEBREW_WEEKDAY = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"];
 
-export function dayLabel(iso: string): { weekday: string; day: string; full: string } {
+/** "24.12", without a year. */
+const shortDate = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}`;
+
+export function dayLabel(iso: string, locale: Locale): { weekday: string; day: string; full: string } {
   const d = new Date(`${iso}T00:00:00Z`);
-  const day = String(d.getUTCDate());
-  const month = String(d.getUTCMonth() + 1);
-  return { weekday: WEEKDAY[d.getUTCDay()], day, full: `${day}.${month}` };
+  const weekday = locale === "he"
+    ? HEBREW_WEEKDAY[d.getUTCDay()]
+    : new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(d);
+  return { weekday, day: String(d.getUTCDate()), full: shortDate(iso) };
 }
 
 /** Today's date in the trip's timezone, as YYYY-MM-DD. */
@@ -35,5 +40,5 @@ export function tripMinutesNow(timeZone: string, now = new Date()): number {
 
 /** "24.12–30.12.2026", the way trip lists show a trip's dates. */
 export function tripDateRange(start: string, end: string): string {
-  return `${dayLabel(start).full}–${dayLabel(end).full}.${end.slice(0, 4)}`;
+  return `${shortDate(start)}–${shortDate(end)}.${end.slice(0, 4)}`;
 }

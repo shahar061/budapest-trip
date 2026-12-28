@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { DndContext, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
@@ -56,6 +57,7 @@ const stopId = (s: { lat: number; lng: number }) => `${s.lat},${s.lng}`;
 
 /** A city chip. Drag it to change the route's order (long-press on a phone). */
 function StopChip({ stop, onRemove }: { stop: Stop; onRemove: () => void }) {
+  const t = useTranslations("setup");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: stopId(stop) });
   return (
     <span ref={setNodeRef} {...attributes} {...listeners}
@@ -63,7 +65,7 @@ function StopChip({ stop, onRemove }: { stop: Stop; onRemove: () => void }) {
       className={`inline-flex h-8 touch-manipulation cursor-grab items-center gap-1.5 rounded-full bg-teal-tint ps-2.5 pe-1 text-sm font-medium text-teal-ink ${isDragging ? "z-10 shadow-float" : ""}`}>
       <span aria-hidden="true" className="text-base leading-none">{flagEmoji(stop.countryCode)}</span>
       {stop.destination}
-      <RemoveButton label={`הסרת ${stop.destination}`} onClick={onRemove} />
+      <RemoveButton label={t("removeOf", { name: stop.destination })} onClick={onRemove} />
     </span>
   );
 }
@@ -86,6 +88,8 @@ export function TripForm({
   /** Edit only: the trip has expenses, which store rates to the home currency. */
   homeCurrencyLocked?: boolean;
 }) {
+  const t = useTranslations("setup");
+  const tc = useTranslations("common");
   const editing = !!initial;
   const [state, action, pending] = useActionState<TripFormState, FormData>(submit, {});
   const [stops, setStops] = useState<Stop[]>(initial?.stops ?? []);
@@ -97,6 +101,7 @@ export function TripForm({
   const [nameTouched, setNameTouched] = useState(editing);
   const [start, setStart] = useState(initial?.start ?? "");
   const [end, setEnd] = useState(initial?.end ?? "");
+  const locale = useLocale();
   const [timezone, setTimezone] = useState(initial?.timezone ?? "");
   const [localCurrency, setLocalCurrency] = useState(initial?.localCurrency ?? "");
   const [homeCurrency, setHomeCurrency] = useState(initial?.homeCurrency ?? "ILS");
@@ -147,7 +152,7 @@ export function TripForm({
       setLocalCurrency(first.localCurrency ?? "");
     }
     setStops(next);
-    if (!nameTouched) setName(next.length ? `טיול ל${joinNames(next.map((s) => s.destination))}` : "");
+    if (!nameTouched) setName(next.length ? t("defaultName", { places: joinNames(next.map((s) => s.destination), locale) }) : "");
   }
 
   const shown = options.filter((o) => !stops.some((s) => sameStop(s, o)));
@@ -223,7 +228,7 @@ export function TripForm({
   return (
     <form action={action} className="flex flex-col gap-4">
       <div className="relative flex flex-col gap-1.5">
-        <label htmlFor="destination" className="text-sm font-medium">{stops.length > 1 ? "יעדים" : "יעד"}</label>
+        <label htmlFor="destination" className="text-sm font-medium">{stops.length > 1 ? t("destinations") : t("destination")}</label>
         <div className={chipBox} onClick={() => destInput.current?.focus()}>
           <DndContext id="trip-stops" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onStopDragEnd}>
             <SortableContext items={stops.map(stopId)} strategy={rectSortingStrategy}>
@@ -233,7 +238,7 @@ export function TripForm({
             </SortableContext>
           </DndContext>
           <input id="destination" ref={destInput} autoComplete="off" value={query} disabled={full}
-            placeholder={stops.length ? (full ? "" : "עוד עיר…") : "עיר, למשל רומא"}
+            placeholder={stops.length ? (full ? "" : t("anotherCity")) : t("cityExample")}
             role="combobox" aria-expanded={shown.length > 0} aria-controls="destination-options"
             aria-activedescendant={shown.length ? `destination-option-${active}` : undefined}
             onKeyDown={onDestKey}
@@ -244,7 +249,7 @@ export function TripForm({
             }} className={chipInput} />
         </div>
         <input type="hidden" name="stops" value={stopsValue} />
-        {searching && <span className="text-xs text-muted">מחפש…</span>}
+        {searching && <span className="text-xs text-muted">{t("searching")}</span>}
         {shown.length > 0 && (
           <ul id="destination-options" role="listbox"
             className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-float">
@@ -264,22 +269,22 @@ export function TripForm({
           </ul>
         )}
         {stops.length > 1 && (
-          <span className="text-xs text-muted">הסדר כאן הוא סדר המסלול: גוררים עיר כדי להזיז אותה. אזור הזמן והמטבע נקבעים לפי העיר הראשונה.</span>
+          <span className="text-xs text-muted">{t("orderHint")}</span>
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="name" className="text-sm font-medium">שם הטיול</label>
+        <label htmlFor="name" className="text-sm font-medium">{t("name")}</label>
         <input id="name" name="name" required value={name}
           onChange={(e) => { setName(e.target.value); setNameTouched(true); }} className={field} />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="start" className="text-sm font-medium">יציאה</label>
+          <label htmlFor="start" className="text-sm font-medium">{t("start")}</label>
           <input id="start" name="start" type="date" required value={start}
             onChange={(e) => setStart(e.target.value)} className={field} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="end" className="text-sm font-medium">חזרה</label>
+          <label htmlFor="end" className="text-sm font-medium">{t("end")}</label>
           <input id="end" name="end" type="date" required value={end} min={start || undefined}
             onChange={(e) => setEnd(e.target.value)} className={field} />
         </div>
@@ -291,50 +296,50 @@ export function TripForm({
               <input type="checkbox" name="shiftPlan" checked={shiftPlan}
                 onChange={(e) => setShiftPlan(e.target.checked)} className="mt-1 size-4 accent-teal" />
               <span>
-                להזיז את התוכנית יחד עם התאריכים
+                {t("shift")}
                 <span className="block text-xs text-muted">
-                  כל {planDays.length} הפריטים בלו״ז יזוזו {Math.abs(shift)} {Math.abs(shift) === 1 ? "יום" : "ימים"} {shift > 0 ? "קדימה" : "אחורה"}.
+                  {t(shift > 0 ? "shiftForward" : "shiftBack", { items: planDays.length, days: Math.abs(shift) })}
                 </span>
               </span>
             </label>
           )}
           {early + late > 0 ? (
             <p className="text-xs text-[#8F3414]">
-              {early > 0 && <>{early} {early === 1 ? "פריט נופל" : "פריטים נופלים"} לפני היציאה ויעברו לתחילת היום הראשון. </>}
-              {late > 0 && <>{late} {late === 1 ? "פריט נופל" : "פריטים נופלים"} אחרי החזרה ויעברו לסוף היום האחרון.</>}
+              {early > 0 && <>{t("early", { count: early })} </>}
+              {late > 0 && t("late", { count: late })}
             </p>
           ) : (
-            <p className="text-xs text-muted">כל הפריטים בלו״ז נשארים בתוך תאריכי הטיול.</p>
+            <p className="text-xs text-muted">{t("allInside")}</p>
           )}
         </div>
       )}
       {stops.length > 0 && !showSettings && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-ground px-3.5 py-2.5">
           <span className="flex flex-col gap-0.5">
-            <span className="text-sm font-medium">הגדרות היעד</span>
+            <span className="text-sm font-medium">{t("settings")}</span>
             <span dir="ltr" className="text-end text-xs text-muted">{timezone} · {localCurrency} · {homeCurrency}</span>
           </span>
           <button type="button" onClick={() => setSettingsOpen(true)}
-            className="px-1 py-2 text-sm font-medium text-teal-ink hover:text-ink">שינוי</button>
+            className="px-1 py-2 text-sm font-medium text-teal-ink hover:text-ink">{t("change")}</button>
         </div>
       )}
       {stops.length > 0 && (
         <fieldset hidden={!showSettings} className="flex flex-col gap-3 rounded-xl border border-line p-3">
-          <legend className="px-1 text-sm font-medium">הגדרות היעד</legend>
+          <legend className="px-1 text-sm font-medium">{t("settings")}</legend>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="timezone" className="text-xs text-muted">אזור זמן</label>
+            <label htmlFor="timezone" className="text-xs text-muted">{t("timezone")}</label>
             <input id="timezone" name="timezone" required dir="ltr" value={timezone}
               onChange={(e) => setTimezone(e.target.value)} className={`${field} h-10 text-left`} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="localCurrency" className="text-xs text-muted">מטבע מקומי</label>
+              <label htmlFor="localCurrency" className="text-xs text-muted">{t("localCurrency")}</label>
               <input id="localCurrency" name="localCurrency" required dir="ltr" maxLength={3} placeholder="EUR"
                 value={localCurrency} onChange={(e) => setLocalCurrency(e.target.value.toUpperCase())}
                 className={`${field} h-10 text-left uppercase`} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="homeCurrency" className="text-xs text-muted">מטבע הבית</label>
+              <label htmlFor="homeCurrency" className="text-xs text-muted">{t("homeCurrency")}</label>
               <input id="homeCurrency" name="homeCurrency" required dir="ltr" maxLength={3}
                 readOnly={homeCurrencyLocked} aria-describedby={homeCurrencyLocked ? "homeCurrencyNote" : undefined}
                 value={homeCurrency} onChange={(e) => setHomeCurrency(e.target.value.toUpperCase())}
@@ -342,26 +347,26 @@ export function TripForm({
             </div>
           </div>
           {homeCurrencyLocked && (
-            <span id="homeCurrencyNote" className="text-xs text-muted">מטבע הבית נעול כי כבר יש הוצאות בטיול.</span>
+            <span id="homeCurrencyNote" className="text-xs text-muted">{t("homeLocked")}</span>
           )}
           {!localCurrency && (
-            <span className="text-xs text-muted">לא זיהינו את המטבע המקומי. הקלידו קוד בן 3 אותיות (למשל USD).</span>
+            <span className="text-xs text-muted">{t("unknownCurrency")}</span>
           )}
           {/^[A-Z]{3}$/.test(localCurrency) && !RATE_CURRENCIES.includes(localCurrency) && (
-            <span className="text-xs text-muted">אין שערי המרה ל-{localCurrency}: הוצאות במטבע הזה לא יומרו למטבע הבית.</span>
+            <span className="text-xs text-muted">{t("noRates", { currency: localCurrency })}</span>
           )}
         </fieldset>
       )}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="partner" className="text-sm font-medium">
-          {editing ? "להזמין עוד אנשים (מייל)" : "מי מצטרפים (מייל)"}
+          {editing ? t("inviteMore") : t("invite")}
         </label>
         <div dir="ltr" className={chipBox} onClick={(e) => (e.currentTarget.querySelector("input") as HTMLInputElement | null)?.focus()}>
           {partners.map((p) => (
             <span key={p}
               className={`inline-flex h-8 items-center gap-1 rounded-full ps-2.5 pe-1 text-sm ${isEmail(p) ? "bg-ground" : "border border-[#e3a58c] bg-[#fff1ec] text-[#8F3414]"}`}>
               {p}
-              <RemoveButton label={`הסרת ${p}`} onClick={() => setPartners((all) => all.filter((x) => x !== p))}
+              <RemoveButton label={t("removeOf", { name: p })} onClick={() => setPartners((all) => all.filter((x) => x !== p))}
                 className={isEmail(p) ? "text-muted" : ""} />
               <input type="hidden" name="partner" value={p} />
             </span>
@@ -372,14 +377,14 @@ export function TripForm({
             onBlur={() => draft.trim() && addEmails(draft)} className={chipInput} />
           {draft.trim() && <input type="hidden" name="partner" value={draft.trim().toLowerCase()} />}
         </div>
-        {badEmail && <span className="text-xs text-[#8F3414]">״{badEmail}״ לא נראה כמו מייל.</span>}
+        {badEmail && <span className="text-xs text-[#8F3414]">{t("badEmail", { email: badEmail })}</span>}
         <span className="text-xs text-muted">
-          Enter, פסיק או רווח מוסיפים מייל. אפשר להדביק כמה בבת אחת. ההזמנה תחכה להם כשייכנסו עם המייל שלהם.
+          {t("inviteHint")}
         </span>
       </div>
       {state.message && <p role="alert" className="text-sm text-[#8F3414]">{state.message}</p>}
       <button type="submit" disabled={pending || stops.length === 0 || !!badEmail} className="btn btn-primary h-12">
-        {editing ? (pending ? "שומר…" : "שמירת השינויים") : (pending ? "יוצר…" : "יצירת הטיול")}
+        {editing ? (pending ? tc("saving") : t("saveChanges")) : (pending ? t("creating") : t("create"))}
       </button>
     </form>
   );

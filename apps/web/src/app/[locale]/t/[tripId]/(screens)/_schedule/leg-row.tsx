@@ -1,14 +1,14 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/trip-format";
 import { useState } from "react";
-import { TRAVEL_MODES, TRAVEL_MODE_SHORT, type LegSection, type RouteLeg, type TravelMode } from "@trip/core";
-import { formatDuration } from "@/lib/timeline";
+import type { LegSection, RouteLeg, TravelMode } from "@trip/core";
 import { appleMapsUrl, googleMapsUrl, retryLeg, type LegPlan, type LegState } from "@/lib/routes/legs";
 
 const MODES: TravelMode[] = ["walk", "transit", "car"];
 
 const minutes = (sec: number) => Math.max(1, Math.round(sec / 60));
-const km = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} מ׳` : `${(m / 1000).toFixed(1)} ק״מ`);
 /** "13:15" from an ISO time with offset: the local time at that place. */
 const clock = (iso: string | null) => iso?.slice(11, 16) ?? null;
 
@@ -29,10 +29,14 @@ export function LineBadge({ line }: { line: NonNullable<LegSection["line"]> }) {
 }
 
 function Summary({ plan, state }: { plan: LegPlan; state: LegState }) {
-  if (state.status === "loading") return <span className="text-muted">מחשב מסלול… · {km(plan.straightM)} בקו ישר</span>;
-  if (state.status === "error") return <span className="text-[#8F3414]">{state.message}</span>;
+  const te = useTranslations("errors");
+  const t = useTranslations("schedule");
+  const tl = useTranslations("labels");
+  const f = useFormat();
+  if (state.status === "loading") return <span className="text-muted">{t("computing", { distance: f.distance(plan.straightM) })}</span>;
+  if (state.status === "error") return <span className="text-[#8F3414]">{state.offline ? te("offline") : state.message ?? te("routeFailed")}</span>;
   if (state.status === "none") {
-    return <span className="text-muted">{plan.mode === "transit" ? "אין כאן נתוני תחבורה ציבורית" : "לא נמצא מסלול"} · {km(plan.straightM)}</span>;
+    return <span className="text-muted">{plan.mode === "transit" ? t("noTransit") : t("noRoute")} · {f.distance(plan.straightM)}</span>;
   }
   const leg = state.leg;
   const lines = leg.sections.flatMap((s) => (s.line ? [s.line] : []));
@@ -41,15 +45,17 @@ function Summary({ plan, state }: { plan: LegPlan; state: LegState }) {
     <span className="flex flex-wrap items-center gap-1">
       {lines.length > 0
         ? lines.map((l, i) => <LineBadge key={i} line={l} />)
-        : <span>{TRAVEL_MODES[leg.mode]}</span>}
-      <b className="font-semibold">{formatDuration(minutes(leg.durationSec))}</b>
-      {leg.lengthM != null && leg.mode !== "transit" && <span className="text-muted">· {km(leg.lengthM)}</span>}
-      {leave && <span className="text-muted">· יציאה {leave}</span>}
+        : <span>{tl(`travel.${leg.mode}`)}</span>}
+      <b className="font-semibold">{f.duration(minutes(leg.durationSec))}</b>
+      {leg.lengthM != null && leg.mode !== "transit" && <span className="text-muted">· {f.distance(leg.lengthM)}</span>}
+      {leave && <span className="text-muted">· {t("leaveAt", { time: leave })}</span>}
     </span>
   );
 }
 
 function Steps({ leg }: { leg: RouteLeg }) {
+  const t = useTranslations("schedule");
+  const f = useFormat();
   if (leg.mode !== "transit") return null;
   return (
     <ol className="flex flex-col gap-1 text-xs leading-snug text-[#3a4466]">
@@ -59,13 +65,15 @@ function Steps({ leg }: { leg: RouteLeg }) {
           <span>
             {s.line ? (
               <>
-                {s.line.headsign && <>לכיוון {s.line.headsign} · </>}
-                {s.stops} {s.stops === 1 ? "תחנה" : "תחנות"}
-                {s.from && <> · עולים ב־<span dir="auto">{s.from}</span>{clock(s.departure) && ` ${clock(s.departure)}`}</>}
-                {s.to && <> · יורדים ב־<span dir="auto">{s.to}</span></>}
+                {s.line.headsign && <>{t("towards", { headsign: s.line.headsign })} · </>}
+                {t("stops", { count: s.stops ?? 0 })}
+                {s.from && <> · {t.rich("boardAt", { name: () => <span dir="auto">{s.from}</span> })}{clock(s.departure) && ` ${clock(s.departure)}`}</>}
+                {s.to && <> · {t.rich("leaveAtStop", { name: () => <span dir="auto">{s.to}</span> })}</>}
               </>
             ) : (
-              <>הליכה {formatDuration(minutes(s.durationSec))}{s.to && i < leg.sections.length - 1 && <> אל <span dir="auto">{s.to}</span></>}</>
+              s.to && i < leg.sections.length - 1
+                ? t.rich("walkTo", { duration: f.duration(minutes(s.durationSec)), name: () => <span dir="auto">{s.to}</span> })
+                : t("walk", { duration: f.duration(minutes(s.durationSec)) })
             )}
           </span>
         </li>
@@ -78,6 +86,9 @@ function Steps({ leg }: { leg: RouteLeg }) {
 export function LegRow({ plan, url, state, color, onMode }: {
   plan: LegPlan; url: string; state: LegState; color: string; onMode: (mode: TravelMode | null) => void;
 }) {
+  const t = useTranslations("schedule");
+  const tc = useTranslations("common");
+  const tl = useTranslations("labels");
   const [open, setOpen] = useState(false);
   return (
     <li className="list-none ms-[22px] border-s-2 py-1 ps-3" style={{ borderColor: color }}>
@@ -91,24 +102,24 @@ export function LegRow({ plan, url, state, color, onMode }: {
 
       {open && (
         <div className="mt-1 flex flex-col gap-2 rounded-xl border border-line bg-surface p-2.5 shadow-card">
-          <div role="group" aria-label="איך מגיעים" className="flex gap-1 rounded-lg bg-ground p-0.5">
+          <div role="group" aria-label={t("howToGet")} className="flex gap-1 rounded-lg bg-ground p-0.5">
             {MODES.map((m) => (
               <button key={m} type="button" aria-pressed={plan.mode === m}
                 onClick={() => onMode(m === plan.mode && !plan.auto ? null : m)}
                 className={`flex h-8 flex-1 items-center justify-center gap-1 rounded-md text-xs ${
                   plan.mode === m ? "bg-surface font-bold shadow-card" : "text-muted"}`}>
-                <ModeIcon mode={m} />{TRAVEL_MODE_SHORT[m]}
+                <ModeIcon mode={m} />{tl(`travelShort.${m}`)}
               </button>
             ))}
           </div>
-          {plan.auto && <p className="text-[11px] text-muted">נבחר לפי המרחק. בחרו אחר כדי לשמור לשניכם.</p>}
+          {plan.auto && <p className="text-[11px] text-muted">{t("autoMode")}</p>}
           {state.status === "ok" && <Steps leg={state.leg} />}
           {state.status === "error" && (
-            <button type="button" onClick={() => retryLeg(url)} className="link-action self-start px-1 text-xs">נסו שוב</button>
+            <button type="button" onClick={() => retryLeg(url)} className="link-action self-start px-1 text-xs">{tc("retry")}</button>
           )}
           <div className="flex gap-1.5">
-            <a href={googleMapsUrl(plan)} target="_blank" rel="noreferrer" className="btn btn-outline h-9 flex-1 text-xs">ניווט בגוגל מפות</a>
-            <a href={appleMapsUrl(plan)} target="_blank" rel="noreferrer" className="btn btn-outline h-9 flex-1 text-xs">אפל מפות</a>
+            <a href={googleMapsUrl(plan)} target="_blank" rel="noreferrer" className="btn btn-outline h-9 flex-1 text-xs">{t("googleMaps")}</a>
+            <a href={appleMapsUrl(plan)} target="_blank" rel="noreferrer" className="btn btn-outline h-9 flex-1 text-xs">{t("appleMaps")}</a>
           </div>
           {state.status === "ok" && state.leg.attributions.length > 0 && (
             <p className="text-[10px] leading-tight text-muted" dir="auto">

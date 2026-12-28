@@ -1,4 +1,5 @@
 import type { TripStop } from "@trip/core";
+import type { Locale } from "@/i18n/locales";
 
 /** A destination the user can pick on /setup, with everything the trip row needs filled in. */
 export type DestinationOption = TripStop & {
@@ -22,13 +23,13 @@ type OpenMeteoResult = {
 
 /**
  * Cities and regions matching `query`, from Open-Meteo's geocoder (GeoNames data, free, no key,
- * understands Hebrew). It returns the timezone with each result, which is the hard part.
+ * understands Hebrew), named in `locale`. It returns the timezone with each result, which is the hard part.
  */
-export async function searchDestinations(query: string): Promise<DestinationOption[]> {
+export async function searchDestinations(query: string, locale: Locale): Promise<DestinationOption[]> {
   const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
   url.searchParams.set("name", query);
   url.searchParams.set("count", "6");
-  url.searchParams.set("language", "he");
+  url.searchParams.set("language", locale);
   url.searchParams.set("format", "json");
   const res = await fetch(url, { signal: AbortSignal.timeout(8_000) });
   if (!res.ok) throw new Error(`open-meteo geocoding HTTP ${res.status}`);

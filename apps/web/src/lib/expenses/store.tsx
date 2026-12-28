@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { RATE_CURRENCIES, type Currency, type Expense, type NewExpense, type RatesToHome } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
@@ -141,6 +142,8 @@ export function ExpensesProvider({
   me: string | null;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("expenses");
+  const tc = useTranslations("common");
   const supabase = useMemo(() => createClient(), []);
   const online = useOnline();
   const { destination } = useTripData();
@@ -151,10 +154,10 @@ export function ExpensesProvider({
   const [error, setError] = useState<string | null>(null);
   const flushing = useRef(false);
 
-  const fail = useCallback((what: string, err: { message: string }, msg = "הפעולה נכשלה. בדקו את החיבור ונסו שוב.") => {
+  const fail = useCallback((what: string, err: { message: string }, msg = tc("actionFailed")) => {
     console.error(`${what} failed`, { tripId, error: err.message });
     setError(msg);
-  }, [tripId]);
+  }, [tripId, tc]);
 
   // Keep the offline copy of this page current after any change, from either phone.
   const warmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -200,7 +203,7 @@ export function ExpensesProvider({
         if (err) {
           if (!isNetworkError(err.message)) {
             left = left.filter((r) => r.id !== row.id);
-            fail("send queued expense", err, "הוצאה שנשמרה בלי חיבור לא נשמרה בשרת.");
+            fail("send queued expense", err, t("queuedFailed"));
           }
           continue;
         }
@@ -214,7 +217,7 @@ export function ExpensesProvider({
         warmSoon();
       }
     })();
-  }, [online, queue, supabase, saveQueue, fail, warmSoon]);
+  }, [online, queue, supabase, saveQueue, fail, warmSoon, t]);
 
   /**
    * Home-currency units per unit of `currency` on `date`. Falls back to the newest rate this device
@@ -245,8 +248,8 @@ export function ExpensesProvider({
   const nameOf = useCallback((userId: string) => {
     const m = members.find((x) => x.user_id === userId);
     if (m?.display_name) return m.display_name;
-    return userId === me ? "אני" : "השותף/ה";
-  }, [members, me]);
+    return userId === me ? t("me") : t("partner");
+  }, [members, me, t]);
 
   const ledger = useMemo<LedgerExpense[]>(() => {
     const ids = new Set(expenses.map((e) => e.id));
@@ -264,7 +267,7 @@ export function ExpensesProvider({
     add: async (input) => {
       const rate = await rateOf(input.currency, input.spentOn);
       if (!rate) {
-        setError("אין שער המרה. התחברו לרשת פעם אחת ונסו שוב.");
+        setError(t("noRateOnce"));
         return false;
       }
       const row = rowOf(tripId, crypto.randomUUID(), input, rate, new Date().toISOString());
@@ -281,7 +284,7 @@ export function ExpensesProvider({
           queueIt();
           return true;
         }
-        fail("insert expense", err, "ההוצאה לא נשמרה. נסו שוב.");
+        fail("insert expense", err, t("notSaved"));
         return false;
       }
       setExpenses((l) => upsert(l, data as Expense));
@@ -293,7 +296,7 @@ export function ExpensesProvider({
       const sameRate = input.currency === expense.currency && input.spentOn === expense.spent_on;
       const rate = sameRate ? expense.rate_to_home : await rateOf(input.currency, input.spentOn);
       if (!rate) {
-        setError("אין שער המרה. התחברו לרשת ונסו שוב.");
+        setError(t("noRate"));
         return false;
       }
       const row = rowOf(tripId, expense.id, input, rate, expense.created_at, expense.stay_id);
@@ -347,7 +350,7 @@ export function ExpensesProvider({
         .from("trip_members").update({ display_name: display }).eq("trip_id", tripId).eq("user_id", me);
       if (err) {
         setMembers(before);
-        return fail("update display name", err, err.message.includes("name not allowed") ? "השם הזה כולל מילה פוגענית. בחרו שם אחר." : undefined);
+        return fail("update display name", err, err.message.includes("name not allowed") ? tc("nameNotAllowed") : undefined);
       }
       warmSoon();
     },
@@ -359,7 +362,7 @@ export function ExpensesProvider({
       {error && (
         <div role="alert" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-float md:bottom-6">
           {error}
-          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">סגירה</button>
+          <button type="button" onClick={() => setError(null)} className="font-bold text-sun">{tc("close")}</button>
         </div>
       )}
     </Ctx>

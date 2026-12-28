@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip, tripStops } from "@/lib/trip";
 import { claimMapCall } from "@/lib/map-limits";
@@ -21,19 +22,20 @@ type Step = { service: SearchService; find: () => Promise<PlaceMatch[]> };
  * more free calls. Both are counted per person and for the whole app (see lib/map-limits.ts).
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripId]/places/search">) {
+  const t = await getTranslations("errors");
   const supabase = await createClient();
   const trip = await findTrip((await ctx.params).tripId);
-  if (!trip) return err(404, "לא נמצא טיול.");
+  if (!trip) return err(404, t("tripNotFound"));
   const params = new URL(request.url).searchParams;
   const q = (params.get("q") ?? "").trim();
-  if (q.length < 2 || q.length > 300) return err(400, "בקשה לא תקינה.");
+  if (q.length < 2 || q.length > 300) return err(400, t("badRequest"));
   const by = params.get("by") === "address" ? "address" : "name";
   const stops = tripStops(trip);
   const i = Number(params.get("stop"));
   const stop = params.get("stop") !== null && Number.isInteger(i) && stops[i] ? stops[i] : null;
   const near = stop ?? { lat: trip.lat, lng: trip.lng };
   const apiKey = process.env.HERE_API_KEY;
-  if (!apiKey) return err(503, "החיפוש עוד לא הוגדר (חסר HERE_API_KEY).");
+  if (!apiKey) return err(503, t("searchNotSet"));
 
   const discover = () => hereDiscover(q, near, apiKey);
   const geocode = (text: string) => async (): Promise<PlaceMatch[]> => {
@@ -67,10 +69,10 @@ export async function GET(request: Request, ctx: RouteContext<"/api/trips/[tripI
   // "Nothing found" only when somebody looked.
   if (answered) return Response.json({ results: [] });
   if (refused === "person") {
-    return err(429, "הגעתם למגבלת החיפושים שלכם. אפשר להדביק קישור מגוגל מפות, או לנסות שוב מחר.", "search_limit_person");
+    return err(429, t("searchLimitPerson"), "search_limit_person");
   }
   if (refused === "app") {
-    return err(429, "החיפושים באפליקציה נגמרו לחודש הזה. אפשר להדביק קישור מגוגל מפות.", "search_limit_app");
+    return err(429, t("searchLimitApp"), "search_limit_app");
   }
-  return err(502, "החיפוש נכשל. נסו שוב עוד רגע.");
+  return err(502, t("searchFailed"));
 }

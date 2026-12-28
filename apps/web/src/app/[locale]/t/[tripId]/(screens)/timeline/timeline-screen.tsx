@@ -1,19 +1,22 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useFormat } from "@/lib/trip-format";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTripHref } from "@/lib/use-trip-path";
 import { dayColor } from "@trip/core";
 import { CategoryIcon, ItemBadge, TRANSIT_ICON, WALK_ICON, itemLook } from "@/components/category-icon";
-import { dayLabel, tripMinutesNow, tripToday } from "@/lib/days";
+import { tripDateRange, tripMinutesNow, tripToday } from "@/lib/days";
 import {
-  assignLanes, buildTimeline, fmtClock, fmtLeg, formatDuration, hourRange, itemTitle, legBetween,
+  assignLanes, buildTimeline, fmtClock, hourRange, legBetween,
   type Leg, type TimelineDay, type TimelineEntry,
 } from "@/lib/timeline";
 import { useTripData } from "@/lib/trip-data";
 
 /** Read-only view of the whole trip. Desktop: hours across, days stacked. Phone: a vertical agenda. */
 export function TimelineScreen() {
+  const t = useTranslations("timeline");
   const href = useTripHref();
   const { days, tripName, items, placeById, destination } = useTripData();
   const timeline = useMemo(() => buildTimeline(days, items, placeById), [days, items, placeById]);
@@ -23,9 +26,9 @@ export function TimelineScreen() {
     <>
       <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line bg-surface px-4 py-3 md:px-5">
         <div className="flex flex-col">
-          <h1 className="font-display text-xl font-bold">ציר זמן</h1>
+          <h1 className="font-display text-xl font-bold">{t("title")}</h1>
           <span className="text-xs text-muted tabular-nums">
-            {tripName} · {dayLabel(days[0]).full}–{dayLabel(days[days.length - 1]).full}.{days[0].slice(0, 4)}
+            {tripName} · {tripDateRange(days[0], days[days.length - 1])}
           </span>
         </div>
         <Link href={href("/print")} prefetch={false}
@@ -34,7 +37,7 @@ export function TimelineScreen() {
             strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d="M7 3h7l5 5v13H7zM14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5" />
           </svg>
-          ייצוא PDF
+          {t("exportPdf")}
         </Link>
       </header>
 
@@ -64,6 +67,8 @@ const HOUR_PX = 72;
 const LANE_PX = 46;
 
 function TimelineStrip({ timeline, now }: { timeline: TimelineDay[]; now: { day: string; minutes: number } | null }) {
+  const t = useTranslations("timeline");
+  const f = useFormat();
   const { from, to } = hourRange(timeline);
   const span = (to - from) * 60;
   const pos = (min: number) => `${((min - from * 60) / span) * 100}%`;
@@ -86,17 +91,17 @@ function TimelineStrip({ timeline, now }: { timeline: TimelineDay[]; now: { day:
 
         {timeline.map((d, i) => {
           const { lanes, laneOf } = assignLanes(d.timed);
-          const l = dayLabel(d.day);
+          const l = f.dayLabel(d.day);
           const color = dayColor(i);
           const isToday = now?.day === d.day;
           return (
-            <section key={d.day} aria-label={`יום ${l.weekday} ${l.full}`} className="contents">
+            <section key={d.day} aria-label={`${f.weekday(d.day)} ${l.full}`} className="contents">
               <div className="flex flex-col items-start gap-1 pe-3 pt-1">
                 <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: color }}>
-                  יום {l.weekday}
+                  {f.weekday(d.day)}
                 </span>
                 <span className="text-sm font-medium tabular-nums">{l.full}</span>
-                {isToday && <span className="text-[11px] font-bold text-teal">היום</span>}
+                {isToday && <span className="text-[11px] font-bold text-teal">{t("today")}</span>}
               </div>
               <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface shadow-card p-1.5">
                 <div className="relative" style={{ height: lanes * LANE_PX }}>
@@ -113,18 +118,18 @@ function TimelineStrip({ timeline, now }: { timeline: TimelineDay[]; now: { day:
                     ))}
                   </ol>
                   {d.timed.length === 0 && (
-                    <span className="absolute inset-0 flex items-center px-3 text-xs text-muted">אין פריטים עם שעה ביום הזה</span>
+                    <span className="absolute inset-0 flex items-center px-3 text-xs text-muted">{t("nothingTimed")}</span>
                   )}
                 </div>
                 <StripLegs timed={d.timed} pos={pos} />
                 {d.anytime.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 border-t border-dashed border-line pt-1.5">
-                    <span className="px-1 text-[11px] font-medium text-muted">בכל שעה</span>
+                    <span className="px-1 text-[11px] font-medium text-muted">{t("anytime")}</span>
                     {d.anytime.map((e) => (
                       <span key={e.item.id} className="flex items-center gap-1.5 rounded-full border border-line bg-ground py-0.5 pe-2.5 ps-0.5 text-xs">
                         <ItemBadge item={e.item} place={e.place} size={20} />
-                        {itemTitle(e.item, e.place)}
-                        {e.item.duration_minutes ? <span className="text-muted">· {formatDuration(e.item.duration_minutes)}</span> : null}
+                        {f.itemTitle(e.item, e.place)}
+                        {e.item.duration_minutes ? <span className="text-muted">· {f.duration(e.item.duration_minutes)}</span> : null}
                       </span>
                     ))}
                   </div>
@@ -139,11 +144,13 @@ function TimelineStrip({ timeline, now }: { timeline: TimelineDay[]; now: { day:
 }
 
 function StripBlock({ entry, top, start, width }: { entry: TimelineEntry; top: number; start: string; width: string }) {
+  const t = useTranslations("timeline");
+  const f = useFormat();
   const { item, place } = entry;
   const look = itemLook(item, place);
-  const title = itemTitle(item, place);
+  const title = f.itemTitle(item, place);
   const time = entry.end !== null ? `${fmtClock(entry.start!)}–${fmtClock(entry.end)}` : fmtClock(entry.start!);
-  const details = [title, look.label, time, item.duration_minutes ? formatDuration(item.duration_minutes) : null, place?.address, item.notes]
+  const details = [title, f.itemLabel(item, place), time, item.duration_minutes ? f.duration(item.duration_minutes) : null, place?.address, item.notes]
     .filter(Boolean).join(" · ");
   return (
     <li title={details} className="absolute z-[1] flex min-w-[88px] list-none items-center gap-1.5 overflow-hidden rounded-lg border-s-4 px-1.5 text-xs"
@@ -152,7 +159,7 @@ function StripBlock({ entry, top, start, width }: { entry: TimelineEntry; top: n
       <span className="flex min-w-0 flex-col leading-tight">
         <span className="truncate font-medium">{title}</span>
         <span className="truncate text-[11px] text-muted tabular-nums">
-          {time}{entry.end === null && item.duration_minutes == null ? " · ללא משך" : ""}
+          {time}{entry.end === null && item.duration_minutes == null ? ` · ${t("noLength")}` : ""}
         </span>
       </span>
     </li>
@@ -161,6 +168,8 @@ function StripBlock({ entry, top, start, width }: { entry: TimelineEntry; top: n
 
 /** Walking/transit estimates under the strip, centred between consecutive timed stops. */
 function StripLegs({ timed, pos }: { timed: TimelineEntry[]; pos: (min: number) => string }) {
+  const t = useTranslations("timeline");
+  const f = useFormat();
   const legs = timed.slice(1).flatMap((next, i) => {
     const prev = timed[i];
     const leg = legBetween(prev.place, next.place);
@@ -173,7 +182,7 @@ function StripLegs({ timed, pos }: { timed: TimelineEntry[]; pos: (min: number) 
   return (
     <div className="relative h-5">
       {legs.map(({ key, leg, mid, tight }) => (
-        <span key={key} title={fmtLeg(leg) + (tight ? " · צפוף" : "")}
+        <span key={key} title={f.leg(leg) + (tight ? ` · ${t("tight")}` : "")}
           className={`absolute flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-full px-1.5 text-[10px] tabular-nums rtl:translate-x-1/2 ${
             tight ? "bg-[#FDECE4] text-[#8F3414]" : "bg-ground text-muted"}`}
           style={{ insetInlineStart: pos(mid) }}>
@@ -195,32 +204,35 @@ function LegIcon({ leg, size }: { leg: Leg; size: number }) {
 }
 
 function EmptyNote() {
+  const t = useTranslations("timeline");
   const href = useTripHref();
   return (
     <p className="mb-4 rounded-xl border border-dashed border-line bg-surface p-4 text-center text-sm text-muted">
-      עוד אין פריטים בלו״ז. מוסיפים ומסדרים בלשונית <Link href={href("")} className="font-bold text-teal">לו״ז</Link>.
+      {t.rich("empty", { link: (text) => <Link href={href("")} className="font-bold text-teal">{text}</Link> })}
     </p>
   );
 }
 
 function Agenda({ timeline, now }: { timeline: TimelineDay[]; now: { day: string; minutes: number } | null }) {
+  const t = useTranslations("timeline");
+  const f = useFormat();
   const empty = timeline.every((d) => d.timed.length === 0 && d.anytime.length === 0);
   return (
     <div className="flex flex-col gap-5 p-4">
       {empty && <EmptyNote />}
       {timeline.map((d, i) => {
-        const l = dayLabel(d.day);
+        const l = f.dayLabel(d.day);
         const isToday = now?.day === d.day;
         return (
-          <section key={d.day} aria-label={`יום ${l.weekday} ${l.full}`} className="flex flex-col gap-2">
+          <section key={d.day} aria-label={`${f.weekday(d.day)} ${l.full}`} className="flex flex-col gap-2">
             <h2 className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-ground/95 px-4 py-2 backdrop-blur">
-              <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: dayColor(i) }}>יום {l.weekday}</span>
+              <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: dayColor(i) }}>{f.weekday(d.day)}</span>
               <span className="font-display font-bold tabular-nums">{l.full}</span>
-              {isToday && <span className="text-xs font-bold text-teal">היום</span>}
-              <span className="ms-auto text-xs text-muted">{d.timed.length + d.anytime.length} פריטים</span>
+              {isToday && <span className="text-xs font-bold text-teal">{t("today")}</span>}
+              <span className="ms-auto text-xs text-muted">{f.items(d.timed.length + d.anytime.length)}</span>
             </h2>
             {d.timed.length === 0 && d.anytime.length === 0 && (
-              <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-muted">יום פנוי</p>
+              <p className="rounded-xl border border-dashed border-line p-4 text-center text-sm text-muted">{t("freeDay")}</p>
             )}
             <ol className="flex flex-col">
               {d.timed.map((e, j) => {
@@ -236,7 +248,7 @@ function Agenda({ timeline, now }: { timeline: TimelineDay[]; now: { day: string
             </ol>
             {d.anytime.length > 0 && (
               <div className="flex flex-col gap-2 rounded-xl border border-dashed border-line p-2">
-                <span className="px-1 text-xs font-medium text-muted">בכל שעה</span>
+                <span className="px-1 text-xs font-medium text-muted">{t("anytime")}</span>
                 <ol className="flex flex-col gap-2">
                   {d.anytime.map((e) => <li key={e.item.id} className="list-none"><AgendaRow entry={e} /></li>)}
                 </ol>
@@ -250,6 +262,7 @@ function Agenda({ timeline, now }: { timeline: TimelineDay[]; now: { day: string
 }
 
 function AgendaRow({ entry, past = false }: { entry: TimelineEntry; past?: boolean }) {
+  const f = useFormat();
   const { item, place } = entry;
   const look = itemLook(item, place);
   return (
@@ -263,9 +276,9 @@ function AgendaRow({ entry, past = false }: { entry: TimelineEntry; past?: boole
       )}
       <ItemBadge item={item} place={place} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="font-medium">{itemTitle(item, place)}</span>
+        <span className="font-medium">{f.itemTitle(item, place)}</span>
         <span className="text-xs text-muted">
-          {look.label}{item.duration_minutes ? ` · ${formatDuration(item.duration_minutes)}` : ""}
+          {f.itemLabel(item, place)}{item.duration_minutes ? ` · ${f.duration(item.duration_minutes)}` : ""}
         </span>
         {place?.address && <span className="truncate text-xs text-muted">{place.address}</span>}
         {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
@@ -275,6 +288,8 @@ function AgendaRow({ entry, past = false }: { entry: TimelineEntry; past?: boole
 }
 
 function AgendaGap({ prev, next }: { prev: TimelineEntry; next: TimelineEntry }) {
+  const t = useTranslations("timeline");
+  const f = useFormat();
   const leg = legBetween(prev.place, next.place);
   const free = prev.end !== null ? next.start! - prev.end : null;
   if (!leg && (free === null || free < 15)) return <div className="ms-[22px] h-2 border-s-2 border-dotted border-line" />;
@@ -284,10 +299,10 @@ function AgendaGap({ prev, next }: { prev: TimelineEntry; next: TimelineEntry })
       {leg && (
         <span className={`flex items-center gap-1 ${tight ? "font-medium text-[#8F3414]" : ""}`}>
           <LegIcon leg={leg} size={13} />
-          {fmtLeg(leg)}{tight ? " · צפוף" : ""}
+          {f.leg(leg)}{tight ? ` · ${t("tight")}` : ""}
         </span>
       )}
-      {free !== null && free >= 15 && <span>זמן פנוי {formatDuration(free)}</span>}
+      {free !== null && free >= 15 && <span>{t("freeTime", { duration: f.duration(free) })}</span>}
     </div>
   );
 }
