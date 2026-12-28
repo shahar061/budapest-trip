@@ -23,6 +23,8 @@ import 'package:trips/src/home/home_screen.dart';
 import 'package:trips/src/notifications/countdown_service.dart';
 import 'package:trips/src/theme.dart';
 import 'package:trips/src/today/today_screen.dart';
+import 'package:trips/src/today/trip_hero.dart';
+import 'package:trips/src/travelers/traveler_faces.dart';
 import 'package:trips/src/weather/weather_look.dart';
 import 'package:trips/src/weather/weather_sheet.dart';
 
@@ -270,7 +272,7 @@ void main() {
   });
 
   group('screens', () {
-    Widget app(Widget home, DateTime now, {Trip? trip, List<Stay> stays = const [], List<ItineraryItem>? items, bool offline = false, Locale locale = const Locale('he')}) => ProviderScope(
+    Widget app(Widget home, DateTime now, {Trip? trip, List<Stay> stays = const [], List<ItineraryItem>? items, bool offline = false, Locale locale = const Locale('he'), CoverPhoto? cover}) => ProviderScope(
       overrides: [
         supabaseProvider.overrideWithValue(SupabaseClient('http://localhost', 'test', authOptions: const AuthClientOptions(autoRefreshToken: false))),
         prefsProvider.overrideWithValue(prefs),
@@ -280,7 +282,7 @@ void main() {
         expensesProvider.overrideWith((ref, id) async => []),
         membersProvider.overrideWith((ref, id) async => const [Member(userId: 'u1', displayName: 'דנה'), Member(userId: 'u2', displayName: 'נועה')]),
         checklistProvider.overrideWith((ref, id) async => const Checklist(items: [], checks: [])),
-        coverPhotoProvider.overrideWith((ref, id) async => null),
+        coverPhotoProvider.overrideWith((ref, id) async => cover),
         meProvider.overrideWithValue('u1'),
         weatherClockProvider.overrideWithValue(() => now),
         cityForecastProvider.overrideWith((ref, spot) async => offline
@@ -412,6 +414,39 @@ void main() {
       expect(find.text('לילה'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    // The day used to climb over the trip's name: a long title, squeezed by the faces, the weather
+    // and the photo's credit, in a photo of one height.
+    for (final locale in AppLocalizations.supportedLocales) {
+      testWidgets('nothing covers the trip name on הטיול, in $locale', (tester) async {
+        const cover = CoverPhoto(id: 'c', url: 'http://localhost/c.jpg', author: 'Jure Tufekcic', authorUrl: 'http://localhost/a', link: 'http://localhost/p');
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        for (final (width, scale) in [(393.0, 1.0), (340.0, 1.3)]) {
+          phone(tester, width, 852);
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          // Before, a morning, a free midday, an evening, after.
+          for (final now in [DateTime(2027, 3, 5, 9), DateTime(2027, 3, 14, 9), DateTime(2027, 3, 17, 12), DateTime(2027, 3, 17, 22), DateTime(2027, 3, 20, 9)]) {
+            await tester.pumpWidget(app(HomeScreen(tripId: 't1', now: now), now, locale: locale, cover: cover));
+            await tester.pumpAndSettle();
+            final reason = '$locale at $now, $width wide, text x$scale';
+            expect(tester.takeException(), isNull, reason: reason);
+            final hero = tester.widget<HomeHero>(find.byType(HomeHero));
+            final title = tester.getRect(find.text(hero.title));
+            expect(title.top, greaterThan(tester.getRect(find.byType(TripNameButton)).bottom), reason: reason);
+            if (scale == 1) expect(title.height, lessThan(45), reason: '$reason: one line');
+            final subtitle = tester.getRect(find.text(hero.subtitle));
+            expect(subtitle.top, greaterThanOrEqualTo(title.bottom), reason: reason);
+            expect(subtitle.bottom, lessThanOrEqualTo(tester.getRect(find.byType(HomeHero)).bottom), reason: reason);
+            expect(find.byType(TravelersRow), findsOneWidget);
+            expect(find.descendant(of: find.byType(CoverFooter), matching: find.text('Jure Tufekcic')), findsOneWidget);
+            if (scale == 1 && locale.languageCode == 'en' && now.day == 17 && now.hour == 12) {
+              await expectLater(find.byType(HomeScreen), matchesGoldenFile('goldens/home_free_day_en.png'));
+            }
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      });
+    }
 
     testWidgets('large text on a narrow phone does not overflow', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;

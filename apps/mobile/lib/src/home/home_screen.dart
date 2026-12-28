@@ -27,7 +27,8 @@ import '../theme.dart';
 import '../timeline/note_sheet.dart';
 import '../timeline/timeline_screen.dart' show legBetween, straightMeters;
 import '../today/trip_hero.dart';
-import '../trips/trips_screen.dart' show countdown, openNewTrip;
+import '../travelers/traveler_faces.dart';
+import '../trips/trips_screen.dart' show countdown, openNewTrip, tripDates;
 import '../widgets/async_view.dart';
 import '../weather/weather_look.dart';
 import '../weather/weather_sheet.dart';
@@ -109,44 +110,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// The photo with the title, and the cards climbing over its foot.
+/// The photo with the title, the cards climbing over its foot, and the travelers and the photo's
+/// credit under them.
 class _Page extends StatelessWidget {
-  const _Page({required this.trip, required this.title, required this.subtitle, required this.now, required this.cards, this.showDates = false, this.trailing});
+  const _Page({required this.trip, required this.title, required this.subtitle, required this.cards, this.trailing});
 
   final Trip trip;
   final String title;
   final String subtitle;
-  final DateTime now;
-  final bool showDates;
 
-  /// Across from the title, on the photo.
+  /// Across from the subtitle, on the photo.
   final Widget? trailing;
   final List<Widget> cards;
 
   @override
-  Widget build(BuildContext context) {
-    // The weather sits under the travelers' faces and needs the taller photo too.
-    final height = showDates ? 226.0 : (trailing == null ? 194.0 : 210.0);
-    final top = MediaQuery.paddingOf(context).top;
-    return SingleChildScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      child: Stack(
-        children: [
-          TripHero(trip: trip, title: title, subtitle: subtitle, now: now, height: height, showDates: showDates, trailing: trailing),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, top + height - tripHeroOverlap, 20, 130),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, c) in cards.indexed) ...[if (i > 0) const SizedBox(height: 12), c],
-              ],
-            ),
+  Widget build(BuildContext context) => SingleChildScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        HomeHero(trip: trip, title: title, subtitle: subtitle, trailing: trailing),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 130),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final c in cards) ...[c, const SizedBox(height: 12)],
+              TravelersRow(tripId: trip.id),
+              const SizedBox(height: 4),
+              CoverFooter(tripId: trip.id),
+            ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
+
+/// Where the trip goes and when, under the title before and after it.
+String _whereAndWhen(Trip trip) =>
+    '${trip.stops.length > 1 ? trip.stops.join(' · ') : trip.destination ?? trip.name} · \u2066${tripDates(trip)}\u2069';
 
 String _date(DateTime d) => DateFormat('d.M').format(d);
 String _clock(DateTime t) => DateFormat('HH:mm').format(t);
@@ -187,10 +190,8 @@ class _Before extends ConsumerWidget {
 
     return _Page(
       trip: trip,
-      now: now,
-      showDates: true,
       title: countdown(l10n, trip, now),
-      subtitle: trip.stops.length > 1 ? trip.stops.join(' · ') : trip.destination ?? trip.name,
+      subtitle: _whereAndWhen(trip),
       cards: [
         if (list != null) _ChecklistCard(trip: trip, list: list),
         if (ref.watch(tripWeatherProvider(trip.id)) case final weather when trip.days.any((d) => weather.day(d) != null))
@@ -428,12 +429,12 @@ class _During extends ConsumerWidget {
     final leg = query == null ? null : ref.watch(legProvider(query)).value;
     final weather = ref.watch(tripWeatherProvider(trip.id));
     final sky = weather.at(now);
+    void openWeather() => showWeatherSheet(context, tripId: trip.id, day: sky!.day);
     // The next stop always has a card of its own.
     final later = plan.queue.skip(1).toList();
 
     return _Page(
       trip: trip,
-      now: now,
       title: evening
           ? l10n.homeEvening
           : plan.notStarted && n == 1
@@ -446,7 +447,7 @@ class _During extends ConsumerWidget {
       subtitle: [l10n.homeDayOf(n, trip.days.length), if (evening || plan.notStarted) weekday, _date(day)].join(' · '),
       trailing: sky == null || sky.hours.isEmpty
           ? null
-          : WeatherChip(day: sky, now: now, onTap: () => showWeatherSheet(context, tripId: trip.id, day: sky.day)),
+          : WeatherChip(day: sky, now: now, onTap: openWeather),
       cards: [
         if (plan.current case final current?)
           _nowCard(context, ref, plan, current, weather)
@@ -457,6 +458,8 @@ class _During extends ConsumerWidget {
         else
           _freeCard(context, ref),
         if (plan.current != null && next != null) _nextSmall(context, plan, next, lastNight, leg, weather),
+        // Only when rain or snow is still ahead today.
+        if (sky != null && spellWords(l10n, sky, hour: now.hour) != null) DayWeatherBar(day: sky, hour: now.hour, onTap: openWeather),
         if (later.isNotEmpty)
           PlainCard(
             title: l10n.homeLater,
@@ -630,7 +633,6 @@ class _During extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final base = '/t/${data.trip.id}';
     return BigCard(
-      label: sentenceCase(context.l10n, _weekday(context, day)),
       title: l10n.homeFreeDay,
       subtitle: l10n.homeFreeDayHint(_unplanned(data, ref).length),
       actions: [
@@ -798,10 +800,8 @@ class _After extends ConsumerWidget {
 
     return _Page(
       trip: trip,
-      now: now,
-      showDates: true,
       title: l10n.homeAfterTitle,
-      subtitle: trip.stops.length > 1 ? trip.stops.join(' · ') : trip.destination ?? trip.name,
+      subtitle: _whereAndWhen(trip),
       cards: [
         Container(
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 10),

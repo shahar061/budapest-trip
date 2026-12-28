@@ -46,16 +46,16 @@ class TravelerFace extends StatelessWidget {
   }
 }
 
-/// The travelers' faces and a plus, on the trip's photo: opens the travelers screen. Up to three
+/// The travelers' faces, how many they are, and a plus: opens the travelers screen. Up to three
 /// faces, then "+N".
-class TravelerFaces extends ConsumerWidget {
-  const TravelerFaces({super.key, required this.tripId});
+class TravelersRow extends ConsumerWidget {
+  const TravelersRow({super.key, required this.tripId});
 
   final String tripId;
 
   static const _size = 36.0;
   static const _step = 27.0;
-  static const _ring = Sunset.ink;
+  static const _ring = Colors.white;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,11 +64,12 @@ class TravelerFaces extends ConsumerWidget {
     if (on.isEmpty) return const SizedBox.shrink();
     final shown = on.length > 3 ? on.take(2) : on;
     final more = on.length - shown.length;
-    Widget round(Widget child, {Color bg = Colors.white}) => Container(
+    final l10n = AppLocalizations.of(context);
+    Widget round(Widget child) => Container(
       width: _size,
       height: _size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle, border: Border.all(color: _ring, width: 2)),
+      decoration: BoxDecoration(color: Sunset.violetTint, shape: BoxShape.circle, border: Border.all(color: _ring, width: 2)),
       child: child,
     );
     final circles = <Widget>[
@@ -76,24 +77,37 @@ class TravelerFaces extends ConsumerWidget {
       if (more > 0)
         round(
           Text('+$more', textScaler: TextScaler.noScaling, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Sunset.ink)),
-          bg: Sunset.violetTint,
         ),
-      round(const Icon(Icons.add_rounded, size: 20, color: Sunset.ink)),
     ];
     return Semantics(
       button: true,
-      label: AppLocalizations.of(context).travelersSee(on.length),
+      label: l10n.travelersSee(on.length),
       excludeSemantics: true,
-      child: InkWell(
+      child: Material(
+        color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        onTap: () => context.push('/t/$tripId/travelers'),
-        child: SizedBox(
-          width: _size + _step * (circles.length - 1),
-          height: 44,
-          child: Stack(
-            children: [
-              for (final (i, c) in circles.indexed) PositionedDirectional(start: i * _step, top: (44 - _size) / 2, child: c),
-            ],
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.push('/t/$tripId/travelers'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: _size + _step * (circles.length - 1),
+                  height: _size,
+                  child: Stack(
+                    children: [
+                      for (final (i, c) in circles.indexed) PositionedDirectional(start: i * _step, top: 0, child: c),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.travelersCount(on.length), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+                const SizedBox(width: 8),
+                round(const Icon(Icons.add_rounded, size: 20, color: Sunset.violet)),
+              ],
+            ),
           ),
         ),
       ),

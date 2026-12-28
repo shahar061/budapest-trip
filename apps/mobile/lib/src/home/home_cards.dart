@@ -8,9 +8,10 @@ import '../widgets/onward_chevron.dart';
 
 /// הטיול's main card: what is on now, or what to do next.
 class BigCard extends StatelessWidget {
-  const BigCard({super.key, required this.label, required this.title, this.pill, this.subtitle, this.progress, this.footnote, this.actions = const [], this.onTap, this.color = Sunset.violet});
+  const BigCard({super.key, this.label, required this.title, this.pill, this.subtitle, this.progress, this.footnote, this.actions = const [], this.onTap, this.color = Sunset.violet});
 
-  final String label;
+  /// The small line over the title.
+  final String? label;
   final String title;
 
   /// The yellow pill across from the label: time left, or a count.
@@ -34,18 +35,20 @@ class BigCard extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600))),
-            if (pill != null)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(99)),
-                child: Text(pill!, style: const TextStyle(color: Sunset.ink, fontSize: 14, fontWeight: FontWeight.w800)),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
+        if (label != null || pill != null) ...[
+          Row(
+            children: [
+              Expanded(child: Text(label ?? '', style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600))),
+              if (pill != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                  decoration: BoxDecoration(color: Sunset.sun, borderRadius: BorderRadius.circular(99)),
+                  child: Text(pill!, style: const TextStyle(color: Sunset.ink, fontSize: 14, fontWeight: FontWeight.w800)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
