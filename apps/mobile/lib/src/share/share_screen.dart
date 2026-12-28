@@ -84,7 +84,6 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       final api = ref.read(webApiProvider);
       final id = await importWithPermission(
         context,
-        ref,
         () => link != null
             ? api.importLink(tripId, link)
             : api.importText(tripId, text.substring(0, text.length.clamp(0, _textMax))),

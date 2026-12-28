@@ -41,17 +41,22 @@ final aiPermissionProvider = AsyncNotifierProvider.autoDispose<AiPermission, boo
 
 /// Runs [start], which begins an import. When the server says the person hasn't agreed to AI yet,
 /// asks them, saves a yes and starts again. Null when they answered "not now": nothing was sent.
-Future<String?> importWithPermission(BuildContext context, WidgetRef ref, Future<String> Function() start) async {
-  // Held here: the screen may close while the question is open.
-  final permission = ref.read(aiPermissionProvider.notifier);
+Future<String?> importWithPermission(BuildContext context, Future<String> Function() start) async {
+  // Nothing on these screens watches the permission, so it would be disposed before the answer
+  // comes. Listened to on the app's container, not [ref]: the screen may close meanwhile.
+  final permission = ProviderScope.containerOf(context, listen: false).listen(aiPermissionProvider.notifier, (_, _) {});
   try {
+    try {
+      return await start();
+    } on WebApiException catch (e) {
+      if (e.code != aiPermissionCode || !context.mounted) rethrow;
+    }
+    if (!await showAiPermissionSheet(context, allow: context.l10n.aiAskAllowAndFind)) return null;
+    await permission.read().set(true);
     return await start();
-  } on WebApiException catch (e) {
-    if (e.code != aiPermissionCode || !context.mounted) rethrow;
+  } finally {
+    permission.close();
   }
-  if (!await showAiPermissionSheet(context, allow: context.l10n.aiAskAllowAndFind)) return null;
-  await permission.set(true);
-  return start();
 }
 
 /// Asks before anything goes to outside AI. True only when they tapped [allow].

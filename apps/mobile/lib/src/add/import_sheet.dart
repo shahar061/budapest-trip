@@ -88,7 +88,6 @@ class _ImportSheetState extends ConsumerState<ImportSheet> {
       final api = ref.read(webApiProvider);
       final id = await importWithPermission(
         context,
-        ref,
         () => _asText
             ? api.importText(widget.tripId, value.substring(0, value.length.clamp(0, _textMax)))
             : api.importLink(widget.tripId, value),

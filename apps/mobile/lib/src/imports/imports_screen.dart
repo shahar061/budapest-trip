@@ -206,7 +206,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() => _busy = true);
     try {
       final api = ref.read(webApiProvider);
-      final id = await importWithPermission(context, ref, () => api.retryImport(widget.tripId, widget.importId));
+      final id = await importWithPermission(context, () => api.retryImport(widget.tripId, widget.importId));
       if (id == null) return;
       ref.invalidate(importDetailProvider(widget.importId));
       ref.invalidate(importsProvider(widget.tripId));
