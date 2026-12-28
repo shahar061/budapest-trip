@@ -49,15 +49,15 @@ export function StaysScreen() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3 md:px-5">
+      <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3 md:border-0 md:bg-transparent md:p-0">
         <div className="flex flex-1 flex-col">
-          <h1 className="font-display text-xl font-bold">{t("title")}</h1>
+          <h1 className="font-display text-xl font-bold md:text-2xl">{t("title")}</h1>
           <span className="text-xs text-muted md:hidden"><TripSwitcher name={tripName} variant="title" /></span>
         </div>
         <button type="button" onClick={() => setDraft({})} className="btn btn-dark h-11 px-4">{t("addHotel")}</button>
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:p-6">
+      <div className="flex flex-col gap-5 p-4 md:px-0 md:pb-0">
         <NightsBar cover={cover} covered={covered}
           onAddHotel={(night) => setDraft({ checkIn: night, checkOut: addDays(night, 1), stopIndex: cityBefore(night) })}
           onTransit={(night) => add({ kind: "transit", name: t("transitName"), stopIndex: null, checkIn: night, checkOut: addDays(night, 1) })} />
@@ -97,7 +97,7 @@ export function StaysScreen() {
                 {cityName(stops, g.stopIndex) ?? t("noCity")}
               </h2>
             )}
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
               {g.list.map((s) => (
                 <StayCard key={s.id} stay={s} onEdit={() => setDraft({ stay: s })} onPaid={syncExpense}
                   onUpload={() => setUpload({ stayId: s.id, title: t("docTitle", { name: s.name }).slice(0, 200), day: s.check_in })}

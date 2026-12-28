@@ -41,12 +41,12 @@ function useActive() {
   };
 }
 
-/** Desktop: the four things the website is for. A section with several pages shows them in a second row. */
+/** Desktop: the four things the website is for, and the addresses that belong to each. */
 const SECTIONS = [
-  { label: "plan", pages: ["", "/map", "/timeline"], tabs: [] },
-  { label: "pool", pages: ["/pool", "/videos"], tabs: [] },
-  { label: "bookings", pages: ["/stays", "/documents"], tabs: [["/stays", "stays"], ["/documents", "documents"]] },
-  { label: "expenses", pages: ["/expenses"], tabs: [] },
+  { label: "plan", pages: ["", "/map", "/timeline"] },
+  { label: "pool", pages: ["/pool", "/videos"] },
+  { label: "bookings", pages: ["/stays", "/documents"] },
+  { label: "expenses", pages: ["/expenses"] },
 ] as const;
 
 /** Desktop: the trip, the sections and printing, across the top. */
@@ -85,17 +85,6 @@ export function TopBar({ name, dates, people }: { name: string; dates: string; p
           {t("print")}
         </Link>
       </header>
-      {current && current.tabs.length > 0 && (
-        <nav aria-label={t(current.label)} className="flex gap-1 border-b border-line bg-surface px-4 lg:px-6">
-          {current.tabs.map(([to, label]) => (
-            <Link key={to} href={href(to)} aria-current={isActive(to) ? "page" : undefined}
-              className={`flex h-11 items-center border-b-[3px] px-3 text-sm ${
-                isActive(to) ? "border-accent font-bold" : "border-transparent text-muted hover:text-ink"}`}>
-              {t(label)}
-            </Link>
-          ))}
-        </nav>
-      )}
     </div>
   );
 }

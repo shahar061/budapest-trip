@@ -2,14 +2,14 @@ import { Suspense } from "react";
 import { getTrip, getDocuments } from "@/lib/trip";
 import { DocumentsProvider } from "@/lib/documents/store";
 import { WithTripData, type TripParams } from "../with-trip-data";
-import { DocsWallet } from "./docs-wallet";
+import { DocumentsScreen } from "./documents-screen";
 
 export default function Page({ params }: PageProps<"/[locale]/t/[tripId]/documents">) {
   return (
     <Suspense fallback={<div className="h-14 border-b border-line bg-surface" aria-hidden="true" />}>
       <WithTripData params={params}>
         <WithDocuments params={params}>
-          <DocsWallet />
+          <DocumentsScreen />
         </WithDocuments>
       </WithTripData>
     </Suspense>
