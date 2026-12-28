@@ -1,6 +1,7 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { after } from "next/server";
 import { detectVideoPlatform, isWebLink, videoImportRequestSchema, type VideoImportRequest } from "@trip/core";
+import { isLocale } from "@/i18n/locales";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { findTrip } from "@/lib/trip";
@@ -59,7 +60,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
 
   // Their own permission, retries of someone else's import included. Before the claim, so a refusal
   // takes nothing from the allowance.
-  const settings = await supabase.from("user_settings").select("ai_import_allowed_at").eq("user_id", userId).maybeSingle();
+  const settings = await supabase.from("user_settings").select("ai_import_allowed_at, locale").eq("user_id", userId).maybeSingle();
   if (settings.error) {
     console.error("ai permission check failed", { tripId: trip.id, error: settings.error.message });
     return err(500, t("importStartFailed"));
@@ -67,6 +68,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
   if (!settings.data?.ai_import_allowed_at) {
     return Response.json({ error: t("aiPermission"), code: "ai_permission" }, { status: 403 });
   }
+
+  // What they chose in Settings, or else what their browser or phone asks for.
+  const locale = isLocale(settings.data.locale) ? settings.data.locale : await getLocale();
 
   const admin = createAdminClient();
   let claim;
@@ -88,7 +92,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/trips/[trip
 
   after(async () => {
     const cost = new ImportCost();
-    const ready = await runVideoImport(admin, videoId, { videoDownload: claim.videoDownload, cost });
+    const ready = await runVideoImport(admin, videoId, { videoDownload: claim.videoDownload, cost, locale });
     await finishImport(admin, claim, ready, cost.usd);
   });
   return Response.json({ id: videoId }, { status: 202 });

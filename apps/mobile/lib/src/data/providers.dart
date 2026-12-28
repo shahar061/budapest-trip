@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_service.dart';
+import '../settings/language.dart' show l10nProvider;
 import 'destinations.dart';
 import 'models.dart';
 import 'offline_cache.dart';
@@ -73,7 +74,9 @@ final tripDataProvider = FutureProvider.autoDispose.family<TripData, String>((re
   );
 }, retry: (count, error) => error is TripGoneException ? null : ProviderContainer.defaultRetry(count, error));
 
-final webApiProvider = Provider<WebApi>((ref) => WebApi(supabaseToken(ref.watch(supabaseProvider).auth)));
+final webApiProvider = Provider<WebApi>(
+  (ref) => WebApi(supabaseToken(ref.watch(supabaseProvider).auth), language: () => ref.read(l10nProvider).localeName),
+);
 
 /// City search for the new-trip wizard.
 final destinationSearchProvider = Provider<DestinationSearch>((ref) => DestinationSearch());

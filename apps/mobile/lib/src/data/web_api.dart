@@ -58,19 +58,23 @@ class WebApiException extends AppException {
 /// (HERE, the model, the downloaders), so the app calls them with the user's Supabase access
 /// token instead of holding those keys itself.
 class WebApi {
-  WebApi(this._token, {http.Client? client, String? baseUrl})
+  WebApi(this._token, {http.Client? client, String? baseUrl, this._language})
       : _http = client ?? http.Client(),
         _base = Uri.parse(baseUrl ?? Config.webAppUrl);
 
   /// The signed-in user's access token, fresh from the auth client (see [supabaseToken]).
   final Future<String?> Function() _token;
+
+  /// The language the app is showing. The server writes an import's summary and tips in it when the
+  /// account has no language of its own ("like my device").
+  final String Function()? _language;
   final http.Client _http;
   final Uri _base;
 
   Future<Map<String, String>> _headers() async {
     final token = await _token();
     if (token == null) throw WebApiException((l10n) => l10n.errSignIn);
-    return {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'};
+    return {'Authorization': 'Bearer $token', 'Content-Type': 'application/json', 'Accept-Language': ?_language?.call()};
   }
 
   Uri _url(String tripId, String path, [Map<String, String>? query]) =>
