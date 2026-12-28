@@ -40,7 +40,6 @@ export function SortableItemRow(props: RowProps) {
 }
 
 export function ItemRow({ item, n, color, place, onUpdate, onDelete, handle }: RowProps & { handle?: React.ReactNode }) {
-  const t = useTranslations("schedule");
   const f = useFormat();
   const title = f.itemTitle(item, place);
   return (
@@ -55,21 +54,30 @@ export function ItemRow({ item, n, color, place, onUpdate, onDelete, handle }: R
           <span className="truncate font-medium">{title}</span>
           <span className="shrink-0 text-[11px] text-muted">{f.itemLabel(item, place)}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <input type="time" aria-label={t("timeOf", { title })} value={item.start_time?.slice(0, 5) ?? ""}
-            onChange={(e) => onUpdate({ start_time: e.target.value || null })}
-            className="h-8 rounded-lg border border-line bg-surface px-1.5 tabular-nums" />
-          <select aria-label={t("durationOf", { title })} value={item.duration_minutes ?? ""}
-            onChange={(e) => onUpdate({ duration_minutes: e.target.value ? Number(e.target.value) : null })}
-            className="h-8 rounded-lg border border-line bg-surface px-1.5">
-            <option value="">{t("duration")}</option>
-            {DURATIONS.map((d) => <option key={d} value={d}>{f.duration(d)}</option>)}
-          </select>
-          <button type="button" onClick={onDelete} aria-label={t("removeOf", { title })}
-            className="btn btn-ghost ms-auto h-8 rounded-lg px-2 text-xs hover:!text-[#8F3414]">{t("remove")}</button>
-        </div>
+        <ItemFields item={item} title={title} onUpdate={onUpdate} onDelete={onDelete} />
         {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
       </div>
+    </div>
+  );
+}
+
+/** Time, length and removal of a stop. */
+export function ItemFields({ item, title, onUpdate, onDelete }: Pick<RowProps, "item" | "onUpdate" | "onDelete"> & { title: string }) {
+  const t = useTranslations("schedule");
+  const f = useFormat();
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+      <input type="time" aria-label={t("timeOf", { title })} value={item.start_time?.slice(0, 5) ?? ""}
+        onChange={(e) => onUpdate({ start_time: e.target.value || null })}
+        className="h-8 rounded-lg border border-line bg-surface px-1.5 tabular-nums" />
+      <select aria-label={t("durationOf", { title })} value={item.duration_minutes ?? ""}
+        onChange={(e) => onUpdate({ duration_minutes: e.target.value ? Number(e.target.value) : null })}
+        className="h-8 rounded-lg border border-line bg-surface px-1.5">
+        <option value="">{t("duration")}</option>
+        {DURATIONS.map((d) => <option key={d} value={d}>{f.duration(d)}</option>)}
+      </select>
+      <button type="button" onClick={onDelete} aria-label={t("removeOf", { title })}
+        className="btn btn-ghost ms-auto h-8 rounded-lg px-2 text-xs hover:!text-[#8F3414]">{t("remove")}</button>
     </div>
   );
 }

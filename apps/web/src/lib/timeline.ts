@@ -1,4 +1,4 @@
-import type { ItineraryItem, Place } from "@trip/core";
+import type { ItineraryItem, Place, TravelMode } from "@trip/core";
 
 /** One itinerary item joined to its place, with its time in minutes since midnight. */
 export type TimelineEntry = {
@@ -72,14 +72,21 @@ function distance(a: Place, b: Place): number {
   return 2 * EARTH_M * Math.asin(Math.sqrt(h));
 }
 
+/** Minutes a leg takes by a chosen mode, guessed from the straight-line distance without asking for a route. */
+export function estimateMinutes(mode: TravelMode, straightM: number): number {
+  const meters = straightM * DETOUR;
+  if (mode === "walk") return Math.max(1, Math.round(meters / WALK_M_PER_MIN));
+  // Transit: ~10 min waiting and walking to the stop, then ~20 km/h. Car: ~5 min to set off and park, then ~25 km/h.
+  return mode === "transit" ? Math.round(10 + meters / 333) : Math.round(5 + meters / 417);
+}
+
 /** Walking or transit estimate between two places, or null when either has no coordinates. */
 export function legBetween(a: Place | undefined, b: Place | undefined): Leg | null {
   if (a?.lat == null || a.lng == null || b?.lat == null || b.lng == null || a.id === b.id) return null;
   const meters = distance(a, b) * DETOUR;
   if (meters < 50) return null;
-  if (meters <= WALK_LIMIT_M) return { mode: "walk", meters, minutes: Math.max(1, Math.round(meters / WALK_M_PER_MIN)) };
-  // Transit: ~10 min waiting and walking to the stop, then ~20 km/h.
-  return { mode: "transit", meters, minutes: Math.round(10 + meters / 333) };
+  if (meters <= WALK_LIMIT_M) return { mode: "walk", meters, minutes: estimateMinutes("walk", meters / DETOUR) };
+  return { mode: "transit", meters, minutes: estimateMinutes("transit", meters / DETOUR) };
 }
 
 /** Hour range (whole hours) that covers every timed item, at least 08:00–22:00. */

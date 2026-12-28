@@ -47,7 +47,10 @@
     "timeline": "Cronologia",
     "expenses": "Spese",
     "documents": "Documenti",
-    "videos": "Importa"
+    "videos": "Importa",
+    "plan": "Programma",
+    "bookings": "Prenotazioni",
+    "print": "Stampa o PDF"
   },
   "tripSwitcher": {
     "open": "Cambia viaggio",
@@ -258,7 +261,6 @@
     "dropHere": "Trascina qui i luoghi dalla raccolta",
     "fromPool": "Dalla raccolta",
     "addPlace": "+ Luogo",
-    "dragHint": "Trascina un luogo sul giorno, o sulla scheda di un altro giorno.",
     "noFreePlaces": "Nessun altro luogo da pianificare.",
     "upNext": "Prossima tappa",
     "emptyDay": "Questo giorno è vuoto. Aggiungi un luogo con il pulsante in basso.",
@@ -266,7 +268,14 @@
     "addFromPool": "Un luogo dalla raccolta",
     "addNewPlace": "Un nuovo luogo per la raccolta",
     "addCustom": "Una nota, un volo o uno spostamento",
-    "allPlanned": "Tutti i luoghi sono già nel programma."
+    "allPlanned": "Tutti i luoghi sono già nel programma.",
+    "notPlanned": "Da pianificare",
+    "dragToDay": "Trascina un luogo su un giorno.",
+    "searchPlaces": "Cerca luoghi",
+    "showDay": "Mostra solo {day} sulla mappa",
+    "showTrip": "Mostra tutto il viaggio sulla mappa",
+    "moveToDay": "Sposta al giorno",
+    "tripMap": "Mappa del viaggio"
   },
   "timeline": {
     "title": "Cronologia",

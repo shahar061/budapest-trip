@@ -101,7 +101,7 @@ function TimelineStrip({ timeline, now }: { timeline: TimelineDay[]; now: { day:
                   {f.weekday(d.day)}
                 </span>
                 <span className="text-sm font-medium tabular-nums">{l.full}</span>
-                {isToday && <span className="text-[11px] font-bold text-teal">{t("today")}</span>}
+                {isToday && <span className="text-[11px] font-bold text-accent">{t("today")}</span>}
               </div>
               <div className="flex flex-col gap-1.5 rounded-xl border border-line bg-surface shadow-card p-1.5">
                 <div className="relative" style={{ height: lanes * LANE_PX }}>
@@ -208,7 +208,7 @@ function EmptyNote() {
   const href = useTripHref();
   return (
     <p className="mb-4 rounded-xl border border-dashed border-line bg-surface p-4 text-center text-sm text-muted">
-      {t.rich("empty", { link: (text) => <Link href={href("")} className="font-bold text-teal">{text}</Link> })}
+      {t.rich("empty", { link: (text) => <Link href={href("")} className="font-bold text-accent">{text}</Link> })}
     </p>
   );
 }
@@ -228,7 +228,7 @@ function Agenda({ timeline, now }: { timeline: TimelineDay[]; now: { day: string
             <h2 className="sticky top-0 z-10 -mx-4 flex items-center gap-2 bg-ground/95 px-4 py-2 backdrop-blur">
               <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: dayColor(i) }}>{f.weekday(d.day)}</span>
               <span className="font-display font-bold tabular-nums">{l.full}</span>
-              {isToday && <span className="text-xs font-bold text-teal">{t("today")}</span>}
+              {isToday && <span className="text-xs font-bold text-accent">{t("today")}</span>}
               <span className="ms-auto text-xs text-muted">{f.items(d.timed.length + d.anytime.length)}</span>
             </h2>
             {d.timed.length === 0 && d.anytime.length === 0 && (

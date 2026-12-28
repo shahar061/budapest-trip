@@ -11,7 +11,7 @@ import type { MapDay, MapHome, MapPoolPlace, TripMapProps } from "./trip-map";
 
 function MapLoading() {
   const t = useTranslations("map");
-  return <div className="h-full w-full animate-pulse bg-[#E8EDF2]" aria-label={t("loading")} />;
+  return <div className="h-full w-full animate-pulse bg-accent-tint" aria-label={t("loading")} />;
 }
 
 /** The map, loaded in the browser only (MapLibre needs `window`). */
@@ -42,7 +42,7 @@ export function useMapLayers(
           .filter((i) => i.day === day)
           .sort((a, b) => a.sort_order - b.sort_order)
           .flatMap((i) => {
-            n += 1;
+            if (i.kind === "place") n += 1; // Numbered like the schedule: notes and flights don't count.
             const p = i.place_id ? byId.get(i.place_id) : undefined;
             return p && p.lat != null && p.lng != null ? [{ id: i.id, n, name: p.name, lat: p.lat, lng: p.lng }] : [];
           });

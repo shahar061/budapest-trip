@@ -31,8 +31,8 @@ export function ExpenseBadge({ category, size = 32 }: { category: ExpenseCategor
   );
 }
 
-/** Payer chip colours by member position (first member teal, second plum), as in the mockup. */
+/** Payer chip colours by member position (first member violet, second coral). */
 export const PAYER_TINT = [
-  "bg-teal-tint text-teal-ink",
-  "bg-[#F6E4F0] text-[#7A2362]",
+  "bg-accent-tint text-accent-ink",
+  "bg-coral-tint text-[#C2183E]",
 ] as const;

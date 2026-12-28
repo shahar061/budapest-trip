@@ -52,7 +52,7 @@ export function StaysScreen() {
       <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3 md:px-5">
         <div className="flex flex-1 flex-col">
           <h1 className="font-display text-xl font-bold">{t("title")}</h1>
-          <span className="text-xs text-muted"><TripSwitcher name={tripName} variant="title" /></span>
+          <span className="text-xs text-muted md:hidden"><TripSwitcher name={tripName} variant="title" /></span>
         </div>
         <button type="button" onClick={() => setDraft({})} className="btn btn-dark h-11 px-4">{t("addHotel")}</button>
       </header>
@@ -262,7 +262,7 @@ function StayCard({ stay: s, onEdit, onPaid, onUpload, onDelete }: {
       </dl>
 
       {s.free_cancel_until && (
-        <p className="rounded-lg bg-teal-tint px-3 py-1.5 text-xs text-teal-ink">{t("freeCancel", { date: f.shortDay(s.free_cancel_until) })}</p>
+        <p className="rounded-lg bg-accent-tint px-3 py-1.5 text-xs text-accent-ink">{t("freeCancel", { date: f.shortDay(s.free_cancel_until) })}</p>
       )}
       {s.payment === "at_property" && (
         <div className="flex items-center justify-between gap-2 rounded-lg bg-sun-tint px-3 py-1.5 text-xs text-sun-ink">
@@ -301,14 +301,14 @@ function Field({ label, value, tone }: { label: string; value: string; tone?: "w
 function DocLink({ doc, href }: { doc: TripDocument; href: string | null }) {
   const cls = "flex items-center gap-2 rounded-lg bg-ground px-3 py-2 text-sm";
   const icon = (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-teal-ink">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-accent-ink">
       <path d="M7 3h7l5 5v13H7zM14 3v5h5" />
     </svg>
   );
   return (
     <li>
       {href ? (
-        <a href={href} target="_blank" rel="noreferrer" className={`${cls} hover:bg-teal-tint`}>{icon}<span className="truncate">{doc.title}</span></a>
+        <a href={href} target="_blank" rel="noreferrer" className={`${cls} hover:bg-accent-tint`}>{icon}<span className="truncate">{doc.title}</span></a>
       ) : (
         <span className={`${cls} text-muted`}>{icon}<span className="truncate">{doc.title}</span></span>
       )}

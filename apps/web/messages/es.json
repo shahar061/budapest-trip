@@ -47,7 +47,10 @@
     "timeline": "Cronología",
     "expenses": "Gastos",
     "documents": "Documentos",
-    "videos": "Importar"
+    "videos": "Importar",
+    "plan": "Plan",
+    "bookings": "Reservas",
+    "print": "Imprimir o PDF"
   },
   "tripSwitcher": {
     "open": "Cambiar de viaje",
@@ -258,7 +261,6 @@
     "dropHere": "Arrastra aquí lugares de la colección",
     "fromPool": "De la colección",
     "addPlace": "+ Lugar",
-    "dragHint": "Arrastra un lugar al día, o a la pestaña de otro día.",
     "noFreePlaces": "No quedan lugares sin planificar.",
     "upNext": "A continuación",
     "emptyDay": "Este día está vacío. Añade un lugar con el botón de abajo.",
@@ -266,7 +268,14 @@
     "addFromPool": "Un lugar de la colección",
     "addNewPlace": "Un lugar nuevo para la colección",
     "addCustom": "Una nota, un vuelo o un trayecto",
-    "allPlanned": "Todos los lugares ya están en el plan."
+    "allPlanned": "Todos los lugares ya están en el plan.",
+    "notPlanned": "Sin planificar",
+    "dragToDay": "Arrastra un lugar a un día.",
+    "searchPlaces": "Buscar lugares",
+    "showDay": "Mostrar solo {day} en el mapa",
+    "showTrip": "Mostrar todo el viaje en el mapa",
+    "moveToDay": "Mover al día",
+    "tripMap": "Mapa del viaje"
   },
   "timeline": {
     "title": "Cronología",

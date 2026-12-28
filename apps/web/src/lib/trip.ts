@@ -172,3 +172,12 @@ export async function getExpensesData(
     me: claims.data?.claims.sub ?? null,
   };
 }
+
+/** Names of the people on the trip, in the order they joined. Empty on a query error: they only decorate the top bar. */
+export async function getTravelerNames(tripId: string): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("trip_members").select("display_name").eq("trip_id", tripId).is("removed_at", null).order("created_at");
+  if (error) console.error("load traveler names failed", { tripId, error: error.message });
+  return (data ?? []).flatMap((m) => (m.display_name ? [m.display_name as string] : []));
+}

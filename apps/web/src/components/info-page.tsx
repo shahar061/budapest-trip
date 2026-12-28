@@ -36,5 +36,5 @@ export function InfoList({ items, ordered }: { items: ReactNode[]; ordered?: boo
 export function ContactEmail({ subject }: { subject?: string }) {
   if (!CONTACT_EMAIL) return <mark dir="ltr">[contact email]</mark>;
   const query = subject ? `?subject=${encodeURIComponent(subject)}` : "";
-  return <a dir="ltr" href={`mailto:${CONTACT_EMAIL}${query}`} className="font-medium text-teal-ink underline">{CONTACT_EMAIL}</a>;
+  return <a dir="ltr" href={`mailto:${CONTACT_EMAIL}${query}`} className="font-medium text-accent-ink underline">{CONTACT_EMAIL}</a>;
 }

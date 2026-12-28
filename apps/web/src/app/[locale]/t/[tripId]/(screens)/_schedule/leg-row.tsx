@@ -61,7 +61,7 @@ function Steps({ leg }: { leg: RouteLeg }) {
     <ol className="flex flex-col gap-1 text-xs leading-snug text-[#3a4466]">
       {leg.sections.map((s, i) => (
         <li key={i} className="flex items-start gap-1.5">
-          {s.line ? <LineBadge line={s.line} /> : <ModeIcon mode="walk" className="mt-px shrink-0 text-teal-ink" />}
+          {s.line ? <LineBadge line={s.line} /> : <ModeIcon mode="walk" className="mt-px shrink-0 text-accent-ink" />}
           <span>
             {s.line ? (
               <>
@@ -93,8 +93,8 @@ export function LegRow({ plan, url, state, color, onMode }: {
   return (
     <li className="list-none ms-[22px] border-s-2 py-1 ps-3" style={{ borderColor: color }}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1 text-start text-[13px] hover:bg-teal-tint">
-        <ModeIcon mode={plan.mode} className="shrink-0 text-teal-ink" />
+        className="flex min-h-9 w-full items-center gap-2 rounded-lg px-1 text-start text-[13px] hover:bg-accent-tint">
+        <ModeIcon mode={plan.mode} className="shrink-0 text-accent-ink" />
         <span className="min-w-0 flex-1"><Summary plan={plan} state={state} /></span>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
           className={`shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>

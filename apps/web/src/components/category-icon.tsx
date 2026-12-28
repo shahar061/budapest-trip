@@ -47,6 +47,28 @@ export function CategoryIcon({ icon, size = 16, className }: { icon: IconKey; si
   );
 }
 
+/** Tile and icon colour of each kind, as on the phone app's place cards. */
+const TILE: Record<PlaceCategory, string> = {
+  food: "bg-[#C2183E] text-white",
+  baths: "bg-accent text-white",
+  sight: "bg-accent text-white",
+  market: "bg-sun text-ink",
+  shopping: "bg-sun text-ink",
+  nightlife: "bg-ink text-sun",
+  other: "bg-[#E4DDF0] text-ink",
+};
+
+/** Rounded tile with the icon of an item, or of a place that is on no day yet. */
+export function LookTile({ item, place }: { item?: ItineraryItem; place: Place | undefined }) {
+  const planned = item && item.kind !== "place" ? item.kind : null;
+  const category = place?.category ?? "other";
+  return (
+    <span aria-hidden="true" className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${TILE[planned ? "other" : category]}`}>
+      <CategoryIcon icon={planned ?? category} size={20} />
+    </span>
+  );
+}
+
 /** Coloured round badge with the item's icon. */
 export function ItemBadge({ item, place, size = 28 }: { item: ItineraryItem; place: Place | undefined; size?: number }) {
   const look = itemLook(item, place);

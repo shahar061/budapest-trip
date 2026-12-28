@@ -49,7 +49,7 @@ async function TripList() {
       {trips.map((t) => (
         <li key={t.id}>
           <Link href={tripPath(t.id)}
-            className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card transition hover:-translate-y-0.5 hover:border-teal hover:shadow-float">
+            className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface px-4 py-3 shadow-card transition hover:-translate-y-0.5 hover:border-accent hover:shadow-float">
             <span className="font-display text-lg font-bold">{t.name}</span>
             <span className="text-sm text-muted tabular-nums">{t.destination} · {tripDateRange(t.start_date, t.end_date)}</span>
           </Link>

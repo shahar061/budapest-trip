@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
-/* Design tokens. Every screen reads its colors from these. */
+/* Design tokens, in the mobile app's colors (apps/mobile/lib/src/theme.dart). Every screen reads its colors from these. */
 @theme inline {
-  --color-ground: #eef1f8;
+  --color-ground: #fff6f1;
   --color-surface: #ffffff;
-  --color-line: #dce2ee;
-  --color-ink: #10173a;
-  --color-muted: #586283;
-  --color-rail: #1d2753;
-  --color-teal: #0aa39a;
-  --color-teal-tint: #dbf5f1;
-  --color-teal-ink: #06756f;
-  --color-sun: #ffb020;
-  --color-sun-tint: #fff1cc;
-  --color-sun-ink: #6a4500;
-  /* The public pages (home, support) wear the mobile app's colors (apps/mobile/lib/src/theme.dart). */
+  --color-line: #f0d5cb;
+  --color-ink: #1b1036;
+  --color-muted: #6b6180;
+  --color-rail: #3a2470;
+  --color-accent: #7b2ff7;
+  --color-accent-tint: #efe6ff;
+  --color-accent-ink: #5a1bc9;
+  --color-coral-tint: #ffe3e8;
+  --color-sun: #ffc233;
+  --color-sun-tint: #fff0c7;
+  --color-sun-ink: #4a3300;
+  /* The public pages (home, support) have a few more of the app's colors. */
   --color-site-ground: #fff6f1;
   --color-site-ink: #1b1036;
   --color-site-muted: #6b6180;
@@ -29,11 +30,11 @@
   --color-site-sun-tint: #fff0c7;
   --color-site-sun-ink: #4a3300;
   --color-site-mint-ink: #0b7450;
-  --font-sans: var(--font-heebo), "Noto Sans Hebrew", Arial, sans-serif;
+  --font-sans: var(--font-rubik), var(--font-heebo), "Noto Sans Hebrew", Arial, sans-serif;
   --font-display: var(--font-rubik), var(--font-heebo), sans-serif;
-  /* Navy-tinted, two-layer: a crisp contact shadow and a soft ambient one. */
-  --shadow-card: 0 1px 2px rgb(16 23 58 / 0.05), 0 4px 14px -4px rgb(16 23 58 / 0.08);
-  --shadow-float: 0 2px 6px rgb(16 23 58 / 0.08), 0 16px 40px -8px rgb(16 23 58 / 0.22);
+  /* Ink-tinted, two-layer: a crisp contact shadow and a soft ambient one. */
+  --shadow-card: 0 1px 2px rgb(27 16 54 / 0.05), 0 4px 14px -4px rgb(27 16 54 / 0.08);
+  --shadow-float: 0 2px 6px rgb(27 16 54 / 0.08), 0 16px 40px -8px rgb(27 16 54 / 0.22);
 }
 
 body {
@@ -43,7 +44,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-teal);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -56,18 +57,18 @@ summary {
   cursor: pointer;
 }
 
-/* Form fields: a quiet inset at rest, a jade ring when focused. */
+/* Form fields: a quiet inset at rest, a violet ring when focused. */
 input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
 select,
 textarea {
-  box-shadow: inset 0 1px 2px rgb(16 23 58 / 0.04);
+  box-shadow: inset 0 1px 2px rgb(27 16 54 / 0.04);
   transition: border-color 150ms, box-shadow 150ms;
 }
 input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]):focus,
 select:focus,
 textarea:focus {
-  border-color: var(--color-teal);
-  box-shadow: 0 0 0 3px rgb(10 163 154 / 0.2);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgb(123 47 247 / 0.2);
   outline: none;
 }
 
@@ -107,25 +108,25 @@ dialog::backdrop {
 
   .btn-primary {
     color: #fff;
-    background: linear-gradient(180deg, #14b8ad 0%, #089a91 100%);
+    background: linear-gradient(180deg, #d42450 0%, #c2183e 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.08),
-      0 1px 2px rgb(6 117 111 / 0.35), 0 6px 16px -4px rgb(10 163 154 / 0.55);
+      0 1px 2px rgb(194 24 62 / 0.35), 0 6px 16px -4px rgb(194 24 62 / 0.55);
   }
   .btn-primary:not(:disabled):hover {
     filter: brightness(1.06);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.08),
-      0 2px 4px rgb(6 117 111 / 0.35), 0 10px 24px -6px rgb(10 163 154 / 0.6);
+      0 2px 4px rgb(194 24 62 / 0.35), 0 10px 24px -6px rgb(194 24 62 / 0.6);
   }
   .btn-primary:not(:disabled):active {
     filter: brightness(0.96);
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.15), 0 1px 2px rgb(6 117 111 / 0.3);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.15), 0 1px 2px rgb(194 24 62 / 0.3);
   }
 
   .btn-dark {
     color: #fff;
-    background: linear-gradient(180deg, #27336a 0%, var(--color-ink) 100%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(16 23 58 / 0.4),
-      0 6px 16px -4px rgb(16 23 58 / 0.45);
+    background: linear-gradient(180deg, #3a2470 0%, var(--color-ink) 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(27 16 54 / 0.4),
+      0 6px 16px -4px rgb(27 16 54 / 0.45);
   }
   .btn-dark:not(:disabled):hover {
     filter: brightness(1.15);
@@ -134,35 +135,35 @@ dialog::backdrop {
     box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.3);
   }
 
-  /* Secondary: a white key with a visible edge, tinted jade on hover. */
+  /* Secondary: a white key with a visible edge, tinted violet on hover. */
   .btn-soft {
     color: var(--color-ink);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     font-weight: 600;
-    box-shadow: 0 1px 0 rgb(16 23 58 / 0.06), 0 1px 3px rgb(16 23 58 / 0.06);
+    box-shadow: 0 1px 0 rgb(27 16 54 / 0.06), 0 1px 3px rgb(27 16 54 / 0.06);
   }
   .btn-soft:not(:disabled):hover {
-    border-color: rgb(10 163 154 / 0.55);
-    background: #f6fcfb;
-    box-shadow: 0 1px 0 rgb(16 23 58 / 0.06), 0 4px 12px -4px rgb(10 163 154 / 0.35);
+    border-color: rgb(123 47 247 / 0.55);
+    background: #fbf8ff;
+    box-shadow: 0 1px 0 rgb(27 16 54 / 0.06), 0 4px 12px -4px rgb(123 47 247 / 0.35);
   }
   .btn-soft:not(:disabled):active {
-    background: var(--color-teal-tint);
-    box-shadow: inset 0 1px 2px rgb(16 23 58 / 0.1);
+    background: var(--color-accent-tint);
+    box-shadow: inset 0 1px 2px rgb(27 16 54 / 0.1);
   }
 
-  /* Outline: jade edge for secondary actions that lead somewhere (timeline, import). */
+  /* Outline: violet edge for secondary actions that lead somewhere (timeline, import). */
   .btn-outline {
-    color: var(--color-teal-ink);
+    color: var(--color-accent-ink);
     background: var(--color-surface);
-    border: 1.5px solid rgb(10 163 154 / 0.6);
-    box-shadow: 0 1px 2px rgb(16 23 58 / 0.06);
+    border: 1.5px solid rgb(123 47 247 / 0.6);
+    box-shadow: 0 1px 2px rgb(27 16 54 / 0.06);
   }
   .btn-outline:not(:disabled):hover {
-    border-color: var(--color-teal);
-    background: var(--color-teal-tint);
-    box-shadow: 0 4px 12px -4px rgb(10 163 154 / 0.4);
+    border-color: var(--color-accent);
+    background: var(--color-accent-tint);
+    box-shadow: 0 4px 12px -4px rgb(123 47 247 / 0.4);
   }
 
   .btn-danger {
@@ -183,7 +184,7 @@ dialog::backdrop {
   }
   .btn-ghost:not(:disabled):hover {
     color: var(--color-ink);
-    background: rgb(16 23 58 / 0.06);
+    background: rgb(27 16 54 / 0.06);
     transform: none;
   }
 
@@ -200,7 +201,7 @@ dialog::backdrop {
     transition: background-color 150ms, color 150ms, border-color 150ms, box-shadow 150ms;
   }
   .chip:hover {
-    border-color: rgb(10 163 154 / 0.5);
+    border-color: rgb(123 47 247 / 0.5);
     color: var(--color-ink);
   }
   .chip-on,
@@ -209,27 +210,27 @@ dialog::backdrop {
     background: var(--color-ink);
     color: #fff;
     font-weight: 700;
-    box-shadow: 0 4px 10px -3px rgb(16 23 58 / 0.45);
+    box-shadow: 0 4px 10px -3px rgb(27 16 54 / 0.45);
   }
 
   /* Text link that behaves like a button. */
   .link-action {
-    color: var(--color-teal-ink);
+    color: var(--color-accent-ink);
     font-weight: 700;
     border-radius: 0.5rem;
     transition: background-color 150ms, color 150ms;
   }
   .link-action:hover {
-    color: var(--color-teal);
-    background: var(--color-teal-tint);
+    color: var(--color-accent);
+    background: var(--color-accent-tint);
   }
 }
 
 /* Sign-in and setup: the ground with two soft color pools behind a raised panel. */
 .entry-ground {
   background:
-    radial-gradient(60% 45% at 85% 0%, rgb(10 163 154 / 0.22), transparent 70%),
-    radial-gradient(50% 40% at 0% 100%, rgb(255 176 32 / 0.2), transparent 70%),
+    radial-gradient(60% 45% at 85% 0%, rgb(123 47 247 / 0.22), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, rgb(255 194 51 / 0.2), transparent 70%),
     var(--color-ground);
 }
 .entry-panel {

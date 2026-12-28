@@ -19,7 +19,7 @@ export default async function TrashPage({ searchParams }: PageProps<"/[locale]/t
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-5 px-4 py-10">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
-        <Link href="/" className="text-sm text-muted hover:text-teal">{t("back")}</Link>
+        <Link href="/" className="text-sm text-muted hover:text-accent">{t("back")}</Link>
       </div>
       <Suspense fallback={<p className="text-muted">…</p>}>
         <DeletedList searchParams={searchParams} />

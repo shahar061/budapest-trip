@@ -38,7 +38,7 @@ export function AiImportSwitch() {
         </span>
         <button type="button" role="switch" aria-checked={allowed ?? false} aria-labelledby="ai-import" aria-describedby="ai-import-hint"
           disabled={allowed === null || saving} onClick={toggle}
-          className={`flex h-8 w-13 shrink-0 items-center rounded-full p-1 transition-colors disabled:opacity-50 ${allowed ? "justify-end bg-teal" : "justify-start bg-muted"}`}>
+          className={`flex h-8 w-13 shrink-0 items-center rounded-full p-1 transition-colors disabled:opacity-50 ${allowed ? "justify-end bg-accent" : "justify-start bg-muted"}`}>
           <span aria-hidden="true" className="size-6 rounded-full bg-white" />
         </button>
       </div>

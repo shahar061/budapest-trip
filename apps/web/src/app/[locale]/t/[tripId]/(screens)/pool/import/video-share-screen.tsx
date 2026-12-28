@@ -24,7 +24,7 @@ function Progress({ video }: { video: VideoImport }) {
           return (
             <li key={step} className="flex flex-1 items-center gap-2">
               <span aria-hidden="true" className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                done ? "bg-teal text-white" : active ? "animate-pulse bg-sun text-ink" : "bg-ground text-muted"}`}>
+                done ? "bg-accent text-white" : active ? "animate-pulse bg-sun text-ink" : "bg-ground text-muted"}`}>
                 {done ? "✓" : i + 1}
               </span>
               <span className={`text-xs ${active ? "font-bold" : "text-muted"}`}>
@@ -131,7 +131,7 @@ export function VideoShareScreen({ sharedUrl }: { sharedUrl: string }) {
             )}
 
             {video.status === "ready" && (
-              <button type="button" onClick={() => setCurrentId(null)} className="btn btn-soft h-11 text-sm text-teal-ink">
+              <button type="button" onClick={() => setCurrentId(null)} className="btn btn-soft h-11 text-sm text-accent-ink">
                 {t("oneMore")}
               </button>
             )}

@@ -143,7 +143,7 @@ export function ExpenseForm({
             aria-invalid={invalid || undefined}
             onChange={(e) => { set("amount", e.target.value); setInvalid(false); }}
             className={`h-10 w-full border-0 border-b-2 bg-transparent p-0 font-display text-[28px] font-bold tabular-nums outline-none ${
-              invalid ? "border-[#B4441C]" : "border-teal"}`} />
+              invalid ? "border-[#B4441C]" : "border-accent"}`} />
         </label>
         <div role="group" aria-label={t("currency")} className="flex flex-none gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
           {currencies.map((c) => (

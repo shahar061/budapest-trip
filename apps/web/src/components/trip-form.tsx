@@ -13,7 +13,7 @@ import { MAX_PARTNERS, daysBetween, flagEmoji, isEmail, joinNames, type TripForm
 const field = "h-12 rounded-xl border border-line bg-surface px-4";
 /** A field that holds chips plus a bare input: the box shows the focus ring, not the input. */
 const chipBox =
-  "flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-[7px] transition-[border-color,box-shadow] focus-within:border-teal focus-within:shadow-[0_0_0_3px_rgb(10_163_154/0.2)]";
+  "flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-[7px] transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_0_3px_rgb(10_163_154/0.2)]";
 const chipInput = "h-8 min-w-20 flex-1 border-0 bg-transparent px-1 outline-none shadow-none!";
 
 /** A stop on the form. Picked from search, it also carries what the trip settings start from. */
@@ -62,7 +62,7 @@ function StopChip({ stop, onRemove }: { stop: Stop; onRemove: () => void }) {
   return (
     <span ref={setNodeRef} {...attributes} {...listeners}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`inline-flex h-8 touch-manipulation cursor-grab items-center gap-1.5 rounded-full bg-teal-tint ps-2.5 pe-1 text-sm font-medium text-teal-ink ${isDragging ? "z-10 shadow-float" : ""}`}>
+      className={`inline-flex h-8 touch-manipulation cursor-grab items-center gap-1.5 rounded-full bg-accent-tint ps-2.5 pe-1 text-sm font-medium text-accent-ink ${isDragging ? "z-10 shadow-float" : ""}`}>
       <span aria-hidden="true" className="text-base leading-none">{flagEmoji(stop.countryCode)}</span>
       {stop.destination}
       <RemoveButton label={t("removeOf", { name: stop.destination })} onClick={onRemove} />
@@ -257,7 +257,7 @@ export function TripForm({
               <li key={`${o.lat},${o.lng}`} id={`destination-option-${i}`} role="option" aria-selected={i === active}>
                 <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)}
                   onMouseEnter={() => setActive(i)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors ${i === active ? "bg-teal-tint" : ""}`}>
+                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start transition-colors ${i === active ? "bg-accent-tint" : ""}`}>
                   <span aria-hidden="true" className="w-7 text-center text-2xl leading-none">{flagEmoji(o.countryCode)}</span>
                   <span className="flex flex-col">
                     <span className="font-medium">{o.destination}</span>
@@ -294,7 +294,7 @@ export function TripForm({
           {shift !== 0 && (
             <label className="flex items-start gap-2">
               <input type="checkbox" name="shiftPlan" checked={shiftPlan}
-                onChange={(e) => setShiftPlan(e.target.checked)} className="mt-1 size-4 accent-teal" />
+                onChange={(e) => setShiftPlan(e.target.checked)} className="mt-1 size-4 accent-accent" />
               <span>
                 {t("shift")}
                 <span className="block text-xs text-muted">
@@ -320,7 +320,7 @@ export function TripForm({
             <span dir="ltr" className="text-end text-xs text-muted">{timezone} · {localCurrency} · {homeCurrency}</span>
           </span>
           <button type="button" onClick={() => setSettingsOpen(true)}
-            className="px-1 py-2 text-sm font-medium text-teal-ink hover:text-ink">{t("change")}</button>
+            className="px-1 py-2 text-sm font-medium text-accent-ink hover:text-ink">{t("change")}</button>
         </div>
       )}
       {stops.length > 0 && (

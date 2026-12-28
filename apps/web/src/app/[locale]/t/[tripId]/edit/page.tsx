@@ -47,7 +47,7 @@ async function EditTrip({ params }: { params: Promise<{ tripId: string }> }) {
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-3">
           <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
-          <Link href={tripPath(trip.id)} className="text-sm text-muted hover:text-teal">{tCommon("cancel")}</Link>
+          <Link href={tripPath(trip.id)} className="text-sm text-muted hover:text-accent">{tCommon("cancel")}</Link>
         </div>
         <p className="text-muted">{t("hint")}</p>
       </div>

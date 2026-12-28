@@ -47,7 +47,10 @@
     "timeline": "Linha do tempo",
     "expenses": "Gastos",
     "documents": "Documentos",
-    "videos": "Importar"
+    "videos": "Importar",
+    "plan": "Roteiro",
+    "bookings": "Reservas",
+    "print": "Imprimir ou PDF"
   },
   "tripSwitcher": {
     "open": "Trocar de viagem",
@@ -258,7 +261,6 @@
     "dropHere": "Arraste para cá lugares da coleção",
     "fromPool": "Da coleção",
     "addPlace": "+ Lugar",
-    "dragHint": "Arraste um lugar para o dia, ou para a aba de outro dia.",
     "noFreePlaces": "Não há mais lugares sem dia.",
     "upNext": "A seguir",
     "emptyDay": "Este dia está vazio. Adicione um lugar com o botão abaixo.",
@@ -266,7 +268,14 @@
     "addFromPool": "Um lugar da coleção",
     "addNewPlace": "Um lugar novo para a coleção",
     "addCustom": "Uma nota, um voo ou um trajeto",
-    "allPlanned": "Todos os lugares já estão no roteiro."
+    "allPlanned": "Todos os lugares já estão no roteiro.",
+    "notPlanned": "Ainda sem dia",
+    "dragToDay": "Arraste um lugar para um dia.",
+    "searchPlaces": "Buscar lugares",
+    "showDay": "Mostrar só {day} no mapa",
+    "showTrip": "Mostrar a viagem toda no mapa",
+    "moveToDay": "Mover para o dia",
+    "tripMap": "Mapa da viagem"
   },
   "timeline": {
     "title": "Linha do tempo",
