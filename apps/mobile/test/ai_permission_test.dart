@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthClientOptions, SupabaseClient;
 import 'package:trips/l10n/app_localizations.dart';
 import 'package:trips/src/add/import_sheet.dart';
 import 'package:trips/src/data/providers.dart';
@@ -55,7 +56,33 @@ class _Permission extends AiPermission {
   }
 }
 
-Future<void> _show(WidgetTester tester, _Account account, Widget home) async {
+/// A signed-in client of a database that keeps the answer on [account].
+Future<SupabaseClient> _database(_Account account) async {
+  String part(Object o) => base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
+  final expires = DateTime.now().add(const Duration(days: 1)).millisecondsSinceEpoch ~/ 1000;
+  final db = SupabaseClient(
+    'http://localhost',
+    'test',
+    authOptions: const AuthClientOptions(autoRefreshToken: false),
+    httpClient: MockClient((r) async {
+      if (r.method == 'POST') account.allowed = (jsonDecode(r.body) as Map)['ai_import_allowed_at'] != null;
+      final row = {'ai_import_allowed_at': account.allowed ? '2026-12-28T08:00:00Z' : null};
+      return http.Response(jsonEncode([row]), 200, headers: {'content-type': 'application/json'}, request: r);
+    }),
+  );
+  await db.auth.recoverSession(jsonEncode({
+    'access_token': '${part({'alg': 'HS256'})}.${part({'sub': 'u1', 'exp': expires})}.${part('x')}',
+    'token_type': 'bearer',
+    'expires_in': 86400,
+    'expires_at': expires,
+    'refresh_token': 'r',
+    'user': {'id': 'u1', 'aud': 'authenticated', 'created_at': '2026-12-01T00:00:00Z', 'app_metadata': <String, dynamic>{}, 'user_metadata': <String, dynamic>{}},
+  }));
+  return db;
+}
+
+/// With [db], the app's own way of saving the answer; a stand-in without it.
+Future<void> _show(WidgetTester tester, _Account account, Widget home, {SupabaseClient? db}) async {
   tester.view.physicalSize = const Size(390 * 2, 844 * 2);
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
@@ -63,7 +90,7 @@ Future<void> _show(WidgetTester tester, _Account account, Widget home) async {
     ProviderScope(
       overrides: [
         webApiProvider.overrideWithValue(account.api),
-        aiPermissionProvider.overrideWith(() => _Permission(account)),
+        if (db != null) supabaseProvider.overrideWithValue(db) else aiPermissionProvider.overrideWith(() => _Permission(account)),
         importAllowanceProvider.overrideWith((ref, id) async => null),
         importsProvider.overrideWith((ref, id) async => const []),
         tripsProvider.overrideWith((ref) async => [trip]),
@@ -82,7 +109,7 @@ Future<void> _show(WidgetTester tester, _Account account, Widget home) async {
 }
 
 /// The import sheet open over a screen, with a link pasted. [result] gets what it closes with.
-Future<void> _paste(WidgetTester tester, _Account account, {void Function(String?)? result}) async {
+Future<void> _paste(WidgetTester tester, _Account account, {void Function(String?)? result, SupabaseClient? db}) async {
   await _show(
     tester,
     account,
@@ -102,6 +129,7 @@ Future<void> _paste(WidgetTester tester, _Account account, {void Function(String
         ),
       ),
     ),
+    db: db,
   );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
@@ -137,6 +165,21 @@ void main() {
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/ai_permission.png'));
 
     await _tap(tester, he.aiAskAllowAndFind);
+    expect(account.allowed, isTrue);
+    expect(account.posts, 2);
+    expect(closedWith, 'v1');
+  });
+
+  // Nothing on the import sheet watches the permission, so it used to be gone by the time of the yes.
+  testWidgets('a yes given after a while is saved to the account', (tester) async {
+    final account = _Account();
+    String? closedWith;
+    final db = (await tester.runAsync(() => _database(account)))!;
+    await _paste(tester, account, result: (id) => closedWith = id, db: db);
+    await _tap(tester, he.importFind);
+    await tester.pump(const Duration(seconds: 30));
+    await _tap(tester, he.aiAskAllowAndFind);
+    expect(find.textContaining('Ref'), findsNothing);
     expect(account.allowed, isTrue);
     expect(account.posts, 2);
     expect(closedWith, 'v1');
