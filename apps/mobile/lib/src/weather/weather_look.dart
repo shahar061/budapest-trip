@@ -179,7 +179,7 @@ class WetLine extends StatelessWidget {
   }
 }
 
-/// The weather right now, on the header photo.
+/// The weather right now, on the header photo: the sky and the temperature. Opens the hours.
 class WeatherChip extends StatelessWidget {
   const WeatherChip({super.key, required this.day, required this.now, required this.onTap});
 
@@ -189,40 +189,23 @@ class WeatherChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final hour = day.at(now.hour);
     if (hour == null) return const SizedBox.shrink();
-    final sky = hour.wet ? hour.wetSky : hour.sky;
-    return Material(
-      color: const Color(0x801B1036),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0x66FFFFFF))),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, maxWidth: 160),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+    return Semantics(
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SkyIcon(sky, night: hour.night, size: 26, cloud: const Color(0xFFE4DDF5)),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(degrees(hour.temp), style: const TextStyle(color: Colors.white, fontSize: 18, height: 1.15, fontWeight: FontWeight.w800)),
-                      Text(
-                        spellWords(l10n, day, hour: now.hour) ?? skyWords(l10n, sky),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.2, fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-                ),
+                SkyIcon(hour.wet ? hour.wetSky : hour.sky, night: hour.night, size: 26, cloud: const Color(0xFFE4DDF5)),
+                const SizedBox(width: 6),
+                Text(degrees(hour.temp), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
               ],
             ),
           ),
