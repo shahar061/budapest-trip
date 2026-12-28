@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { detectVideoPlatform, isTextImport, type VideoExtraction, type VideoPlatform, type VideoStatus } from "@trip/core";
+import type { Locale } from "@/i18n/locales";
 import type { PlaceMatcher } from "@/lib/places/matcher";
 import { HereMatcher, claimAsService } from "@/lib/places/here-search";
 import type { ImportCost } from "./cost";
@@ -28,6 +29,8 @@ type ImportOptions = {
   videoDownload: boolean;
   /** Filled with what the run spends, failed runs too. */
   cost: ImportCost;
+  /** The language of whoever started the import: what the model writes is in it. */
+  locale: Locale;
   matcher?: PlaceMatcher;
 };
 
@@ -51,7 +54,7 @@ export async function runVideoImport(
 async function runPipeline(
   admin: SupabaseClient,
   videoId: string,
-  { videoDownload, cost, matcher: matcherOverride }: ImportOptions,
+  { videoDownload, cost, locale, matcher: matcherOverride }: ImportOptions,
   onStatus: (status: VideoStatus) => void,
 ): Promise<void> {
   const log = { videoId } as Record<string, unknown>;
@@ -108,7 +111,7 @@ async function runPipeline(
     new HereMatcher({ apiKey: process.env.HERE_API_KEY, stops, claim: (service) => claimAsService(admin, service) });
 
   if (isTextImport(row.platform)) {
-    await runTextImport(admin, row, trip.destination, matcher, cost, setStatus, log);
+    await runTextImport(admin, row, trip.destination, locale, matcher, cost, setStatus, log);
     return;
   }
 
@@ -152,7 +155,7 @@ async function runPipeline(
     await setStatus("transcribing");
     let extraction;
     try {
-      extraction = await extractFromVideo({ ...video, destination: trip.destination, cost, logContext: log });
+      extraction = await extractFromVideo({ ...video, destination: trip.destination, locale, cost, logContext: log });
     } catch (e) {
       console.error("video extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
       await setStatus("failed", { error: IMPORT_PROBLEMS.extract });
@@ -181,6 +184,7 @@ async function runTextImport(
   admin: SupabaseClient,
   row: ImportRow,
   destination: string,
+  locale: Locale,
   matcher: PlaceMatcher,
   cost: ImportCost,
   setStatus: SetStatus,
@@ -213,7 +217,7 @@ async function runTextImport(
     await setStatus("transcribing", { transcript: text });
     let extraction;
     try {
-      extraction = await extractFromText({ text, title, url: row.url, destination, cost, logContext: log });
+      extraction = await extractFromText({ text, title, url: row.url, destination, locale, cost, logContext: log });
     } catch (e) {
       console.error("text extraction failed", { ...log, error: e instanceof Error ? e.message : String(e) });
       await setStatus("failed", { error: IMPORT_PROBLEMS.extractText });

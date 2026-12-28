@@ -214,26 +214,26 @@ export function sortOrderBetween(before: number | undefined, after: number | und
 
 /** What the LLM must return for an imported TikTok/Reels video. Coordinates never come from the model. */
 export const videoExtractionSchema = z.object({
-  /** Short Hebrew title for the import list. */
+  /** Short title for the import list. This and the other written fields are in the importer's language. */
   title: z.string(),
   /** ISO 639-1 code of the spoken language. */
   language: z.string(),
   /** Transcript in the spoken language. */
   transcript: z.string(),
-  /** Hebrew summary, 1-3 sentences. */
+  /** Summary, 1-3 sentences. */
   summary: z.string(),
   places: z.array(
     z.object({
       /** The place's own name as locals write it (Latin script), so the map search can find it. */
       name: z.string(),
       category: placeCategorySchema,
-      /** What the video says about it, in Hebrew. */
+      /** What the video says about it. */
       quote: z.string(),
       /** Street, district or landmark mentioned near it, if any. */
       area_hint: z.string().optional(),
     }),
   ),
-  /** Practical tips from the video, in Hebrew. */
+  /** Practical tips from the video. */
   tips: z.array(z.string()),
 });
 export type VideoExtraction = z.infer<typeof videoExtractionSchema>;

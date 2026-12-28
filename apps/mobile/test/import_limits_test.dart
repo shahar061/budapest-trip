@@ -51,6 +51,22 @@ void main() {
     expect(_used(trip: 1, person: 10).spentText(en), en.importLimitPerson);
   });
 
+  test('an import tells the server which language the app is showing', () async {
+    final asked = <String?>[];
+    WebApi api(String Function()? language) => WebApi(
+      () async => 'token-1',
+      client: MockClient((r) async {
+        asked.add(r.headers['Accept-Language']);
+        return _json({'id': 'v1'}, 202);
+      }),
+      baseUrl: 'https://trips.test',
+      language: language,
+    );
+    await api(() => 'pt').importLink('t1', 'https://www.tiktok.com/@a/video/1');
+    await api(null).importLink('t1', 'https://www.tiktok.com/@a/video/1');
+    expect(asked, ['pt', null]);
+  });
+
   test('an unlimited trip, or a closed one, has no allowance to show', () async {
     Future<ImportAllowance?> read(Object? a) => _api((r) async => _json({'allowance': a})).importAllowance('t1');
     const row = {'tripUsed': 2, 'tripLimit': 5, 'personUsed': 2, 'personLimit': 10};
