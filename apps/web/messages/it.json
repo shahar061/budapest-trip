@@ -42,14 +42,14 @@
     "label": "Navigazione principale",
     "schedule": "Programma",
     "pool": "Luoghi",
-    "stays": "Alloggi",
     "map": "Mappa",
     "timeline": "Cronologia",
     "expenses": "Spese",
     "documents": "Documenti",
     "plan": "Programma",
     "bookings": "Prenotazioni",
-    "print": "Stampa o PDF"
+    "print": "Stampa o PDF",
+    "photoBy": "Foto di <author></author> su <site></site>"
   },
   "tripSwitcher": {
     "open": "Cambia viaggio",
@@ -274,7 +274,9 @@
     "showDay": "Mostra solo {day} sulla mappa",
     "showTrip": "Mostra tutto il viaggio sulla mappa",
     "moveToDay": "Sposta al giorno",
-    "tripMap": "Mappa del viaggio"
+    "tripMap": "Mappa del viaggio",
+    "earlierDays": "Giorni precedenti",
+    "laterDays": "Giorni successivi"
   },
   "timeline": {
     "title": "Cronologia",
@@ -312,7 +314,10 @@
     "onDay": "Giorno {number}",
     "assign": "Assegna {name} a un giorno",
     "assignTo": "Assegna a un giorno…",
-    "link": "Link"
+    "link": "Link",
+    "pickDay": "Scegli un giorno",
+    "anyKind": "Tutti i tipi",
+    "anySource": "Tutte le fonti"
   },
   "editTrip": {
     "docTitle": "Modifica {name}",
@@ -501,7 +506,8 @@
     "unpaidHint": "Andrà nelle spese quando lo segni come pagato.",
     "freeCancelUntil": "Cancellazione gratuita fino a",
     "notes": "Note",
-    "notesExample": "Codice cassaforte, colazione, parcheggio…"
+    "notesExample": "Codice cassaforte, colazione, parcheggio…",
+    "whereYouSleep": "Dove dormite"
   },
   "imports": {
     "status": {

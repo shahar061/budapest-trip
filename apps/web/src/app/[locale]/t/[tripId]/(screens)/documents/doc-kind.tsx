@@ -17,13 +17,19 @@ const KIND_STYLE: Record<DocumentKind, { path: string; tile: string }> = {
   other: { path: "M7 3h7l5 5v13H7zM14 3v5h5", tile: "bg-ground text-muted" },
 };
 
+export function DocKindIcon({ kind, size, className }: { kind: DocumentKind; size: number; className?: string }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+      strokeLinecap="round" strokeLinejoin="round" className={className}><path d={KIND_STYLE[kind].path} /></svg>
+  );
+}
+
 export function KindTile({ kind, size = 40 }: { kind: DocumentKind; size?: number }) {
-  const { path, tile } = KIND_STYLE[kind];
+  const { tile } = KIND_STYLE[kind];
   return (
     <span aria-hidden="true" style={{ width: size, height: size }}
       className={`flex flex-none items-center justify-center rounded-[10px] ${tile}`}>
-      <svg width={size / 2} height={size / 2} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
-        strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>
+      <DocKindIcon kind={kind} size={size / 2} />
     </span>
   );
 }

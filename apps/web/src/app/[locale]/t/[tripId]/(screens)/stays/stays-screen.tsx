@@ -4,15 +4,18 @@ import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/trip-format";
 import { useMemo, useState } from "react";
 import {
-  addDays, nightCoverage, nightsBetween,
+  addDays, dayColor, nightCoverage, nightsBetween,
   type ItineraryItem, type NightCover, type Stay, type TripDocument,
 } from "@trip/core";
+import { NightPill } from "@/components/night-pill";
 import { TripSwitcher } from "@/components/trip-switcher";
 import { useTripData } from "@/lib/trip-data";
+import { nightRuns, type NightRun } from "@/lib/stays/nights";
 import { useStays } from "@/lib/stays/store";
 import { useExpenses } from "@/lib/expenses/store";
 import { useDocuments } from "@/lib/documents/store";
 import { cityColor, cityName, hhmm, mapsHref } from "@/lib/stays/look";
+import { useIsDesktop } from "@/lib/use-is-desktop";
 import { UploadDialog, type UploadPreset } from "../documents/upload-dialog";
 import { StayForm, type StayDraft } from "./stay-form";
 
@@ -25,6 +28,7 @@ export function StaysScreen() {
   const [replacing, setReplacing] = useState<ItineraryItem | null>(null);
   const [upload, setUpload] = useState<UploadPreset | null>(null);
   const syncExpense = useExpenseSync();
+  const desktop = useIsDesktop();
 
   const hotels = stays.filter((s) => s.kind === "hotel");
   const transit = stays.filter((s) => s.kind === "transit");
@@ -49,15 +53,16 @@ export function StaysScreen() {
 
   return (
     <div className="flex flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3 md:px-5">
+      <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3 md:border-0 md:bg-transparent md:px-0 md:pt-6 md:pb-4">
         <div className="flex flex-1 flex-col">
-          <h1 className="font-display text-xl font-bold">{t("title")}</h1>
+          <h1 className="font-display text-xl font-bold md:hidden">{t("title")}</h1>
+          <h2 className="hidden font-title text-[32px] leading-tight font-bold md:block">{t("whereYouSleep")}</h2>
           <span className="text-xs text-muted md:hidden"><TripSwitcher name={tripName} variant="title" /></span>
         </div>
-        <button type="button" onClick={() => setDraft({})} className="btn btn-dark h-11 px-4">{t("addHotel")}</button>
+        <button type="button" onClick={() => setDraft({})} className={`btn h-11 px-4 md:rounded-full md:px-5 ${desktop ? "btn-primary" : "btn-dark"}`}>{t("addHotel")}</button>
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:p-6">
+      <div className="flex flex-col gap-5 p-4 md:gap-7 md:p-0">
         <NightsBar cover={cover} covered={covered}
           onAddHotel={(night) => setDraft({ checkIn: night, checkOut: addDays(night, 1), stopIndex: cityBefore(night) })}
           onTransit={(night) => add({ kind: "transit", name: t("transitName"), stopIndex: null, checkIn: night, checkOut: addDays(night, 1) })} />
@@ -90,14 +95,14 @@ export function StaysScreen() {
         )}
 
         {groups.map((g) => (
-          <section key={g.stopIndex ?? "none"} aria-label={cityName(stops, g.stopIndex) ?? t("noCity")} className="flex flex-col gap-3">
+          <section key={g.stopIndex ?? "none"} aria-label={cityName(stops, g.stopIndex) ?? t("noCity")} className="flex flex-col gap-3 md:gap-1">
             {(stops.length > 1 || g.stopIndex === null) && (
               <h2 className="flex items-center gap-2 font-display text-lg font-bold">
                 <span aria-hidden="true" className="size-3 rounded-full" style={{ background: cityColor(g.stopIndex) }} />
                 {cityName(stops, g.stopIndex) ?? t("noCity")}
               </h2>
             )}
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-4 md:gap-0">
               {g.list.map((s) => (
                 <StayCard key={s.id} stay={s} onEdit={() => setDraft({ stay: s })} onPaid={syncExpense}
                   onUpload={() => setUpload({ stayId: s.id, title: t("docTitle", { name: s.name }).slice(0, 200), day: s.check_in })}
@@ -137,16 +142,18 @@ function NightsBar({ cover, covered, onAddHotel, onTransit }: {
   const f = useFormat();
   const gaps = cover.filter((c) => c.stays.length === 0).map((c) => c.night);
   const doubles = cover.filter((c) => c.stays.filter((s) => s.kind === "hotel").length > 1).map((c) => c.night);
+  const { days } = useTripData();
   const [picked, setPicked] = useState<string | null>(null);
   const gap = picked && gaps.includes(picked) ? picked : gaps[0] ?? null;
   if (cover.length === 0) return null;
   return (
-    <section aria-label={t("nights")} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-      <div className="flex items-center justify-between text-sm">
+    <section aria-label={t("nights")} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card md:rounded-none md:border-0 md:p-0 md:shadow-none">
+      <div className="flex items-center justify-between text-sm md:hidden">
         <h2 className="font-bold">{t("nights")}</h2>
         <span className="text-muted">{t("covered", { covered, total: cover.length })}</span>
       </div>
-      <ol className="flex gap-1 overflow-x-auto pb-1">
+      <NightsRibbon runs={nightRuns(cover)} days={days} picked={gap} onPick={setPicked} />
+      <ol className="flex gap-1 overflow-x-auto pb-1 md:hidden">
         {cover.map((c) => {
           const hotel = c.stays.find((s) => s.kind === "hotel");
           const label = f.shortDay(c.night);
@@ -186,6 +193,27 @@ function NightsBar({ cover, covered, onAddHotel, onTransit }: {
   );
 }
 
+/** Computers: the days across the top, and each hotel from the middle of its first day to the middle of its last. */
+function NightsRibbon({ runs, days, picked, onPick }: { runs: NightRun[]; days: string[]; picked: string | null; onPick: (night: string) => void }) {
+  const f = useFormat();
+  return (
+    <div className="hidden overflow-x-auto pb-1 md:block">
+      <div className="grid gap-y-2.5" style={{ gridTemplateColumns: `repeat(${days.length * 2}, minmax(38px, 1fr))` }}>
+        {days.map((d, i) => (
+          <span key={d} className="truncate text-[15px] font-bold" style={{ gridRow: 1, gridColumn: `${i * 2 + 1} / span 2`, color: dayColor(i) }}>{f.shortDay(d)}</span>
+        ))}
+        {runs.map((run) => {
+          const at = { gridRow: 2, gridColumn: `${run.start * 2 + 2} / span ${run.length * 2}` };
+          return run.stays.length ? <div key={run.night} className="min-w-0 pe-1.5" style={at}><NightPill run={run} /></div> : (
+            <button key={run.night} type="button" onClick={() => onPick(run.night)} aria-pressed={picked === run.night} style={at}
+              className="me-1.5 min-w-0 rounded-full transition-colors hover:bg-coral-tint aria-pressed:bg-coral-tint"><NightPill run={run} /></button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function StayCard({ stay: s, onEdit, onPaid, onUpload, onDelete }: {
   stay: Stay; onEdit: () => void; onPaid: (s: Stay) => void; onUpload: () => void; onDelete: () => void;
 }) {
@@ -201,6 +229,7 @@ function StayCard({ stay: s, onEdit, onPaid, onUpload, onDelete }: {
   const nights = nightsBetween(s.check_in, s.check_out);
   const color = cityColor(s.stop_index);
   const city = cityName(destination.stops, s.stop_index);
+  const desktop = useIsDesktop();
   const linkedDocs = docs.filter((d) => d.stay_id === s.id);
   const expense = expenses.find((e) => e.stay_id === s.id);
 
@@ -216,8 +245,61 @@ function StayCard({ stay: s, onEdit, onPaid, onUpload, onDelete }: {
     if (await update(s.id, toInput(s, { payment: "paid" }))) onPaid({ ...s, payment: "paid" });
   }
 
+  if (desktop) {
+    const when = (day: string, time: string | null) => [f.shortDay(day), hhmm(time)].filter(Boolean).join(", ");
+    return (
+      <article className="flex flex-wrap items-start gap-x-8 gap-y-3 border-t border-ink/10 py-5">
+        <div className="flex min-w-64 flex-1 flex-col gap-2">
+          <div>
+            <h3 className="font-title text-[26px] leading-tight font-bold break-words"><bdi>{s.name}</bdi></h3>
+            {(s.address || s.lat != null) && (
+              <a href={mapsHref(s)} target="_blank" rel="noreferrer" className="text-[15px] text-muted underline-offset-2 hover:underline" dir="auto">
+                {s.address ?? t("openInMaps")}
+              </a>
+            )}
+          </div>
+          {s.notes && <p className="text-[15px] whitespace-pre-line"><bdi>{s.notes}</bdi></p>}
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {linkedDocs.map((d) => {
+              const href = hrefOf(d);
+              const cls = "flex h-11 max-w-72 items-center rounded-full bg-lavender px-4 text-[15px] font-medium";
+              return href
+                ? <a key={d.id} href={href} target="_blank" rel="noreferrer" className={`${cls} hover:bg-accent-tint`}><span className="truncate" dir="auto">{d.title}</span></a>
+                : <span key={d.id} className={`${cls} text-muted`}><span className="truncate" dir="auto">{d.title}</span></span>;
+            })}
+            {s.url && <a href={s.url} target="_blank" rel="noreferrer" className={QUIET}>{t("booking")}</a>}
+            <button type="button" onClick={onEdit} className={QUIET}>{t("edit")}</button>
+            <button type="button" onClick={onUpload} className={QUIET}>{t("uploadConfirmation")}</button>
+            <button type="button" onClick={onDelete} className={`${QUIET} hover:text-[#C2183E]`}>{t("delete")}</button>
+          </div>
+        </div>
+        <dl className="grid w-72 grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
+          <Fact label={tc("checkIn")}>{when(s.check_in, s.check_in_time)}</Fact>
+          <Fact label={tc("checkOut")}>{when(s.check_out, s.check_out_time)}</Fact>
+          {s.price != null && s.currency && (
+            <Fact label={t("price")}>{[f.money(s.price, s.currency), s.payment && tl(`payment.${s.payment}`)].filter(Boolean).join(", ")}</Fact>
+          )}
+          {s.provider && <Fact label={t("bookedVia")}><span dir="auto">{s.provider}</span></Fact>}
+          {s.confirmation && (
+            <Fact label={t("confirmation")}>
+              <button type="button" onClick={copy} className="font-bold underline-offset-2 hover:underline" dir="ltr" title={t("copy")}>{s.confirmation}{copied ? " ✓" : ""}</button>
+            </Fact>
+          )}
+          {s.phone && <Fact label={t("phone")}><a href={`tel:${s.phone}`} dir="ltr">{s.phone}</a></Fact>}
+          {s.free_cancel_until && <dd className="col-span-2 text-accent-ink">{t("freeCancel", { date: f.shortDay(s.free_cancel_until) })}</dd>}
+          {s.payment === "at_property" && (
+            <dd className="col-span-2 flex items-center justify-between gap-3 rounded-2xl bg-sun-tint py-1.5 ps-3.5 pe-1.5 text-sm text-sun-ink">
+              {t("payThere")}
+              <button type="button" onClick={markPaid} className="btn h-9 shrink-0 rounded-full bg-ink px-3.5 text-sm text-white">{t("markPaid")}</button>
+            </dd>
+          )}
+        </dl>
+      </article>
+    );
+  }
+
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+    <article className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card md:hidden">
       <div className="flex items-center justify-between gap-2">
         {city ? (
           <span className="rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ color, background: `${color}1A` }}>{city}</span>
@@ -287,6 +369,12 @@ function StayCard({ stay: s, onEdit, onPaid, onUpload, onDelete }: {
       </div>
     </article>
   );
+}
+
+const QUIET = "flex h-11 items-center rounded-full px-3 text-[15px] font-medium text-muted transition-colors hover:bg-lavender hover:text-ink";
+
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return <><dt className="text-muted">{label}</dt><dd className="min-w-0 font-bold break-words tabular-nums">{children}</dd></>;
 }
 
 function Field({ label, value, tone }: { label: string; value: string; tone?: "warn" }) {

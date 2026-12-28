@@ -42,14 +42,14 @@
     "label": "ניווט ראשי",
     "schedule": "לו״ז",
     "pool": "מאגר",
-    "stays": "לינה",
     "map": "מפה",
     "timeline": "ציר זמן",
     "expenses": "הוצאות",
     "documents": "מסמכים",
     "plan": "לו״ז",
     "bookings": "הזמנות",
-    "print": "הדפסה או PDF"
+    "print": "הדפסה או PDF",
+    "photoBy": "צילום: <author></author>, <site></site>"
   },
   "tripSwitcher": {
     "open": "החלפת טיול",
@@ -274,7 +274,9 @@
     "showDay": "הצגת {day} בלבד במפה",
     "showTrip": "הצגת כל הטיול במפה",
     "moveToDay": "העברה ליום",
-    "tripMap": "מפת הטיול"
+    "tripMap": "מפת הטיול",
+    "earlierDays": "ימים קודמים",
+    "laterDays": "ימים הבאים"
   },
   "timeline": {
     "title": "ציר זמן",
@@ -312,7 +314,10 @@
     "onDay": "ביום {number}",
     "assign": "שיבוץ של {name} ליום",
     "assignTo": "שיבוץ ליום…",
-    "link": "קישור"
+    "link": "קישור",
+    "pickDay": "לבחור יום",
+    "anyKind": "כל הסוגים",
+    "anySource": "כל המקורות"
   },
   "editTrip": {
     "docTitle": "עריכת {name}",
@@ -501,7 +506,8 @@
     "unpaidHint": "ייכנס להוצאות כשתסמנו ששולם.",
     "freeCancelUntil": "ביטול חינם עד",
     "notes": "הערות",
-    "notesExample": "קוד לכספת, ארוחת בוקר, חניה…"
+    "notesExample": "קוד לכספת, ארוחת בוקר, חניה…",
+    "whereYouSleep": "איפה ישנים"
   },
   "imports": {
     "status": {

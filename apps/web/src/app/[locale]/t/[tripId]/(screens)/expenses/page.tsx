@@ -6,7 +6,7 @@ import { ExpensesScreen } from "./expenses-screen";
 
 export default function Page({ params }: PageProps<"/[locale]/t/[tripId]/expenses">) {
   return (
-    <Suspense fallback={<div className="h-14 border-b border-line bg-surface" aria-hidden="true" />}>
+    <Suspense fallback={<div className="h-14 border-b border-line bg-surface md:hidden" aria-hidden="true" />}>
       <WithTripData params={params}>
         <WithExpenses params={params}>
           <ExpensesScreen />

@@ -42,14 +42,14 @@
     "label": "Navegação principal",
     "schedule": "Roteiro",
     "pool": "Lugares",
-    "stays": "Hospedagem",
     "map": "Mapa",
     "timeline": "Linha do tempo",
     "expenses": "Gastos",
     "documents": "Documentos",
     "plan": "Roteiro",
     "bookings": "Reservas",
-    "print": "Imprimir ou PDF"
+    "print": "Imprimir ou PDF",
+    "photoBy": "Foto de <author></author> no <site></site>"
   },
   "tripSwitcher": {
     "open": "Trocar de viagem",
@@ -274,7 +274,9 @@
     "showDay": "Mostrar só {day} no mapa",
     "showTrip": "Mostrar a viagem toda no mapa",
     "moveToDay": "Mover para o dia",
-    "tripMap": "Mapa da viagem"
+    "tripMap": "Mapa da viagem",
+    "earlierDays": "Dias anteriores",
+    "laterDays": "Próximos dias"
   },
   "timeline": {
     "title": "Linha do tempo",
@@ -312,7 +314,10 @@
     "onDay": "Dia {number}",
     "assign": "Colocar {name} em um dia",
     "assignTo": "Escolher o dia…",
-    "link": "Link"
+    "link": "Link",
+    "pickDay": "Escolher dia",
+    "anyKind": "Todos os tipos",
+    "anySource": "Todas as fontes"
   },
   "editTrip": {
     "docTitle": "Editar {name}",
@@ -501,7 +506,8 @@
     "unpaidHint": "Entra nos gastos quando você marcar como pago.",
     "freeCancelUntil": "Cancelamento grátis até",
     "notes": "Notas",
-    "notesExample": "Código do cofre, café da manhã, estacionamento…"
+    "notesExample": "Código do cofre, café da manhã, estacionamento…",
+    "whereYouSleep": "Onde vocês dormem"
   },
   "imports": {
     "status": {

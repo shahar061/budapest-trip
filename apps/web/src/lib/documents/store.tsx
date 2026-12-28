@@ -12,6 +12,8 @@ const BUCKET = "documents";
 /** Signed URLs live an hour; refresh them well before that. */
 const SIGNED_TTL_S = 60 * 60;
 const REFRESH_MS = 45 * 60 * 1000;
+/** The trip screens that list the documents, saved again for offline use when a document changes. */
+const SHOWN_ON = ["/documents", "/stays"];
 
 type Documents = {
   docs: TripDocument[];
@@ -201,7 +203,7 @@ export function DocumentsProvider({
         return false;
       }
       setDocs((l) => upsert(l, data as TripDocument));
-      warmPages([tripPath(tripId, "/documents")]);
+      warmPages(SHOWN_ON.map((s) => tripPath(tripId, s)));
       return true;
     },
 
@@ -216,7 +218,7 @@ export function DocumentsProvider({
       if (rm.error) console.error("delete document file failed", { tripId, path: doc.storage_path, error: rm.error.message });
       await uncacheDoc(doc.id).catch(() => {});
       setCached((s) => { const n = new Set(s); n.delete(doc.id); return n; });
-      warmPages([tripPath(tripId, "/documents")]);
+      warmPages(SHOWN_ON.map((s) => tripPath(tripId, s)));
     },
 
     setOffline: async (doc, on) => {
@@ -226,7 +228,7 @@ export function DocumentsProvider({
         setDocs((l) => upsert(l, doc));
         return fail("update document offline flag", err);
       }
-      warmPages([tripPath(tripId, "/documents")]);
+      warmPages(SHOWN_ON.map((s) => tripPath(tripId, s)));
     },
   };
 

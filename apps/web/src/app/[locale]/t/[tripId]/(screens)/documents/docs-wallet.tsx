@@ -12,7 +12,7 @@ import { KindTile, OfflineCheck, formatBytes } from "./doc-kind";
 import { UploadDialog } from "./upload-dialog";
 
 const KIND_ORDER = Object.keys(DOCUMENT_KINDS) as DocumentKind[];
-const byDate = (a: TripDocument, b: TripDocument) =>
+export const byDate = (a: TripDocument, b: TripDocument) =>
   (a.relevant_on ?? "9999").localeCompare(b.relevant_on ?? "9999") || a.created_at.localeCompare(b.created_at);
 
 /** The documents tab: the next relevant document up top, then everything grouped by kind. */
@@ -166,7 +166,7 @@ function OpenLink({ doc, href, className, children }: { doc: TripDocument; href:
 }
 
 /** Bottom sheet with a preview and the actions for one document. */
-function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => void }) {
+export function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => void }) {
   const tl = useTranslations("labels");
   const f = useFormat();
   const t = useTranslations("documents");

@@ -51,4 +51,4 @@ export function warmPages(paths: string[]): void {
 }
 
 /** The read-only views of a trip kept available offline, as sections of /t/<tripId>. */
-export const OFFLINE_SECTIONS = ["", "/pool", "/documents", "/expenses", "/timeline", "/print"];
+export const OFFLINE_SECTIONS = ["", "/pool", "/stays", "/documents", "/expenses", "/timeline", "/print"];

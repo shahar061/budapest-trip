@@ -42,14 +42,14 @@
     "label": "Hauptnavigation",
     "schedule": "Plan",
     "pool": "Orte",
-    "stays": "Unterkünfte",
     "map": "Karte",
     "timeline": "Zeitleiste",
     "expenses": "Ausgaben",
     "documents": "Dokumente",
     "plan": "Plan",
     "bookings": "Buchungen",
-    "print": "Drucken oder PDF"
+    "print": "Drucken oder PDF",
+    "photoBy": "Foto von <author></author> auf <site></site>"
   },
   "tripSwitcher": {
     "open": "Reise wechseln",
@@ -274,7 +274,9 @@
     "showDay": "Nur {day} auf der Karte zeigen",
     "showTrip": "Ganze Reise auf der Karte zeigen",
     "moveToDay": "Auf Tag verschieben",
-    "tripMap": "Karte der Reise"
+    "tripMap": "Karte der Reise",
+    "earlierDays": "Frühere Tage",
+    "laterDays": "Spätere Tage"
   },
   "timeline": {
     "title": "Zeitleiste",
@@ -312,7 +314,10 @@
     "onDay": "Tag {number}",
     "assign": "{name} einem Tag zuordnen",
     "assignTo": "Tag zuordnen…",
-    "link": "Link"
+    "link": "Link",
+    "pickDay": "Tag wählen",
+    "anyKind": "Alle Arten",
+    "anySource": "Alle Quellen"
   },
   "editTrip": {
     "docTitle": "{name} bearbeiten",
@@ -501,7 +506,8 @@
     "unpaidHint": "Kommt zu den Ausgaben, sobald du es als bezahlt markierst.",
     "freeCancelUntil": "Kostenlos stornierbar bis",
     "notes": "Notizen",
-    "notesExample": "Safe-Code, Frühstück, Parken…"
+    "notesExample": "Safe-Code, Frühstück, Parken…",
+    "whereYouSleep": "Wo ihr schlaft"
   },
   "imports": {
     "status": {

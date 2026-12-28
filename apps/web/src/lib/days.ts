@@ -38,6 +38,12 @@ export function tripMinutesNow(timeZone: string, now = new Date()): number {
   return h * 60 + m;
 }
 
+/** "March 13 – 17, 2027" in the page's language. */
+export function longDateRange(start: string, end: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .formatRange(new Date(`${start}T00:00:00Z`), new Date(`${end}T00:00:00Z`));
+}
+
 /** "24.12–30.12.2026", the way trip lists show a trip's dates. */
 export function tripDateRange(start: string, end: string): string {
   return `${shortDate(start)}–${shortDate(end)}.${end.slice(0, 4)}`;

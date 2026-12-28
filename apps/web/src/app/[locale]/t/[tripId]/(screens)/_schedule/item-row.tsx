@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/trip-format";
+import { Select } from "@/components/pick-menu";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { ItineraryItem, Place } from "@trip/core";
@@ -65,17 +66,18 @@ export function ItemRow({ item, n, color, place, onUpdate, onDelete, handle }: R
 export function ItemFields({ item, title, onUpdate, onDelete }: Pick<RowProps, "item" | "onUpdate" | "onDelete"> & { title: string }) {
   const t = useTranslations("schedule");
   const f = useFormat();
+  // A length set in the phone app may not be one of the usual ones.
+  const own = item.duration_minutes;
+  const lengths = own && !DURATIONS.includes(own) ? [...DURATIONS, own].sort((a, b) => a - b) : DURATIONS;
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       <input type="time" aria-label={t("timeOf", { title })} value={item.start_time?.slice(0, 5) ?? ""}
         onChange={(e) => onUpdate({ start_time: e.target.value || null })}
         className="h-8 rounded-lg border border-line bg-surface px-1.5 tabular-nums" />
-      <select aria-label={t("durationOf", { title })} value={item.duration_minutes ?? ""}
-        onChange={(e) => onUpdate({ duration_minutes: e.target.value ? Number(e.target.value) : null })}
-        className="h-8 rounded-lg border border-line bg-surface px-1.5">
-        <option value="">{t("duration")}</option>
-        {DURATIONS.map((d) => <option key={d} value={d}>{f.duration(d)}</option>)}
-      </select>
+      <Select label={t("durationOf", { title })} value={item.duration_minutes ? String(item.duration_minutes) : ""}
+        onChange={(v) => onUpdate({ duration_minutes: v ? Number(v) : null })}
+        className="h-8 rounded-lg border border-line bg-surface px-1.5"
+        options={[{ value: "", label: t("duration") }, ...lengths.map((d) => ({ value: String(d), label: f.duration(d) }))]} />
       <button type="button" onClick={onDelete} aria-label={t("removeOf", { title })}
         className="btn btn-ghost ms-auto h-8 rounded-lg px-2 text-xs hover:!text-[#8F3414]">{t("remove")}</button>
     </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Heebo, Rubik } from "next/font/google";
+import { Frank_Ruhl_Libre, Heebo, Rubik } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -7,6 +7,7 @@ import { dirOf, isLocale, LOCALES } from "@/i18n/locales";
 import "../globals.css";
 
 const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"] });
+const frankRuhl = Frank_Ruhl_Libre({ variable: "--font-frank-ruhl", subsets: ["hebrew", "latin", "latin-ext"], preload: false });
 const rubik = Rubik({ variable: "--font-rubik", subsets: ["hebrew", "latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale} dir={dirOf(locale)} className={`${heebo.variable} ${rubik.variable} h-full antialiased`}>
+    <html lang={locale} dir={dirOf(locale)} className={`${heebo.variable} ${rubik.variable} ${frankRuhl.variable} h-full antialiased`}>
       <body className="min-h-full">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

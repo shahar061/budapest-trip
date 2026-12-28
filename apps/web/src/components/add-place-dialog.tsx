@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { Select } from "@/components/pick-menu";
 import { newPlaceSchema, placeCategorySchema, type PlaceCategory } from "@trip/core";
 import { TripMapLazy } from "@/components/trip-map-lazy";
 import type { LatLng } from "@/components/trip-map";
@@ -80,9 +81,8 @@ export function AddPlaceDialog({ open, onClose }: { open: boolean; onClose: () =
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="ap-category" className={label}>{t("category")}</label>
-              <select id="ap-category" name="category" defaultValue="food" className={field}>
-                {placeCategorySchema.options.map((c) => <option key={c} value={c}>{tl(`category.${c}`)}</option>)}
-              </select>
+              <Select id="ap-category" name="category" defaultValue="food" className={field}
+                options={placeCategorySchema.options.map((c) => ({ value: c, label: tl(`category.${c}`) }))} />
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="ap-address" className={label}>{t("address")}</label>

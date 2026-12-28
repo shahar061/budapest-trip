@@ -18,6 +18,9 @@ export function tripFormat(t: Translate<"format">, tl: Translate<"labels">, loca
     shortDay: (iso: string) => `${label(iso).weekday} ${label(iso).full}`,
     /** The heading of a day: "Sun", in Hebrew "יום א׳". */
     weekday: (iso: string) => t("weekday", { weekday: label(iso).weekday }),
+    /** "Sunday", in Hebrew "יום ראשון". */
+    longWeekday: (iso: string) =>
+      new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)),
     /** "Day 2 · Sun 27.12" */
     numberedDay: (iso: string, index: number, date = label(iso).full) =>
       t("numberedDay", { number: index + 1, weekday: label(iso).weekday, date }),

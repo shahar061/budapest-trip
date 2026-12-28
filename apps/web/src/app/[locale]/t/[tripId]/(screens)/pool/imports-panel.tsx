@@ -23,9 +23,9 @@ export function ImportsPanel() {
   });
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl bg-sun p-5">
+    <div className="flex flex-col gap-4 bg-sun p-5 lg:p-6">
       <div>
-        <h2 className="font-display text-xl font-bold">{t("panelTitle")}</h2>
+        <h2 className="font-title text-[26px] leading-tight font-bold">{t("panelTitle")}</h2>
         {left !== null && <p className="text-sm text-[#4A3300]">{t("left", { n: left })}</p>}
       </div>
       <div className="rounded-2xl bg-surface p-4"><ImportForm onStarted={setOpenId} compact /></div>

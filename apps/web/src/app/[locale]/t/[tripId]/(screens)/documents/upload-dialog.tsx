@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/trip-format";
 import { useEffect, useRef, useState } from "react";
+import { Select } from "@/components/pick-menu";
 import { DOCUMENT_ACCEPT, DOCUMENT_KINDS, newDocumentSchema, type DocumentKind } from "@trip/core";
 import { useDocuments } from "@/lib/documents/store";
 import { useTripData } from "@/lib/trip-data";
@@ -167,30 +168,24 @@ export function UploadDialog({ open, onClose, preset }: { open: boolean; onClose
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="up-day" className={label}>{t("date")}</label>
-              <select id="up-day" value={day} onChange={(e) => setDay(e.target.value)} className={field}>
-                <option value="">{tc("none")}</option>
-                {days.map((d) => <option key={d} value={d}>{f.shortDay(d)}</option>)}
-              </select>
+              <Select id="up-day" value={day} onChange={setDay} className={field}
+                options={[{ value: "", label: tc("none") }, ...days.map((d) => ({ value: d, label: f.shortDay(d) }))]} />
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="up-item" className={label}>{t("linkedItem")}</label>
-              <select id="up-item" value={itemId} onChange={(e) => onItem(e.target.value)} className={field}>
-                <option value="">{tc("none")}</option>
-                {sortedItems.map((i) => <option key={i.id} value={i.id}>{itemLabel(i.id)}</option>)}
-              </select>
+              <Select id="up-item" value={itemId} onChange={onItem} className={field}
+                options={[{ value: "", label: tc("none") }, ...sortedItems.map((i) => ({ value: i.id, label: itemLabel(i.id) }))]} />
             </div>
           </div>
           {kind === "lodging" && hotels.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="up-stay" className={label}>{t("hotel")}</label>
-              <select id="up-stay" value={stayId} onChange={(e) => {
-                setStayId(e.target.value);
-                const h = hotels.find((x) => x.id === e.target.value);
+              <Select id="up-stay" value={stayId} onChange={(id) => {
+                setStayId(id);
+                const h = hotels.find((x) => x.id === id);
                 if (h && !day) setDay(h.check_in);
-              }} className={field}>
-                <option value="">{tc("none")}</option>
-                {hotels.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-              </select>
+              }} className={field}
+                options={[{ value: "", label: tc("none") }, ...hotels.map((h) => ({ value: h.id, label: h.name }))]} />
             </div>
           )}
           <label className="flex min-h-11 items-center gap-3">

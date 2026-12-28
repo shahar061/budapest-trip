@@ -26,7 +26,7 @@ export function TimelineScreen() {
     <>
       <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-line bg-surface px-4 py-3 md:px-5">
         <div className="flex flex-col">
-          <h1 className="font-display text-xl font-bold">{t("title")}</h1>
+          <h1 className="font-display text-xl font-bold md:hidden">{t("title")}</h1>
           <span className="text-xs text-muted tabular-nums">
             {tripName} · {tripDateRange(days[0], days[days.length - 1])}
           </span>
