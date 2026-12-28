@@ -69,6 +69,15 @@ export function LookTile({ item, place }: { item?: ItineraryItem; place: Place |
   );
 }
 
+/** Coloured band with the place's icon, across the top of its card. */
+export function LookBand({ place }: { place: Place }) {
+  return (
+    <div aria-hidden="true" className={`flex h-16 shrink-0 items-center justify-center ${TILE[place.category]}`}>
+      <CategoryIcon icon={place.category} size={32} />
+    </div>
+  );
+}
+
 /** Coloured round badge with the item's icon. */
 export function ItemBadge({ item, place, size = 28 }: { item: ItineraryItem; place: Place | undefined; size?: number }) {
   const look = itemLook(item, place);

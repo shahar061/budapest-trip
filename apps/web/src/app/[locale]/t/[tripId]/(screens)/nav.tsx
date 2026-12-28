@@ -44,7 +44,7 @@ function useActive() {
 /** Desktop: the four things the website is for. A section with several pages shows them in a second row. */
 const SECTIONS = [
   { label: "plan", pages: ["", "/map", "/timeline"], tabs: [] },
-  { label: "pool", pages: ["/pool", "/videos"], tabs: [["/pool", "pool"], ["/videos", "videos"]] },
+  { label: "pool", pages: ["/pool", "/videos"], tabs: [] },
   { label: "bookings", pages: ["/stays", "/documents"], tabs: [["/stays", "stays"], ["/documents", "documents"]] },
   { label: "expenses", pages: ["/expenses"], tabs: [] },
 ] as const;

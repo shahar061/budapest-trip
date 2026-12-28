@@ -47,7 +47,6 @@
     "timeline": "ציר זמן",
     "expenses": "הוצאות",
     "documents": "מסמכים",
-    "videos": "ייבוא",
     "plan": "לו״ז",
     "bookings": "הזמנות",
     "print": "הדפסה או PDF"
@@ -617,7 +616,14 @@
     },
     "uploadHint": "סרטון שהקישור שלו לא עובד? שמרו אותו והעלו כקובץ (עד 50MB).",
     "readyWith": "מוכן · {places}",
-    "somethingWrongShort": "משהו השתבש."
+    "somethingWrongShort": "משהו השתבש.",
+    "panelTitle": "מציאת מקומות מקישור",
+    "left": "{n, plural, =1{נשאר ייבוא חינם אחד} other{נשארו {n} ייבואים חינם}}",
+    "about": {
+      "article": "על הכתבה",
+      "text": "על הטקסט",
+      "video": "על הסרטון"
+    }
   },
   "aiPermission": {
     "offline": "אין חיבור כרגע. נסו שוב.",

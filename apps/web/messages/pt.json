@@ -47,7 +47,6 @@
     "timeline": "Linha do tempo",
     "expenses": "Gastos",
     "documents": "Documentos",
-    "videos": "Importar",
     "plan": "Roteiro",
     "bookings": "Reservas",
     "print": "Imprimir ou PDF"
@@ -617,7 +616,14 @@
     },
     "uploadHint": "O link de um vídeo não funciona? Salve-o e envie o arquivo (até 50 MB).",
     "readyWith": "Pronto · {places}",
-    "somethingWrongShort": "Algo deu errado."
+    "somethingWrongShort": "Algo deu errado.",
+    "panelTitle": "Encontre lugares em um link",
+    "left": "{n, plural, =1{Resta 1 importação grátis} other{Restam {n} importações grátis}}",
+    "about": {
+      "article": "Sobre este artigo",
+      "text": "Sobre este texto",
+      "video": "Sobre este vídeo"
+    }
   },
   "aiPermission": {
     "offline": "Sem conexão agora. Tente de novo.",
