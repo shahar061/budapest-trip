@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
-import { isTextImport, type VideoCandidate, type VideoImport } from "@trip/core";
+import { isTextImport, type Place, type VideoCandidate, type VideoImport } from "@trip/core";
 import { createClient } from "@/lib/supabase/client";
 import { useAiPermission } from "./ai-permission";
 
@@ -23,8 +23,8 @@ type Videos = {
   /** Pasted text. With `replaceId`, it replaces an article that couldn't be read. */
   importText: (text: string, replaceId?: string) => Promise<string | null>;
   retry: (videoId: string) => Promise<void>;
-  /** Adds the given candidates to the pool; returns how many were added. */
-  addToPool: (candidateIds: string[]) => Promise<number>;
+  /** Adds the given candidates to the pool; returns the places that were added. */
+  addToPool: (candidateIds: string[]) => Promise<Place[]>;
   error: string | null;
   clearError: () => void;
 };
@@ -180,7 +180,7 @@ export function VideosProvider({
 
     addToPool: async (candidateIds) => {
       const chosen = candidates.filter((c) => candidateIds.includes(c.id) && c.status !== "accepted");
-      let added = 0;
+      const added: Place[] = [];
       for (const c of chosen) {
         const video = imports.find((v) => v.id === c.video_id);
         const { data: place, error: err } = await supabase
@@ -197,7 +197,7 @@ export function VideosProvider({
             source: video && isTextImport(video.platform) ? "article" : "video",
             source_video_id: c.video_id,
           })
-          .select("id")
+          .select()
           .single();
         if (err || !place) {
           console.error("add candidate to pool failed", { tripId, candidateId: c.id, error: err?.message });
@@ -207,7 +207,7 @@ export function VideosProvider({
         const patch = { status: "accepted" as const, place_id: place.id };
         setCandidates((l) => upsert(l, { ...c, ...patch }));
         await supabase.from("video_place_candidates").update(patch).eq("id", c.id);
-        added++;
+        added.push(place as Place);
       }
       return added;
     },

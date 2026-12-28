@@ -2,8 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/lib/trip-format";
-import { Fragment, useMemo, useState, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
+import { useIsDesktop } from "@/lib/use-is-desktop";
 import { useTripHref } from "@/lib/use-trip-path";
 import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter,
@@ -250,22 +251,6 @@ function PoolPicker({ day, onDone }: { day: string; onDone: () => void }) {
 function toMinutes(t: string): number {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
-}
-
-
-const DESKTOP_QUERY = "(min-width: 768px)";
-
-/** True at the md breakpoint and up. Null on the server and until hydration. */
-function useIsDesktop(): boolean | null {
-  return useSyncExternalStore<boolean | null>(
-    (cb) => {
-      const mq = window.matchMedia(DESKTOP_QUERY);
-      mq.addEventListener("change", cb);
-      return () => mq.removeEventListener("change", cb);
-    },
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => null,
-  );
 }
 
 /** Running number of each place stop (notes and flights are not numbered). */

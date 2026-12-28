@@ -47,7 +47,6 @@
     "timeline": "Cronología",
     "expenses": "Gastos",
     "documents": "Documentos",
-    "videos": "Importar",
     "plan": "Plan",
     "bookings": "Reservas",
     "print": "Imprimir o PDF"
@@ -617,7 +616,14 @@
     },
     "uploadHint": "¿No funciona el enlace de un video? Guárdalo y sube el archivo (hasta 50 MB).",
     "readyWith": "Listo · {places}",
-    "somethingWrongShort": "Algo salió mal."
+    "somethingWrongShort": "Algo salió mal.",
+    "panelTitle": "Encuentra lugares en un enlace",
+    "left": "{n, plural, =1{Queda 1 importación gratis} other{Quedan {n} importaciones gratis}}",
+    "about": {
+      "article": "Sobre este artículo",
+      "text": "Sobre este texto",
+      "video": "Sobre este video"
+    }
   },
   "aiPermission": {
     "offline": "No hay conexión ahora. Inténtalo de nuevo.",

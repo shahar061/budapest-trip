@@ -47,7 +47,6 @@
     "timeline": "Timeline",
     "expenses": "Expenses",
     "documents": "Documents",
-    "videos": "Import",
     "plan": "Plan",
     "bookings": "Bookings",
     "print": "Print or PDF"
@@ -617,7 +616,14 @@
     },
     "uploadHint": "A video whose link doesn’t work? Save it and upload the file (up to 50 MB).",
     "readyWith": "Ready · {places}",
-    "somethingWrongShort": "Something went wrong."
+    "somethingWrongShort": "Something went wrong.",
+    "panelTitle": "Find places in a link",
+    "left": "{n, plural, =1{1 free import left} other{{n} free imports left}}",
+    "about": {
+      "article": "About this article",
+      "text": "About this text",
+      "video": "About this video"
+    }
   },
   "aiPermission": {
     "offline": "No connection right now. Try again.",

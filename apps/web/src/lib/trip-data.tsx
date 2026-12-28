@@ -19,6 +19,8 @@ type TripData = {
   itemsOfDay: (day: string) => ItineraryItem[];
   placeById: Map<string, Place>;
   addPlace: (input: NewPlace) => Promise<Place | null>;
+  /** Shows places that something else just saved, without waiting for Realtime. */
+  showPlaces: (saved: Place[]) => void;
   addPlaceToDay: (placeId: string, day: string, sortOrder?: number) => Promise<void>;
   addCustomItem: (day: string, input: NewCustomItem) => Promise<void>;
   updateItem: (id: string, patch: Partial<Pick<ItineraryItem, "day" | "sort_order" | "start_time" | "duration_minutes" | "notes" | "title" | "travel_mode">>) => Promise<void>;
@@ -174,6 +176,8 @@ export function TripDataProvider({
       setPlaces((l) => upsert(l, data as Place));
       return data as Place;
     },
+
+    showPlaces: (saved) => setPlaces((l) => saved.reduce(upsert, l)),
 
     addPlaceToDay: async (placeId, day, sortOrder) => {
       await insertItem({

@@ -47,7 +47,6 @@
     "timeline": "Zeitleiste",
     "expenses": "Ausgaben",
     "documents": "Dokumente",
-    "videos": "Import",
     "plan": "Plan",
     "bookings": "Buchungen",
     "print": "Drucken oder PDF"
@@ -617,7 +616,14 @@
     },
     "uploadHint": "Der Link zu einem Video geht nicht? Speichere es und lade die Datei hoch (bis 50 MB).",
     "readyWith": "Fertig · {places}",
-    "somethingWrongShort": "Etwas ist schiefgelaufen."
+    "somethingWrongShort": "Etwas ist schiefgelaufen.",
+    "panelTitle": "Orte in einem Link finden",
+    "left": "{n, plural, =1{Noch 1 kostenloser Import} other{Noch {n} kostenlose Importe}}",
+    "about": {
+      "article": "Über diesen Artikel",
+      "text": "Über diesen Text",
+      "video": "Über dieses Video"
+    }
   },
   "aiPermission": {
     "offline": "Gerade keine Verbindung. Versuche es noch einmal.",
