@@ -7,7 +7,7 @@ import { BookingsScreen } from "./bookings-screen";
 
 export default function Page({ params }: PageProps<"/[locale]/t/[tripId]/stays">) {
   return (
-    <Suspense fallback={<div className="h-14 border-b border-line bg-surface" aria-hidden="true" />}>
+    <Suspense fallback={<div className="h-14 border-b border-line bg-surface md:hidden" aria-hidden="true" />}>
       <WithTripData params={params}>
         <WithLinked params={params}>
           <BookingsScreen />

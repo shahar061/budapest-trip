@@ -48,7 +48,8 @@
     "documents": "Documents",
     "plan": "Plan",
     "bookings": "Bookings",
-    "print": "Print or PDF"
+    "print": "Print or PDF",
+    "photoBy": "Photo by <author></author> on <site></site>"
   },
   "tripSwitcher": {
     "open": "Switch trip",
@@ -273,7 +274,9 @@
     "showDay": "Show only {day} on the map",
     "showTrip": "Show the whole trip on the map",
     "moveToDay": "Move to day",
-    "tripMap": "Map of the trip"
+    "tripMap": "Map of the trip",
+    "earlierDays": "Earlier days",
+    "laterDays": "Later days"
   },
   "timeline": {
     "title": "Timeline",
@@ -311,7 +314,10 @@
     "onDay": "Day {number}",
     "assign": "Add {name} to a day",
     "assignTo": "Add to a day…",
-    "link": "Link"
+    "link": "Link",
+    "pickDay": "Pick a day",
+    "anyKind": "All kinds",
+    "anySource": "All sources"
   },
   "editTrip": {
     "docTitle": "Edit {name}",
@@ -500,7 +506,8 @@
     "unpaidHint": "Goes into expenses once you mark it paid.",
     "freeCancelUntil": "Free cancellation until",
     "notes": "Notes",
-    "notesExample": "Safe code, breakfast, parking…"
+    "notesExample": "Safe code, breakfast, parking…",
+    "whereYouSleep": "Where you sleep"
   },
   "imports": {
     "status": {

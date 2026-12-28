@@ -12,14 +12,11 @@ import { KindTile, OfflineCheck, formatBytes } from "./doc-kind";
 import { UploadDialog } from "./upload-dialog";
 
 const KIND_ORDER = Object.keys(DOCUMENT_KINDS) as DocumentKind[];
-const byDate = (a: TripDocument, b: TripDocument) =>
+export const byDate = (a: TripDocument, b: TripDocument) =>
   (a.relevant_on ?? "9999").localeCompare(b.relevant_on ?? "9999") || a.created_at.localeCompare(b.created_at);
 
-/**
- * The next relevant document up top, then everything grouped by kind: the documents tab on a phone,
- * and the panel beside the hotels (`inPanel`) on a computer.
- */
-export function DocsWallet({ inPanel = false }: { inPanel?: boolean }) {
+/** The documents tab: the next relevant document up top, then everything grouped by kind. */
+export function DocsWallet() {
   const t = useTranslations("documents");
   const tl = useTranslations("labels");
   const { docs } = useDocuments();
@@ -43,13 +40,10 @@ export function DocsWallet({ inPanel = false }: { inPanel?: boolean }) {
     [docs, next],
   );
 
-  const Title = inPanel ? "h2" : "h1";
-  const Heading = inPanel ? "h3" : "h2";
-
   return (
     <>
-      <header className={`flex flex-none items-center justify-between ${inPanel ? "px-5 pt-4" : "h-14 border-b border-line bg-surface px-4"}`}>
-        <Title className={`font-display font-bold ${inPanel ? "text-xl" : "text-lg"}`}>{t("title")}</Title>
+      <header className="flex h-14 flex-none items-center justify-between border-b border-line bg-surface px-4 md:px-5">
+        <h1 className="font-display text-lg font-bold">{t("title")}</h1>
         <button type="button" aria-label={t("upload")} onClick={() => setUploading(true)} disabled={!online}
           title={online ? undefined : t("uploadOnline")}
           className="btn btn-soft size-11">
@@ -58,9 +52,9 @@ export function DocsWallet({ inPanel = false }: { inPanel?: boolean }) {
         </button>
       </header>
 
-      <div className={`mx-auto flex w-full max-w-2xl flex-col gap-2.5 ${inPanel ? "px-5 pt-2 pb-5" : "px-4 py-3"}`}>
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-2.5 px-4 py-3">
         {docs.length === 0 ? (
-          <section className={`flex flex-col items-center gap-3 text-center ${inPanel ? "py-6" : "py-16"}`}>
+          <section className="flex flex-col items-center gap-3 py-16 text-center">
             <KindTile kind="other" size={56} />
             <p className="max-w-xs text-muted">{t("intro")}</p>
             <button type="button" onClick={() => setUploading(true)} disabled={!online}
@@ -70,19 +64,19 @@ export function DocsWallet({ inPanel = false }: { inPanel?: boolean }) {
           <>
             {next && (
               <>
-                <Heading className="text-xs font-bold text-muted">{t("upNext")}</Heading>
+                <h2 className="text-xs font-bold text-muted">{t("upNext")}</h2>
                 <NextUp doc={next} onDetails={() => setOpenId(next.id)} />
               </>
             )}
             {groups.map((g) => (
               <section key={g.kind} aria-label={tl(`docKind.${g.kind}`)} className="flex flex-col gap-2.5">
-                <Heading className="mt-2 text-xs font-bold text-muted">{tl(`docKind.${g.kind}`)}</Heading>
+                <h2 className="mt-2 text-xs font-bold text-muted">{tl(`docKind.${g.kind}`)}</h2>
                 {g.docs.map((d) => <DocRow key={d.id} doc={d} onOpen={() => setOpenId(d.id)} />)}
               </section>
             ))}
           </>
         )}
-      </div>
+      </main>
 
       <UploadDialog open={uploading} onClose={() => setUploading(false)} />
       <DocSheet doc={open} onClose={() => setOpenId(null)} />
@@ -172,7 +166,7 @@ function OpenLink({ doc, href, className, children }: { doc: TripDocument; href:
 }
 
 /** Bottom sheet with a preview and the actions for one document. */
-function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => void }) {
+export function DocSheet({ doc, onClose }: { doc: TripDocument | null; onClose: () => void }) {
   const tl = useTranslations("labels");
   const f = useFormat();
   const t = useTranslations("documents");

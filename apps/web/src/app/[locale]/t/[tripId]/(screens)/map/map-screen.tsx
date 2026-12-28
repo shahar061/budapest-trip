@@ -30,8 +30,8 @@ export function MapScreen() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3 md:px-5">
-        <h1 className="me-2 font-display text-xl font-bold">{t("title")}</h1>
+      <header className="flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-3 md:px-5 lg:px-7">
+        <h1 className="me-2 font-display text-xl font-bold md:hidden">{t("title")}</h1>
         {days.map((d, i) => {
           const on = visible.includes(d);
           return (

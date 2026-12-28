@@ -1,30 +1,34 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Fragment, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   DndContext, DragOverlay, KeyboardSensor, MouseSensor, TouchSensor, pointerWithin, rectIntersection,
   useDraggable, useDroppable, useSensor, useSensors,
   type CollisionDetection, type DragEndEvent, type DragMoveEvent, type DragStartEvent,
 } from "@dnd-kit/core";
-import { dayColor, sortOrderBetween, type ItineraryItem, type Place } from "@trip/core";
+import { dayColor, nightCoverage, sortOrderBetween, type ItineraryItem, type Place, type Stay } from "@trip/core";
 import { AddPlaceDialog } from "@/components/add-place-dialog";
-import { LookTile } from "@/components/category-icon";
+import { CategoryIcon, LookTile, itemLook } from "@/components/category-icon";
+import { DayPicker } from "@/components/day-picker";
+import { NightPill } from "@/components/night-pill";
+import { Chevron } from "@/components/pick-menu";
 import { TripMapLazy, useMapHomes, useMapLayers } from "@/components/trip-map-lazy";
 import { tripToday } from "@/lib/days";
 import { planDayLegs, useDayLegs, type LegPlan } from "@/lib/routes/legs";
+import { hhmm } from "@/lib/stays/look";
+import { nightRuns } from "@/lib/stays/nights";
 import { useStays } from "@/lib/stays/store";
 import { estimateMinutes } from "@/lib/timeline";
 import { useTripData } from "@/lib/trip-data";
 import { useFormat } from "@/lib/trip-format";
+import { useTripHref } from "@/lib/use-trip-path";
 import { CustomItemForm } from "./custom-item-form";
 import { ItemFields } from "./item-row";
 import { LegRow, ModeIcon } from "./leg-row";
-import { StayDayBottom, StayDayTop } from "./stay-band";
 
 const POOL_PREFIX = "pool:";
-/** Droppables that take nothing. Days scrolled out of sight reach under the places list and the map. */
-const COVER_PREFIX = "cover:";
 
 /** DOM id of an item's card, read while dragging to work out where a card would land. */
 const cardId = (itemId: string) => `plan-card-${itemId}`;
@@ -33,16 +37,25 @@ type Drop = { day: string; index: number };
 type DayLegs = ReturnType<typeof useDayLegs>;
 const NO_LEGS: LegPlan[] = [];
 
-/** The day under the pointer (or, with the keyboard, under the card), unless something covers it there. */
+const inside = (r: DOMRect, { x, y }: { x: number; y: number }) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+
+/**
+ * The day under the pointer (or, with the keyboard, under the card). Days scrolled out of sight reach
+ * under the map and the places along the bottom, and those stay put while the page scrolls, so what
+ * covers a day is looked up as it is now.
+ */
 const dayUnderCard: CollisionDetection = (args) => {
-  const hits = args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
-  return hits.some((h) => String(h.id).startsWith(COVER_PREFIX)) ? [] : hits;
+  const rect = args.collisionRect;
+  const at = args.pointerCoordinates ?? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  const board = document.querySelector("[data-days]")?.getBoundingClientRect();
+  if (!board || at.x < board.left || at.x > board.right) return [];
+  if ([...document.querySelectorAll("[data-cover]")].some((el) => inside(el.getBoundingClientRect(), at))) return [];
+  return args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
 };
 
-/** Computers: every day side by side, the unplanned places next to them and the whole trip on a map below. */
+/** Computers: every day side by side, the trip's map beside them and the unplanned places along the bottom. */
 export function PlanBoard() {
   const t = useTranslations("schedule");
-  const tn = useTranslations("nav");
   const f = useFormat();
   const { tripId, days, items, places, itemsOfDay, placeById, destination, addPlaceToDay, updateItem } = useTripData();
   const today = tripToday(destination.timezone);
@@ -56,7 +69,11 @@ export function PlanBoard() {
   const legs = useDayLegs(tripId, plans);
   const visible = useMemo(() => (focus ? [focus] : days), [focus, days]);
   const { mapDays, pool } = useMapLayers(days, visible, items, places, true, legs);
-  const homes = useMapHomes(useStays().stays, visible);
+  const { stays } = useStays();
+  const homes = useMapHomes(stays, visible);
+  const runs = useMemo(() => nightRuns(nightCoverage(days, stays)), [days, stays]);
+  const href = useTripHref();
+  const box = useRef<HTMLDivElement>(null);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
@@ -116,24 +133,32 @@ export function PlanBoard() {
   return (
     <DndContext sensors={sensors} collisionDetection={dayUnderCard} onDragStart={onDragStart} onDragMove={onDragMove}
       onDragEnd={onDragEnd} onDragCancel={stopDragging}>
-      <h1 className="sr-only">{tn("plan")}</h1>
-      <div className="flex h-[calc(100dvh-68px)] min-h-[560px] gap-4 p-4 lg:px-6">
-        <UnplannedPlaces />
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="min-h-0 flex-1 overflow-auto rounded-3xl">
-            <div className="flex min-h-full gap-2.5">
+      <div className="flex min-h-[calc(100dvh-328px)] flex-1 items-stretch gap-5 px-5 lg:gap-7 lg:px-7">
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <div ref={box} data-days className="flex flex-1 overflow-x-auto pt-5 pb-5">
+            <div className="grid flex-1 grid-rows-[1fr_auto] gap-x-5 gap-y-5"
+              style={{ gridTemplateColumns: days.map((d) => (d === focus ? "minmax(290px,1.6fr)" : "minmax(156px,1fr)")).join(" ") }}>
               {days.map((day, i) => (
-                <DayColumn key={day} day={day} index={i} isToday={day === today} focused={day === focus} legs={legs}
+                <DayColumn key={day} day={day} index={i} isToday={day === today} focused={day === focus} legs={legs} box={box}
                   onFocus={() => setFocus(day === focus ? null : day)} draggingId={dragging?.id}
                   dropIndex={drop?.day === day ? drop.index : null} today={today} />
               ))}
+              {runs.map((run) => (
+                <Link key={run.night} href={href("/stays")} className="min-w-0 rounded-full transition hover:brightness-110"
+                  style={{ gridRow: 2, gridColumn: `${run.start + 1} / span ${run.length}` }}>
+                  <NightPill run={run} />
+                </Link>
+              ))}
             </div>
           </div>
-          <Cover id="map" label={t("tripMap")} className="relative h-[30dvh] min-h-[190px] shrink-0 overflow-hidden rounded-3xl">
-            <TripMapLazy days={mapDays} pool={pool} homes={homes} fitKey={focus ?? "trip"} />
-          </Cover>
+          <DayArrows box={box} />
         </div>
+        <section data-cover aria-label={t("tripMap")}
+          className="sticky top-4 z-10 -mt-24 mb-5 h-[calc(100dvh-256px)] min-h-[320px] w-[260px] shrink-0 self-start overflow-hidden rounded-[20px] border-[5px] border-surface bg-surface shadow-float lg:w-[384px]">
+          <TripMapLazy days={mapDays} pool={pool} homes={homes} fitKey={focus ?? "trip"} className="h-full w-full overflow-hidden rounded-2xl" />
+        </section>
       </div>
+      <UnplannedPlaces />
 
       <DragOverlay dropAnimation={null}>
         {dragging && (dragging.item || dragging.place) && (
@@ -147,9 +172,42 @@ export function PlanBoard() {
   );
 }
 
-function Cover({ id, label, className, children }: { id: string; label: string; className: string; children: React.ReactNode }) {
-  const { setNodeRef } = useDroppable({ id: `${COVER_PREFIX}${id}` });
-  return <section ref={setNodeRef} aria-label={label} className={className}>{children}</section>;
+/** Buttons to the days that don't fit, for a mouse that only scrolls up and down. */
+function DayArrows({ box }: { box: RefObject<HTMLDivElement | null> }) {
+  const t = useTranslations("schedule");
+  const [more, setMore] = useState({ before: false, after: false });
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => {
+      const from = Math.abs(el.scrollLeft);
+      const next = { before: from > 8, after: from + el.clientWidth < el.scrollWidth - 8 };
+      setMore((m) => (m.before === next.before && m.after === next.after ? m : next));
+    };
+    const sizes = new ResizeObserver(measure);
+    sizes.observe(el);
+    if (el.firstElementChild) sizes.observe(el.firstElementChild);
+    el.addEventListener("scroll", measure, { passive: true });
+    return () => {
+      sizes.disconnect();
+      el.removeEventListener("scroll", measure);
+    };
+  }, [box]);
+  const go = (way: 1 | -1) => {
+    const el = box.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollBy({ left: way * rtl * el.clientWidth * 0.7, behavior: calm ? "auto" : "smooth" });
+  };
+  return (["before", "after"] as const).filter((side) => more[side]).map((side) => (
+    <button key={side} type="button" onClick={() => go(side === "after" ? 1 : -1)} aria-label={t(side === "after" ? "laterDays" : "earlierDays")}
+      className={`absolute top-6 z-20 flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-float transition-colors hover:bg-lavender ${
+        side === "after" ? "-end-6 lg:-end-7" : "-start-4 lg:-start-6"}`}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+        strokeLinecap="round" strokeLinejoin="round" className={side === "after" ? "rtl:-scale-x-100" : "ltr:-scale-x-100"}><path d="M9 6l6 6-6 6" /></svg>
+    </button>
+  ));
 }
 
 type DayColumnProps = {
@@ -157,6 +215,8 @@ type DayColumnProps = {
   index: number;
   isToday: boolean;
   focused: boolean;
+  /** What the days scroll in. */
+  box: RefObject<HTMLDivElement | null>;
   onFocus: () => void;
   /** Exact routes, for the focused day only. */
   legs: DayLegs;
@@ -166,13 +226,14 @@ type DayColumnProps = {
   today: string;
 };
 
-function DayColumn({ day, index, isToday, focused, onFocus, legs, draggingId, dropIndex, today }: DayColumnProps) {
+function DayColumn({ day, index, isToday, focused, box, onFocus, legs, draggingId, dropIndex, today }: DayColumnProps) {
   const t = useTranslations("schedule");
   const tt = useTranslations("timeline");
   const f = useFormat();
   const { itemsOfDay, placeById, destination, updateItem } = useTripData();
+  const { stays } = useStays();
   const { setNodeRef } = useDroppable({ id: day });
-  const box = useRef<HTMLElement | null>(null);
+  const column = useRef<HTMLElement | null>(null);
   const [adding, setAdding] = useState(false);
   const color = dayColor(index);
   const list = itemsOfDay(day);
@@ -181,50 +242,61 @@ function DayColumn({ day, index, isToday, focused, onFocus, legs, draggingId, dr
   /** The card the drop line is drawn before; undefined draws it at the end, null not at all (a card over its own spot). */
   const inPlace = list.findIndex((i) => i.id === draggingId) === dropIndex;
   const before = dropIndex === null || inPlace ? null : others[dropIndex]?.id;
+  const hotels = stays.filter((s) => s.kind === "hotel");
+  /** Check-ins, each with the first stop that starts after it; a hotel or a day without times has it at the end. */
+  const checkIns = hotels.filter((s) => s.check_in === day).map((stay) => ({
+    stay, before: list.find((i) => stay.check_in_time && i.start_time && i.start_time > stay.check_in_time)?.id,
+  }));
+  const checkInRows = (itemId?: string) =>
+    checkIns.filter((c) => c.before === itemId).map(({ stay }) => <HotelRow key={stay.id} stay={stay} what="in" color={color} />);
 
   // A long trip opens at today rather than at its first day.
   useEffect(() => {
-    if (isToday) box.current?.scrollIntoView({ block: "nearest", inline: "start" });
-  }, [isToday]);
+    const [el, around] = [column.current?.getBoundingClientRect(), box.current];
+    if (!isToday || !el || !around) return;
+    const edge = around.getBoundingClientRect();
+    around.scrollLeft += getComputedStyle(around).direction === "rtl" ? el.right - edge.right : el.left - edge.left;
+  }, [isToday, box]);
 
   return (
-    <section ref={(el) => { setNodeRef(el); box.current = el; }} aria-label={f.numberedDay(day, index)}
-      className={`flex shrink-0 grow basis-0 flex-col gap-2 rounded-3xl p-3 transition-colors ${focused ? "min-w-[290px]" : "min-w-[212px]"} ${
-        dropIndex !== null ? "bg-accent-tint" : "bg-coral-tint"}`}>
-      <h2 className="font-display text-base font-bold">
+    <section ref={(el) => { setNodeRef(el); column.current = el; }} aria-label={f.numberedDay(day, index)}
+      style={{ gridRow: 1, gridColumn: index + 1 }}
+      className={`group/day flex min-w-0 flex-col rounded-t-lg rounded-b-2xl transition-colors ${dropIndex !== null ? "bg-accent-tint/60" : ""}`}>
+      <h2>
         <button type="button" onClick={onFocus} aria-pressed={focused} title={focused ? t("showTrip") : t("showDay", { day: f.shortDay(day) })}
-          className="flex h-10 w-full items-center gap-2 rounded-xl px-2 text-start transition-colors hover:bg-white/60"
-          style={focused ? { background: color, color: "#fff" } : undefined}>
-          <span aria-hidden="true" className="size-3 shrink-0 rounded-full" style={{ background: focused ? "#fff" : color }} />
-          <span className="truncate">{f.shortDay(day)}</span>
-          {isToday && <span className="ms-auto shrink-0 rounded-full bg-sun px-2 py-0.5 text-xs text-sun-ink">{tt("today")}</span>}
+          className="flex h-[54px] w-full items-baseline gap-2.5 rounded-t-lg border-b-[3px] px-0.5 text-start transition-colors hover:bg-lavender"
+          style={{ borderColor: color, ...(focused && { background: `${color}1A` }) }}>
+          <span className="font-title text-[44px] leading-[52px] font-extrabold" style={{ color }}>{f.dayLabel(day).day}</span>
+          <span className="truncate text-[15px] font-medium">{f.longWeekday(day)}</span>
+          {isToday && <span className="ms-auto shrink-0 self-center rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-sun-ink">{tt("today")}</span>}
         </button>
       </h2>
-      <StayDayTop day={day} />
-      <ol className="flex flex-col">
+      <ol className="flex flex-col pt-3">
+        {hotels.filter((s) => s.check_out === day).map((s) => <HotelRow key={s.id} stay={s} what="out" color={color} />)}
         {list.map((item, i) => {
           const number = item.kind === "place" ? list.slice(0, i + 1).filter((x) => x.kind === "place").length : null;
           const plan = plans.get(item.id);
           const exact = focused ? legs.get(item.id) : undefined;
           return (
             <Fragment key={item.id}>
+              {checkInRows(item.id)}
               {before === item.id && <DropLine />}
               {exact
                 ? <LegRow plan={exact.plan} url={exact.url} state={exact.state} color={color} onMode={(m) => updateItem(item.id, { travel_mode: m })} />
-                : plan ? <LegGuess plan={plan} /> : i > 0 && <li aria-hidden="true" className="h-2 list-none" />}
+                : plan && <LegGuess plan={plan} />}
               <DayCard item={item} number={number} color={color}
                 place={item.place_id ? placeById.get(item.place_id) : undefined} />
             </Fragment>
           );
         })}
         {before === undefined && <DropLine />}
-        {list.length === 0 && dropIndex === null && (
-          <li className="list-none rounded-2xl border border-dashed border-muted/50 px-3 py-5 text-center text-sm text-muted">{t("dropHere")}</li>
-        )}
+        {list.length === 0 && dropIndex === null && <li className="list-none py-2 text-[15px] text-muted">{t("dropHere")}</li>}
+        {checkInRows()}
       </ol>
-      <StayDayBottom day={day} />
-      {adding ? <CustomItemForm day={day} onDone={() => setAdding(false)} /> : (
-        <button type="button" onClick={() => setAdding(true)} className="link-action min-h-10 px-2 text-start text-sm font-medium">
+      {adding ? <div className="pt-2"><CustomItemForm day={day} onDone={() => setAdding(false)} /></div> : (
+        <button type="button" onClick={() => setAdding(true)}
+          className={`link-action min-h-11 rounded-xl py-1.5 text-start text-sm font-medium transition-opacity focus-visible:opacity-100 group-hover/day:opacity-100 [@media(hover:none)]:opacity-100 ${
+            focused ? "" : "opacity-0"}`}>
           + {t("addCustom")}
         </button>
       )}
@@ -232,8 +304,25 @@ function DayColumn({ day, index, isToday, focused, onFocus, legs, draggingId, dr
   );
 }
 
+/** Checking in or out, among the day's stops. Hotels are changed on the bookings page. */
+function HotelRow({ stay, what, color }: { stay: Stay; what: "in" | "out"; color: string }) {
+  const tc = useTranslations("common");
+  const href = useTripHref();
+  return (
+    <li className="list-none">
+      <Link href={href("/stays")} title={stay.name} className="flex gap-2.5 rounded-xl py-1.5 hover:bg-lavender">
+        <span className="flex h-6 w-[22px] shrink-0 items-center" style={{ color }}><CategoryIcon icon="lodging" size={21} /></span>
+        <span className="min-w-0">
+          <span className="block text-base leading-6 font-medium">{tc(what === "in" ? "checkIn" : "checkOut")}</span>
+          <span className="block text-sm text-muted tabular-nums">{hhmm(what === "in" ? stay.check_in_time : stay.check_out_time)}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 function DropLine() {
-  return <li aria-hidden="true" className="my-1 h-11 list-none rounded-2xl border-2 border-dashed border-accent bg-white/50" />;
+  return <li aria-hidden="true" className="my-1 h-11 list-none rounded-xl border-2 border-dashed border-accent bg-white/60" />;
 }
 
 /** The way to the next stop as a guess from the distance, so opening a trip asks for no routes. */
@@ -241,7 +330,7 @@ function LegGuess({ plan }: { plan: LegPlan }) {
   const f = useFormat();
   const tl = useTranslations("labels");
   return (
-    <li className="flex list-none items-center gap-1.5 py-1 ps-5 text-[13px] text-muted">
+    <li className="flex list-none items-center gap-1.5 py-0.5 ps-8 text-sm text-muted">
       <ModeIcon mode={plan.mode} className="shrink-0" />
       <span className="sr-only">{tl(`travel.${plan.mode}`)}</span>
       ~{f.duration(estimateMinutes(plan.mode, plan.straightM))}
@@ -260,35 +349,33 @@ function DayCard({ item, place, number, color }: {
   const title = f.itemTitle(item, place);
   return (
     <li id={cardId(item.id)} ref={setNodeRef} className="list-none">
-      <div className={`rounded-2xl bg-surface ${isDragging ? "opacity-40" : ""}`}>
-        <div className="flex items-center">
-          {/* The mouse and touch can drag from the whole card; the keyboard drags from the handle. */}
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-            onMouseDown={listeners?.onMouseDown as React.MouseEventHandler | undefined}
-            onTouchStart={listeners?.onTouchStart as React.TouchEventHandler | undefined}
-            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl p-2.5 text-start">
-            <span className="relative">
-              <LookTile item={item} place={place} />
-              {number !== null && (
-                <span className="absolute -end-1.5 -top-1.5 flex size-[18px] items-center justify-center rounded-full text-[10px] font-bold text-white ring-2 ring-white"
-                  style={{ background: color }}>{number}</span>
-              )}
+      <div className={`group/card relative rounded-xl transition-colors hover:bg-lavender ${open ? "bg-lavender" : ""} ${isDragging ? "opacity-40" : ""}`}>
+        {/* The mouse and touch can drag from the whole card; the keyboard drags from the handle. */}
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+          onMouseDown={listeners?.onMouseDown as React.MouseEventHandler | undefined}
+          onTouchStart={listeners?.onTouchStart as React.TouchEventHandler | undefined}
+          className="flex w-full items-start gap-2.5 rounded-xl py-1.5 text-start">
+          <span className="flex w-[22px] shrink-0 flex-col items-center" style={{ color }}>
+            <span className="flex h-6 items-center"><CategoryIcon icon={itemLook(item, place).icon} size={21} /></span>
+            {/* The stop's number on the map. */}
+            {number !== null && (
+              <span className="mt-px flex size-[18px] items-center justify-center rounded-full text-[11px] leading-none font-bold text-white" style={{ background: color }}>{number}</span>
+            )}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="line-clamp-3 text-base leading-6 font-medium break-words"><bdi>{title}</bdi></span>
+            <span className="block text-sm text-muted tabular-nums">
+              {item.start_time ? item.start_time.slice(0, 5) : f.itemLabel(item, place)}
+              {item.duration_minutes ? `, ${f.duration(item.duration_minutes)}` : ""}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="line-clamp-2 text-[15px] leading-snug font-medium break-words" dir="auto">{title}</span>
-              <span className="block text-[13px] text-muted tabular-nums">
-                {item.start_time ? item.start_time.slice(0, 5) : f.itemLabel(item, place)}
-                {item.duration_minutes ? ` · ${f.duration(item.duration_minutes)}` : ""}
-              </span>
-            </span>
-          </button>
-          <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={t("drag", { title })}
-            className="flex h-11 w-7 shrink-0 cursor-grab touch-none items-center justify-center text-muted active:cursor-grabbing">
-            <svg aria-hidden="true" width="12" height="18" viewBox="0 0 12 18" fill="currentColor">
-              {[3, 9, 15].flatMap((y) => [<circle key={`a${y}`} cx="3" cy={y} r="1.6" />, <circle key={`b${y}`} cx="9" cy={y} r="1.6" />])}
-            </svg>
-          </button>
-        </div>
+          </span>
+        </button>
+        <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={t("drag", { title })}
+          className="absolute end-0 top-0 flex h-9 w-6 cursor-grab touch-none items-center justify-center rounded-xl bg-lavender text-muted opacity-0 transition-opacity group-hover/card:opacity-100 focus-visible:opacity-100 active:cursor-grabbing">
+          <svg aria-hidden="true" width="12" height="18" viewBox="0 0 12 18" fill="currentColor">
+            {[3, 9, 15].flatMap((y) => [<circle key={`a${y}`} cx="3" cy={y} r="1.6" />, <circle key={`b${y}`} cx="9" cy={y} r="1.6" />])}
+          </svg>
+        </button>
         {open && (
           <div className="flex flex-col gap-2 px-2.5 pb-2.5">
             {item.notes && <p className="text-[13px] whitespace-pre-line text-muted" dir="auto">{item.notes}</p>}
@@ -307,11 +394,12 @@ function MoveToDay({ item }: { item: ItineraryItem }) {
   const f = useFormat();
   const { days, itemsOfDay, updateItem } = useTripData();
   return (
-    <select aria-label={t("moveToDay")} value={item.day}
-      onChange={(e) => updateItem(item.id, { day: e.target.value, sort_order: sortOrderBetween(itemsOfDay(e.target.value).at(-1)?.sort_order, undefined) })}
-      className="h-8 rounded-lg border border-line bg-surface px-1.5 text-xs">
-      {days.map((d, i) => <option key={d} value={d}>{f.numberedDay(d, i)}</option>)}
-    </select>
+    <DayPicker label={t("moveToDay")} value={item.day}
+      onPick={(day) => day !== item.day && updateItem(item.id, { day, sort_order: sortOrderBetween(itemsOfDay(day).at(-1)?.sort_order, undefined) })}
+      className="flex h-8 items-center justify-between gap-2 rounded-lg border border-line bg-surface px-2 text-xs">
+      <span className="truncate">{f.numberedDay(item.day, days.indexOf(item.day))}</span>
+      <Chevron className="text-muted" />
+    </DayPicker>
   );
 }
 
@@ -326,35 +414,32 @@ function UnplannedPlaces() {
   const wanted = query.trim().toLocaleLowerCase();
   const shown = wanted ? free.filter((p) => p.name.toLocaleLowerCase().includes(wanted)) : free;
   return (
-    <Cover id="places" label={t("notPlanned")} className="flex w-[232px] shrink-0 flex-col gap-3 rounded-3xl bg-accent-tint p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-[17px] leading-tight font-bold">{t("notPlanned")}</h2>
-        <button type="button" onClick={() => setAdding(true)} aria-label={t("addPlace").replace("+ ", "")}
-          className="btn size-11 shrink-0 rounded-2xl bg-accent text-2xl font-normal text-white">+</button>
-      </div>
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("searchPlaces")} placeholder={t("searchPlaces")}
-        className="h-11 w-full rounded-2xl bg-surface px-3.5 text-[15px] placeholder:text-muted" />
-      {free.length > 0 && <p className="text-[13px] text-muted">{t("dragToDay")}</p>}
-      <ul className="-mx-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-1">
-        {shown.map((p) => <PlaceCard key={p.id} place={p} />)}
-        {shown.length === 0 && <li className="py-4 text-center text-sm text-muted">{free.length ? tp("noMatch") : t("noFreePlaces")}</li>}
+    <section data-cover aria-label={t("notPlanned")} className="sticky bottom-0 z-20 flex h-[78px] items-center gap-3 bg-lavender px-5 lg:gap-4 lg:px-7">
+      <h2 className="shrink-0 text-base font-bold">{t("notPlanned")}</h2>
+      {free.length > 5 && (
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("searchPlaces")} placeholder={t("searchPlaces")}
+          className="hidden h-11 w-40 shrink-0 rounded-full bg-surface px-4 text-[15px] placeholder:text-muted lg:block" />
+      )}
+      <ul className="flex min-w-0 items-center gap-2.5 overflow-x-auto py-2 [scrollbar-width:thin]">
+        {shown.map((p) => <PlacePill key={p.id} place={p} />)}
+        {shown.length === 0 && <li className="shrink-0 text-[15px] text-muted">{free.length ? tp("noMatch") : t("noFreePlaces")}</li>}
       </ul>
+      <button type="button" onClick={() => setAdding(true)} className="flex h-11 shrink-0 items-center rounded-full px-3 text-[15px] font-bold text-[#C2183E] transition-colors hover:bg-surface">
+        {tp("add")}
+      </button>
+      {free.length > 0 && <p className="ms-auto hidden shrink-0 text-[15px] text-muted xl:block">{t("dragToDay")}</p>}
       <AddPlaceDialog open={adding} onClose={() => setAdding(false)} />
-    </Cover>
+    </section>
   );
 }
 
-function PlaceCard({ place }: { place: Place }) {
-  const tl = useTranslations("labels");
+function PlacePill({ place }: { place: Place }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `${POOL_PREFIX}${place.id}` });
   return (
     <li ref={setNodeRef} {...attributes} {...listeners}
-      className={`flex cursor-grab items-center gap-2.5 rounded-2xl bg-surface p-2.5 transition-shadow hover:shadow-card ${isDragging ? "opacity-40" : ""}`}>
-      <LookTile place={place} />
-      <span className="min-w-0">
-        <span className="line-clamp-2 text-[15px] leading-snug font-medium break-words" dir="auto">{place.name}</span>
-        <span className="block text-[13px] text-muted">{tl(`category.${place.category}`)}</span>
-      </span>
+      className={`flex h-11 shrink-0 cursor-grab items-center gap-2 rounded-full bg-surface px-3.5 text-[15px] font-medium transition-shadow hover:shadow-card ${isDragging ? "opacity-40" : ""}`}>
+      <CategoryIcon icon={place.category} size={19} className="text-[#C2183E]" />
+      <span className="max-w-56 truncate" dir="auto">{place.name}</span>
     </li>
   );
 }

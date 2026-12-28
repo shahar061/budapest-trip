@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import type { CoverPhoto } from "@/lib/cover";
 import { createClient } from "@/lib/supabase/server";
 import { tripStopSchema, type Expense, type ItineraryItem, type Place, type TripDestination, type TripDocument, type TripStop } from "@trip/core";
 
@@ -20,10 +21,12 @@ export type Trip = {
   home_currency: string;
   /** The route in order. Null on trips from before multi-city trips: the row itself is the one stop. */
   stops: unknown;
+  /** The header's photo (CoverPhoto in lib/cover.ts), or null until someone first opens the trip. */
+  cover_photo: CoverPhoto | null;
 };
 
 const TRIP_COLUMNS =
-  "id, name, start_date, end_date, destination, country_code, lat, lng, bbox, timezone, local_currency, home_currency, stops";
+  "id, name, start_date, end_date, destination, country_code, lat, lng, bbox, timezone, local_currency, home_currency, stops, cover_photo";
 
 /** The trip's cities in route order. */
 export function tripStops(trip: Trip): TripStop[] {

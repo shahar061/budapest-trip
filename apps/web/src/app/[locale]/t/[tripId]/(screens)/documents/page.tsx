@@ -6,7 +6,7 @@ import { DocumentsScreen } from "./documents-screen";
 
 export default function Page({ params }: PageProps<"/[locale]/t/[tripId]/documents">) {
   return (
-    <Suspense fallback={<div className="h-14 border-b border-line bg-surface" aria-hidden="true" />}>
+    <Suspense fallback={<div className="h-14 border-b border-line bg-surface md:hidden" aria-hidden="true" />}>
       <WithTripData params={params}>
         <WithDocuments params={params}>
           <DocumentsScreen />

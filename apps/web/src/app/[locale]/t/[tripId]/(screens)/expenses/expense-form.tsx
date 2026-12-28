@@ -1,8 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Select } from "@/components/pick-menu";
 import { useFormat } from "@/lib/trip-format";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   newExpenseSchema,
   type Currency,
@@ -93,6 +94,7 @@ export function ExpenseForm({
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setS((p) => ({ ...p, [k]: v }));
 
   // A day outside the trip (an old row) still has to be selectable when editing.
+  const id = useId();
   const dayOptions = days.includes(s.spentOn) ? days : [...days, s.spentOn].sort();
   const dayItems = itemsOfDay(s.spentOn);
 
@@ -156,7 +158,7 @@ export function ExpenseForm({
       </div>
       {invalid && <p className="text-xs text-[#8F3414]">{t("badAmount")}</p>}
 
-      <div role="group" aria-label={t("category")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
+      <div role="group" aria-label={t("category")} className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 md:flex-wrap">
         {CATEGORY_ORDER.map((c) => {
           const on = s.category === c;
           return (
@@ -176,13 +178,12 @@ export function ExpenseForm({
       {more && (
         <div className="flex flex-col gap-2.5">
           <div className="flex gap-2.5">
-            <label className="flex flex-1 flex-col gap-1">
-              <span className="text-xs text-muted">{t("date")}</span>
-              <select value={s.spentOn} onChange={(e) => { set("spentOn", e.target.value); set("link", ""); }}
-                className="h-11 rounded-xl border border-line bg-surface px-3">
-                {dayOptions.map((d) => <option key={d} value={d}>{f.shortDay(d)}</option>)}
-              </select>
-            </label>
+            <div className="flex flex-1 flex-col gap-1">
+              <label htmlFor={`${id}-day`} className="text-xs text-muted">{t("date")}</label>
+              <Select id={`${id}-day`} value={s.spentOn} onChange={(day) => { set("spentOn", day); set("link", ""); }}
+                className="h-11 rounded-xl border border-line bg-surface px-3"
+                options={dayOptions.map((d) => ({ value: d, label: f.shortDay(d) }))} />
+            </div>
             <div className="flex flex-1 flex-col gap-1">
               <span className="text-xs text-muted">{t("split")}</span>
               <div role="group" aria-label={t("split")} className="flex gap-0.5 rounded-xl bg-ground p-0.5 ring-1 ring-line ring-inset">
@@ -193,27 +194,19 @@ export function ExpenseForm({
               </div>
             </div>
           </div>
-          <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted">{t("linkPlace")}</span>
-            <select value={s.link} onChange={(e) => set("link", e.target.value)}
-              className="h-11 rounded-xl border border-line bg-surface px-3">
-              <option value="">{t("noLink")}</option>
-              {dayItems.length > 0 && (
-                <optgroup label={t("onDay")}>
-                  {dayItems.map((i) => <option key={i.id} value={`item:${i.id}`}>{itemName(i.id)}</option>)}
-                </optgroup>
-              )}
-              {places.length > 0 && (
-                <optgroup label={t("fromPool")}>
-                  {places.map((p) => <option key={p.id} value={`place:${p.id}`}>{p.name}</option>)}
-                </optgroup>
-              )}
-              {/* Keep a link to an item of another day visible while editing. */}
-              {s.link.startsWith("item:") && !dayItems.some((i) => `item:${i.id}` === s.link) && (
-                <option value={s.link}>{itemName(s.link.slice(5))}</option>
-              )}
-            </select>
-          </label>
+          <div className="flex flex-col gap-1">
+            <label htmlFor={`${id}-link`} className="text-xs text-muted">{t("linkPlace")}</label>
+            <Select id={`${id}-link`} value={s.link} onChange={(link) => set("link", link)}
+              className="h-11 rounded-xl border border-line bg-surface px-3"
+              options={[
+                { value: "", label: t("noLink") },
+                // Keep a link to an item of another day visible while editing.
+                ...(s.link.startsWith("item:") && !dayItems.some((i) => `item:${i.id}` === s.link)
+                  ? [{ value: s.link, label: itemName(s.link.slice(5)) }] : []),
+                ...dayItems.map((i) => ({ value: `item:${i.id}`, label: itemName(i.id), group: t("onDay") })),
+                ...places.map((p) => ({ value: `place:${p.id}`, label: p.name, group: t("fromPool") })),
+              ]} />
+          </div>
         </div>
       )}
 

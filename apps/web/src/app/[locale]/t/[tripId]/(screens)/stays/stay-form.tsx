@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { Select } from "@/components/pick-menu";
 import {
   RATE_CURRENCIES, STAY_PAYMENTS, STAY_PROVIDERS, addDays, isShortMapsLink, isWebLink, newStaySchema, nightsBetween, parseMapsLink,
   type NewStay, type Stay, type StayPayment,
@@ -230,10 +231,8 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
           {stops.length > 1 && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="st-city" className={label}>{t("city")}</label>
-              <select id="st-city" value={stopIndex ?? ""} onChange={(e) => setStopIndex(e.target.value === "" ? null : Number(e.target.value))} className={field}>
-                <option value="">{t("unknown")}</option>
-                {stops.map((c, i) => <option key={i} value={i}>{c.destination}</option>)}
-              </select>
+              <Select id="st-city" value={stopIndex === null ? "" : String(stopIndex)} onChange={(v) => setStopIndex(v === "" ? null : Number(v))} className={field}
+                options={[{ value: "", label: t("unknown") }, ...stops.map((c, i) => ({ value: String(i), label: c.destination }))]} />
             </div>
           )}
         </div>
@@ -335,9 +334,8 @@ function FormBody({ draft, onClose, onSaved }: { draft: StayDraft; onClose: () =
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="st-currency" className={label}>{t("currency")}</label>
-            <select id="st-currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={field}>
-              {currencies.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <Select id="st-currency" value={currency} onChange={setCurrency} className={field}
+              options={currencies.map((c) => ({ value: c, label: c }))} />
           </div>
           <fieldset className="flex flex-col gap-1.5">
             <legend className={`${label} mb-1.5`}>{t("payment")}</legend>

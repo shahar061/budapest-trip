@@ -48,7 +48,8 @@
     "documents": "Documentos",
     "plan": "Plan",
     "bookings": "Reservas",
-    "print": "Imprimir o PDF"
+    "print": "Imprimir o PDF",
+    "photoBy": "Foto de <author></author> en <site></site>"
   },
   "tripSwitcher": {
     "open": "Cambiar de viaje",
@@ -273,7 +274,9 @@
     "showDay": "Mostrar solo {day} en el mapa",
     "showTrip": "Mostrar todo el viaje en el mapa",
     "moveToDay": "Mover al día",
-    "tripMap": "Mapa del viaje"
+    "tripMap": "Mapa del viaje",
+    "earlierDays": "Días anteriores",
+    "laterDays": "Días siguientes"
   },
   "timeline": {
     "title": "Cronología",
@@ -311,7 +314,10 @@
     "onDay": "Día {number}",
     "assign": "Asignar {name} a un día",
     "assignTo": "Asignar a un día…",
-    "link": "Enlace"
+    "link": "Enlace",
+    "pickDay": "Elegir día",
+    "anyKind": "Todos los tipos",
+    "anySource": "Todas las fuentes"
   },
   "editTrip": {
     "docTitle": "Editar {name}",
@@ -500,7 +506,8 @@
     "unpaidHint": "Pasará a los gastos cuando lo marques como pagado.",
     "freeCancelUntil": "Cancelación gratis hasta",
     "notes": "Notas",
-    "notesExample": "Código de la caja fuerte, desayuno, estacionamiento…"
+    "notesExample": "Código de la caja fuerte, desayuno, estacionamiento…",
+    "whereYouSleep": "Dónde dormís"
   },
   "imports": {
     "status": {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/pick-menu";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { newCustomItemSchema } from "@trip/core";
@@ -41,9 +42,8 @@ export function CustomItemForm({ day, onDone }: { day: string; onDone?: () => vo
   return (
     <form onSubmit={submit} className="flex flex-col gap-2 rounded-xl border border-dashed border-line bg-ground/60 p-3">
       <div className="flex flex-wrap gap-2">
-        <select name="kind" aria-label={t("kind")} defaultValue="note" className={field}>
-          {KINDS.map((k) => <option key={k} value={k}>{tl(`itemKind.${k}`)}</option>)}
-        </select>
+        <Select name="kind" label={t("kind")} defaultValue="note" className={field}
+          options={KINDS.map((k) => ({ value: k, label: tl(`itemKind.${k}`) }))} />
         <input name="title" aria-label={t("title")} placeholder={t("titleExample")} maxLength={200} className={`${field} min-w-0 flex-[1_1_9rem]`} />
         <input name="time" type="time" aria-label={t("time")} className={`${field} tabular-nums`} />
       </div>

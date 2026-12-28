@@ -13,5 +13,5 @@ export default function SchedulePage({ params }: PageProps<"/[locale]/t/[tripId]
 }
 
 function HeaderSkeleton() {
-  return <div className="h-16 border-b border-line bg-surface" aria-hidden="true" />;
+  return <div className="h-16 border-b border-line bg-surface md:hidden" aria-hidden="true" />;
 }

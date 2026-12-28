@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useFormat } from "@/lib/trip-format";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { settle, toHome } from "@trip/core";
+import { dayColor, settle, toHome } from "@trip/core";
 import { useExpenses, type LedgerExpense } from "@/lib/expenses/store";
 import { useTripData } from "@/lib/trip-data";
 import { tripToday } from "@/lib/days";
@@ -58,47 +58,49 @@ export function ExpensesScreen() {
 
   return (
     <>
-      <header className="flex h-14 flex-none items-center justify-between border-b border-line bg-surface px-4 md:px-5">
+      <header className="flex h-14 flex-none items-center justify-between border-b border-line bg-surface px-4 md:hidden">
         <h1 className="font-display text-lg font-bold">{t("title")}</h1>
         <button type="button" onClick={() => setSummaryOpen(true)}
           className="btn btn-soft h-11 px-3 text-[13px]">{t("summaryButton")}</button>
       </header>
 
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 py-3">
-        <section aria-label={t("totalLabel")} className="flex items-end justify-between rounded-xl border border-line bg-surface shadow-card px-3.5 py-3">
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 py-3 md:grid md:max-w-none md:grid-cols-[minmax(0,1fr)_260px] md:grid-rows-[auto_1fr] md:items-start md:gap-x-5 md:gap-y-2 md:px-5 md:pt-6 md:pb-8 lg:grid-cols-[minmax(0,1fr)_384px] lg:gap-x-8 lg:px-7">
+        <section aria-label={t("totalLabel")} className="flex items-end justify-between rounded-xl border border-line bg-surface px-3.5 py-3 shadow-card md:gap-5 md:border-0 md:p-0 md:shadow-none">
           <div>
             <div className="text-[13px] text-muted">{t("soFar")}</div>
-            <div className="font-display text-[28px] font-bold leading-tight tabular-nums">{homeMoney(total)}</div>
+            <div className="font-display text-[28px] font-bold leading-tight tabular-nums md:font-title md:text-[52px] md:leading-none md:font-extrabold">{homeMoney(total)}</div>
           </div>
-          <div className="text-end text-xs text-muted">
+          <div className="text-end text-xs text-muted md:ms-auto md:text-[15px]">
             <div className="tabular-nums">{t("count", { count: expenses.length })}</div>
             {dayIndex >= 0 && <div>{t("dayOf", { day: dayIndex + 1, total: days.length })}</div>}
           </div>
+          <button type="button" onClick={() => setSummaryOpen(true)} className="btn hidden h-11 rounded-full bg-lavender px-5 text-[15px] md:flex">{t("summaryButton")}</button>
         </section>
 
-        <section aria-label={t("quickAdd")} className="rounded-xl border border-line bg-surface shadow-card p-3.5">
+        <section aria-label={t("quickAdd")} className="rounded-xl border border-line bg-surface p-3.5 shadow-card md:sticky md:top-4 md:z-10 md:col-start-2 md:row-span-2 md:row-start-1 md:-mt-[84px] md:rounded-[20px] md:border-0 md:p-5 md:shadow-float lg:p-6">
+          <h2 className="hidden pb-3 font-title text-[26px] leading-tight font-bold md:block">{t("quickAdd")}</h2>
           <ExpenseForm expense={null} compact />
         </section>
 
-        {groups.length === 0 ? (
-          <p className="py-8 text-center text-muted">{t("empty")}</p>
-        ) : (
-          groups.map((g) => (
-            <section key={g.day} aria-label={dayTitle(g.day)} className="flex flex-col gap-1.5">
-              <h2 className="flex justify-between text-xs font-bold text-muted">
+        <div className="flex flex-col gap-3 md:gap-7 md:pt-5">
+          {groups.length === 0 && <p className="py-8 text-center text-muted">{t("empty")}</p>}
+          {groups.map((g) => (
+            <section key={g.day} aria-label={dayTitle(g.day)} className="flex flex-col gap-1.5 md:gap-0">
+              <h2 style={{ "--day": days.includes(g.day) ? dayColor(days.indexOf(g.day)) : "var(--color-ink)" } as React.CSSProperties}
+                className="flex justify-between text-xs font-bold text-muted md:border-b-[3px] md:border-(--day) md:pb-2 md:font-title md:text-[26px] md:leading-tight md:text-(--day)">
                 <span>{dayTitle(g.day)}</span>
                 <span className="tabular-nums">{homeMoney(sumHome(g.list))}</span>
               </h2>
-              <ul className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
+              <ul className="overflow-hidden rounded-xl border border-line bg-surface shadow-card md:rounded-none md:border-0 md:shadow-none">
                 {g.list.map((e) => (
-                  <li key={e.id} className="border-line not-last:border-b">
+                  <li key={e.id} className="border-line not-last:border-b md:border-b md:border-ink/10">
                     <ExpenseRow expense={e} onOpen={() => setEditId(e.id)} />
                   </li>
                 ))}
               </ul>
             </section>
-          ))
-        )}
+          ))}
+        </div>
       </main>
 
       <SummarySheet open={summaryOpen} onClose={() => setSummaryOpen(false)} />
@@ -126,7 +128,7 @@ function ExpenseRow({ expense: e, onOpen }: { expense: LedgerExpense; onOpen: ()
   const payer = nameOf(e.paid_by);
 
   return (
-    <button type="button" onClick={onOpen} className="flex min-h-[54px] w-full items-center gap-2.5 px-3 py-2 text-start">
+    <button type="button" onClick={onOpen} className="flex min-h-[54px] w-full items-center gap-2.5 px-3 py-2 text-start md:px-0 md:py-2.5 md:hover:bg-lavender">
       <ExpenseBadge category={e.category} size={28} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{e.description || tl(`expense.${e.category}`)}</span>
