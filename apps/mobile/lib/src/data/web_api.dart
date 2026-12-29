@@ -138,6 +138,16 @@ class WebApi {
     return [for (final r in (body['results'] as List? ?? const [])) PlaceMatch.fromJson(r as Map<String, dynamic>)];
   }
 
+  /// Asks the server to write about some of the pool's places that have no description in
+  /// [language] yet. Answers how many it handled and how many are left.
+  Future<({int handled, int left})> describePlaces(String tripId, String language) async {
+    final body = await _send(
+      (h) => _http.post(_url(tripId, 'places/about'), headers: h, body: jsonEncode({'locale': language})),
+      timeout: const Duration(seconds: 75),
+    );
+    return (handled: body['handled'] as int? ?? 0, left: body['left'] as int? ?? 0);
+  }
+
   /// The point in a Google Maps link: read here, or expanded by the server for short share links.
   Future<MapsPoint> resolveMapsLink(String tripId, String link) async {
     final direct = parseMapsLink(link);

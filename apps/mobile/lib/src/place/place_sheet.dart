@@ -16,6 +16,7 @@ import '../travelers/added_by.dart';
 import '../widgets/category.dart';
 import 'locate_sheet.dart';
 import 'mini_map.dart';
+import 'place_about.dart';
 import 'place_actions.dart';
 
 /// Opens a place's details: where it is, how to get there, where we heard of it, and its actions.
@@ -110,6 +111,7 @@ class PlaceSheet extends ConsumerWidget {
             ),
           ],
         ),
+        PlaceAboutCard(tripId: tripId, placeId: p.id),
         AddedByLine(tripId: tripId, userId: p.addedBy, at: p.addedAt, padding: const EdgeInsets.only(top: 14)),
         if (p.address case final address?) ...[const SizedBox(height: 14), _AddressRow(address: address)],
         const SizedBox(height: 14),

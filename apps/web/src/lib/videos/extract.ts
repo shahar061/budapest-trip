@@ -12,7 +12,7 @@ const DEFAULT_MODEL = "google/gemini-3.1-flash-lite";
 export class ExtractionError extends Error {}
 
 /** How the model is told to write for each app language: the same tone as the app's own texts. */
-const WRITE_IN: Record<Locale, string> = {
+export const WRITE_IN: Record<Locale, string> = {
   he: "Hebrew",
   en: "English",
   de: "German (informal, \"du\")",

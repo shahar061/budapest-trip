@@ -1658,6 +1658,36 @@ class AppLocalizationsDe extends AppLocalizations {
       'Importe werden an OpenRouter und Google gesendet';
 
   @override
+  String get placeAbout => 'Über den Ort';
+
+  @override
+  String get placeAboutByAi => 'Von KI geschrieben, kann Fehler enthalten';
+
+  @override
+  String get placeAboutOffer => 'Beschreibungen der Orte schreiben';
+
+  @override
+  String get aiPlacesTitle => 'Orte mit KI beschreiben?';
+
+  @override
+  String get aiPlacesIntro =>
+      'Ein paar Worte zu jedem Ort in der Sammlung, auch zu später hinzugefügten.';
+
+  @override
+  String get aiPlacesWhatBody =>
+      'Namen, Art und Adressen der Orte in deinen Reisen, die Reiseziele und was deine Importe über die Orte gesagt haben';
+
+  @override
+  String get aiPlacesAllow => 'Erlauben und beschreiben';
+
+  @override
+  String get settingsAiPlaces => 'KI-Beschreibungen von Orten';
+
+  @override
+  String get settingsAiPlacesHint =>
+      'Angaben zu den Orten der Sammlung werden an OpenRouter und Google gesendet';
+
+  @override
   String get settingsShareUsage => 'Nutzung und Abstürze teilen';
 
   @override

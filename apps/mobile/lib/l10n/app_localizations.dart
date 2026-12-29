@@ -2677,6 +2677,60 @@ abstract class AppLocalizations {
   /// **'הייבוא נשלח אל OpenRouter ו־Google'**
   String get settingsAiImportHint;
 
+  /// No description provided for @placeAbout.
+  ///
+  /// In he, this message translates to:
+  /// **'על המקום'**
+  String get placeAbout;
+
+  /// No description provided for @placeAboutByAi.
+  ///
+  /// In he, this message translates to:
+  /// **'נכתב בבינה מלאכותית, ייתכנו טעויות'**
+  String get placeAboutByAi;
+
+  /// No description provided for @placeAboutOffer.
+  ///
+  /// In he, this message translates to:
+  /// **'לכתוב תיאורים למקומות'**
+  String get placeAboutOffer;
+
+  /// No description provided for @aiPlacesTitle.
+  ///
+  /// In he, this message translates to:
+  /// **'לתאר את המקומות בעזרת בינה מלאכותית?'**
+  String get aiPlacesTitle;
+
+  /// No description provided for @aiPlacesIntro.
+  ///
+  /// In he, this message translates to:
+  /// **'כמה מילים על כל מקום במאגר, גם על מקומות שיתווספו בהמשך.'**
+  String get aiPlacesIntro;
+
+  /// No description provided for @aiPlacesWhatBody.
+  ///
+  /// In he, this message translates to:
+  /// **'השמות, הסוגים והכתובות של המקומות בטיולים שלך, היעדים ומה שנאמר על המקומות בייבואים'**
+  String get aiPlacesWhatBody;
+
+  /// No description provided for @aiPlacesAllow.
+  ///
+  /// In he, this message translates to:
+  /// **'לאשר ולכתוב תיאורים'**
+  String get aiPlacesAllow;
+
+  /// No description provided for @settingsAiPlaces.
+  ///
+  /// In he, this message translates to:
+  /// **'תיאורי מקומות עם בינה מלאכותית'**
+  String get settingsAiPlaces;
+
+  /// No description provided for @settingsAiPlacesHint.
+  ///
+  /// In he, this message translates to:
+  /// **'פרטי המקומות שבמאגר נשלחים אל OpenRouter ו־Google'**
+  String get settingsAiPlacesHint;
+
   /// No description provided for @settingsShareUsage.
   ///
   /// In he, this message translates to:

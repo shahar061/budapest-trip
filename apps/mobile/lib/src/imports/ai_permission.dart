@@ -11,12 +11,20 @@ import '../theme.dart';
 /// Whether the signed-in person agreed that outside AI reads their imports. It belongs to the
 /// account (user_settings.ai_import_allowed_at), and the server refuses imports without it.
 class AiPermission extends AsyncNotifier<bool> {
+  AiPermission() : column = 'ai_import_allowed_at';
+
+  /// The same for writing about the places in their trips, asked and taken back on its own.
+  AiPermission.places() : column = 'ai_places_allowed_at';
+
+  /// Where the answer is, in user_settings.
+  final String column;
+
   @override
   Future<bool> build() async {
     final db = ref.watch(supabaseProvider);
     if (db.auth.currentUser == null) return false;
-    final row = await db.from('user_settings').select('ai_import_allowed_at').maybeSingle();
-    return row?['ai_import_allowed_at'] != null;
+    final row = await db.from('user_settings').select(column).maybeSingle();
+    return row?[column] != null;
   }
 
   /// Saves the answer to the account. Throws a worded error when it can't: an answer kept only on
@@ -27,7 +35,7 @@ class AiPermission extends AsyncNotifier<bool> {
       final now = DateTime.now().toUtc().toIso8601String();
       await db.from('user_settings').upsert({
         'user_id': db.auth.currentUser!.id,
-        'ai_import_allowed_at': allowed ? now : null,
+        column: allowed ? now : null,
         'updated_at': now,
       });
     } catch (_) {
@@ -38,6 +46,7 @@ class AiPermission extends AsyncNotifier<bool> {
 }
 
 final aiPermissionProvider = AsyncNotifierProvider.autoDispose<AiPermission, bool>(AiPermission.new, retry: (_, _) => null);
+final aiPlacesPermissionProvider = AsyncNotifierProvider.autoDispose<AiPermission, bool>(AiPermission.places, retry: (_, _) => null);
 
 /// Runs [start], which begins an import. When the server says the person hasn't agreed to AI yet,
 /// asks them, saves a yes and starts again. Null when they answered "not now": nothing was sent.
@@ -60,7 +69,8 @@ Future<String?> importWithPermission(BuildContext context, Future<String> Functi
 }
 
 /// Asks before anything goes to outside AI. True only when they tapped [allow].
-Future<bool> showAiPermissionSheet(BuildContext context, {required String allow}) async =>
+/// With [places], asks about describing places rather than about imports.
+Future<bool> showAiPermissionSheet(BuildContext context, {required String allow, bool places = false}) async =>
     await showModalBottomSheet<bool>(
       context: context,
       useRootNavigator: true,
@@ -68,16 +78,17 @@ Future<bool> showAiPermissionSheet(BuildContext context, {required String allow}
       showDragHandle: true,
       useSafeArea: true,
       backgroundColor: Sunset.ground,
-      builder: (context) => AiPermissionSheet(allow: allow),
+      builder: (context) => AiPermissionSheet(allow: allow, places: places),
     ) ??
     false;
 
-/// What is sent, who gets it and what isn't sent. Keep it true to extract.ts on the server and to
-/// the privacy policy.
+/// What is sent, who gets it and what isn't sent. Keep it true to extract.ts and about.ts on the
+/// server and to the privacy policy.
 class AiPermissionSheet extends StatelessWidget {
-  const AiPermissionSheet({super.key, required this.allow});
+  const AiPermissionSheet({super.key, required this.allow, this.places = false});
 
   final String allow;
+  final bool places;
 
   @override
   Widget build(BuildContext context) {
@@ -91,11 +102,11 @@ class AiPermissionSheet extends StatelessWidget {
             children: [
               const CircleAvatar(backgroundColor: Sunset.sun, foregroundColor: Sunset.ink, child: Icon(Icons.auto_awesome_rounded)),
               const SizedBox(width: 12),
-              Expanded(child: Text(l10n.aiAskTitle, style: Theme.of(context).textTheme.headlineMedium)),
+              Expanded(child: Text(places ? l10n.aiPlacesTitle : l10n.aiAskTitle, style: Theme.of(context).textTheme.headlineMedium)),
             ],
           ),
           const SizedBox(height: 10),
-          Text(l10n.aiAskIntro, style: const TextStyle(color: Sunset.muted, height: 1.4)),
+          Text(places ? l10n.aiPlacesIntro : l10n.aiAskIntro, style: const TextStyle(color: Sunset.muted, height: 1.4)),
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
@@ -103,7 +114,7 @@ class AiPermissionSheet extends StatelessWidget {
             child: Column(
               spacing: 14,
               children: [
-                _Fact(icon: Icons.send_rounded, color: Sunset.ink, tint: Sunset.sunTint, title: l10n.aiAskWhat, body: l10n.aiAskWhatBody),
+                _Fact(icon: Icons.send_rounded, color: Sunset.ink, tint: Sunset.sunTint, title: l10n.aiAskWhat, body: places ? l10n.aiPlacesWhatBody : l10n.aiAskWhatBody),
                 _Fact(icon: Icons.cloud_outlined, color: Sunset.violet, tint: Sunset.violetTint, title: l10n.aiAskWho, body: l10n.aiAskWhoBody),
                 _Fact(icon: Icons.person_off_outlined, color: Sunset.mintInk, tint: Sunset.mintTint, title: l10n.aiAskNot, body: l10n.aiAskNotBody),
               ],
@@ -198,7 +209,10 @@ class AiDeclinedNote extends StatelessWidget {
 
 /// The permission in Settings. Turning it on asks the same question; turning it off needs none.
 class AiImportSwitch extends ConsumerStatefulWidget {
-  const AiImportSwitch({super.key});
+  const AiImportSwitch({super.key, this.places = false});
+
+  /// The permission to describe places, instead of the one for imports.
+  final bool places;
 
   @override
   ConsumerState<AiImportSwitch> createState() => _AiImportSwitchState();
@@ -207,13 +221,16 @@ class AiImportSwitch extends ConsumerStatefulWidget {
 class _AiImportSwitchState extends ConsumerState<AiImportSwitch> {
   bool _saving = false;
 
+  AsyncNotifierProvider<AiPermission, bool> get _permission =>
+      widget.places ? aiPlacesPermissionProvider : aiPermissionProvider;
+
   Future<void> _set(bool allowed) async {
-    if (allowed && !await showAiPermissionSheet(context, allow: context.l10n.aiAskAllow)) return;
+    if (allowed && !await showAiPermissionSheet(context, allow: context.l10n.aiAskAllow, places: widget.places)) return;
     if (!mounted) return;
     HapticFeedback.selectionClick();
     setState(() => _saving = true);
     try {
-      await ref.read(aiPermissionProvider.notifier).set(allowed);
+      await ref.read(_permission.notifier).set(allowed);
     } on WebApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.text(context.l10n))));
     } finally {
@@ -224,13 +241,13 @@ class _AiImportSwitchState extends ConsumerState<AiImportSwitch> {
   @override
   Widget build(BuildContext context) {
     // Unknown while loading or offline: shown off and not tappable.
-    final allowed = ref.watch(aiPermissionProvider).value;
+    final allowed = ref.watch(_permission).value;
     return SwitchListTile(
       tileColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       secondary: const Icon(Icons.auto_awesome_rounded, color: Sunset.violet),
-      title: Text(context.l10n.settingsAiImport, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(context.l10n.settingsAiImportHint, style: const TextStyle(color: Sunset.muted)),
+      title: Text(widget.places ? context.l10n.settingsAiPlaces : context.l10n.settingsAiImport, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: Text(widget.places ? context.l10n.settingsAiPlacesHint : context.l10n.settingsAiImportHint, style: const TextStyle(color: Sunset.muted)),
       activeTrackColor: Sunset.coralInk,
       value: allowed ?? false,
       onChanged: allowed == null || _saving ? null : _set,

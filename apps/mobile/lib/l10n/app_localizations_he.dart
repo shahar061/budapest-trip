@@ -1636,6 +1636,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settingsAiImportHint => 'הייבוא נשלח אל OpenRouter ו־Google';
 
   @override
+  String get placeAbout => 'על המקום';
+
+  @override
+  String get placeAboutByAi => 'נכתב בבינה מלאכותית, ייתכנו טעויות';
+
+  @override
+  String get placeAboutOffer => 'לכתוב תיאורים למקומות';
+
+  @override
+  String get aiPlacesTitle => 'לתאר את המקומות בעזרת בינה מלאכותית?';
+
+  @override
+  String get aiPlacesIntro =>
+      'כמה מילים על כל מקום במאגר, גם על מקומות שיתווספו בהמשך.';
+
+  @override
+  String get aiPlacesWhatBody =>
+      'השמות, הסוגים והכתובות של המקומות בטיולים שלך, היעדים ומה שנאמר על המקומות בייבואים';
+
+  @override
+  String get aiPlacesAllow => 'לאשר ולכתוב תיאורים';
+
+  @override
+  String get settingsAiPlaces => 'תיאורי מקומות עם בינה מלאכותית';
+
+  @override
+  String get settingsAiPlacesHint =>
+      'פרטי המקומות שבמאגר נשלחים אל OpenRouter ו־Google';
+
+  @override
   String get settingsShareUsage => 'שיתוף נתוני שימוש ותקלות';
 
   @override
