@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../data/providers.dart';
 import '../l10n.dart';
 import '../place/locate_sheet.dart';
+import '../place/place_about.dart';
 import '../place/place_actions.dart';
 import '../place/place_sheet.dart';
 import '../theme.dart';
@@ -43,6 +44,8 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
   Widget build(BuildContext context) {
     final data = ref.watch(tripDataProvider(widget.tripId));
     final hidden = ref.watch(hiddenPlacesProvider);
+    final about = ref.watch(placeAboutProvider(widget.tripId)).value ?? const {};
+    ref.watch(placeWriterProvider(widget.tripId));
     return Scaffold(
       body: AsyncView(
         value: data,
@@ -157,6 +160,7 @@ class _PoolScreenState extends ConsumerState<PoolScreen> {
                           userId: shown[i].addedBy,
                           child: _PlaceCard(
                             place: shown[i],
+                            about: about[shown[i].id],
                             onTap: () => showPlaceSheet(context, tripId: widget.tripId, placeId: shown[i].id),
                             onLongPress: (at) => _menu(context, shown[i], at),
                           ),
@@ -334,9 +338,12 @@ class _ImportHint extends StatelessWidget {
 }
 
 class _PlaceCard extends StatelessWidget {
-  const _PlaceCard({required this.place, required this.onTap, required this.onLongPress});
+  const _PlaceCard({required this.place, this.about, required this.onTap, required this.onLongPress});
 
   final Place place;
+
+  /// Its description, when there is one; the address otherwise.
+  final String? about;
   final VoidCallback onTap;
   final ValueChanged<Offset> onLongPress;
 
@@ -394,8 +401,8 @@ class _PlaceCard extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                     ),
                     Text(
-                      place.address ?? place.category.label(context.l10n),
-                      maxLines: 1,
+                      about ?? place.address ?? place.category.label(context.l10n),
+                      maxLines: about == null ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 12, color: Sunset.muted),
                     ),

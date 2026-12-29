@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** What the app counts its HERE calls as. The limits are in the map_limits table. */
-export type MapService = "search" | "geocode" | "transit" | "routing";
+/** What the app counts its HERE calls as, and "describe" for texts about places. The limits are in the map_limits table. */
+export type MapService = "search" | "geocode" | "transit" | "routing" | "describe";
 
 /** "person": the signed-in person has no calls left for now. "app": the app's month is used up. */
 export type MapClaim = "ok" | "person" | "app";

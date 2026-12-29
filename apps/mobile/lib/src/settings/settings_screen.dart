@@ -88,6 +88,8 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 14),
           const AiImportSwitch(),
           const SizedBox(height: 10),
+          const AiImportSwitch(places: true),
+          const SizedBox(height: 10),
           const ShareUsageSwitch(),
           const SizedBox(height: 10),
           _Row(

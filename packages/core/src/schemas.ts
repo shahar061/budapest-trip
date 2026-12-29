@@ -407,3 +407,12 @@ export type Expense = {
 /** Units of home currency per one unit of each currency on a given day. */
 export type RatesToHome = { date: string; rates: Record<Currency, number> };
 export const ratesDateSchema = isoDate;
+
+/** What the model returns when asked to describe places from the pool: one entry per place, by its number in the list. */
+export const placeDescriptionsSchema = z.object({
+  places: z.array(z.object({ n: z.number().int(), known: z.boolean(), about: z.string() })),
+});
+
+export function placeDescriptionsJsonSchema(): Record<string, unknown> {
+  return z.toJSONSchema(placeDescriptionsSchema, { target: "draft-7" }) as Record<string, unknown>;
+}
